@@ -55,6 +55,7 @@ class SecurityQueryBloc extends Bloc<SecurityQueryEvent, SecurityQueryState> {
           accentColor: settings.accentColor,
           deviceAccent: settings.deviceAccent,
           onboardingComplete: settings.onboardingComplete,
+          localeCode: settings.localeCode,
           isLocked:
               settings.appLockEnabled &&
               (unlockAfterLoad ||

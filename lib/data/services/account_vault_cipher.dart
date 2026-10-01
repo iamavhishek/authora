@@ -28,6 +28,17 @@ class AccountVaultCipher {
                accessControlFlags: [AccessControlFlag.userPresence],
                useSecureEnclave: true,
              ),
+             // macOS mirrors the iOS account layout on the legacy keychain,
+             // which needs no Keychain Sharing entitlement. Access-control
+             // flags are deliberately omitted: gating keychain items would
+             // reintroduce the entitlement (and its provisioning
+             // requirement). Instead SecurityService authenticates
+             // explicitly before unwrapping vault keys on macOS.
+             mOptions: MacOsOptions(
+               accountName: 'authly.authenticated_keys.v1',
+               accessibility: KeychainAccessibility.unlocked_this_device,
+               usesDataProtectionKeychain: false,
+             ),
            ),
        _device =
            deviceStorage ??
@@ -39,6 +50,12 @@ class AccountVaultCipher {
              iOptions: IOSOptions(
                accountName: 'authly.device_keys.v1',
                accessibility: KeychainAccessibility.unlocked_this_device,
+             ),
+             // Legacy keychain: no Keychain Sharing entitlement needed.
+             mOptions: MacOsOptions(
+               accountName: 'authly.device_keys.v1',
+               accessibility: KeychainAccessibility.unlocked_this_device,
+               usesDataProtectionKeychain: false,
              ),
            );
 

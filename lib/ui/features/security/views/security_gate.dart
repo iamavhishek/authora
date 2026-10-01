@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:auth_app/core/l10n/l10n_helpers.dart';
 import 'package:auth_app/core/security/native_interaction_tracker.dart';
 import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
 import 'package:auth_app/presentation/security/bloc/query/security_query_event.dart';
@@ -89,6 +90,7 @@ class _SecurityGateState extends State<SecurityGate>
       } else if (!state.isLocked) {
         return widget.child;
       }
+      final l10n = context.l10n;
       return Scaffold(
         body: SafeArea(
           child: Center(
@@ -105,19 +107,22 @@ class _SecurityGateState extends State<SecurityGate>
                     child: const Icon(Icons.lock_rounded, size: 44),
                   ),
                   const SizedBox(height: 24),
-                  const Text(
-                    'Tokn is locked',
-                    style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
+                  Text(
+                    l10n.toknLocked,
+                    style: const TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Verify your identity to view your codes.',
+                  Text(
+                    l10n.verifyIdentity,
                     textAlign: TextAlign.center,
                   ),
                   if (state.errorMessage != null) ...[
                     const SizedBox(height: 16),
                     Text(
-                      state.errorMessage!,
+                      localizeMessage(l10n, state.errorMessage),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.error,
@@ -137,10 +142,10 @@ class _SecurityGateState extends State<SecurityGate>
                     icon: const Icon(Icons.fingerprint_rounded),
                     label: Text(
                       state.status == SecurityQueryStatus.authenticating
-                          ? 'Authenticating…'
+                          ? l10n.authenticating
                           : state.status == SecurityQueryStatus.error
-                          ? 'Retry'
-                          : 'Unlock',
+                          ? l10n.retry
+                          : l10n.unlock,
                     ),
                   ),
                 ],
