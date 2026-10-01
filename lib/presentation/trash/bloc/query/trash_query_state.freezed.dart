@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$TrashQueryState {
 
- TrashQueryStatus get status; List<AuthAccount> get accounts; String? get errorMessage;
+ TrashQueryStatus get status; List<AccountSummary> get accounts; String? get errorMessage;
 /// Create a copy of TrashQueryState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -51,7 +51,7 @@ abstract mixin class $TrashQueryStateCopyWith<$Res>  {
   factory $TrashQueryStateCopyWith(TrashQueryState value, $Res Function(TrashQueryState) _then) = _$TrashQueryStateCopyWithImpl;
 @useResult
 $Res call({
- TrashQueryStatus status, List<AuthAccount> accounts, String? errorMessage
+ TrashQueryStatus status, List<AccountSummary> accounts, String? errorMessage
 });
 
 
@@ -72,7 +72,7 @@ class _$TrashQueryStateCopyWithImpl<$Res>
   return _then(TrashQueryState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as TrashQueryStatus,accounts: null == accounts ? _self.accounts : accounts // ignore: cast_nullable_to_non_nullable
-as List<AuthAccount>,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
+as List<AccountSummary>,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -158,7 +158,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( TrashQueryStatus status,  List<AuthAccount> accounts,  String? errorMessage)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( TrashQueryStatus status,  List<AccountSummary> accounts,  String? errorMessage)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TrashQueryState() when $default != null:
 return $default(_that.status,_that.accounts,_that.errorMessage);case _:
@@ -179,7 +179,7 @@ return $default(_that.status,_that.accounts,_that.errorMessage);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( TrashQueryStatus status,  List<AuthAccount> accounts,  String? errorMessage)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( TrashQueryStatus status,  List<AccountSummary> accounts,  String? errorMessage)  $default,) {final _that = this;
 switch (_that) {
 case _TrashQueryState():
 return $default(_that.status,_that.accounts,_that.errorMessage);case _:
@@ -199,7 +199,7 @@ return $default(_that.status,_that.accounts,_that.errorMessage);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( TrashQueryStatus status,  List<AuthAccount> accounts,  String? errorMessage)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( TrashQueryStatus status,  List<AccountSummary> accounts,  String? errorMessage)?  $default,) {final _that = this;
 switch (_that) {
 case _TrashQueryState() when $default != null:
 return $default(_that.status,_that.accounts,_that.errorMessage);case _:
@@ -214,12 +214,12 @@ return $default(_that.status,_that.accounts,_that.errorMessage);case _:
 
 
 class _TrashQueryState implements TrashQueryState {
-  const _TrashQueryState({this.status = TrashQueryStatus.initial,  List<AuthAccount> accounts = const [], this.errorMessage}): _accounts = accounts;
+  const _TrashQueryState({this.status = TrashQueryStatus.initial,  List<AccountSummary> accounts = const [], this.errorMessage}): _accounts = accounts;
   
 
 @override@JsonKey() final  TrashQueryStatus status;
- final  List<AuthAccount> _accounts;
-@override@JsonKey() List<AuthAccount> get accounts {
+ final  List<AccountSummary> _accounts;
+@override@JsonKey() List<AccountSummary> get accounts {
   if (_accounts is EqualUnmodifiableListView) return _accounts;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_accounts);
@@ -259,7 +259,7 @@ abstract mixin class _$TrashQueryStateCopyWith<$Res> implements $TrashQueryState
   factory _$TrashQueryStateCopyWith(_TrashQueryState value, $Res Function(_TrashQueryState) _then) = __$TrashQueryStateCopyWithImpl;
 @override @useResult
 $Res call({
- TrashQueryStatus status, List<AuthAccount> accounts, String? errorMessage
+ TrashQueryStatus status, List<AccountSummary> accounts, String? errorMessage
 });
 
 
@@ -280,7 +280,7 @@ class __$TrashQueryStateCopyWithImpl<$Res>
   return _then(_TrashQueryState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as TrashQueryStatus,accounts: null == accounts ? _self._accounts : accounts // ignore: cast_nullable_to_non_nullable
-as List<AuthAccount>,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
+as List<AccountSummary>,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

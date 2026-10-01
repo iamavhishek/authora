@@ -247,7 +247,7 @@ String toString() {
 
 class TrashQueryClear implements TrashQueryEvent {
   const TrashQueryClear();
-
+  
 
 
 

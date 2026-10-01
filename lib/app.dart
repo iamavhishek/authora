@@ -7,6 +7,7 @@ import 'package:auth_app/data/repositories/authenticator_repository.dart';
 import 'package:auth_app/data/repositories/security_repository.dart';
 import 'package:auth_app/data/services/account_access_guard.dart';
 import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_bloc.dart';
+import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_event.dart';
 import 'package:auth_app/presentation/authenticator/bloc/query/authenticator_query_bloc.dart';
 import 'package:auth_app/presentation/authenticator/bloc/query/authenticator_query_event.dart';
 import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_bloc.dart';
@@ -43,7 +44,10 @@ class ToknApp extends StatelessWidget {
           create: (_) => AuthenticatorQueryBloc(authenticatorRepository),
         ),
         BlocProvider(
-          create: (_) => AuthenticatorMutationBloc(authenticatorRepository),
+          create: (_) => AuthenticatorMutationBloc(
+            authenticatorRepository,
+            deviceAuthenticate: securityRepository.authenticate,
+          ),
         ),
         BlocProvider(
           create: (_) =>
@@ -61,6 +65,11 @@ class ToknApp extends StatelessWidget {
             accountAccessGuard.unlock();
           } else {
             accountAccessGuard.lock();
+            if (state.isLocked) {
+              context.read<AuthenticatorMutationBloc>().add(
+                const AuthenticatorMutationEvent.reset(),
+              );
+            }
           }
           context.read<AuthenticatorQueryBloc>().add(
             state.secretsAccessible

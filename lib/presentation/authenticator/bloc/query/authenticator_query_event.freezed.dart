@@ -28,10 +28,6 @@ bool operator ==(Object other) {
 @override
 int get hashCode => runtimeType.hashCode;
 
-@override
-String toString() {
-    return 'AuthenticatorQueryEvent()';
-}
 
 
 }
@@ -56,7 +52,7 @@ extension AuthenticatorQueryEventPatterns on AuthenticatorQueryEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AuthenticatorQueryLoad value)?  load,TResult Function( AuthenticatorQueryRefresh value)?  refresh,TResult Function( AuthenticatorQueryClear value)?  clear,TResult Function( AuthenticatorQueryTick value)?  tick,TResult Function( AuthenticatorQuerySearch value)?  search,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AuthenticatorQueryLoad value)?  load,TResult Function( AuthenticatorQueryRefresh value)?  refresh,TResult Function( AuthenticatorQueryClear value)?  clear,TResult Function( AuthenticatorQueryTick value)?  tick,TResult Function( AuthenticatorQuerySearch value)?  search,TResult Function( AuthenticatorQuerySubmitPin value)?  submitPin,TResult Function( AuthenticatorQueryClearPin value)?  clearPin,TResult Function( AuthenticatorQueryHotpRevealed value)?  hotpRevealed,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case AuthenticatorQueryLoad() when load != null:
@@ -64,7 +60,10 @@ return load(_that);case AuthenticatorQueryRefresh() when refresh != null:
 return refresh(_that);case AuthenticatorQueryClear() when clear != null:
 return clear(_that);case AuthenticatorQueryTick() when tick != null:
 return tick(_that);case AuthenticatorQuerySearch() when search != null:
-return search(_that);case _:
+return search(_that);case AuthenticatorQuerySubmitPin() when submitPin != null:
+return submitPin(_that);case AuthenticatorQueryClearPin() when clearPin != null:
+return clearPin(_that);case AuthenticatorQueryHotpRevealed() when hotpRevealed != null:
+return hotpRevealed(_that);case _:
   return orElse();
 
 }
@@ -82,7 +81,7 @@ return search(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AuthenticatorQueryLoad value)  load,required TResult Function( AuthenticatorQueryRefresh value)  refresh,required TResult Function( AuthenticatorQueryClear value)  clear,required TResult Function( AuthenticatorQueryTick value)  tick,required TResult Function( AuthenticatorQuerySearch value)  search,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AuthenticatorQueryLoad value)  load,required TResult Function( AuthenticatorQueryRefresh value)  refresh,required TResult Function( AuthenticatorQueryClear value)  clear,required TResult Function( AuthenticatorQueryTick value)  tick,required TResult Function( AuthenticatorQuerySearch value)  search,required TResult Function( AuthenticatorQuerySubmitPin value)  submitPin,required TResult Function( AuthenticatorQueryClearPin value)  clearPin,required TResult Function( AuthenticatorQueryHotpRevealed value)  hotpRevealed,}){
 final _that = this;
 switch (_that) {
 case AuthenticatorQueryLoad():
@@ -90,7 +89,10 @@ return load(_that);case AuthenticatorQueryRefresh():
 return refresh(_that);case AuthenticatorQueryClear():
 return clear(_that);case AuthenticatorQueryTick():
 return tick(_that);case AuthenticatorQuerySearch():
-return search(_that);}
+return search(_that);case AuthenticatorQuerySubmitPin():
+return submitPin(_that);case AuthenticatorQueryClearPin():
+return clearPin(_that);case AuthenticatorQueryHotpRevealed():
+return hotpRevealed(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -104,7 +106,7 @@ return search(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AuthenticatorQueryLoad value)?  load,TResult? Function( AuthenticatorQueryRefresh value)?  refresh,TResult? Function( AuthenticatorQueryClear value)?  clear,TResult? Function( AuthenticatorQueryTick value)?  tick,TResult? Function( AuthenticatorQuerySearch value)?  search,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AuthenticatorQueryLoad value)?  load,TResult? Function( AuthenticatorQueryRefresh value)?  refresh,TResult? Function( AuthenticatorQueryClear value)?  clear,TResult? Function( AuthenticatorQueryTick value)?  tick,TResult? Function( AuthenticatorQuerySearch value)?  search,TResult? Function( AuthenticatorQuerySubmitPin value)?  submitPin,TResult? Function( AuthenticatorQueryClearPin value)?  clearPin,TResult? Function( AuthenticatorQueryHotpRevealed value)?  hotpRevealed,}){
 final _that = this;
 switch (_that) {
 case AuthenticatorQueryLoad() when load != null:
@@ -112,7 +114,10 @@ return load(_that);case AuthenticatorQueryRefresh() when refresh != null:
 return refresh(_that);case AuthenticatorQueryClear() when clear != null:
 return clear(_that);case AuthenticatorQueryTick() when tick != null:
 return tick(_that);case AuthenticatorQuerySearch() when search != null:
-return search(_that);case _:
+return search(_that);case AuthenticatorQuerySubmitPin() when submitPin != null:
+return submitPin(_that);case AuthenticatorQueryClearPin() when clearPin != null:
+return clearPin(_that);case AuthenticatorQueryHotpRevealed() when hotpRevealed != null:
+return hotpRevealed(_that);case _:
   return null;
 
 }
@@ -129,14 +134,17 @@ return search(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  load,TResult Function()?  refresh,TResult Function()?  clear,TResult Function( DateTime now)?  tick,TResult Function( String query)?  search,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  load,TResult Function()?  refresh,TResult Function()?  clear,TResult Function( DateTime now)?  tick,TResult Function( String query)?  search,TResult Function( String accountId,  String pin)?  submitPin,TResult Function( String accountId)?  clearPin,TResult Function( GeneratedCode code)?  hotpRevealed,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AuthenticatorQueryLoad() when load != null:
 return load();case AuthenticatorQueryRefresh() when refresh != null:
 return refresh();case AuthenticatorQueryClear() when clear != null:
 return clear();case AuthenticatorQueryTick() when tick != null:
 return tick(_that.now);case AuthenticatorQuerySearch() when search != null:
-return search(_that.query);case _:
+return search(_that.query);case AuthenticatorQuerySubmitPin() when submitPin != null:
+return submitPin(_that.accountId,_that.pin);case AuthenticatorQueryClearPin() when clearPin != null:
+return clearPin(_that.accountId);case AuthenticatorQueryHotpRevealed() when hotpRevealed != null:
+return hotpRevealed(_that.code);case _:
   return orElse();
 
 }
@@ -154,14 +162,17 @@ return search(_that.query);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  load,required TResult Function()  refresh,required TResult Function()  clear,required TResult Function( DateTime now)  tick,required TResult Function( String query)  search,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  load,required TResult Function()  refresh,required TResult Function()  clear,required TResult Function( DateTime now)  tick,required TResult Function( String query)  search,required TResult Function( String accountId,  String pin)  submitPin,required TResult Function( String accountId)  clearPin,required TResult Function( GeneratedCode code)  hotpRevealed,}) {final _that = this;
 switch (_that) {
 case AuthenticatorQueryLoad():
 return load();case AuthenticatorQueryRefresh():
 return refresh();case AuthenticatorQueryClear():
 return clear();case AuthenticatorQueryTick():
 return tick(_that.now);case AuthenticatorQuerySearch():
-return search(_that.query);}
+return search(_that.query);case AuthenticatorQuerySubmitPin():
+return submitPin(_that.accountId,_that.pin);case AuthenticatorQueryClearPin():
+return clearPin(_that.accountId);case AuthenticatorQueryHotpRevealed():
+return hotpRevealed(_that.code);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -175,14 +186,17 @@ return search(_that.query);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  load,TResult? Function()?  refresh,TResult? Function()?  clear,TResult? Function( DateTime now)?  tick,TResult? Function( String query)?  search,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  load,TResult? Function()?  refresh,TResult? Function()?  clear,TResult? Function( DateTime now)?  tick,TResult? Function( String query)?  search,TResult? Function( String accountId,  String pin)?  submitPin,TResult? Function( String accountId)?  clearPin,TResult? Function( GeneratedCode code)?  hotpRevealed,}) {final _that = this;
 switch (_that) {
 case AuthenticatorQueryLoad() when load != null:
 return load();case AuthenticatorQueryRefresh() when refresh != null:
 return refresh();case AuthenticatorQueryClear() when clear != null:
 return clear();case AuthenticatorQueryTick() when tick != null:
 return tick(_that.now);case AuthenticatorQuerySearch() when search != null:
-return search(_that.query);case _:
+return search(_that.query);case AuthenticatorQuerySubmitPin() when submitPin != null:
+return submitPin(_that.accountId,_that.pin);case AuthenticatorQueryClearPin() when clearPin != null:
+return clearPin(_that.accountId);case AuthenticatorQueryHotpRevealed() when hotpRevealed != null:
+return hotpRevealed(_that.code);case _:
   return null;
 
 }
@@ -211,10 +225,6 @@ bool operator ==(Object other) {
 @override
 int get hashCode => runtimeType.hashCode;
 
-@override
-String toString() {
-    return 'AuthenticatorQueryEvent.load()';
-}
 
 
 }
@@ -243,10 +253,6 @@ bool operator ==(Object other) {
 @override
 int get hashCode => runtimeType.hashCode;
 
-@override
-String toString() {
-    return 'AuthenticatorQueryEvent.refresh()';
-}
 
 
 }
@@ -259,7 +265,7 @@ String toString() {
 
 class AuthenticatorQueryClear implements AuthenticatorQueryEvent {
   const AuthenticatorQueryClear();
-
+  
 
 
 
@@ -275,10 +281,6 @@ bool operator ==(Object other) {
 @override
 int get hashCode => runtimeType.hashCode;
 
-@override
-String toString() {
-    return 'AuthenticatorQueryEvent.clear()';
-}
 
 
 }
@@ -314,10 +316,6 @@ int get hashCode {
     return Object.hash(runtimeType,now);
 }
 
-@override
-String toString() {
-    return 'AuthenticatorQueryEvent.tick(now: $now)';
-}
 
 
 }
@@ -382,10 +380,6 @@ int get hashCode {
     return Object.hash(runtimeType,query);
 }
 
-@override
-String toString() {
-    return 'AuthenticatorQueryEvent.search(query: $query)';
-}
 
 
 }
@@ -416,6 +410,200 @@ class _$AuthenticatorQuerySearchCopyWithImpl<$Res>
   return _then(AuthenticatorQuerySearch(
 null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
 as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class AuthenticatorQuerySubmitPin implements AuthenticatorQueryEvent {
+  const AuthenticatorQuerySubmitPin({required this.accountId, required this.pin});
+  
+
+ final  String accountId;
+ final  String pin;
+
+/// Create a copy of AuthenticatorQueryEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AuthenticatorQuerySubmitPinCopyWith<AuthenticatorQuerySubmitPin> get copyWith => _$AuthenticatorQuerySubmitPinCopyWithImpl<AuthenticatorQuerySubmitPin>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthenticatorQuerySubmitPin&&(identical(other.accountId, accountId) || other.accountId == accountId)&&(identical(other.pin, pin) || other.pin == pin));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,accountId,pin);
+}
+
+
+
+}
+
+/// @nodoc
+abstract mixin class $AuthenticatorQuerySubmitPinCopyWith<$Res> implements $AuthenticatorQueryEventCopyWith<$Res> {
+  factory $AuthenticatorQuerySubmitPinCopyWith(AuthenticatorQuerySubmitPin value, $Res Function(AuthenticatorQuerySubmitPin) _then) = _$AuthenticatorQuerySubmitPinCopyWithImpl;
+@useResult
+$Res call({
+ String accountId, String pin
+});
+
+
+
+
+}
+/// @nodoc
+class _$AuthenticatorQuerySubmitPinCopyWithImpl<$Res>
+    implements $AuthenticatorQuerySubmitPinCopyWith<$Res> {
+  _$AuthenticatorQuerySubmitPinCopyWithImpl(this._self, this._then);
+
+  final AuthenticatorQuerySubmitPin _self;
+  final $Res Function(AuthenticatorQuerySubmitPin) _then;
+
+/// Create a copy of AuthenticatorQueryEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? accountId = null,Object? pin = null,}) {
+  return _then(AuthenticatorQuerySubmitPin(
+accountId: null == accountId ? _self.accountId : accountId // ignore: cast_nullable_to_non_nullable
+as String,pin: null == pin ? _self.pin : pin // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class AuthenticatorQueryClearPin implements AuthenticatorQueryEvent {
+  const AuthenticatorQueryClearPin(this.accountId);
+  
+
+ final  String accountId;
+
+/// Create a copy of AuthenticatorQueryEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AuthenticatorQueryClearPinCopyWith<AuthenticatorQueryClearPin> get copyWith => _$AuthenticatorQueryClearPinCopyWithImpl<AuthenticatorQueryClearPin>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthenticatorQueryClearPin&&(identical(other.accountId, accountId) || other.accountId == accountId));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,accountId);
+}
+
+
+
+}
+
+/// @nodoc
+abstract mixin class $AuthenticatorQueryClearPinCopyWith<$Res> implements $AuthenticatorQueryEventCopyWith<$Res> {
+  factory $AuthenticatorQueryClearPinCopyWith(AuthenticatorQueryClearPin value, $Res Function(AuthenticatorQueryClearPin) _then) = _$AuthenticatorQueryClearPinCopyWithImpl;
+@useResult
+$Res call({
+ String accountId
+});
+
+
+
+
+}
+/// @nodoc
+class _$AuthenticatorQueryClearPinCopyWithImpl<$Res>
+    implements $AuthenticatorQueryClearPinCopyWith<$Res> {
+  _$AuthenticatorQueryClearPinCopyWithImpl(this._self, this._then);
+
+  final AuthenticatorQueryClearPin _self;
+  final $Res Function(AuthenticatorQueryClearPin) _then;
+
+/// Create a copy of AuthenticatorQueryEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? accountId = null,}) {
+  return _then(AuthenticatorQueryClearPin(
+null == accountId ? _self.accountId : accountId // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class AuthenticatorQueryHotpRevealed implements AuthenticatorQueryEvent {
+  const AuthenticatorQueryHotpRevealed(this.code);
+  
+
+ final  GeneratedCode code;
+
+/// Create a copy of AuthenticatorQueryEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AuthenticatorQueryHotpRevealedCopyWith<AuthenticatorQueryHotpRevealed> get copyWith => _$AuthenticatorQueryHotpRevealedCopyWithImpl<AuthenticatorQueryHotpRevealed>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthenticatorQueryHotpRevealed&&(identical(other.code, code) || other.code == code));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,code);
+}
+
+
+
+}
+
+/// @nodoc
+abstract mixin class $AuthenticatorQueryHotpRevealedCopyWith<$Res> implements $AuthenticatorQueryEventCopyWith<$Res> {
+  factory $AuthenticatorQueryHotpRevealedCopyWith(AuthenticatorQueryHotpRevealed value, $Res Function(AuthenticatorQueryHotpRevealed) _then) = _$AuthenticatorQueryHotpRevealedCopyWithImpl;
+@useResult
+$Res call({
+ GeneratedCode code
+});
+
+
+
+
+}
+/// @nodoc
+class _$AuthenticatorQueryHotpRevealedCopyWithImpl<$Res>
+    implements $AuthenticatorQueryHotpRevealedCopyWith<$Res> {
+  _$AuthenticatorQueryHotpRevealedCopyWithImpl(this._self, this._then);
+
+  final AuthenticatorQueryHotpRevealed _self;
+  final $Res Function(AuthenticatorQueryHotpRevealed) _then;
+
+/// Create a copy of AuthenticatorQueryEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? code = null,}) {
+  return _then(AuthenticatorQueryHotpRevealed(
+null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
+as GeneratedCode,
   ));
 }
 

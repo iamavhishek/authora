@@ -215,7 +215,7 @@ return reset();case _:
 
 class SecurityMutationCopySensitiveCode implements SecurityMutationEvent {
   const SecurityMutationCopySensitiveCode(this.code);
-
+  
 
  final  String code;
 
@@ -471,7 +471,7 @@ as bool,
 
 class SecurityMutationSetNextCodeShown implements SecurityMutationEvent {
   const SecurityMutationSetNextCodeShown(this.shown);
-
+  
 
  final  bool shown;
 
@@ -663,7 +663,7 @@ as String,
 
 class SecurityMutationCompleteOnboarding implements SecurityMutationEvent {
   const SecurityMutationCompleteOnboarding();
-
+  
 
 
 

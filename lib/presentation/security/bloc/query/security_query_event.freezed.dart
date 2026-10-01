@@ -291,7 +291,7 @@ String toString() {
 
 class SecurityQueryResume implements SecurityQueryEvent {
   const SecurityQueryResume();
-
+  
 
 
 
