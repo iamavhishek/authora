@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:auth_app/core/router/app_router.dart';
+import 'package:auth_app/core/security/native_interaction_tracker.dart';
 import 'package:auth_app/data/repositories/authenticator_repository.dart';
 import 'package:auth_app/data/repositories/security_repository.dart';
+import 'package:auth_app/data/services/account_access_guard.dart';
 import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_bloc.dart';
 import 'package:auth_app/presentation/authenticator/bloc/query/authenticator_query_bloc.dart';
 import 'package:auth_app/presentation/authenticator/bloc/query/authenticator_query_event.dart';
@@ -15,20 +17,25 @@ import 'package:auth_app/ui/core/app_theme.dart';
 import 'package:auth_app/ui/features/security/views/security_gate.dart';
 import 'package:auth_app/ui/features/onboarding/views/onboarding_gate.dart';
 
-class AuthlyApp extends StatelessWidget {
-  const AuthlyApp({
+class ToknApp extends StatelessWidget {
+  const ToknApp({
     super.key,
     required this.authenticatorRepository,
     required this.securityRepository,
+    required this.accountAccessGuard,
+    required this.nativeInteractionTracker,
   });
   final AuthenticatorRepository authenticatorRepository;
   final SecurityRepository securityRepository;
+  final AccountAccessGuard accountAccessGuard;
+  final NativeInteractionTracker nativeInteractionTracker;
 
   @override
   Widget build(BuildContext context) => MultiRepositoryProvider(
     providers: [
       RepositoryProvider.value(value: authenticatorRepository),
       RepositoryProvider.value(value: securityRepository),
+      RepositoryProvider.value(value: nativeInteractionTracker),
     ],
     child: MultiBlocProvider(
       providers: [
@@ -47,11 +54,16 @@ class AuthlyApp extends StatelessWidget {
       ],
       child: BlocListener<SecurityQueryBloc, SecurityQueryState>(
         listenWhen: (previous, current) =>
-            previous.status != current.status ||
-            previous.isLocked != current.isLocked,
+            previous.isLocked != current.isLocked ||
+            previous.secretsAccessible != current.secretsAccessible,
         listener: (context, state) {
+          if (state.secretsAccessible) {
+            accountAccessGuard.unlock();
+          } else {
+            accountAccessGuard.lock();
+          }
           context.read<AuthenticatorQueryBloc>().add(
-            state.status == SecurityQueryStatus.loaded && !state.isLocked
+            state.secretsAccessible
                 ? const AuthenticatorQueryEvent.load()
                 : const AuthenticatorQueryEvent.clear(),
           );
@@ -67,7 +79,7 @@ class AuthlyApp extends StatelessWidget {
                 ? Color(state.deviceAccent!)
                 : null;
             return MaterialApp.router(
-              title: 'Authly',
+              title: 'Tokn',
               debugShowCheckedModeBanner: false,
               theme: AppTheme.light(
                 state.accentColor,

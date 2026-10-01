@@ -1,0 +1,204 @@
+import 'dart:convert';
+
+import 'package:cryptography/cryptography.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter/foundation.dart';
+
+import 'package:auth_app/core/security/native_interaction_tracker.dart';
+
+class AccountVaultCipher {
+  AccountVaultCipher({
+    required NativeInteractionTracker nativeInteractionTracker,
+    FlutterSecureStorage? protectedStorage,
+    FlutterSecureStorage? deviceStorage,
+  }) : _tracker = nativeInteractionTracker,
+       _protected =
+           protectedStorage ??
+           const FlutterSecureStorage(
+             aOptions: AndroidOptions.biometric(
+               storageNamespace: 'authly.authenticated_keys.v1',
+               resetOnError: false,
+               enforceBiometrics: true,
+               requireBiometricsPerOperation: true,
+               biometricPromptTitle: 'Unlock Tokn',
+             ),
+             iOptions: IOSOptions(
+               accountName: 'authly.authenticated_keys.v1',
+               accessibility: KeychainAccessibility.unlocked_this_device,
+               accessControlFlags: [AccessControlFlag.userPresence],
+               useSecureEnclave: true,
+             ),
+           ),
+       _device =
+           deviceStorage ??
+           const FlutterSecureStorage(
+             aOptions: AndroidOptions(
+               storageNamespace: 'authly.device_keys.v1',
+               resetOnError: false,
+             ),
+             iOptions: IOSOptions(
+               accountName: 'authly.device_keys.v1',
+               accessibility: KeychainAccessibility.unlocked_this_device,
+             ),
+           );
+
+  static const prefix = 'authly-vault-v1:';
+  final NativeInteractionTracker _tracker;
+  final FlutterSecureStorage _protected;
+  final FlutterSecureStorage _device;
+  final _algorithm = AesGcm.with256bits();
+  Uint8List? _key;
+  String? _keyId;
+  bool? _authenticated;
+  int _epoch = 0;
+
+  void clear() {
+    _epoch++;
+    _key?.fillRange(0, _key!.length, 0);
+    _key = null;
+    _keyId = null;
+    _authenticated = null;
+  }
+
+  Map<String, dynamic> envelope(String payload) {
+    final decoded = jsonDecode(payload.substring(prefix.length));
+    if (decoded is! Map<String, dynamic> ||
+        decoded['authenticated'] is! bool ||
+        decoded['keyId'] is! String ||
+        !RegExp(r'^[a-f0-9]{32}$').hasMatch(decoded['keyId'] as String)) {
+      throw const FormatException('Invalid encrypted account data.');
+    }
+    return decoded;
+  }
+
+  Future<Uint8List> _loadKey(Map<String, dynamic> data) async {
+    final keyId = data['keyId'] as String;
+    final authenticated = data['authenticated'] as bool;
+    if (_key != null && keyId == _keyId && authenticated == _authenticated) {
+      return _key!;
+    }
+    final epoch = _epoch;
+    final storage = authenticated ? _protected : _device;
+    final raw = await _tracker.run(() => storage.read(key: keyId));
+    if (raw == null) {
+      throw StateError('The account encryption key is unavailable.');
+    }
+    final bytes = Uint8List.fromList(base64Decode(raw));
+    if (bytes.length != 32 || epoch != _epoch) {
+      bytes.fillRange(0, bytes.length, 0);
+      throw StateError('Account key access expired.');
+    }
+    _key?.fillRange(0, _key!.length, 0);
+    _key = bytes;
+    _keyId = keyId;
+    _authenticated = authenticated;
+    return bytes;
+  }
+
+  Future<void> prepare(String payload) async {
+    if (payload.startsWith(prefix)) await _loadKey(envelope(payload));
+  }
+
+  Future<void> deleteObsoleteKey(
+    String previousPayload,
+    String currentPayload,
+  ) async {
+    if (!previousPayload.startsWith(prefix)) return;
+    final previous = envelope(previousPayload);
+    final current = envelope(currentPayload);
+    if (previous['keyId'] == current['keyId']) return;
+    final storage = previous['authenticated'] == true ? _protected : _device;
+    await _tracker.run(() => storage.delete(key: previous['keyId'] as String));
+  }
+
+  Future<String> decrypt(String payload) async {
+    if (!payload.startsWith(prefix)) return payload;
+    final data = envelope(payload);
+    final key = await _loadKey(data);
+    final box = SecretBox(
+      base64Decode(data['ciphertext'] as String),
+      nonce: base64Decode(data['nonce'] as String),
+      mac: Mac(base64Decode(data['mac'] as String)),
+    );
+    final secretKey = SecretKeyData(
+      Uint8List.fromList(key),
+      overwriteWhenDestroyed: true,
+    );
+    final List<int> bytes;
+    try {
+      bytes = await _algorithm.decrypt(
+        box,
+        secretKey: secretKey,
+        aad: utf8.encode('${data['keyId']}:${data['authenticated']}'),
+      );
+    } finally {
+      secretKey.destroy();
+    }
+    try {
+      return utf8.decode(bytes);
+    } finally {
+      bytes.fillRange(0, bytes.length, 0);
+    }
+  }
+
+  Future<String> encrypt(
+    String plaintext, {
+    required bool authenticated,
+    bool rotate = false,
+  }) async {
+    if (rotate || _key == null || _authenticated != authenticated) {
+      final key = await _algorithm.newSecretKey();
+      final bytes = Uint8List.fromList(await key.extractBytes());
+      key.destroy();
+      final idBytes = _algorithm.newNonce();
+      // A separate random identifier prevents a failed migration overwriting a live key.
+      final id = [
+        ...idBytes,
+        ..._algorithm.newNonce(),
+      ].take(16).map((v) => v.toRadixString(16).padLeft(2, '0')).join();
+      final storage = authenticated ? _protected : _device;
+      final epoch = _epoch;
+      await _tracker.run(
+        () => storage.write(key: id, value: base64Encode(bytes)),
+      );
+      // An Android protected write is already a cryptographic authentication
+      // operation. Reading it immediately would challenge the user a second
+      // time. Confirm persistence without unwrapping the key again.
+      final bool verified;
+      if (authenticated &&
+          !kIsWeb &&
+          defaultTargetPlatform == TargetPlatform.android) {
+        verified = await _tracker.run(() => storage.containsKey(key: id));
+      } else {
+        verified =
+            await _tracker.run(() => storage.read(key: id)) ==
+            base64Encode(bytes);
+      }
+      if (!verified || epoch != _epoch) {
+        bytes.fillRange(0, bytes.length, 0);
+        throw StateError('Account key verification failed.');
+      }
+      _key?.fillRange(0, _key!.length, 0);
+      _key = bytes;
+      _keyId = id;
+      _authenticated = authenticated;
+    }
+    final bytes = utf8.encode(plaintext);
+    final secretKey = SecretKeyData(
+      Uint8List.fromList(_key!),
+      overwriteWhenDestroyed: true,
+    );
+    final SecretBox box;
+    try {
+      box = await _algorithm.encrypt(
+        bytes,
+        secretKey: secretKey,
+        aad: utf8.encode('$_keyId:$authenticated'),
+      );
+    } finally {
+      bytes.fillRange(0, bytes.length, 0);
+      secretKey.destroy();
+    }
+    return '$prefix${jsonEncode({'keyId': _keyId, 'authenticated': authenticated, 'nonce': base64Encode(box.nonce), 'ciphertext': base64Encode(box.cipherText), 'mac': base64Encode(box.mac.bytes)})}';
+  }
+}

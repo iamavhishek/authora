@@ -4,7 +4,6 @@ import 'package:auth_app/data/repositories/authenticator_repository.dart';
 import 'package:auth_app/presentation/trash/bloc/query/trash_query_bloc.dart';
 import 'package:auth_app/presentation/trash/bloc/query/trash_query_event.dart';
 import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
-import 'package:auth_app/presentation/security/bloc/query/security_query_state.dart';
 import 'package:auth_app/ui/features/trash/views/trash_screen.dart';
 
 import 'package:auth_app/ui/features/home/views/home_screen.dart';
@@ -33,8 +32,7 @@ final GoRouter appRouter = GoRouter(
         final trashBloc = TrashQueryBloc(
           context.read<AuthenticatorRepository>(),
         );
-        if (security.status == SecurityQueryStatus.loaded &&
-            !security.isLocked) {
+        if (security.secretsAccessible) {
           trashBloc.add(const TrashQueryEvent.load());
         }
         return BlocProvider(

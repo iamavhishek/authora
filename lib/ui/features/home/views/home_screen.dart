@@ -9,9 +9,10 @@ import 'package:auth_app/presentation/authenticator/bloc/query/authenticator_que
 import 'package:auth_app/presentation/authenticator/bloc/query/authenticator_query_event.dart';
 import 'package:auth_app/presentation/authenticator/bloc/query/authenticator_query_state.dart';
 import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
+import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_bloc.dart';
+import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_event.dart';
 import 'package:auth_app/ui/features/add_account/views/add_account_sheet.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -61,7 +62,7 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 10),
-                const Text('Authly'),
+                const Text('Tokn'),
               ],
             ),
             actions: [
@@ -191,12 +192,12 @@ class _CodeCard extends StatelessWidget {
                 );
                 return;
               }
-              await Clipboard.setData(ClipboardData(text: code));
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('${item.account.issuer} code copied')),
-                );
-              }
+              context.read<SecurityMutationBloc>().add(
+                SecurityMutationEvent.copySensitiveCode(code),
+              );
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('${item.account.issuer} code copied')),
+              );
             },
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 8, 16),

@@ -1,5 +1,5 @@
 name: auth_app
-description: "A new Flutter project."
+description: "Tokn — a private, offline authenticator."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -44,6 +44,7 @@ dependencies:
   json_annotation: ^4.12.0
   reactive_forms: ^18.2.2
   image_picker: ^1.2.3
+  cryptography: ^2.9.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -8,6 +8,7 @@ class SecurityMutationBloc
     extends Bloc<SecurityMutationEvent, SecurityMutationState> {
   SecurityMutationBloc(this._repository)
     : super(const SecurityMutationState()) {
+    on<SecurityMutationCopySensitiveCode>(_onCopySensitiveCode);
     on<SecurityMutationSetAppLock>(_onSetAppLock);
     on<SecurityMutationSetScreenPrivacy>(_onSetScreenPrivacy);
     on<SecurityMutationSetCodesHidden>(_onSetCodesHidden);
@@ -20,6 +21,18 @@ class SecurityMutationBloc
     );
   }
   final SecurityRepository _repository;
+
+  Future<void> _onCopySensitiveCode(
+    SecurityMutationCopySensitiveCode event,
+    Emitter<SecurityMutationState> emit,
+  ) async {
+    emit(state.copyWith(status: SecurityMutationStatus.inProgress));
+    await _save(
+      emit,
+      () => _repository.copySensitiveCode(event.code),
+      'Code copied',
+    );
+  }
 
   Future<void> _onSetAppLock(
     SecurityMutationSetAppLock event,
@@ -36,7 +49,7 @@ class SecurityMutationBloc
       );
       return;
     }
-    if (!await _repository.authenticate()) {
+    if (!await _repository.authenticateAppLockChange(event.enabled)) {
       emit(
         state.copyWith(
           status: SecurityMutationStatus.failure,

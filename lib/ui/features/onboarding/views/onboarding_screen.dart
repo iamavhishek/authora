@@ -6,6 +6,8 @@ import 'package:auth_app/presentation/security/bloc/query/security_query_event.d
 import 'package:auth_app/presentation/security/bloc/query/security_query_state.dart';
 import 'package:auth_app/ui/core/app_theme.dart';
 import 'package:flutter/material.dart';
+import 'package:auth_app/ui/features/security/views/security_protection_confirmation.dart';
+import 'package:auth_app/data/services/security_service.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -64,7 +66,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   _BrandMark(color: Theme.of(context).colorScheme.primary),
                   const SizedBox(width: 10),
                   const Text(
-                    'Authly',
+                    'Tokn',
                     style: TextStyle(fontSize: 21, fontWeight: FontWeight.w700),
                   ),
                   const Spacer(),
@@ -152,7 +154,7 @@ class _WelcomeStep extends StatelessWidget {
   Widget build(BuildContext context) => const _StepShell(
     icon: Icons.password_rounded,
     title: 'Your codes, without the clutter',
-    description: 'Authly creates secure verification codes for the accounts you already use.',
+    description: 'Tokn creates secure verification codes for the accounts you already use.',
     child: Column(
       children: [
         _FeatureTile(
@@ -177,7 +179,7 @@ class _PrivacyStep extends StatelessWidget {
   Widget build(BuildContext context) => const _StepShell(
     icon: Icons.shield_outlined,
     title: 'Private by design',
-    description: 'Your account secrets stay encrypted on this device. Authly does not need an account or cloud connection.',
+    description: 'Your account secrets stay encrypted on this device. Tokn does not need an account or cloud connection.',
     child: Column(
       children: [
         _FeatureTile(
@@ -278,7 +280,7 @@ class _SecurityStep extends StatelessWidget {
         builder: (context, state) => _StepShell(
           icon: Icons.security_rounded,
           title: 'Set your protection',
-          description: 'Choose how Authly protects codes on this phone.',
+          description: 'Choose how Tokn protects codes on this phone.',
           child: Card(
             child: Column(
               children: [
@@ -288,18 +290,24 @@ class _SecurityStep extends StatelessWidget {
                     'Use biometrics, PIN, or device password',
                   ),
                   value: state.appLockEnabled,
-                  onChanged: (value) => context
-                      .read<SecurityMutationBloc>()
-                      .add(SecurityMutationEvent.setAppLock(value)),
+                  onChanged: (value) => changeSecurityProtection(
+                    context,
+                    protection: SecurityProtection.deviceAuthentication,
+                    enabled: value,
+                  ),
                 ),
                 const Divider(height: 1),
                 SwitchListTile.adaptive(
                   title: const Text('Screen privacy'),
-                  subtitle: const Text('Block captures where supported'),
+                  subtitle: Text(SecurityService.screenPrivacyDescription),
                   value: state.screenPrivacyEnabled,
-                  onChanged: (value) => context
-                      .read<SecurityMutationBloc>()
-                      .add(SecurityMutationEvent.setScreenPrivacy(value)),
+                  onChanged: !SecurityService.supportsScreenPrivacy
+                      ? null
+                      : (value) => changeSecurityProtection(
+                          context,
+                          protection: SecurityProtection.screenPrivacy,
+                          enabled: value,
+                        ),
                 ),
               ],
             ),

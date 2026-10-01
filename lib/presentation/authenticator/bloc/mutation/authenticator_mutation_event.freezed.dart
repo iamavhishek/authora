@@ -28,10 +28,6 @@ bool operator ==(Object other) {
 @override
 int get hashCode => runtimeType.hashCode;
 
-@override
-String toString() {
-    return 'AuthenticatorMutationEvent()';
-}
 
 
 }
@@ -224,10 +220,6 @@ int get hashCode {
     return Object.hash(runtimeType,uri);
 }
 
-@override
-String toString() {
-    return 'AuthenticatorMutationEvent.addFromUri(uri: $uri)';
-}
 
 
 }
@@ -294,10 +286,6 @@ int get hashCode {
     return Object.hash(runtimeType,issuer,label,secret);
 }
 
-@override
-String toString() {
-    return 'AuthenticatorMutationEvent.addManual(issuer: $issuer, label: $label, secret: $secret)';
-}
 
 
 }
@@ -364,10 +352,6 @@ int get hashCode {
     return Object.hash(runtimeType,id);
 }
 
-@override
-String toString() {
-    return 'AuthenticatorMutationEvent.remove(id: $id)';
-}
 
 
 }
@@ -432,10 +416,6 @@ int get hashCode {
     return Object.hash(runtimeType,id);
 }
 
-@override
-String toString() {
-    return 'AuthenticatorMutationEvent.restore(id: $id)';
-}
 
 
 }
@@ -500,10 +480,6 @@ int get hashCode {
     return Object.hash(runtimeType,id);
 }
 
-@override
-String toString() {
-    return 'AuthenticatorMutationEvent.permanentlyDelete(id: $id)';
-}
 
 
 }
@@ -561,10 +537,6 @@ bool operator ==(Object other) {
 @override
 int get hashCode => runtimeType.hashCode;
 
-@override
-String toString() {
-    return 'AuthenticatorMutationEvent.reset()';
-}
 
 
 }

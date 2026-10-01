@@ -40,11 +40,6 @@ int get hashCode {
   return Object.hash(runtimeType,_this.id,_this.issuer,_this.label,_this.secret,_this.digits,_this.period,_this.algorithm,_this.deletedAt);
 }
 
-@override
-String toString() {
-  final _this = this as AuthAccount;
-  return 'AuthAccount(id: ${_this.id}, issuer: ${_this.issuer}, label: ${_this.label}, secret: ${_this.secret}, digits: ${_this.digits}, period: ${_this.period}, algorithm: ${_this.algorithm}, deletedAt: ${_this.deletedAt})';
-}
 
 
 }
@@ -256,10 +251,6 @@ int get hashCode {
     return Object.hash(runtimeType,id,issuer,label,secret,digits,period,algorithm,deletedAt);
 }
 
-@override
-String toString() {
-    return 'AuthAccount(id: $id, issuer: $issuer, label: $label, secret: $secret, digits: $digits, period: $period, algorithm: $algorithm, deletedAt: $deletedAt)';
-}
 
 
 }

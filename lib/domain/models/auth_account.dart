@@ -3,7 +3,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'auth_account.freezed.dart';
 part 'auth_account.g.dart';
 
-@freezed
+@Freezed(toStringOverride: false)
 abstract class AuthAccount with _$AuthAccount {
   const factory AuthAccount({
     required String id,

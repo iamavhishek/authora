@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:auth_app/core/security/native_interaction_tracker.dart';
 import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
 import 'package:auth_app/presentation/security/bloc/query/security_query_event.dart';
 import 'package:auth_app/presentation/security/bloc/query/security_query_state.dart';
@@ -14,23 +18,63 @@ class SecurityGate extends StatefulWidget {
 
 class _SecurityGateState extends State<SecurityGate>
     with WidgetsBindingObserver {
+  NativeInteractionTracker? _tracker;
+  AppLifecycleState? _lifecycle;
+  Timer? _nativeCompletionCheck;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final tracker = context.read<NativeInteractionTracker>();
+    if (identical(tracker, _tracker)) return;
+    _tracker?.removeListener(_nativeInteractionFinished);
+    _tracker = tracker;
+    tracker.addListener(_nativeInteractionFinished);
+  }
+
+  void _nativeInteractionFinished() {
+    if (!mounted) return;
+    _nativeCompletionCheck?.cancel();
+    _nativeCompletionCheck = Timer(const Duration(milliseconds: 300), () {
+      if (!mounted || _tracker!.isActive) return;
+      if (_lifecycle == AppLifecycleState.paused ||
+          _lifecycle == AppLifecycleState.detached) {
+        context.read<SecurityQueryBloc>().add(const SecurityQueryEvent.lock());
+      }
+    });
+  }
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    if (lifecycle != null) didChangeAppLifecycleState(lifecycle);
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _tracker?.removeListener(_nativeInteractionFinished);
+    _nativeCompletionCheck?.cancel();
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused ||
+    _lifecycle = state;
+    if (state == AppLifecycleState.resumed) {
+      _nativeCompletionCheck?.cancel();
+      context.read<SecurityQueryBloc>().add(const SecurityQueryEvent.resume());
+    } else if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.detached) {
-      context.read<SecurityQueryBloc>().add(const SecurityQueryEvent.lock());
+      final security = context.read<SecurityQueryBloc>();
+      if (context.read<NativeInteractionTracker>().isActive &&
+          state != AppLifecycleState.detached) {
+        security.suspendForNativeInteraction();
+      } else {
+        security.add(const SecurityQueryEvent.lock());
+      }
     }
   }
 
@@ -62,7 +106,7 @@ class _SecurityGateState extends State<SecurityGate>
                   ),
                   const SizedBox(height: 24),
                   const Text(
-                    'Authly is locked',
+                    'Tokn is locked',
                     style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 8),
@@ -86,12 +130,16 @@ class _SecurityGateState extends State<SecurityGate>
                         state.status == SecurityQueryStatus.authenticating
                         ? null
                         : () => context.read<SecurityQueryBloc>().add(
-                            const SecurityQueryEvent.unlock(),
+                            state.status == SecurityQueryStatus.error
+                                ? const SecurityQueryEvent.load()
+                                : const SecurityQueryEvent.unlock(),
                           ),
                     icon: const Icon(Icons.fingerprint_rounded),
                     label: Text(
                       state.status == SecurityQueryStatus.authenticating
                           ? 'Authenticating…'
+                          : state.status == SecurityQueryStatus.error
+                          ? 'Retry'
                           : 'Unlock',
                     ),
                   ),
