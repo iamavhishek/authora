@@ -39,6 +39,7 @@ class SecurityQueryBloc extends Bloc<SecurityQueryEvent, SecurityQueryState> {
           appLockEnabled: settings.appLockEnabled,
           screenPrivacyEnabled: settings.screenPrivacyEnabled,
           hideCodes: settings.hideCodes,
+          showNextCode: settings.showNextCode,
           themeMode: settings.themeMode,
           accentColor: settings.accentColor,
           deviceAccent: settings.deviceAccent,

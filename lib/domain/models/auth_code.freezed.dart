@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AuthCode {
 
- AuthAccount get account; String get code;
+ AuthAccount get account; String get code; String get nextCode;
 /// Create a copy of AuthCode
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $AuthCodeCopyWith<AuthCode> get copyWith => _$AuthCodeCopyWithImpl<AuthCode>(thi
 @override
 bool operator ==(Object other) {
   final _this = this as AuthCode;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthCode&&(identical(other.account, _this.account) || other.account == _this.account)&&(identical(other.code, _this.code) || other.code == _this.code));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthCode&&(identical(other.account, _this.account) || other.account == _this.account)&&(identical(other.code, _this.code) || other.code == _this.code)&&(identical(other.nextCode, _this.nextCode) || other.nextCode == _this.nextCode));
 }
 
 
 @override
 int get hashCode {
   final _this = this as AuthCode;
-  return Object.hash(runtimeType,_this.account,_this.code);
+  return Object.hash(runtimeType,_this.account,_this.code,_this.nextCode);
 }
 
 @override
 String toString() {
   final _this = this as AuthCode;
-  return 'AuthCode(account: ${_this.account}, code: ${_this.code})';
+  return 'AuthCode(account: ${_this.account}, code: ${_this.code}, nextCode: ${_this.nextCode})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $AuthCodeCopyWith<$Res>  {
   factory $AuthCodeCopyWith(AuthCode value, $Res Function(AuthCode) _then) = _$AuthCodeCopyWithImpl;
 @useResult
 $Res call({
- AuthAccount account, String code
+ AuthAccount account, String code, String nextCode
 });
 
 
@@ -68,10 +68,11 @@ class _$AuthCodeCopyWithImpl<$Res>
 
 /// Create a copy of AuthCode
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? account = null,Object? code = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? account = null,Object? code = null,Object? nextCode = null,}) {
   return _then(AuthCode(
 account: null == account ? _self.account : account // ignore: cast_nullable_to_non_nullable
 as AuthAccount,code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
+as String,nextCode: null == nextCode ? _self.nextCode : nextCode // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }
@@ -166,10 +167,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AuthAccount account,  String code)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AuthAccount account,  String code,  String nextCode)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AuthCode() when $default != null:
-return $default(_that.account,_that.code);case _:
+return $default(_that.account,_that.code,_that.nextCode);case _:
   return orElse();
 
 }
@@ -187,10 +188,10 @@ return $default(_that.account,_that.code);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AuthAccount account,  String code)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AuthAccount account,  String code,  String nextCode)  $default,) {final _that = this;
 switch (_that) {
 case _AuthCode():
-return $default(_that.account,_that.code);case _:
+return $default(_that.account,_that.code,_that.nextCode);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -207,10 +208,10 @@ return $default(_that.account,_that.code);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AuthAccount account,  String code)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AuthAccount account,  String code,  String nextCode)?  $default,) {final _that = this;
 switch (_that) {
 case _AuthCode() when $default != null:
-return $default(_that.account,_that.code);case _:
+return $default(_that.account,_that.code,_that.nextCode);case _:
   return null;
 
 }
@@ -222,11 +223,12 @@ return $default(_that.account,_that.code);case _:
 
 
 class _AuthCode implements AuthCode {
-  const _AuthCode({required this.account, required this.code});
+  const _AuthCode({required this.account, required this.code, required this.nextCode});
   
 
 @override final  AuthAccount account;
 @override final  String code;
+@override final  String nextCode;
 
 /// Create a copy of AuthCode
 /// with the given fields replaced by the non-null parameter values.
@@ -238,18 +240,18 @@ _$AuthCodeCopyWith<_AuthCode> get copyWith => __$AuthCodeCopyWithImpl<_AuthCode>
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthCode&&(identical(other.account, account) || other.account == account)&&(identical(other.code, code) || other.code == code));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthCode&&(identical(other.account, account) || other.account == account)&&(identical(other.code, code) || other.code == code)&&(identical(other.nextCode, nextCode) || other.nextCode == nextCode));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,account,code);
+    return Object.hash(runtimeType,account,code,nextCode);
 }
 
 @override
 String toString() {
-    return 'AuthCode(account: $account, code: $code)';
+    return 'AuthCode(account: $account, code: $code, nextCode: $nextCode)';
 }
 
 
@@ -260,7 +262,7 @@ abstract mixin class _$AuthCodeCopyWith<$Res> implements $AuthCodeCopyWith<$Res>
   factory _$AuthCodeCopyWith(_AuthCode value, $Res Function(_AuthCode) _then) = __$AuthCodeCopyWithImpl;
 @override @useResult
 $Res call({
- AuthAccount account, String code
+ AuthAccount account, String code, String nextCode
 });
 
 
@@ -277,10 +279,11 @@ class __$AuthCodeCopyWithImpl<$Res>
 
 /// Create a copy of AuthCode
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? account = null,Object? code = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? account = null,Object? code = null,Object? nextCode = null,}) {
   return _then(_AuthCode(
 account: null == account ? _self.account : account // ignore: cast_nullable_to_non_nullable
 as AuthAccount,code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
+as String,nextCode: null == nextCode ? _self.nextCode : nextCode // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }

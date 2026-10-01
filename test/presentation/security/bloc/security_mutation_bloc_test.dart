@@ -31,6 +31,24 @@ void main() {
   );
 
   blocTest<SecurityMutationBloc, SecurityMutationState>(
+    'keeps app lock enabled when disabling authentication fails',
+    setUp: () {
+      when(() => repository.canAuthenticate()).thenAnswer((_) async => true);
+      when(() => repository.authenticate()).thenAnswer((_) async => false);
+    },
+    build: () => SecurityMutationBloc(repository),
+    act: (bloc) => bloc.add(const SecurityMutationEvent.setAppLock(false)),
+    expect: () => [
+      const SecurityMutationState(status: SecurityMutationStatus.inProgress),
+      const SecurityMutationState(
+        status: SecurityMutationStatus.failure,
+        message: 'Authenticate to disable app lock.',
+      ),
+    ],
+    verify: (_) => verifyNever(() => repository.setAppLockEnabled(false)),
+  );
+
+  blocTest<SecurityMutationBloc, SecurityMutationState>(
     'authenticates before disabling screen privacy',
     setUp: () {
       when(() => repository.canAuthenticate()).thenAnswer((_) async => true);
@@ -88,6 +106,62 @@ void main() {
         message: 'Verification codes hidden',
       ),
     ],
+  );
+
+  blocTest<SecurityMutationBloc, SecurityMutationState>(
+    'keeps codes hidden when authentication fails',
+    setUp: () {
+      when(() => repository.canAuthenticate()).thenAnswer((_) async => true);
+      when(() => repository.authenticate()).thenAnswer((_) async => false);
+    },
+    build: () => SecurityMutationBloc(repository),
+    act: (bloc) => bloc.add(const SecurityMutationEvent.setCodesHidden(false)),
+    expect: () => [
+      const SecurityMutationState(status: SecurityMutationStatus.inProgress),
+      const SecurityMutationState(
+        status: SecurityMutationStatus.failure,
+        message: 'Authenticate to show verification codes.',
+      ),
+    ],
+    verify: (_) => verifyNever(() => repository.setCodesHidden(false)),
+  );
+
+  blocTest<SecurityMutationBloc, SecurityMutationState>(
+    'persists next-code preview preference',
+    setUp: () {
+      when(() => repository.canAuthenticate()).thenAnswer((_) async => true);
+      when(() => repository.authenticate()).thenAnswer((_) async => true);
+      when(
+        () => repository.setNextCodeShown(true),
+      ).thenAnswer((_) async {});
+    },
+    build: () => SecurityMutationBloc(repository),
+    act: (bloc) => bloc.add(const SecurityMutationEvent.setNextCodeShown(true)),
+    expect: () => [
+      const SecurityMutationState(status: SecurityMutationStatus.inProgress),
+      const SecurityMutationState(
+        status: SecurityMutationStatus.success,
+        message: 'Next code preview enabled',
+      ),
+    ],
+  );
+
+  blocTest<SecurityMutationBloc, SecurityMutationState>(
+    'keeps next-code preview off when authentication fails',
+    setUp: () {
+      when(() => repository.canAuthenticate()).thenAnswer((_) async => true);
+      when(() => repository.authenticate()).thenAnswer((_) async => false);
+    },
+    build: () => SecurityMutationBloc(repository),
+    act: (bloc) => bloc.add(const SecurityMutationEvent.setNextCodeShown(true)),
+    expect: () => [
+      const SecurityMutationState(status: SecurityMutationStatus.inProgress),
+      const SecurityMutationState(
+        status: SecurityMutationStatus.failure,
+        message: 'Authenticate to show the next code.',
+      ),
+    ],
+    verify: (_) => verifyNever(() => repository.setNextCodeShown(true)),
   );
 
   blocTest<SecurityMutationBloc, SecurityMutationState>(

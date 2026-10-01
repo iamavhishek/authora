@@ -6,6 +6,9 @@ part 'auth_code.freezed.dart';
 
 @freezed
 abstract class AuthCode with _$AuthCode {
-  const factory AuthCode({required AuthAccount account, required String code}) =
-      _AuthCode;
+  const factory AuthCode({
+    required AuthAccount account,
+    required String code,
+    required String nextCode,
+  }) = _AuthCode;
 }

@@ -11,6 +11,7 @@ class SecurityMutationBloc
     on<SecurityMutationSetAppLock>(_onSetAppLock);
     on<SecurityMutationSetScreenPrivacy>(_onSetScreenPrivacy);
     on<SecurityMutationSetCodesHidden>(_onSetCodesHidden);
+    on<SecurityMutationSetNextCodeShown>(_onSetNextCodeShown);
     on<SecurityMutationSetThemeMode>(_onSetThemeMode);
     on<SecurityMutationSetAccentColor>(_onSetAccentColor);
     on<SecurityMutationCompleteOnboarding>(_onCompleteOnboarding);
@@ -25,26 +26,26 @@ class SecurityMutationBloc
     Emitter<SecurityMutationState> emit,
   ) async {
     emit(state.copyWith(status: SecurityMutationStatus.inProgress));
-    if (event.enabled) {
-      final available = await _repository.canAuthenticate();
-      if (!available) {
-        emit(
-          state.copyWith(
-            status: SecurityMutationStatus.failure,
-            message: 'Set up a device PIN, fingerprint, or Face ID first.',
-          ),
-        );
-        return;
-      }
-      if (!await _repository.authenticate()) {
-        emit(
-          state.copyWith(
-            status: SecurityMutationStatus.failure,
-            message: 'Authenticate to enable app lock.',
-          ),
-        );
-        return;
-      }
+    final available = await _repository.canAuthenticate();
+    if (!available) {
+      emit(
+        state.copyWith(
+          status: SecurityMutationStatus.failure,
+          message: 'Set up a device PIN, fingerprint, or Face ID first.',
+        ),
+      );
+      return;
+    }
+    if (!await _repository.authenticate()) {
+      emit(
+        state.copyWith(
+          status: SecurityMutationStatus.failure,
+          message: event.enabled
+              ? 'Authenticate to enable app lock.'
+              : 'Authenticate to disable app lock.',
+        ),
+      );
+      return;
     }
     await _save(
       emit,
@@ -91,10 +92,64 @@ class SecurityMutationBloc
     Emitter<SecurityMutationState> emit,
   ) async {
     emit(state.copyWith(status: SecurityMutationStatus.inProgress));
+    if (!event.hidden) {
+      final available = await _repository.canAuthenticate();
+      if (!available) {
+        emit(
+          state.copyWith(
+            status: SecurityMutationStatus.failure,
+            message: 'Set up a device PIN, fingerprint, or Face ID first.',
+          ),
+        );
+        return;
+      }
+      if (!await _repository.authenticate()) {
+        emit(
+          state.copyWith(
+            status: SecurityMutationStatus.failure,
+            message: 'Authenticate to show verification codes.',
+          ),
+        );
+        return;
+      }
+    }
     await _save(
       emit,
       () => _repository.setCodesHidden(event.hidden),
       event.hidden ? 'Verification codes hidden' : 'Verification codes visible',
+    );
+  }
+
+  Future<void> _onSetNextCodeShown(
+    SecurityMutationSetNextCodeShown event,
+    Emitter<SecurityMutationState> emit,
+  ) async {
+    emit(state.copyWith(status: SecurityMutationStatus.inProgress));
+    if (event.shown) {
+      final available = await _repository.canAuthenticate();
+      if (!available) {
+        emit(
+          state.copyWith(
+            status: SecurityMutationStatus.failure,
+            message: 'Set up a device PIN, fingerprint, or Face ID first.',
+          ),
+        );
+        return;
+      }
+      if (!await _repository.authenticate()) {
+        emit(
+          state.copyWith(
+            status: SecurityMutationStatus.failure,
+            message: 'Authenticate to show the next code.',
+          ),
+        );
+        return;
+      }
+    }
+    await _save(
+      emit,
+      () => _repository.setNextCodeShown(event.shown),
+      event.shown ? 'Next code preview enabled' : 'Next code preview disabled',
     );
   }
 

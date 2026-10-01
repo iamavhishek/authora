@@ -12,6 +12,7 @@ class SecurityService {
   static const _appLockKey = 'authly.app_lock.enabled';
   static const _screenPrivacyKey = 'authly.screen_privacy.enabled';
   static const _hideCodesKey = 'authly.hide_codes.enabled';
+  static const _showNextCodeKey = 'authly.show_next_code.enabled';
   static const _themeModeKey = 'authly.theme_mode';
   static const _accentColorKey = 'authly.accent_color';
   static const _onboardingCompleteKey = 'authly.onboarding.complete';
@@ -29,6 +30,9 @@ class SecurityService {
 
   Future<bool> areCodesHidden() async =>
       await _storage.read(key: _hideCodesKey) == 'true';
+
+  Future<bool> isNextCodeShown() async =>
+      await _storage.read(key: _showNextCodeKey) == 'true';
 
   Future<String> themeMode() async =>
       await _storage.read(key: _themeModeKey) ?? 'system';
@@ -77,6 +81,9 @@ class SecurityService {
 
   Future<void> setCodesHidden(bool hidden) =>
       _storage.write(key: _hideCodesKey, value: hidden.toString());
+
+  Future<void> setNextCodeShown(bool shown) =>
+      _storage.write(key: _showNextCodeKey, value: shown.toString());
 
   Future<void> setThemeMode(String mode) =>
       _storage.write(key: _themeModeKey, value: mode);

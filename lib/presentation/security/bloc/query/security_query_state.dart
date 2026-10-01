@@ -11,6 +11,7 @@ abstract class SecurityQueryState with _$SecurityQueryState {
     @Default(false) bool appLockEnabled,
     @Default(true) bool screenPrivacyEnabled,
     @Default(false) bool hideCodes,
+    @Default(false) bool showNextCode,
     @Default('system') String themeMode,
     @Default('emerald') String accentColor,
     int? deviceAccent,
