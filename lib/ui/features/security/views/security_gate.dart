@@ -49,12 +49,12 @@ class _SecurityGateState extends State<SecurityGate>
         body: SafeArea(
           child: Center(
             child: Padding(
-              padding: const EdgeInsets.all(32),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 32),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   CircleAvatar(
-                    radius: 48,
+                    radius: 44,
                     backgroundColor: Theme.of(context)
                         .colorScheme
                         .primaryContainer,
@@ -63,7 +63,7 @@ class _SecurityGateState extends State<SecurityGate>
                   const SizedBox(height: 24),
                   const Text(
                     'Authly is locked',
-                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
+                    style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 8),
                   const Text(

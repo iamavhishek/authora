@@ -4,9 +4,17 @@ class SecuritySettings {
   const SecuritySettings({
     required this.appLockEnabled,
     required this.screenPrivacyEnabled,
+    required this.hideCodes,
+    required this.themeMode,
+    required this.accentColor,
+    required this.deviceAccent,
   });
   final bool appLockEnabled;
   final bool screenPrivacyEnabled;
+  final bool hideCodes;
+  final String themeMode;
+  final String accentColor;
+  final int? deviceAccent;
 }
 
 class SecurityRepository {
@@ -16,6 +24,10 @@ class SecurityRepository {
   Future<SecuritySettings> loadSettings() async => SecuritySettings(
     appLockEnabled: await _service.isAppLockEnabled(),
     screenPrivacyEnabled: await _service.isScreenPrivacyEnabled(),
+    hideCodes: await _service.areCodesHidden(),
+    themeMode: await _service.themeMode(),
+    accentColor: await _service.accentColor(),
+    deviceAccent: await _service.deviceAccent(),
   );
   Future<bool> canAuthenticate() => _service.canAuthenticate();
   Future<bool> authenticate() => _service.authenticate();
@@ -23,4 +35,7 @@ class SecurityRepository {
       _service.setAppLockEnabled(enabled);
   Future<void> setScreenPrivacyEnabled(bool enabled) =>
       _service.setScreenPrivacyEnabled(enabled);
+  Future<void> setCodesHidden(bool hidden) => _service.setCodesHidden(hidden);
+  Future<void> setThemeMode(String mode) => _service.setThemeMode(mode);
+  Future<void> setAccentColor(String color) => _service.setAccentColor(color);
 }

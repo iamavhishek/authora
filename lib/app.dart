@@ -10,6 +10,7 @@ import 'package:auth_app/presentation/authenticator/bloc/query/authenticator_que
 import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_bloc.dart';
 import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
 import 'package:auth_app/presentation/security/bloc/query/security_query_event.dart';
+import 'package:auth_app/presentation/security/bloc/query/security_query_state.dart';
 import 'package:auth_app/ui/core/app_theme.dart';
 import 'package:auth_app/ui/features/security/views/security_gate.dart';
 
@@ -45,14 +46,37 @@ class AuthlyApp extends StatelessWidget {
         ),
         BlocProvider(create: (_) => SecurityMutationBloc(securityRepository)),
       ],
-      child: MaterialApp.router(
-        title: 'Authly',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
-        darkTheme: AppTheme.dark,
-        routerConfig: appRouter,
-        builder: (context, child) =>
-            SecurityGate(child: child ?? const SizedBox.shrink()),
+      child: BlocBuilder<SecurityQueryBloc, SecurityQueryState>(
+        buildWhen: (previous, current) =>
+            previous.themeMode != current.themeMode ||
+            previous.accentColor != current.accentColor ||
+            previous.deviceAccent != current.deviceAccent,
+        builder: (context, state) {
+          final deviceAccent =
+              state.accentColor == 'system' && state.deviceAccent != null
+              ? Color(state.deviceAccent!)
+              : null;
+          return MaterialApp.router(
+            title: 'Authly',
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.light(
+              state.accentColor,
+              deviceAccent: deviceAccent,
+            ),
+            darkTheme: AppTheme.dark(
+              state.accentColor,
+              deviceAccent: deviceAccent,
+            ),
+            themeMode: switch (state.themeMode) {
+              'light' => ThemeMode.light,
+              'dark' => ThemeMode.dark,
+              _ => ThemeMode.system,
+            },
+            routerConfig: appRouter,
+            builder: (context, child) =>
+                SecurityGate(child: child ?? const SizedBox.shrink()),
+          );
+        },
       ),
     ),
   );

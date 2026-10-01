@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AuthAccount {
 
- String get id; String get issuer; String get label; String get secret; int get digits; int get period; String get algorithm;
+ String get id; String get issuer; String get label; String get secret; int get digits; int get period; String get algorithm; DateTime? get deletedAt;
 /// Create a copy of AuthAccount
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $AuthAccountCopyWith<AuthAccount> get copyWith => _$AuthAccountCopyWithImpl<Auth
 @override
 bool operator ==(Object other) {
   final _this = this as AuthAccount;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthAccount&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.issuer, _this.issuer) || other.issuer == _this.issuer)&&(identical(other.label, _this.label) || other.label == _this.label)&&(identical(other.secret, _this.secret) || other.secret == _this.secret)&&(identical(other.digits, _this.digits) || other.digits == _this.digits)&&(identical(other.period, _this.period) || other.period == _this.period)&&(identical(other.algorithm, _this.algorithm) || other.algorithm == _this.algorithm));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthAccount&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.issuer, _this.issuer) || other.issuer == _this.issuer)&&(identical(other.label, _this.label) || other.label == _this.label)&&(identical(other.secret, _this.secret) || other.secret == _this.secret)&&(identical(other.digits, _this.digits) || other.digits == _this.digits)&&(identical(other.period, _this.period) || other.period == _this.period)&&(identical(other.algorithm, _this.algorithm) || other.algorithm == _this.algorithm)&&(identical(other.deletedAt, _this.deletedAt) || other.deletedAt == _this.deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as AuthAccount;
-  return Object.hash(runtimeType,_this.id,_this.issuer,_this.label,_this.secret,_this.digits,_this.period,_this.algorithm);
+  return Object.hash(runtimeType,_this.id,_this.issuer,_this.label,_this.secret,_this.digits,_this.period,_this.algorithm,_this.deletedAt);
 }
 
 @override
 String toString() {
   final _this = this as AuthAccount;
-  return 'AuthAccount(id: ${_this.id}, issuer: ${_this.issuer}, label: ${_this.label}, secret: ${_this.secret}, digits: ${_this.digits}, period: ${_this.period}, algorithm: ${_this.algorithm})';
+  return 'AuthAccount(id: ${_this.id}, issuer: ${_this.issuer}, label: ${_this.label}, secret: ${_this.secret}, digits: ${_this.digits}, period: ${_this.period}, algorithm: ${_this.algorithm}, deletedAt: ${_this.deletedAt})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $AuthAccountCopyWith<$Res>  {
   factory $AuthAccountCopyWith(AuthAccount value, $Res Function(AuthAccount) _then) = _$AuthAccountCopyWithImpl;
 @useResult
 $Res call({
- String id, String issuer, String label, String secret, int digits, int period, String algorithm
+ String id, String issuer, String label, String secret, int digits, int period, String algorithm, DateTime? deletedAt
 });
 
 
@@ -71,7 +71,7 @@ class _$AuthAccountCopyWithImpl<$Res>
 
 /// Create a copy of AuthAccount
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? issuer = null,Object? label = null,Object? secret = null,Object? digits = null,Object? period = null,Object? algorithm = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? issuer = null,Object? label = null,Object? secret = null,Object? digits = null,Object? period = null,Object? algorithm = null,Object? deletedAt = freezed,}) {
   return _then(AuthAccount(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,issuer: null == issuer ? _self.issuer : issuer // ignore: cast_nullable_to_non_nullable
@@ -80,7 +80,8 @@ as String,secret: null == secret ? _self.secret : secret // ignore: cast_nullabl
 as String,digits: null == digits ? _self.digits : digits // ignore: cast_nullable_to_non_nullable
 as int,period: null == period ? _self.period : period // ignore: cast_nullable_to_non_nullable
 as int,algorithm: null == algorithm ? _self.algorithm : algorithm // ignore: cast_nullable_to_non_nullable
-as String,
+as String,deletedAt: freezed == deletedAt ? _self.deletedAt : deletedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 
@@ -165,10 +166,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String issuer,  String label,  String secret,  int digits,  int period,  String algorithm)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String issuer,  String label,  String secret,  int digits,  int period,  String algorithm,  DateTime? deletedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AuthAccount() when $default != null:
-return $default(_that.id,_that.issuer,_that.label,_that.secret,_that.digits,_that.period,_that.algorithm);case _:
+return $default(_that.id,_that.issuer,_that.label,_that.secret,_that.digits,_that.period,_that.algorithm,_that.deletedAt);case _:
   return orElse();
 
 }
@@ -186,10 +187,10 @@ return $default(_that.id,_that.issuer,_that.label,_that.secret,_that.digits,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String issuer,  String label,  String secret,  int digits,  int period,  String algorithm)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String issuer,  String label,  String secret,  int digits,  int period,  String algorithm,  DateTime? deletedAt)  $default,) {final _that = this;
 switch (_that) {
 case _AuthAccount():
-return $default(_that.id,_that.issuer,_that.label,_that.secret,_that.digits,_that.period,_that.algorithm);case _:
+return $default(_that.id,_that.issuer,_that.label,_that.secret,_that.digits,_that.period,_that.algorithm,_that.deletedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -206,10 +207,10 @@ return $default(_that.id,_that.issuer,_that.label,_that.secret,_that.digits,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String issuer,  String label,  String secret,  int digits,  int period,  String algorithm)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String issuer,  String label,  String secret,  int digits,  int period,  String algorithm,  DateTime? deletedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _AuthAccount() when $default != null:
-return $default(_that.id,_that.issuer,_that.label,_that.secret,_that.digits,_that.period,_that.algorithm);case _:
+return $default(_that.id,_that.issuer,_that.label,_that.secret,_that.digits,_that.period,_that.algorithm,_that.deletedAt);case _:
   return null;
 
 }
@@ -221,7 +222,7 @@ return $default(_that.id,_that.issuer,_that.label,_that.secret,_that.digits,_tha
 @JsonSerializable()
 
 class _AuthAccount implements AuthAccount {
-  const _AuthAccount({required this.id, required this.issuer, required this.label, required this.secret, this.digits = 6, this.period = 30, this.algorithm = 'SHA1'});
+  const _AuthAccount({required this.id, required this.issuer, required this.label, required this.secret, this.digits = 6, this.period = 30, this.algorithm = 'SHA1', this.deletedAt});
   factory _AuthAccount.fromJson(Map<String, dynamic> json) => _$AuthAccountFromJson(json);
 
 @override final  String id;
@@ -231,6 +232,7 @@ class _AuthAccount implements AuthAccount {
 @override@JsonKey() final  int digits;
 @override@JsonKey() final  int period;
 @override@JsonKey() final  String algorithm;
+@override final  DateTime? deletedAt;
 
 /// Create a copy of AuthAccount
 /// with the given fields replaced by the non-null parameter values.
@@ -245,18 +247,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthAccount&&(identical(other.id, id) || other.id == id)&&(identical(other.issuer, issuer) || other.issuer == issuer)&&(identical(other.label, label) || other.label == label)&&(identical(other.secret, secret) || other.secret == secret)&&(identical(other.digits, digits) || other.digits == digits)&&(identical(other.period, period) || other.period == period)&&(identical(other.algorithm, algorithm) || other.algorithm == algorithm));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthAccount&&(identical(other.id, id) || other.id == id)&&(identical(other.issuer, issuer) || other.issuer == issuer)&&(identical(other.label, label) || other.label == label)&&(identical(other.secret, secret) || other.secret == secret)&&(identical(other.digits, digits) || other.digits == digits)&&(identical(other.period, period) || other.period == period)&&(identical(other.algorithm, algorithm) || other.algorithm == algorithm)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,issuer,label,secret,digits,period,algorithm);
+    return Object.hash(runtimeType,id,issuer,label,secret,digits,period,algorithm,deletedAt);
 }
 
 @override
 String toString() {
-    return 'AuthAccount(id: $id, issuer: $issuer, label: $label, secret: $secret, digits: $digits, period: $period, algorithm: $algorithm)';
+    return 'AuthAccount(id: $id, issuer: $issuer, label: $label, secret: $secret, digits: $digits, period: $period, algorithm: $algorithm, deletedAt: $deletedAt)';
 }
 
 
@@ -267,7 +269,7 @@ abstract mixin class _$AuthAccountCopyWith<$Res> implements $AuthAccountCopyWith
   factory _$AuthAccountCopyWith(_AuthAccount value, $Res Function(_AuthAccount) _then) = __$AuthAccountCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String issuer, String label, String secret, int digits, int period, String algorithm
+ String id, String issuer, String label, String secret, int digits, int period, String algorithm, DateTime? deletedAt
 });
 
 
@@ -284,7 +286,7 @@ class __$AuthAccountCopyWithImpl<$Res>
 
 /// Create a copy of AuthAccount
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? issuer = null,Object? label = null,Object? secret = null,Object? digits = null,Object? period = null,Object? algorithm = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? issuer = null,Object? label = null,Object? secret = null,Object? digits = null,Object? period = null,Object? algorithm = null,Object? deletedAt = freezed,}) {
   return _then(_AuthAccount(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,issuer: null == issuer ? _self.issuer : issuer // ignore: cast_nullable_to_non_nullable
@@ -293,7 +295,8 @@ as String,secret: null == secret ? _self.secret : secret // ignore: cast_nullabl
 as String,digits: null == digits ? _self.digits : digits // ignore: cast_nullable_to_non_nullable
 as int,period: null == period ? _self.period : period // ignore: cast_nullable_to_non_nullable
 as int,algorithm: null == algorithm ? _self.algorithm : algorithm // ignore: cast_nullable_to_non_nullable
-as String,
+as String,deletedAt: freezed == deletedAt ? _self.deletedAt : deletedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 

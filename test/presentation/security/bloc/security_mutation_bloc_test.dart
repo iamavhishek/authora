@@ -46,4 +46,56 @@ void main() {
       ),
     ],
   );
+
+  blocTest<SecurityMutationBloc, SecurityMutationState>(
+    'persists hidden-code preference',
+    setUp: () => when(
+      () => repository.setCodesHidden(true),
+    ).thenAnswer((_) async {}),
+    build: () => SecurityMutationBloc(repository),
+    act: (bloc) => bloc.add(const SecurityMutationEvent.setCodesHidden(true)),
+    expect: () => [
+      const SecurityMutationState(status: SecurityMutationStatus.inProgress),
+      const SecurityMutationState(
+        status: SecurityMutationStatus.success,
+        message: 'Verification codes hidden',
+      ),
+    ],
+  );
+
+  blocTest<SecurityMutationBloc, SecurityMutationState>(
+    'persists theme preference',
+    setUp: () => when(
+      () => repository.setThemeMode('dark'),
+    ).thenAnswer((_) async {}),
+    build: () => SecurityMutationBloc(repository),
+    act: (bloc) => bloc.add(
+      const SecurityMutationEvent.setThemeMode('dark'),
+    ),
+    expect: () => [
+      const SecurityMutationState(status: SecurityMutationStatus.inProgress),
+      const SecurityMutationState(
+        status: SecurityMutationStatus.success,
+        message: 'Appearance updated',
+      ),
+    ],
+  );
+
+  blocTest<SecurityMutationBloc, SecurityMutationState>(
+    'persists accent color preference',
+    setUp: () => when(
+      () => repository.setAccentColor('system'),
+    ).thenAnswer((_) async {}),
+    build: () => SecurityMutationBloc(repository),
+    act: (bloc) => bloc.add(
+      const SecurityMutationEvent.setAccentColor('system'),
+    ),
+    expect: () => [
+      const SecurityMutationState(status: SecurityMutationStatus.inProgress),
+      const SecurityMutationState(
+        status: SecurityMutationStatus.success,
+        message: 'Accent color updated',
+      ),
+    ],
+  );
 }

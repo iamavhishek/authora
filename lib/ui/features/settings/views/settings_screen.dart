@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
+import 'package:auth_app/core/router/route_names.dart';
 import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_bloc.dart';
 import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_event.dart';
 import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_state.dart';
 import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
 import 'package:auth_app/presentation/security/bloc/query/security_query_event.dart';
 import 'package:auth_app/presentation/security/bloc/query/security_query_state.dart';
+import 'package:auth_app/ui/core/app_theme.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -31,22 +34,115 @@ class SettingsScreen extends StatelessWidget {
         },
         child: BlocBuilder<SecurityQueryBloc, SecurityQueryState>(
           builder: (context, state) => Scaffold(
-            appBar: AppBar(
-              title: const Text(
-                'Settings',
-                style: TextStyle(fontWeight: FontWeight.w800),
-              ),
-              backgroundColor: Colors.transparent,
-            ),
+            appBar: AppBar(title: const Text('Settings')),
             body: ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
               children: [
-                _SecurityHero(
-                  activeCount:
-                      (state.appLockEnabled ? 1 : 0) +
-                      (state.screenPrivacyEnabled ? 1 : 0),
+                const _SectionLabel('APPEARANCE'),
+                const SizedBox(height: 8),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            _SettingIcon(
+                              icon: Icons.palette_outlined,
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                            const SizedBox(width: 12),
+                            const Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'App theme',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  SizedBox(height: 2),
+                                  Text('Choose how Authly looks'),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        SizedBox(
+                          width: double.infinity,
+                          child: SegmentedButton<String>(
+                            segments: const [
+                              ButtonSegment(
+                                value: 'system',
+                                icon: Icon(Icons.brightness_auto_rounded),
+                                label: Text('System'),
+                              ),
+                              ButtonSegment(
+                                value: 'light',
+                                icon: Icon(Icons.light_mode_outlined),
+                                label: Text('Light'),
+                              ),
+                              ButtonSegment(
+                                value: 'dark',
+                                icon: Icon(Icons.dark_mode_outlined),
+                                label: Text('Dark'),
+                              ),
+                            ],
+                            selected: {state.themeMode},
+                            showSelectedIcon: false,
+                            onSelectionChanged: (selection) =>
+                                context.read<SecurityMutationBloc>().add(
+                                  SecurityMutationEvent.setThemeMode(
+                                    selection.first,
+                                  ),
+                                ),
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        Text(
+                          'Accent color',
+                          style: Theme.of(context).textTheme.labelLarge,
+                        ),
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          height: 76,
+                          child: ListView.separated(
+                            scrollDirection: Axis.horizontal,
+                            physics: const BouncingScrollPhysics(),
+                            itemCount: AppTheme.accentColors.length + 1,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(width: 12),
+                            itemBuilder: (context, index) {
+                              if (index == 0) {
+                                return _AccentChoice(
+                                  label: 'Device',
+                                  color: state.deviceAccent == null
+                                      ? Theme.of(context).colorScheme.primary
+                                      : Color(state.deviceAccent!),
+                                  selected: state.accentColor == 'system',
+                                  isDevice: true,
+                                  onTap: () => _setAccent(context, 'system'),
+                                );
+                              }
+                              final entry = AppTheme.accentColors.entries
+                                  .elementAt(index - 1);
+                              return _AccentChoice(
+                                label: _accentLabel(entry.key),
+                                color: entry.value,
+                                selected: state.accentColor == entry.key,
+                                onTap: () => _setAccent(context, entry.key),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-                const SizedBox(height: 28),
+                const SizedBox(height: 24),
                 const _SectionLabel('SECURITY & PRIVACY'),
                 const SizedBox(height: 8),
                 Card(
@@ -54,7 +150,7 @@ class SettingsScreen extends StatelessWidget {
                     children: [
                       _SettingToggle(
                         icon: Icons.fingerprint_rounded,
-                        color: const Color(0xFF4F46E5),
+                        color: Theme.of(context).colorScheme.primary,
                         title: 'Require device authentication',
                         subtitle:
                             'Use biometrics or your device PIN to open Authly',
@@ -66,7 +162,7 @@ class SettingsScreen extends StatelessWidget {
                       const Divider(height: 1, indent: 72),
                       _SettingToggle(
                         icon: Icons.visibility_off_rounded,
-                        color: const Color(0xFF0891B2),
+                        color: Theme.of(context).colorScheme.tertiary,
                         title: 'Screen privacy',
                         subtitle:
                             'Hide previews and block captures where supported',
@@ -75,10 +171,45 @@ class SettingsScreen extends StatelessWidget {
                             .read<SecurityMutationBloc>()
                             .add(SecurityMutationEvent.setScreenPrivacy(value)),
                       ),
+                      const Divider(height: 1, indent: 72),
+                      _SettingToggle(
+                        icon: Icons.password_rounded,
+                        color: Theme.of(context).colorScheme.secondary,
+                        title: 'Hide verification codes',
+                        subtitle: 'Display codes as ### ###',
+                        value: state.hideCodes,
+                        onChanged: (value) => context
+                            .read<SecurityMutationBloc>()
+                            .add(SecurityMutationEvent.setCodesHidden(value)),
+                      ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 28),
+                const SizedBox(height: 24),
+                const _SectionLabel('DATA'),
+                const SizedBox(height: 8),
+                Card(
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    leading: const _SettingIcon(
+                      icon: Icons.delete_outline_rounded,
+                      color: Color(0xFFDC3F4D),
+                    ),
+                    title: const Text(
+                      'Trash',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: const Text(
+                      'Restore or permanently delete accounts',
+                    ),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => context.pushNamed(RouteNames.trash),
+                  ),
+                ),
+                const SizedBox(height: 24),
                 const _SectionLabel('ABOUT'),
                 const SizedBox(height: 8),
                 const Card(
@@ -103,50 +234,26 @@ class SettingsScreen extends StatelessWidget {
           ),
         ),
       );
-}
 
-class _SecurityHero extends StatelessWidget {
-  const _SecurityHero({required this.activeCount});
-  final int activeCount;
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(24),
-    decoration: BoxDecoration(
-      color: Theme.of(context).colorScheme.primaryContainer,
-      borderRadius: BorderRadius.circular(28),
-    ),
-    child: Row(
-      children: [
-        Container(
-          width: 56,
-          height: 56,
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.primary,
-            borderRadius: BorderRadius.circular(18),
-          ),
-          child: Icon(
-            Icons.shield_rounded,
-            color: Theme.of(context).colorScheme.onPrimary,
-            size: 30,
-          ),
-        ),
-        const SizedBox(width: 16),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Protection at a glance',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 4),
-              Text('$activeCount of 2 protections active'),
-            ],
-          ),
-        ),
-      ],
-    ),
-  );
+  void _setAccent(BuildContext context, String color) => context
+      .read<SecurityMutationBloc>()
+      .add(SecurityMutationEvent.setAccentColor(color));
+
+  String _accentLabel(String value) => switch (value) {
+    'emerald' => 'Emerald',
+    'mint' => 'Mint',
+    'cyan' => 'Cyan',
+    'ocean' => 'Ocean',
+    'indigo' => 'Indigo',
+    'violet' => 'Violet',
+    'purple' => 'Purple',
+    'magenta' => 'Magenta',
+    'sunset' => 'Sunset',
+    'amber' => 'Amber',
+    'rose' => 'Rose',
+    'crimson' => 'Crimson',
+    _ => value,
+  };
 }
 
 class _SectionLabel extends StatelessWidget {
@@ -154,14 +261,14 @@ class _SectionLabel extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(left: 8),
+    padding: const EdgeInsets.only(left: 4),
     child: Text(
       text,
       style: TextStyle(
         fontSize: 12,
         fontWeight: FontWeight.w700,
-        letterSpacing: 1,
-        color: Theme.of(context).colorScheme.primary,
+        letterSpacing: .8,
+        color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
     ),
   );
@@ -183,16 +290,8 @@ class _SettingToggle extends StatelessWidget {
   final ValueChanged<bool> onChanged;
   @override
   Widget build(BuildContext context) => SwitchListTile.adaptive(
-    contentPadding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
-    secondary: Container(
-      width: 44,
-      height: 44,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: .12),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Icon(icon, color: color),
-    ),
+    contentPadding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
+    secondary: _SettingIcon(icon: icon, color: color),
     title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
     subtitle: Padding(
       padding: const EdgeInsets.only(top: 4),
@@ -200,6 +299,85 @@ class _SettingToggle extends StatelessWidget {
     ),
     value: value,
     onChanged: onChanged,
+  );
+}
+
+class _SettingIcon extends StatelessWidget {
+  const _SettingIcon({required this.icon, required this.color});
+  final IconData icon;
+  final Color color;
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 44,
+    height: 44,
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: .12),
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Icon(icon, color: color),
+  );
+}
+
+class _AccentChoice extends StatelessWidget {
+  const _AccentChoice({
+    required this.label,
+    required this.color,
+    required this.selected,
+    required this.onTap,
+    this.isDevice = false,
+  });
+  final String label;
+  final Color color;
+  final bool selected;
+  final VoidCallback onTap;
+  final bool isDevice;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: '$label accent color',
+    selected: selected,
+    button: true,
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        width: 72,
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        decoration: BoxDecoration(
+          color: selected ? color.withValues(alpha: .12) : Colors.transparent,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: selected
+                ? color
+                : Theme.of(context).colorScheme.outlineVariant,
+            width: 2,
+          ),
+        ),
+        child: Column(
+          children: [
+            Container(
+              width: 28,
+              height: 28,
+              decoration: BoxDecoration(
+                color: color,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                isDevice ? Icons.auto_awesome_rounded : Icons.check_rounded,
+                size: 16,
+                color: selected || isDevice ? Colors.white : Colors.transparent,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
+      ),
+    ),
   );
 }
 

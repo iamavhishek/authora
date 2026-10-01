@@ -1,13 +1,18 @@
-import 'package:auth_app/domain/models/auth_account.dart';
-import 'package:auth_app/domain/models/auth_code.dart';
 import 'package:auth_app/data/services/secure_account_store.dart';
 import 'package:auth_app/data/services/totp_service.dart';
+import 'package:auth_app/domain/models/auth_account.dart';
+import 'package:auth_app/domain/models/auth_code.dart';
 
 class AuthenticatorRepository {
   AuthenticatorRepository({required this.store, required this.totpService});
   final SecureAccountStore store;
   final TotpService totpService;
-  Future<List<AuthAccount>> loadAccounts() => store.read();
+  Future<List<AuthAccount>> loadAccounts() async => (await store.read())
+      .where((account) => account.deletedAt == null)
+      .toList();
+  Future<List<AuthAccount>> loadTrashedAccounts() async => (await store.read())
+      .where((account) => account.deletedAt != null)
+      .toList();
   Future<void> saveAccounts(List<AuthAccount> accounts) =>
       store.write(accounts);
   AuthAccount accountFromUri(String uri) => totpService.parseUri(uri);
@@ -15,12 +20,14 @@ class AuthenticatorRepository {
       AuthCode(account: account, code: totpService.generate(account, now));
 
   Future<void> addFromUri(String uri) async {
-    final accounts = await loadAccounts();
+    final accounts = await store.read();
     final account = accountFromUri(uri);
     if (accounts.any(
       (item) => item.issuer == account.issuer && item.label == account.label,
     )) {
-      throw const FormatException('That account already exists.');
+      throw const FormatException(
+        'That account already exists, including in Trash.',
+      );
     }
     await saveAccounts([...accounts, account]);
   }
@@ -39,7 +46,32 @@ class AuthenticatorRepository {
   );
 
   Future<void> remove(String id) async {
-    final accounts = await loadAccounts();
+    final accounts = await store.read();
+    await saveAccounts(
+      accounts
+          .map(
+            (account) => account.id == id
+                ? account.copyWith(deletedAt: DateTime.now())
+                : account,
+          )
+          .toList(growable: false),
+    );
+  }
+
+  Future<void> restore(String id) async {
+    final accounts = await store.read();
+    await saveAccounts(
+      accounts
+          .map(
+            (account) =>
+                account.id == id ? account.copyWith(deletedAt: null) : account,
+          )
+          .toList(growable: false),
+    );
+  }
+
+  Future<void> permanentlyDelete(String id) async {
+    final accounts = await store.read();
     await saveAccounts(
       accounts.where((account) => account.id != id).toList(growable: false),
     );

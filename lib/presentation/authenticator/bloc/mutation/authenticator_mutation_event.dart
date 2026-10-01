@@ -13,5 +13,9 @@ sealed class AuthenticatorMutationEvent with _$AuthenticatorMutationEvent {
   }) = AuthenticatorMutationAddManual;
   const factory AuthenticatorMutationEvent.remove(String id) =
       AuthenticatorMutationRemove;
+  const factory AuthenticatorMutationEvent.restore(String id) =
+      AuthenticatorMutationRestore;
+  const factory AuthenticatorMutationEvent.permanentlyDelete(String id) =
+      AuthenticatorMutationPermanentlyDelete;
   const factory AuthenticatorMutationEvent.reset() = AuthenticatorMutationReset;
 }

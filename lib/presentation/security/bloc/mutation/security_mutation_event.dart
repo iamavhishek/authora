@@ -8,5 +8,11 @@ sealed class SecurityMutationEvent with _$SecurityMutationEvent {
       SecurityMutationSetAppLock;
   const factory SecurityMutationEvent.setScreenPrivacy(bool enabled) =
       SecurityMutationSetScreenPrivacy;
+  const factory SecurityMutationEvent.setCodesHidden(bool hidden) =
+      SecurityMutationSetCodesHidden;
+  const factory SecurityMutationEvent.setThemeMode(String mode) =
+      SecurityMutationSetThemeMode;
+  const factory SecurityMutationEvent.setAccentColor(String color) =
+      SecurityMutationSetAccentColor;
   const factory SecurityMutationEvent.reset() = SecurityMutationReset;
 }
