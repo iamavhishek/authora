@@ -31,10 +31,14 @@ void main() {
   );
 
   blocTest<SecurityMutationBloc, SecurityMutationState>(
-    'persists screen privacy changes',
-    setUp: () =>
-        when(() => repository.setScreenPrivacyEnabled(false))
-            .thenAnswer((_) async {}),
+    'authenticates before disabling screen privacy',
+    setUp: () {
+      when(() => repository.canAuthenticate()).thenAnswer((_) async => true);
+      when(() => repository.authenticate()).thenAnswer((_) async => true);
+      when(
+        () => repository.setScreenPrivacyEnabled(false),
+      ).thenAnswer((_) async {});
+    },
     build: () => SecurityMutationBloc(repository),
     act: (bloc) =>
         bloc.add(const SecurityMutationEvent.setScreenPrivacy(false)),
@@ -45,6 +49,29 @@ void main() {
         message: 'Screen privacy disabled',
       ),
     ],
+    verify: (_) {
+      verify(() => repository.authenticate()).called(1);
+      verify(() => repository.setScreenPrivacyEnabled(false)).called(1);
+    },
+  );
+
+  blocTest<SecurityMutationBloc, SecurityMutationState>(
+    'keeps screen privacy enabled when authentication fails',
+    setUp: () {
+      when(() => repository.canAuthenticate()).thenAnswer((_) async => true);
+      when(() => repository.authenticate()).thenAnswer((_) async => false);
+    },
+    build: () => SecurityMutationBloc(repository),
+    act: (bloc) =>
+        bloc.add(const SecurityMutationEvent.setScreenPrivacy(false)),
+    expect: () => [
+      const SecurityMutationState(status: SecurityMutationStatus.inProgress),
+      const SecurityMutationState(
+        status: SecurityMutationStatus.failure,
+        message: 'Authenticate to disable screen privacy.',
+      ),
+    ],
+    verify: (_) => verifyNever(() => repository.setScreenPrivacyEnabled(false)),
   );
 
   blocTest<SecurityMutationBloc, SecurityMutationState>(
@@ -76,7 +103,6 @@ void main() {
       const SecurityMutationState(status: SecurityMutationStatus.inProgress),
       const SecurityMutationState(
         status: SecurityMutationStatus.success,
-        message: 'Appearance updated',
       ),
     ],
   );
@@ -94,8 +120,26 @@ void main() {
       const SecurityMutationState(status: SecurityMutationStatus.inProgress),
       const SecurityMutationState(
         status: SecurityMutationStatus.success,
-        message: 'Accent color updated',
       ),
     ],
+  );
+
+  blocTest<SecurityMutationBloc, SecurityMutationState>(
+    'persists onboarding completion',
+    setUp: () => when(
+      repository.setOnboardingComplete,
+    ).thenAnswer((_) async {}),
+    build: () => SecurityMutationBloc(repository),
+    act: (bloc) => bloc.add(
+      const SecurityMutationEvent.completeOnboarding(),
+    ),
+    expect: () => [
+      const SecurityMutationState(status: SecurityMutationStatus.inProgress),
+      const SecurityMutationState(
+        status: SecurityMutationStatus.success,
+        message: 'Onboarding complete',
+      ),
+    ],
+    verify: (_) => verify(repository.setOnboardingComplete).called(1),
   );
 }

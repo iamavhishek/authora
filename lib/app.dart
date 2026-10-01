@@ -13,6 +13,7 @@ import 'package:auth_app/presentation/security/bloc/query/security_query_event.d
 import 'package:auth_app/presentation/security/bloc/query/security_query_state.dart';
 import 'package:auth_app/ui/core/app_theme.dart';
 import 'package:auth_app/ui/features/security/views/security_gate.dart';
+import 'package:auth_app/ui/features/onboarding/views/onboarding_gate.dart';
 
 class AuthlyApp extends StatelessWidget {
   const AuthlyApp({
@@ -73,8 +74,11 @@ class AuthlyApp extends StatelessWidget {
               _ => ThemeMode.system,
             },
             routerConfig: appRouter,
-            builder: (context, child) =>
-                SecurityGate(child: child ?? const SizedBox.shrink()),
+            builder: (context, child) => SecurityGate(
+              child: OnboardingGate(
+                child: child ?? const SizedBox.shrink(),
+              ),
+            ),
           );
         },
       ),

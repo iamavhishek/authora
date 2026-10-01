@@ -14,6 +14,7 @@ abstract class SecurityQueryState with _$SecurityQueryState {
     @Default('system') String themeMode,
     @Default('emerald') String accentColor,
     int? deviceAccent,
+    @Default(false) bool onboardingComplete,
     @Default(false) bool isLocked,
     String? errorMessage,
   }) = _SecurityQueryState;

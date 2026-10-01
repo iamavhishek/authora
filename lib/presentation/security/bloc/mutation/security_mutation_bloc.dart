@@ -13,6 +13,7 @@ class SecurityMutationBloc
     on<SecurityMutationSetCodesHidden>(_onSetCodesHidden);
     on<SecurityMutationSetThemeMode>(_onSetThemeMode);
     on<SecurityMutationSetAccentColor>(_onSetAccentColor);
+    on<SecurityMutationCompleteOnboarding>(_onCompleteOnboarding);
     on<SecurityMutationReset>(
       (event, emit) => emit(const SecurityMutationState()),
     );
@@ -57,6 +58,27 @@ class SecurityMutationBloc
     Emitter<SecurityMutationState> emit,
   ) async {
     emit(state.copyWith(status: SecurityMutationStatus.inProgress));
+    if (!event.enabled) {
+      final available = await _repository.canAuthenticate();
+      if (!available) {
+        emit(
+          state.copyWith(
+            status: SecurityMutationStatus.failure,
+            message: 'Set up a device PIN, fingerprint, or Face ID first.',
+          ),
+        );
+        return;
+      }
+      if (!await _repository.authenticate()) {
+        emit(
+          state.copyWith(
+            status: SecurityMutationStatus.failure,
+            message: 'Authenticate to disable screen privacy.',
+          ),
+        );
+        return;
+      }
+    }
     await _save(
       emit,
       () => _repository.setScreenPrivacyEnabled(event.enabled),
@@ -84,7 +106,7 @@ class SecurityMutationBloc
     await _save(
       emit,
       () => _repository.setThemeMode(event.mode),
-      'Appearance updated',
+      null,
     );
   }
 
@@ -96,14 +118,26 @@ class SecurityMutationBloc
     await _save(
       emit,
       () => _repository.setAccentColor(event.color),
-      'Accent color updated',
+      null,
+    );
+  }
+
+  Future<void> _onCompleteOnboarding(
+    SecurityMutationCompleteOnboarding event,
+    Emitter<SecurityMutationState> emit,
+  ) async {
+    emit(state.copyWith(status: SecurityMutationStatus.inProgress));
+    await _save(
+      emit,
+      _repository.setOnboardingComplete,
+      'Onboarding complete',
     );
   }
 
   Future<void> _save(
     Emitter<SecurityMutationState> emit,
     Future<void> Function() action,
-    String successMessage,
+    String? successMessage,
   ) async {
     try {
       await action();

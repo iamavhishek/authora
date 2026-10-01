@@ -14,6 +14,7 @@ class SecurityService {
   static const _hideCodesKey = 'authly.hide_codes.enabled';
   static const _themeModeKey = 'authly.theme_mode';
   static const _accentColorKey = 'authly.accent_color';
+  static const _onboardingCompleteKey = 'authly.onboarding.complete';
   static const _securityChannel = MethodChannel('authly/security');
   final FlutterSecureStorage _storage;
   final LocalAuthentication _localAuthentication;
@@ -42,6 +43,9 @@ class SecurityService {
       return null;
     }
   }
+
+  Future<bool> isOnboardingComplete() async =>
+      await _storage.read(key: _onboardingCompleteKey) == 'true';
 
   Future<bool> canAuthenticate() => _localAuthentication.isDeviceSupported();
 
@@ -79,4 +83,7 @@ class SecurityService {
 
   Future<void> setAccentColor(String color) =>
       _storage.write(key: _accentColorKey, value: color);
+
+  Future<void> setOnboardingComplete() =>
+      _storage.write(key: _onboardingCompleteKey, value: 'true');
 }
