@@ -18,6 +18,22 @@ class MainActivity : FlutterFragmentActivity() {
                         window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
                     }
                     result.success(null)
+                } else if (call.method == "getDeviceAccent") {
+                    val resourceId = resources.getIdentifier(
+                        "system_accent1_500",
+                        "color",
+                        "android"
+                    )
+                    if (resourceId != 0) {
+                        result.success(resources.getColor(resourceId, theme).toLong())
+                    } else {
+                        val value = android.util.TypedValue()
+                        if (theme.resolveAttribute(android.R.attr.colorAccent, value, true)) {
+                            result.success(value.data.toLong())
+                        } else {
+                            result.success(null)
+                        }
+                    }
                 } else {
                     result.notImplemented()
                 }

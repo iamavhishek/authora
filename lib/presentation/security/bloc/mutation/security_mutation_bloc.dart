@@ -10,6 +10,9 @@ class SecurityMutationBloc
     : super(const SecurityMutationState()) {
     on<SecurityMutationSetAppLock>(_onSetAppLock);
     on<SecurityMutationSetScreenPrivacy>(_onSetScreenPrivacy);
+    on<SecurityMutationSetCodesHidden>(_onSetCodesHidden);
+    on<SecurityMutationSetThemeMode>(_onSetThemeMode);
+    on<SecurityMutationSetAccentColor>(_onSetAccentColor);
     on<SecurityMutationReset>(
       (event, emit) => emit(const SecurityMutationState()),
     );
@@ -58,6 +61,42 @@ class SecurityMutationBloc
       emit,
       () => _repository.setScreenPrivacyEnabled(event.enabled),
       event.enabled ? 'Screen privacy enabled' : 'Screen privacy disabled',
+    );
+  }
+
+  Future<void> _onSetCodesHidden(
+    SecurityMutationSetCodesHidden event,
+    Emitter<SecurityMutationState> emit,
+  ) async {
+    emit(state.copyWith(status: SecurityMutationStatus.inProgress));
+    await _save(
+      emit,
+      () => _repository.setCodesHidden(event.hidden),
+      event.hidden ? 'Verification codes hidden' : 'Verification codes visible',
+    );
+  }
+
+  Future<void> _onSetThemeMode(
+    SecurityMutationSetThemeMode event,
+    Emitter<SecurityMutationState> emit,
+  ) async {
+    emit(state.copyWith(status: SecurityMutationStatus.inProgress));
+    await _save(
+      emit,
+      () => _repository.setThemeMode(event.mode),
+      'Appearance updated',
+    );
+  }
+
+  Future<void> _onSetAccentColor(
+    SecurityMutationSetAccentColor event,
+    Emitter<SecurityMutationState> emit,
+  ) async {
+    emit(state.copyWith(status: SecurityMutationStatus.inProgress));
+    await _save(
+      emit,
+      () => _repository.setAccentColor(event.color),
+      'Accent color updated',
     );
   }
 

@@ -11,6 +11,8 @@ class AuthenticatorMutationBloc
     on<AuthenticatorMutationAddFromUri>(_onAddFromUri);
     on<AuthenticatorMutationAddManual>(_onAddManual);
     on<AuthenticatorMutationRemove>(_onRemove);
+    on<AuthenticatorMutationRestore>(_onRestore);
+    on<AuthenticatorMutationPermanentlyDelete>(_onPermanentlyDelete);
     on<AuthenticatorMutationReset>(
       (event, emit) => emit(const AuthenticatorMutationState()),
     );
@@ -38,12 +40,35 @@ class AuthenticatorMutationBloc
   Future<void> _onRemove(
     AuthenticatorMutationRemove event,
     Emitter<AuthenticatorMutationState> emit,
-  ) => _mutate(emit, () => _repository.remove(event.id));
+  ) => _mutate(
+    emit,
+    () => _repository.remove(event.id),
+    successMessage: 'Account moved to Trash.',
+  );
+
+  Future<void> _onRestore(
+    AuthenticatorMutationRestore event,
+    Emitter<AuthenticatorMutationState> emit,
+  ) => _mutate(
+    emit,
+    () => _repository.restore(event.id),
+    successMessage: 'Account restored.',
+  );
+
+  Future<void> _onPermanentlyDelete(
+    AuthenticatorMutationPermanentlyDelete event,
+    Emitter<AuthenticatorMutationState> emit,
+  ) => _mutate(
+    emit,
+    () => _repository.permanentlyDelete(event.id),
+    successMessage: 'Account permanently deleted.',
+  );
 
   Future<void> _mutate(
     Emitter<AuthenticatorMutationState> emit,
-    Future<void> Function() action,
-  ) async {
+    Future<void> Function() action, {
+    String successMessage = 'Changes saved.',
+  }) async {
     emit(
       state.copyWith(
         status: AuthenticatorMutationStatus.inProgress,
@@ -55,7 +80,7 @@ class AuthenticatorMutationBloc
       emit(
         state.copyWith(
           status: AuthenticatorMutationStatus.success,
-          message: 'Changes saved.',
+          message: successMessage,
         ),
       );
     } on FormatException catch (error) {

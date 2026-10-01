@@ -13,6 +13,7 @@ abstract class AuthAccount with _$AuthAccount {
     @Default(6) int digits,
     @Default(30) int period,
     @Default('SHA1') String algorithm,
+    DateTime? deletedAt,
   }) = _AuthAccount;
 
   factory AuthAccount.fromJson(Map<String, dynamic> json) =>

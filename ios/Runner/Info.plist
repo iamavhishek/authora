@@ -6,6 +6,8 @@
 	<string>Scan authentication QR codes to add accounts.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Unlock Authly to view your verification codes.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Select an authentication QR code from your photo library.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

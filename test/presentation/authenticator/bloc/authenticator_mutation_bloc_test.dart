@@ -27,7 +27,7 @@ void main() {
       ),
       const AuthenticatorMutationState(
         status: AuthenticatorMutationStatus.success,
-        message: 'Changes saved.',
+        message: 'Account moved to Trash.',
       ),
     ],
     verify: (_) => verify(() => repository.remove('account-1')).called(1),

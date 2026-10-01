@@ -56,13 +56,15 @@ extension AuthenticatorMutationEventPatterns on AuthenticatorMutationEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AuthenticatorMutationAddFromUri value)?  addFromUri,TResult Function( AuthenticatorMutationAddManual value)?  addManual,TResult Function( AuthenticatorMutationRemove value)?  remove,TResult Function( AuthenticatorMutationReset value)?  reset,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AuthenticatorMutationAddFromUri value)?  addFromUri,TResult Function( AuthenticatorMutationAddManual value)?  addManual,TResult Function( AuthenticatorMutationRemove value)?  remove,TResult Function( AuthenticatorMutationRestore value)?  restore,TResult Function( AuthenticatorMutationPermanentlyDelete value)?  permanentlyDelete,TResult Function( AuthenticatorMutationReset value)?  reset,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case AuthenticatorMutationAddFromUri() when addFromUri != null:
 return addFromUri(_that);case AuthenticatorMutationAddManual() when addManual != null:
 return addManual(_that);case AuthenticatorMutationRemove() when remove != null:
-return remove(_that);case AuthenticatorMutationReset() when reset != null:
+return remove(_that);case AuthenticatorMutationRestore() when restore != null:
+return restore(_that);case AuthenticatorMutationPermanentlyDelete() when permanentlyDelete != null:
+return permanentlyDelete(_that);case AuthenticatorMutationReset() when reset != null:
 return reset(_that);case _:
   return orElse();
 
@@ -81,13 +83,15 @@ return reset(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AuthenticatorMutationAddFromUri value)  addFromUri,required TResult Function( AuthenticatorMutationAddManual value)  addManual,required TResult Function( AuthenticatorMutationRemove value)  remove,required TResult Function( AuthenticatorMutationReset value)  reset,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AuthenticatorMutationAddFromUri value)  addFromUri,required TResult Function( AuthenticatorMutationAddManual value)  addManual,required TResult Function( AuthenticatorMutationRemove value)  remove,required TResult Function( AuthenticatorMutationRestore value)  restore,required TResult Function( AuthenticatorMutationPermanentlyDelete value)  permanentlyDelete,required TResult Function( AuthenticatorMutationReset value)  reset,}){
 final _that = this;
 switch (_that) {
 case AuthenticatorMutationAddFromUri():
 return addFromUri(_that);case AuthenticatorMutationAddManual():
 return addManual(_that);case AuthenticatorMutationRemove():
-return remove(_that);case AuthenticatorMutationReset():
+return remove(_that);case AuthenticatorMutationRestore():
+return restore(_that);case AuthenticatorMutationPermanentlyDelete():
+return permanentlyDelete(_that);case AuthenticatorMutationReset():
 return reset(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -102,13 +106,15 @@ return reset(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AuthenticatorMutationAddFromUri value)?  addFromUri,TResult? Function( AuthenticatorMutationAddManual value)?  addManual,TResult? Function( AuthenticatorMutationRemove value)?  remove,TResult? Function( AuthenticatorMutationReset value)?  reset,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AuthenticatorMutationAddFromUri value)?  addFromUri,TResult? Function( AuthenticatorMutationAddManual value)?  addManual,TResult? Function( AuthenticatorMutationRemove value)?  remove,TResult? Function( AuthenticatorMutationRestore value)?  restore,TResult? Function( AuthenticatorMutationPermanentlyDelete value)?  permanentlyDelete,TResult? Function( AuthenticatorMutationReset value)?  reset,}){
 final _that = this;
 switch (_that) {
 case AuthenticatorMutationAddFromUri() when addFromUri != null:
 return addFromUri(_that);case AuthenticatorMutationAddManual() when addManual != null:
 return addManual(_that);case AuthenticatorMutationRemove() when remove != null:
-return remove(_that);case AuthenticatorMutationReset() when reset != null:
+return remove(_that);case AuthenticatorMutationRestore() when restore != null:
+return restore(_that);case AuthenticatorMutationPermanentlyDelete() when permanentlyDelete != null:
+return permanentlyDelete(_that);case AuthenticatorMutationReset() when reset != null:
 return reset(_that);case _:
   return null;
 
@@ -126,12 +132,14 @@ return reset(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String uri)?  addFromUri,TResult Function( String issuer,  String label,  String secret)?  addManual,TResult Function( String id)?  remove,TResult Function()?  reset,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String uri)?  addFromUri,TResult Function( String issuer,  String label,  String secret)?  addManual,TResult Function( String id)?  remove,TResult Function( String id)?  restore,TResult Function( String id)?  permanentlyDelete,TResult Function()?  reset,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AuthenticatorMutationAddFromUri() when addFromUri != null:
 return addFromUri(_that.uri);case AuthenticatorMutationAddManual() when addManual != null:
 return addManual(_that.issuer,_that.label,_that.secret);case AuthenticatorMutationRemove() when remove != null:
-return remove(_that.id);case AuthenticatorMutationReset() when reset != null:
+return remove(_that.id);case AuthenticatorMutationRestore() when restore != null:
+return restore(_that.id);case AuthenticatorMutationPermanentlyDelete() when permanentlyDelete != null:
+return permanentlyDelete(_that.id);case AuthenticatorMutationReset() when reset != null:
 return reset();case _:
   return orElse();
 
@@ -150,12 +158,14 @@ return reset();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String uri)  addFromUri,required TResult Function( String issuer,  String label,  String secret)  addManual,required TResult Function( String id)  remove,required TResult Function()  reset,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String uri)  addFromUri,required TResult Function( String issuer,  String label,  String secret)  addManual,required TResult Function( String id)  remove,required TResult Function( String id)  restore,required TResult Function( String id)  permanentlyDelete,required TResult Function()  reset,}) {final _that = this;
 switch (_that) {
 case AuthenticatorMutationAddFromUri():
 return addFromUri(_that.uri);case AuthenticatorMutationAddManual():
 return addManual(_that.issuer,_that.label,_that.secret);case AuthenticatorMutationRemove():
-return remove(_that.id);case AuthenticatorMutationReset():
+return remove(_that.id);case AuthenticatorMutationRestore():
+return restore(_that.id);case AuthenticatorMutationPermanentlyDelete():
+return permanentlyDelete(_that.id);case AuthenticatorMutationReset():
 return reset();}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -170,12 +180,14 @@ return reset();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String uri)?  addFromUri,TResult? Function( String issuer,  String label,  String secret)?  addManual,TResult? Function( String id)?  remove,TResult? Function()?  reset,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String uri)?  addFromUri,TResult? Function( String issuer,  String label,  String secret)?  addManual,TResult? Function( String id)?  remove,TResult? Function( String id)?  restore,TResult? Function( String id)?  permanentlyDelete,TResult? Function()?  reset,}) {final _that = this;
 switch (_that) {
 case AuthenticatorMutationAddFromUri() when addFromUri != null:
 return addFromUri(_that.uri);case AuthenticatorMutationAddManual() when addManual != null:
 return addManual(_that.issuer,_that.label,_that.secret);case AuthenticatorMutationRemove() when remove != null:
-return remove(_that.id);case AuthenticatorMutationReset() when reset != null:
+return remove(_that.id);case AuthenticatorMutationRestore() when restore != null:
+return restore(_that.id);case AuthenticatorMutationPermanentlyDelete() when permanentlyDelete != null:
+return permanentlyDelete(_that.id);case AuthenticatorMutationReset() when reset != null:
 return reset();case _:
   return null;
 
@@ -384,6 +396,142 @@ class _$AuthenticatorMutationRemoveCopyWithImpl<$Res>
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') $Res call({Object? id = null,}) {
   return _then(AuthenticatorMutationRemove(
+null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class AuthenticatorMutationRestore implements AuthenticatorMutationEvent {
+  const AuthenticatorMutationRestore(this.id);
+  
+
+ final  String id;
+
+/// Create a copy of AuthenticatorMutationEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AuthenticatorMutationRestoreCopyWith<AuthenticatorMutationRestore> get copyWith => _$AuthenticatorMutationRestoreCopyWithImpl<AuthenticatorMutationRestore>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthenticatorMutationRestore&&(identical(other.id, id) || other.id == id));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id);
+}
+
+@override
+String toString() {
+    return 'AuthenticatorMutationEvent.restore(id: $id)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AuthenticatorMutationRestoreCopyWith<$Res> implements $AuthenticatorMutationEventCopyWith<$Res> {
+  factory $AuthenticatorMutationRestoreCopyWith(AuthenticatorMutationRestore value, $Res Function(AuthenticatorMutationRestore) _then) = _$AuthenticatorMutationRestoreCopyWithImpl;
+@useResult
+$Res call({
+ String id
+});
+
+
+
+
+}
+/// @nodoc
+class _$AuthenticatorMutationRestoreCopyWithImpl<$Res>
+    implements $AuthenticatorMutationRestoreCopyWith<$Res> {
+  _$AuthenticatorMutationRestoreCopyWithImpl(this._self, this._then);
+
+  final AuthenticatorMutationRestore _self;
+  final $Res Function(AuthenticatorMutationRestore) _then;
+
+/// Create a copy of AuthenticatorMutationEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? id = null,}) {
+  return _then(AuthenticatorMutationRestore(
+null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class AuthenticatorMutationPermanentlyDelete implements AuthenticatorMutationEvent {
+  const AuthenticatorMutationPermanentlyDelete(this.id);
+  
+
+ final  String id;
+
+/// Create a copy of AuthenticatorMutationEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AuthenticatorMutationPermanentlyDeleteCopyWith<AuthenticatorMutationPermanentlyDelete> get copyWith => _$AuthenticatorMutationPermanentlyDeleteCopyWithImpl<AuthenticatorMutationPermanentlyDelete>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthenticatorMutationPermanentlyDelete&&(identical(other.id, id) || other.id == id));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id);
+}
+
+@override
+String toString() {
+    return 'AuthenticatorMutationEvent.permanentlyDelete(id: $id)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AuthenticatorMutationPermanentlyDeleteCopyWith<$Res> implements $AuthenticatorMutationEventCopyWith<$Res> {
+  factory $AuthenticatorMutationPermanentlyDeleteCopyWith(AuthenticatorMutationPermanentlyDelete value, $Res Function(AuthenticatorMutationPermanentlyDelete) _then) = _$AuthenticatorMutationPermanentlyDeleteCopyWithImpl;
+@useResult
+$Res call({
+ String id
+});
+
+
+
+
+}
+/// @nodoc
+class _$AuthenticatorMutationPermanentlyDeleteCopyWithImpl<$Res>
+    implements $AuthenticatorMutationPermanentlyDeleteCopyWith<$Res> {
+  _$AuthenticatorMutationPermanentlyDeleteCopyWithImpl(this._self, this._then);
+
+  final AuthenticatorMutationPermanentlyDelete _self;
+  final $Res Function(AuthenticatorMutationPermanentlyDelete) _then;
+
+/// Create a copy of AuthenticatorMutationEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? id = null,}) {
+  return _then(AuthenticatorMutationPermanentlyDelete(
 null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,
   ));

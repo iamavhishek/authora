@@ -14,6 +14,9 @@ _AuthAccount _$AuthAccountFromJson(Map<String, dynamic> json) => _AuthAccount(
   digits: (json['digits'] as num?)?.toInt() ?? 6,
   period: (json['period'] as num?)?.toInt() ?? 30,
   algorithm: json['algorithm'] as String? ?? 'SHA1',
+  deletedAt: json['deletedAt'] == null
+      ? null
+      : DateTime.parse(json['deletedAt'] as String),
 );
 
 Map<String, dynamic> _$AuthAccountToJson(_AuthAccount instance) =>
@@ -25,4 +28,5 @@ Map<String, dynamic> _$AuthAccountToJson(_AuthAccount instance) =>
       'digits': instance.digits,
       'period': instance.period,
       'algorithm': instance.algorithm,
+      'deletedAt': instance.deletedAt?.toIso8601String(),
     };

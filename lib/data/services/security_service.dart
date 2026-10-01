@@ -11,6 +11,9 @@ class SecurityService {
 
   static const _appLockKey = 'authly.app_lock.enabled';
   static const _screenPrivacyKey = 'authly.screen_privacy.enabled';
+  static const _hideCodesKey = 'authly.hide_codes.enabled';
+  static const _themeModeKey = 'authly.theme_mode';
+  static const _accentColorKey = 'authly.accent_color';
   static const _securityChannel = MethodChannel('authly/security');
   final FlutterSecureStorage _storage;
   final LocalAuthentication _localAuthentication;
@@ -21,6 +24,23 @@ class SecurityService {
   Future<bool> isScreenPrivacyEnabled() async {
     final value = await _storage.read(key: _screenPrivacyKey);
     return value == null || value == 'true';
+  }
+
+  Future<bool> areCodesHidden() async =>
+      await _storage.read(key: _hideCodesKey) == 'true';
+
+  Future<String> themeMode() async =>
+      await _storage.read(key: _themeModeKey) ?? 'system';
+
+  Future<String> accentColor() async =>
+      await _storage.read(key: _accentColorKey) ?? 'emerald';
+
+  Future<int?> deviceAccent() async {
+    try {
+      return await _securityChannel.invokeMethod<int>('getDeviceAccent');
+    } on MissingPluginException {
+      return null;
+    }
   }
 
   Future<bool> canAuthenticate() => _localAuthentication.isDeviceSupported();
@@ -50,4 +70,13 @@ class SecurityService {
       // Some desktop targets do not expose native screenshot controls.
     }
   }
+
+  Future<void> setCodesHidden(bool hidden) =>
+      _storage.write(key: _hideCodesKey, value: hidden.toString());
+
+  Future<void> setThemeMode(String mode) =>
+      _storage.write(key: _themeModeKey, value: mode);
+
+  Future<void> setAccentColor(String color) =>
+      _storage.write(key: _accentColorKey, value: color);
 }

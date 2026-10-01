@@ -56,12 +56,15 @@ extension SecurityMutationEventPatterns on SecurityMutationEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SecurityMutationSetAppLock value)?  setAppLock,TResult Function( SecurityMutationSetScreenPrivacy value)?  setScreenPrivacy,TResult Function( SecurityMutationReset value)?  reset,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SecurityMutationSetAppLock value)?  setAppLock,TResult Function( SecurityMutationSetScreenPrivacy value)?  setScreenPrivacy,TResult Function( SecurityMutationSetCodesHidden value)?  setCodesHidden,TResult Function( SecurityMutationSetThemeMode value)?  setThemeMode,TResult Function( SecurityMutationSetAccentColor value)?  setAccentColor,TResult Function( SecurityMutationReset value)?  reset,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case SecurityMutationSetAppLock() when setAppLock != null:
 return setAppLock(_that);case SecurityMutationSetScreenPrivacy() when setScreenPrivacy != null:
-return setScreenPrivacy(_that);case SecurityMutationReset() when reset != null:
+return setScreenPrivacy(_that);case SecurityMutationSetCodesHidden() when setCodesHidden != null:
+return setCodesHidden(_that);case SecurityMutationSetThemeMode() when setThemeMode != null:
+return setThemeMode(_that);case SecurityMutationSetAccentColor() when setAccentColor != null:
+return setAccentColor(_that);case SecurityMutationReset() when reset != null:
 return reset(_that);case _:
   return orElse();
 
@@ -80,12 +83,15 @@ return reset(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SecurityMutationSetAppLock value)  setAppLock,required TResult Function( SecurityMutationSetScreenPrivacy value)  setScreenPrivacy,required TResult Function( SecurityMutationReset value)  reset,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SecurityMutationSetAppLock value)  setAppLock,required TResult Function( SecurityMutationSetScreenPrivacy value)  setScreenPrivacy,required TResult Function( SecurityMutationSetCodesHidden value)  setCodesHidden,required TResult Function( SecurityMutationSetThemeMode value)  setThemeMode,required TResult Function( SecurityMutationSetAccentColor value)  setAccentColor,required TResult Function( SecurityMutationReset value)  reset,}){
 final _that = this;
 switch (_that) {
 case SecurityMutationSetAppLock():
 return setAppLock(_that);case SecurityMutationSetScreenPrivacy():
-return setScreenPrivacy(_that);case SecurityMutationReset():
+return setScreenPrivacy(_that);case SecurityMutationSetCodesHidden():
+return setCodesHidden(_that);case SecurityMutationSetThemeMode():
+return setThemeMode(_that);case SecurityMutationSetAccentColor():
+return setAccentColor(_that);case SecurityMutationReset():
 return reset(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -100,12 +106,15 @@ return reset(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SecurityMutationSetAppLock value)?  setAppLock,TResult? Function( SecurityMutationSetScreenPrivacy value)?  setScreenPrivacy,TResult? Function( SecurityMutationReset value)?  reset,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SecurityMutationSetAppLock value)?  setAppLock,TResult? Function( SecurityMutationSetScreenPrivacy value)?  setScreenPrivacy,TResult? Function( SecurityMutationSetCodesHidden value)?  setCodesHidden,TResult? Function( SecurityMutationSetThemeMode value)?  setThemeMode,TResult? Function( SecurityMutationSetAccentColor value)?  setAccentColor,TResult? Function( SecurityMutationReset value)?  reset,}){
 final _that = this;
 switch (_that) {
 case SecurityMutationSetAppLock() when setAppLock != null:
 return setAppLock(_that);case SecurityMutationSetScreenPrivacy() when setScreenPrivacy != null:
-return setScreenPrivacy(_that);case SecurityMutationReset() when reset != null:
+return setScreenPrivacy(_that);case SecurityMutationSetCodesHidden() when setCodesHidden != null:
+return setCodesHidden(_that);case SecurityMutationSetThemeMode() when setThemeMode != null:
+return setThemeMode(_that);case SecurityMutationSetAccentColor() when setAccentColor != null:
+return setAccentColor(_that);case SecurityMutationReset() when reset != null:
 return reset(_that);case _:
   return null;
 
@@ -123,11 +132,14 @@ return reset(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( bool enabled)?  setAppLock,TResult Function( bool enabled)?  setScreenPrivacy,TResult Function()?  reset,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( bool enabled)?  setAppLock,TResult Function( bool enabled)?  setScreenPrivacy,TResult Function( bool hidden)?  setCodesHidden,TResult Function( String mode)?  setThemeMode,TResult Function( String color)?  setAccentColor,TResult Function()?  reset,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case SecurityMutationSetAppLock() when setAppLock != null:
 return setAppLock(_that.enabled);case SecurityMutationSetScreenPrivacy() when setScreenPrivacy != null:
-return setScreenPrivacy(_that.enabled);case SecurityMutationReset() when reset != null:
+return setScreenPrivacy(_that.enabled);case SecurityMutationSetCodesHidden() when setCodesHidden != null:
+return setCodesHidden(_that.hidden);case SecurityMutationSetThemeMode() when setThemeMode != null:
+return setThemeMode(_that.mode);case SecurityMutationSetAccentColor() when setAccentColor != null:
+return setAccentColor(_that.color);case SecurityMutationReset() when reset != null:
 return reset();case _:
   return orElse();
 
@@ -146,11 +158,14 @@ return reset();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( bool enabled)  setAppLock,required TResult Function( bool enabled)  setScreenPrivacy,required TResult Function()  reset,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( bool enabled)  setAppLock,required TResult Function( bool enabled)  setScreenPrivacy,required TResult Function( bool hidden)  setCodesHidden,required TResult Function( String mode)  setThemeMode,required TResult Function( String color)  setAccentColor,required TResult Function()  reset,}) {final _that = this;
 switch (_that) {
 case SecurityMutationSetAppLock():
 return setAppLock(_that.enabled);case SecurityMutationSetScreenPrivacy():
-return setScreenPrivacy(_that.enabled);case SecurityMutationReset():
+return setScreenPrivacy(_that.enabled);case SecurityMutationSetCodesHidden():
+return setCodesHidden(_that.hidden);case SecurityMutationSetThemeMode():
+return setThemeMode(_that.mode);case SecurityMutationSetAccentColor():
+return setAccentColor(_that.color);case SecurityMutationReset():
 return reset();}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -165,11 +180,14 @@ return reset();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( bool enabled)?  setAppLock,TResult? Function( bool enabled)?  setScreenPrivacy,TResult? Function()?  reset,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( bool enabled)?  setAppLock,TResult? Function( bool enabled)?  setScreenPrivacy,TResult? Function( bool hidden)?  setCodesHidden,TResult? Function( String mode)?  setThemeMode,TResult? Function( String color)?  setAccentColor,TResult? Function()?  reset,}) {final _that = this;
 switch (_that) {
 case SecurityMutationSetAppLock() when setAppLock != null:
 return setAppLock(_that.enabled);case SecurityMutationSetScreenPrivacy() when setScreenPrivacy != null:
-return setScreenPrivacy(_that.enabled);case SecurityMutationReset() when reset != null:
+return setScreenPrivacy(_that.enabled);case SecurityMutationSetCodesHidden() when setCodesHidden != null:
+return setCodesHidden(_that.hidden);case SecurityMutationSetThemeMode() when setThemeMode != null:
+return setThemeMode(_that.mode);case SecurityMutationSetAccentColor() when setAccentColor != null:
+return setAccentColor(_that.color);case SecurityMutationReset() when reset != null:
 return reset();case _:
   return null;
 
@@ -308,6 +326,210 @@ class _$SecurityMutationSetScreenPrivacyCopyWithImpl<$Res>
   return _then(SecurityMutationSetScreenPrivacy(
 null == enabled ? _self.enabled : enabled // ignore: cast_nullable_to_non_nullable
 as bool,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class SecurityMutationSetCodesHidden implements SecurityMutationEvent {
+  const SecurityMutationSetCodesHidden(this.hidden);
+  
+
+ final  bool hidden;
+
+/// Create a copy of SecurityMutationEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SecurityMutationSetCodesHiddenCopyWith<SecurityMutationSetCodesHidden> get copyWith => _$SecurityMutationSetCodesHiddenCopyWithImpl<SecurityMutationSetCodesHidden>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SecurityMutationSetCodesHidden&&(identical(other.hidden, hidden) || other.hidden == hidden));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,hidden);
+}
+
+@override
+String toString() {
+    return 'SecurityMutationEvent.setCodesHidden(hidden: $hidden)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SecurityMutationSetCodesHiddenCopyWith<$Res> implements $SecurityMutationEventCopyWith<$Res> {
+  factory $SecurityMutationSetCodesHiddenCopyWith(SecurityMutationSetCodesHidden value, $Res Function(SecurityMutationSetCodesHidden) _then) = _$SecurityMutationSetCodesHiddenCopyWithImpl;
+@useResult
+$Res call({
+ bool hidden
+});
+
+
+
+
+}
+/// @nodoc
+class _$SecurityMutationSetCodesHiddenCopyWithImpl<$Res>
+    implements $SecurityMutationSetCodesHiddenCopyWith<$Res> {
+  _$SecurityMutationSetCodesHiddenCopyWithImpl(this._self, this._then);
+
+  final SecurityMutationSetCodesHidden _self;
+  final $Res Function(SecurityMutationSetCodesHidden) _then;
+
+/// Create a copy of SecurityMutationEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? hidden = null,}) {
+  return _then(SecurityMutationSetCodesHidden(
+null == hidden ? _self.hidden : hidden // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class SecurityMutationSetThemeMode implements SecurityMutationEvent {
+  const SecurityMutationSetThemeMode(this.mode);
+  
+
+ final  String mode;
+
+/// Create a copy of SecurityMutationEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SecurityMutationSetThemeModeCopyWith<SecurityMutationSetThemeMode> get copyWith => _$SecurityMutationSetThemeModeCopyWithImpl<SecurityMutationSetThemeMode>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SecurityMutationSetThemeMode&&(identical(other.mode, mode) || other.mode == mode));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,mode);
+}
+
+@override
+String toString() {
+    return 'SecurityMutationEvent.setThemeMode(mode: $mode)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SecurityMutationSetThemeModeCopyWith<$Res> implements $SecurityMutationEventCopyWith<$Res> {
+  factory $SecurityMutationSetThemeModeCopyWith(SecurityMutationSetThemeMode value, $Res Function(SecurityMutationSetThemeMode) _then) = _$SecurityMutationSetThemeModeCopyWithImpl;
+@useResult
+$Res call({
+ String mode
+});
+
+
+
+
+}
+/// @nodoc
+class _$SecurityMutationSetThemeModeCopyWithImpl<$Res>
+    implements $SecurityMutationSetThemeModeCopyWith<$Res> {
+  _$SecurityMutationSetThemeModeCopyWithImpl(this._self, this._then);
+
+  final SecurityMutationSetThemeMode _self;
+  final $Res Function(SecurityMutationSetThemeMode) _then;
+
+/// Create a copy of SecurityMutationEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? mode = null,}) {
+  return _then(SecurityMutationSetThemeMode(
+null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class SecurityMutationSetAccentColor implements SecurityMutationEvent {
+  const SecurityMutationSetAccentColor(this.color);
+  
+
+ final  String color;
+
+/// Create a copy of SecurityMutationEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SecurityMutationSetAccentColorCopyWith<SecurityMutationSetAccentColor> get copyWith => _$SecurityMutationSetAccentColorCopyWithImpl<SecurityMutationSetAccentColor>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SecurityMutationSetAccentColor&&(identical(other.color, color) || other.color == color));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,color);
+}
+
+@override
+String toString() {
+    return 'SecurityMutationEvent.setAccentColor(color: $color)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SecurityMutationSetAccentColorCopyWith<$Res> implements $SecurityMutationEventCopyWith<$Res> {
+  factory $SecurityMutationSetAccentColorCopyWith(SecurityMutationSetAccentColor value, $Res Function(SecurityMutationSetAccentColor) _then) = _$SecurityMutationSetAccentColorCopyWithImpl;
+@useResult
+$Res call({
+ String color
+});
+
+
+
+
+}
+/// @nodoc
+class _$SecurityMutationSetAccentColorCopyWithImpl<$Res>
+    implements $SecurityMutationSetAccentColorCopyWith<$Res> {
+  _$SecurityMutationSetAccentColorCopyWithImpl(this._self, this._then);
+
+  final SecurityMutationSetAccentColor _self;
+  final $Res Function(SecurityMutationSetAccentColor) _then;
+
+/// Create a copy of SecurityMutationEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? color = null,}) {
+  return _then(SecurityMutationSetAccentColor(
+null == color ? _self.color : color // ignore: cast_nullable_to_non_nullable
+as String,
   ));
 }
 
