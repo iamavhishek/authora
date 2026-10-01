@@ -1,7 +1,10 @@
 import 'dart:async';
 
 import 'package:auth_app/data/repositories/authenticator_repository.dart';
-import 'package:auth_app/domain/models/auth_account.dart';
+import 'package:auth_app/domain/models/authenticator_account.dart';
+import 'package:auth_app/domain/models/authenticator_config.dart';
+import 'package:auth_app/domain/models/generated_code.dart';
+import 'package:auth_app/domain/models/hash_algorithm.dart';
 import 'package:auth_app/presentation/authenticator/bloc/query/authenticator_query_bloc.dart';
 import 'package:auth_app/presentation/authenticator/bloc/query/authenticator_query_event.dart';
 import 'package:auth_app/presentation/authenticator/bloc/query/authenticator_query_state.dart';
@@ -13,12 +16,29 @@ class _MockAuthenticatorRepository extends Mock
     implements AuthenticatorRepository {}
 
 void main() {
+  setUpAll(() {
+    registerFallbackValue(
+      const AuthenticatorAccount(
+        id: 'fallback',
+        issuer: 'fallback',
+        label: 'fallback',
+        secret: 'JBSWY3DPEHPK3PXP',
+        config: TotpConfig(
+          algorithm: HashAlgorithm.sha1,
+          digits: 6,
+          periodSeconds: 30,
+        ),
+      ),
+    );
+    registerFallbackValue(DateTime.fromMillisecondsSinceEpoch(0));
+  });
+
   late _MockAuthenticatorRepository repository;
-  late Completer<List<AuthAccount>> pendingAccounts;
+  late Completer<List<AuthenticatorAccount>> pendingAccounts;
 
   setUp(() {
     repository = _MockAuthenticatorRepository();
-    pendingAccounts = Completer<List<AuthAccount>>();
+    pendingAccounts = Completer<List<AuthenticatorAccount>>();
   });
 
   blocTest<AuthenticatorQueryBloc, AuthenticatorQueryState>(
@@ -33,11 +53,16 @@ void main() {
       bloc.add(const AuthenticatorQueryEvent.clear());
       await Future<void>.delayed(Duration.zero);
       pendingAccounts.complete([
-        const AuthAccount(
+        const AuthenticatorAccount(
           id: 'account-id',
           issuer: 'Example',
           label: 'user@example.com',
-          secret: 'SUPERSECRET',
+          secret: 'JBSWY3DPEHPK3PXP',
+          config: TotpConfig(
+            algorithm: HashAlgorithm.sha1,
+            digits: 6,
+            periodSeconds: 30,
+          ),
         ),
       ]);
       await Future<void>.delayed(const Duration(milliseconds: 20));
@@ -52,5 +77,120 @@ void main() {
       expect(bloc.state.codes, isEmpty);
       expect(bloc.state.status, AuthenticatorQueryStatus.initial);
     },
+  );
+
+  blocTest<AuthenticatorQueryBloc, AuthenticatorQueryState>(
+    'HOTP codes do not change on tick without an explicit advance',
+    build: () {
+      const account = AuthenticatorAccount(
+        id: 'hotp-1',
+        issuer: 'Example',
+        label: 'user@example.com',
+        secret: 'JBSWY3DPEHPK3PXP',
+        config: HotpConfig(
+          algorithm: HashAlgorithm.sha1,
+          digits: 6,
+          counter: 7,
+        ),
+      );
+      when(repository.loadAccounts).thenAnswer((_) async => [account]);
+      when(
+        () => repository.codeFor(any(), any()),
+      ).thenAnswer((_) {
+        return const GeneratedCode(
+          accountId: 'hotp-1',
+          issuer: 'Example',
+          label: 'user@example.com',
+          kind: 'hotp',
+          code: '969429',
+          counter: 7,
+        );
+      });
+      return AuthenticatorQueryBloc(repository);
+    },
+    act: (bloc) async {
+      bloc.add(const AuthenticatorQueryEvent.load());
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      final first = bloc.state.codes.single.code;
+      expect(first, isEmpty);
+      bloc.add(AuthenticatorQueryEvent.tick(DateTime.now()));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(bloc.state.codes.single.code, first);
+    },
+    expect: () => [
+      const AuthenticatorQueryState(
+        status: AuthenticatorQueryStatus.loading,
+      ),
+      // The tick recomputes identical HOTP codes, which the bloc
+      // deduplicates: exactly one loaded emission proves no advance.
+      isA<AuthenticatorQueryState>(),
+    ],
+  );
+
+  blocTest<AuthenticatorQueryBloc, AuthenticatorQueryState>(
+    'session PINs unlock legacy codes and are wiped on lock',
+    build: () {
+      const account = AuthenticatorAccount(
+        id: 'motp-1',
+        issuer: 'Example',
+        label: 'user@example.com',
+        secret: '7ac61d4736f51a2b',
+        config: MotpConfig(pinPolicy: MotpPinPolicy.askEveryTime),
+      );
+      when(repository.loadAccounts).thenAnswer((_) async => [account]);
+      when(
+        () => repository.codeFor(any(), any(), pin: any(named: 'pin')),
+      ).thenAnswer((invocation) {
+        final pin = invocation.namedArguments[const Symbol('pin')] as String?;
+        if (pin == '5555') {
+          return const GeneratedCode(
+            accountId: 'motp-1',
+            issuer: 'Example',
+            label: 'user@example.com',
+            kind: 'motp',
+            code: 'c42a26',
+          );
+        }
+        return const GeneratedCode(
+          accountId: 'motp-1',
+          issuer: 'Example',
+          label: 'user@example.com',
+          kind: 'motp',
+          code: '',
+          pinRequired: true,
+        );
+      });
+      return AuthenticatorQueryBloc(repository);
+    },
+    act: (bloc) async {
+      bloc.add(const AuthenticatorQueryEvent.load());
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(bloc.state.codes.single.pinRequired, isTrue);
+      bloc.add(
+        const AuthenticatorQueryEvent.submitPin(
+          accountId: 'motp-1',
+          pin: '5555',
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(bloc.state.codes.single.code, 'c42a26');
+      bloc.add(const AuthenticatorQueryEvent.clear());
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      bloc.add(const AuthenticatorQueryEvent.load());
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(bloc.state.codes.single.pinRequired, isTrue);
+    },
+    expect: () => [
+      const AuthenticatorQueryState(
+        status: AuthenticatorQueryStatus.loading,
+      ),
+      isA<AuthenticatorQueryState>(),
+      isA<AuthenticatorQueryState>(),
+      const AuthenticatorQueryState(),
+      const AuthenticatorQueryState(
+        status: AuthenticatorQueryStatus.loading,
+      ),
+      isA<AuthenticatorQueryState>(),
+    ],
   );
 }

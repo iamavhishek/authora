@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AuthenticatorQueryState {
 
- AuthenticatorQueryStatus get status; List<AuthCode> get codes; int get secondsRemaining; double get progress; String get query; String? get errorMessage;
+ AuthenticatorQueryStatus get status; List<GeneratedCode> get codes; String get query; String? get errorMessage;
 /// Create a copy of AuthenticatorQueryState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $AuthenticatorQueryStateCopyWith<AuthenticatorQueryState> get copyWith => _$Auth
 @override
 bool operator ==(Object other) {
   final _this = this as AuthenticatorQueryState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthenticatorQueryState&&(identical(other.status, _this.status) || other.status == _this.status)&&const DeepCollectionEquality().equals(other.codes, _this.codes)&&(identical(other.secondsRemaining, _this.secondsRemaining) || other.secondsRemaining == _this.secondsRemaining)&&(identical(other.progress, _this.progress) || other.progress == _this.progress)&&(identical(other.query, _this.query) || other.query == _this.query)&&(identical(other.errorMessage, _this.errorMessage) || other.errorMessage == _this.errorMessage));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthenticatorQueryState&&(identical(other.status, _this.status) || other.status == _this.status)&&const DeepCollectionEquality().equals(other.codes, _this.codes)&&(identical(other.query, _this.query) || other.query == _this.query)&&(identical(other.errorMessage, _this.errorMessage) || other.errorMessage == _this.errorMessage));
 }
 
 
 @override
 int get hashCode {
   final _this = this as AuthenticatorQueryState;
-  return Object.hash(runtimeType,_this.status,const DeepCollectionEquality().hash(_this.codes),_this.secondsRemaining,_this.progress,_this.query,_this.errorMessage);
+  return Object.hash(runtimeType,_this.status,const DeepCollectionEquality().hash(_this.codes),_this.query,_this.errorMessage);
 }
 
 @override
 String toString() {
   final _this = this as AuthenticatorQueryState;
-  return 'AuthenticatorQueryState(status: ${_this.status}, codes: ${_this.codes}, secondsRemaining: ${_this.secondsRemaining}, progress: ${_this.progress}, query: ${_this.query}, errorMessage: ${_this.errorMessage})';
+  return 'AuthenticatorQueryState(status: ${_this.status}, codes: ${_this.codes}, query: ${_this.query}, errorMessage: ${_this.errorMessage})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $AuthenticatorQueryStateCopyWith<$Res>  {
   factory $AuthenticatorQueryStateCopyWith(AuthenticatorQueryState value, $Res Function(AuthenticatorQueryState) _then) = _$AuthenticatorQueryStateCopyWithImpl;
 @useResult
 $Res call({
- AuthenticatorQueryStatus status, List<AuthCode> codes, int secondsRemaining, double progress, String query, String? errorMessage
+ AuthenticatorQueryStatus status, List<GeneratedCode> codes, String query, String? errorMessage
 });
 
 
@@ -68,13 +68,11 @@ class _$AuthenticatorQueryStateCopyWithImpl<$Res>
 
 /// Create a copy of AuthenticatorQueryState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? codes = null,Object? secondsRemaining = null,Object? progress = null,Object? query = null,Object? errorMessage = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? codes = null,Object? query = null,Object? errorMessage = freezed,}) {
   return _then(AuthenticatorQueryState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AuthenticatorQueryStatus,codes: null == codes ? _self.codes : codes // ignore: cast_nullable_to_non_nullable
-as List<AuthCode>,secondsRemaining: null == secondsRemaining ? _self.secondsRemaining : secondsRemaining // ignore: cast_nullable_to_non_nullable
-as int,progress: null == progress ? _self.progress : progress // ignore: cast_nullable_to_non_nullable
-as double,query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
+as List<GeneratedCode>,query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
 as String,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
@@ -161,10 +159,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AuthenticatorQueryStatus status,  List<AuthCode> codes,  int secondsRemaining,  double progress,  String query,  String? errorMessage)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AuthenticatorQueryStatus status,  List<GeneratedCode> codes,  String query,  String? errorMessage)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AuthenticatorQueryState() when $default != null:
-return $default(_that.status,_that.codes,_that.secondsRemaining,_that.progress,_that.query,_that.errorMessage);case _:
+return $default(_that.status,_that.codes,_that.query,_that.errorMessage);case _:
   return orElse();
 
 }
@@ -182,10 +180,10 @@ return $default(_that.status,_that.codes,_that.secondsRemaining,_that.progress,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AuthenticatorQueryStatus status,  List<AuthCode> codes,  int secondsRemaining,  double progress,  String query,  String? errorMessage)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AuthenticatorQueryStatus status,  List<GeneratedCode> codes,  String query,  String? errorMessage)  $default,) {final _that = this;
 switch (_that) {
 case _AuthenticatorQueryState():
-return $default(_that.status,_that.codes,_that.secondsRemaining,_that.progress,_that.query,_that.errorMessage);case _:
+return $default(_that.status,_that.codes,_that.query,_that.errorMessage);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -202,10 +200,10 @@ return $default(_that.status,_that.codes,_that.secondsRemaining,_that.progress,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AuthenticatorQueryStatus status,  List<AuthCode> codes,  int secondsRemaining,  double progress,  String query,  String? errorMessage)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AuthenticatorQueryStatus status,  List<GeneratedCode> codes,  String query,  String? errorMessage)?  $default,) {final _that = this;
 switch (_that) {
 case _AuthenticatorQueryState() when $default != null:
-return $default(_that.status,_that.codes,_that.secondsRemaining,_that.progress,_that.query,_that.errorMessage);case _:
+return $default(_that.status,_that.codes,_that.query,_that.errorMessage);case _:
   return null;
 
 }
@@ -217,19 +215,17 @@ return $default(_that.status,_that.codes,_that.secondsRemaining,_that.progress,_
 
 
 class _AuthenticatorQueryState implements AuthenticatorQueryState {
-  const _AuthenticatorQueryState({this.status = AuthenticatorQueryStatus.initial,  List<AuthCode> codes = const [], this.secondsRemaining = 30, this.progress = 1, this.query = '', this.errorMessage}): _codes = codes;
+  const _AuthenticatorQueryState({this.status = AuthenticatorQueryStatus.initial,  List<GeneratedCode> codes = const [], this.query = '', this.errorMessage}): _codes = codes;
   
 
 @override@JsonKey() final  AuthenticatorQueryStatus status;
- final  List<AuthCode> _codes;
-@override@JsonKey() List<AuthCode> get codes {
+ final  List<GeneratedCode> _codes;
+@override@JsonKey() List<GeneratedCode> get codes {
   if (_codes is EqualUnmodifiableListView) return _codes;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_codes);
 }
 
-@override@JsonKey() final  int secondsRemaining;
-@override@JsonKey() final  double progress;
 @override@JsonKey() final  String query;
 @override final  String? errorMessage;
 
@@ -243,18 +239,18 @@ _$AuthenticatorQueryStateCopyWith<_AuthenticatorQueryState> get copyWith => __$A
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthenticatorQueryState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.codes, _codes)&&(identical(other.secondsRemaining, secondsRemaining) || other.secondsRemaining == secondsRemaining)&&(identical(other.progress, progress) || other.progress == progress)&&(identical(other.query, query) || other.query == query)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthenticatorQueryState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.codes, _codes)&&(identical(other.query, query) || other.query == query)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,status,const DeepCollectionEquality().hash(_codes),secondsRemaining,progress,query,errorMessage);
+    return Object.hash(runtimeType,status,const DeepCollectionEquality().hash(_codes),query,errorMessage);
 }
 
 @override
 String toString() {
-    return 'AuthenticatorQueryState(status: $status, codes: $codes, secondsRemaining: $secondsRemaining, progress: $progress, query: $query, errorMessage: $errorMessage)';
+    return 'AuthenticatorQueryState(status: $status, codes: $codes, query: $query, errorMessage: $errorMessage)';
 }
 
 
@@ -265,7 +261,7 @@ abstract mixin class _$AuthenticatorQueryStateCopyWith<$Res> implements $Authent
   factory _$AuthenticatorQueryStateCopyWith(_AuthenticatorQueryState value, $Res Function(_AuthenticatorQueryState) _then) = __$AuthenticatorQueryStateCopyWithImpl;
 @override @useResult
 $Res call({
- AuthenticatorQueryStatus status, List<AuthCode> codes, int secondsRemaining, double progress, String query, String? errorMessage
+ AuthenticatorQueryStatus status, List<GeneratedCode> codes, String query, String? errorMessage
 });
 
 
@@ -282,13 +278,11 @@ class __$AuthenticatorQueryStateCopyWithImpl<$Res>
 
 /// Create a copy of AuthenticatorQueryState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? codes = null,Object? secondsRemaining = null,Object? progress = null,Object? query = null,Object? errorMessage = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? codes = null,Object? query = null,Object? errorMessage = freezed,}) {
   return _then(_AuthenticatorQueryState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AuthenticatorQueryStatus,codes: null == codes ? _self._codes : codes // ignore: cast_nullable_to_non_nullable
-as List<AuthCode>,secondsRemaining: null == secondsRemaining ? _self.secondsRemaining : secondsRemaining // ignore: cast_nullable_to_non_nullable
-as int,progress: null == progress ? _self.progress : progress // ignore: cast_nullable_to_non_nullable
-as double,query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
+as List<GeneratedCode>,query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
 as String,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
 as String?,
   ));

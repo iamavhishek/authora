@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:auth_app/data/repositories/security_repository.dart';
@@ -15,6 +16,7 @@ class SecurityMutationBloc
     on<SecurityMutationSetNextCodeShown>(_onSetNextCodeShown);
     on<SecurityMutationSetThemeMode>(_onSetThemeMode);
     on<SecurityMutationSetAccentColor>(_onSetAccentColor);
+    on<SecurityMutationSetLocaleCode>(_onSetLocaleCode);
     on<SecurityMutationCompleteOnboarding>(_onCompleteOnboarding);
     on<SecurityMutationReset>(
       (event, emit) => emit(const SecurityMutationState()),
@@ -190,6 +192,18 @@ class SecurityMutationBloc
     );
   }
 
+  Future<void> _onSetLocaleCode(
+    SecurityMutationSetLocaleCode event,
+    Emitter<SecurityMutationState> emit,
+  ) async {
+    emit(state.copyWith(status: SecurityMutationStatus.inProgress));
+    await _save(
+      emit,
+      () => _repository.setLocaleCode(event.code),
+      null,
+    );
+  }
+
   Future<void> _onCompleteOnboarding(
     SecurityMutationCompleteOnboarding event,
     Emitter<SecurityMutationState> emit,
@@ -215,7 +229,10 @@ class SecurityMutationBloc
           message: successMessage,
         ),
       );
-    } catch (_) {
+    } catch (error) {
+      // Surfaced in console runs; the UI keeps the generic message so
+      // platform error details never leak into snackbars.
+      debugPrint('Security settings could not be updated: $error');
       emit(
         state.copyWith(
           status: SecurityMutationStatus.failure,

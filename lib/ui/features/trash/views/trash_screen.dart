@@ -1,4 +1,5 @@
-import 'package:auth_app/domain/models/auth_account.dart';
+import 'package:auth_app/core/l10n/l10n_helpers.dart';
+import 'package:auth_app/domain/models/account_summary.dart';
 import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_bloc.dart';
 import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_event.dart';
 import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_state.dart';
@@ -31,18 +32,25 @@ class TrashScreen extends StatelessWidget {
       ),
       BlocListener<AuthenticatorMutationBloc, AuthenticatorMutationState>(
         listener: (context, state) {
+          final l10n = context.l10n;
           if (state.status == AuthenticatorMutationStatus.success) {
             context.read<TrashQueryBloc>().add(const TrashQueryEvent.refresh());
             context.read<AuthenticatorQueryBloc>().add(
               const AuthenticatorQueryEvent.refresh(),
             );
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.message ?? 'Trash updated.')),
+              SnackBar(
+                content: Text(localizeMessage(l10n, state.message)),
+              ),
             );
           } else if (state.status == AuthenticatorMutationStatus.failure) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(state.message ?? 'Could not update Trash.'),
+                content: Text(
+                  state.message == null
+                      ? l10n.couldNotUpdateTrash
+                      : localizeMessage(l10n, state.message),
+                ),
               ),
             );
           }
@@ -50,15 +58,20 @@ class TrashScreen extends StatelessWidget {
       ),
     ],
     child: Scaffold(
-      appBar: AppBar(title: const Text('Trash')),
+      appBar: AppBar(title: Text(context.l10n.trashTitle)),
       body: BlocBuilder<TrashQueryBloc, TrashQueryState>(
         builder: (context, state) {
+          final l10n = context.l10n;
           if (state.status == TrashQueryStatus.loading ||
               state.status == TrashQueryStatus.initial) {
             return const Center(child: CircularProgressIndicator());
           } else if (state.status == TrashQueryStatus.error) {
             return Center(
-              child: Text(state.errorMessage ?? 'Could not load Trash.'),
+              child: Text(
+                state.errorMessage == null
+                    ? l10n.couldNotLoadTrash
+                    : localizeMessage(l10n, state.errorMessage),
+              ),
             );
           } else if (state.accounts.isEmpty) {
             return const _EmptyTrash();
@@ -79,78 +92,84 @@ class TrashScreen extends StatelessWidget {
 
 class _TrashCard extends StatelessWidget {
   const _TrashCard({required this.account});
-  final AuthAccount account;
+  final AccountSummary account;
 
   @override
-  Widget build(BuildContext context) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Row(
-        children: [
-          CircleAvatar(
-            backgroundColor: Theme.of(context).colorScheme.errorContainer,
-            child: Icon(
-              Icons.delete_outline_rounded,
-              color: Theme.of(context).colorScheme.onErrorContainer,
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            CircleAvatar(
+              backgroundColor: Theme.of(context).colorScheme.errorContainer,
+              child: Icon(
+                Icons.delete_outline_rounded,
+                color: Theme.of(context).colorScheme.onErrorContainer,
+              ),
             ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  account.issuer,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  account.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    account.issuer,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    account.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
             ),
-          ),
-          IconButton(
-            tooltip: 'Restore',
-            onPressed: () => context.read<AuthenticatorMutationBloc>().add(
-              AuthenticatorMutationEvent.restore(account.id),
+            IconButton(
+              tooltip: l10n.restoreAction,
+              onPressed: () => context.read<AuthenticatorMutationBloc>().add(
+                AuthenticatorMutationEvent.restore(account.id),
+              ),
+              icon: const Icon(Icons.restore_rounded),
             ),
-            icon: const Icon(Icons.restore_rounded),
-          ),
-          IconButton(
-            tooltip: 'Delete permanently',
-            onPressed: () => _confirmDelete(context),
-            icon: Icon(
-              Icons.delete_forever_outlined,
-              color: Theme.of(context).colorScheme.error,
+            IconButton(
+              tooltip: l10n.deletePermanently,
+              onPressed: () => _confirmDelete(context),
+              icon: Icon(
+                Icons.delete_forever_outlined,
+                color: Theme.of(context).colorScheme.error,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   Future<void> _confirmDelete(BuildContext context) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Delete permanently?'),
+        title: Text(dialogContext.l10n.deletePermanentlyTitle),
         content: Text(
-          '${account.issuer} (${account.label}) and its secret cannot be recovered.',
+          dialogContext.l10n.deletePermanentlyBody(
+            account.issuer,
+            account.label,
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
+            child: Text(dialogContext.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(context).colorScheme.error,
             ),
-            child: const Text('Delete permanently'),
+            child: Text(dialogContext.l10n.deletePermanently),
           ),
         ],
       ),
@@ -166,29 +185,32 @@ class _TrashCard extends StatelessWidget {
 class _EmptyTrash extends StatelessWidget {
   const _EmptyTrash();
   @override
-  Widget build(BuildContext context) => Center(
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.delete_sweep_outlined,
-            size: 56,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-          const SizedBox(height: 16),
-          const Text(
-            'Trash is empty',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 6),
-          const Text(
-            'Deleted accounts will appear here until you remove them permanently.',
-            textAlign: TextAlign.center,
-          ),
-        ],
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.delete_sweep_outlined,
+              size: 56,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              l10n.trashEmpty,
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              l10n.trashEmptyBody,
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

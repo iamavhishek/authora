@@ -1,0 +1,215 @@
+import 'package:auth_app/data/repositories/authenticator_repository.dart';
+import 'package:auth_app/data/services/enrollment_parser.dart';
+import 'package:auth_app/domain/models/authenticator_account.dart';
+import 'package:auth_app/domain/models/authenticator_config.dart';
+import 'package:auth_app/domain/models/enrollment_preview.dart';
+import 'package:auth_app/domain/models/hash_algorithm.dart';
+import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_bloc.dart';
+import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_event.dart';
+import 'package:auth_app/ui/features/add_account/views/add_account_sheet.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _MockAuthenticatorRepository extends Mock
+    implements AuthenticatorRepository {}
+
+Future<void> _pumpSheet(WidgetTester tester) async {
+  final repository = _MockAuthenticatorRepository();
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Scaffold(
+        body: BlocProvider(
+          create: (_) => AuthenticatorMutationBloc(repository),
+          child: const AddAccountSheet(),
+        ),
+      ),
+    ),
+  );
+  await tester.pump();
+  // Open the manual form.
+  await tester.tap(find.text('Enter setup key'));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 300));
+}
+
+Future<void> _selectKind(WidgetTester tester, String label) async {
+  await tester.tap(find.text('Time-based (TOTP)'));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 200));
+  await tester.tap(find.text(label).last);
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 200));
+}
+
+/// Opens the sheet as a modal (as the home screen does) so the success
+/// pop on import has a route to close.
+Future<AuthenticatorMutationBloc> _pumpSheetModal(
+  WidgetTester tester,
+  _MockAuthenticatorRepository repository,
+) async {
+  final bloc = AuthenticatorMutationBloc(repository);
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Scaffold(
+        body: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showModalBottomSheet<void>(
+              context: context,
+              isScrollControlled: true,
+              useSafeArea: true,
+              builder: (_) => BlocProvider.value(
+                value: bloc,
+                child: const AddAccountSheet(),
+              ),
+            ),
+            child: const Text('Open sheet'),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pump();
+  await tester.tap(find.text('Open sheet'));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 300));
+  return bloc;
+}
+
+void main() {
+  setUpAll(() {
+    registerFallbackValue(
+      const EnrollmentDraft(
+        account: AuthenticatorAccount(
+          id: 'fallback',
+          issuer: 'fallback',
+          label: 'fallback',
+          secret: 'JBSWY3DPEHPK3PXP',
+          config: TotpConfig(
+            algorithm: HashAlgorithm.sha1,
+            digits: 6,
+            periodSeconds: 30,
+          ),
+        ),
+      ),
+    );
+  });
+
+  testWidgets('manual TOTP form shows algorithm and period fields', (
+    tester,
+  ) async {
+    await _pumpSheet(tester);
+    expect(find.text('Service'), findsOneWidget);
+    expect(find.text('Algorithm'), findsOneWidget);
+    expect(find.text('Period (seconds)'), findsOneWidget);
+  });
+
+  testWidgets('HOTP form reveals the counter field', (tester) async {
+    await _pumpSheet(tester);
+    await _selectKind(tester, 'Counter-based (HOTP)');
+    expect(find.text('Initial counter'), findsOneWidget);
+  });
+
+  testWidgets('Steam form shows the offline-only notice', (tester) async {
+    await _pumpSheet(tester);
+    await _selectKind(tester, 'Steam Guard');
+    expect(find.text('Shared secret'), findsOneWidget);
+    expect(
+      find.textContaining('Trade and market confirmations'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('legacy forms show compatibility warnings', (tester) async {
+    await _pumpSheet(tester);
+    await _selectKind(tester, 'Mobile-OTP (Legacy)');
+    expect(find.textContaining('legacy format'), findsWidgets);
+  });
+
+  testWidgets('review shows parsed details and imports on confirm', (
+    tester,
+  ) async {
+    final repository = _MockAuthenticatorRepository();
+    const preview = EnrollmentPreview(
+      issuer: 'Example',
+      label: 'user@example.com',
+      kind: 'hotp',
+      algorithm: 'SHA1',
+      digits: 6,
+      counter: 7,
+      requiresWeakConfirmation: false,
+    );
+    const draft = EnrollmentDraft(
+      account: AuthenticatorAccount(
+        id: 'draft-1',
+        issuer: 'Example',
+        label: 'user@example.com',
+        secret: 'JBSWY3DPEHPK3PXP',
+        config: HotpConfig(
+          algorithm: HashAlgorithm.sha1,
+          digits: 6,
+          counter: 7,
+        ),
+      ),
+    );
+    when(() => repository.preview(any())).thenReturn((preview, draft));
+    when(() => repository.addDraft(any())).thenAnswer((_) async {});
+    final bloc = await _pumpSheetModal(tester, repository);
+    bloc.add(const AuthenticatorMutationEvent.previewEnrollment('uri'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('Counter-based (HOTP)'), findsOneWidget);
+    expect(find.text('7'), findsOneWidget);
+    expect(find.text('Standard'), findsOneWidget);
+    await tester.tap(find.text('Import'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    verify(() => repository.addDraft(any())).called(1);
+    // The sheet closes on success.
+    expect(find.text('Counter-based (HOTP)'), findsNothing);
+    await tester.runAsync(bloc.close);
+  });
+
+  testWidgets('weak review requires the weak-key confirmation', (
+    tester,
+  ) async {
+    final repository = _MockAuthenticatorRepository();
+    const preview = EnrollmentPreview(
+      issuer: 'Example',
+      label: 'user@example.com',
+      kind: 'totp',
+      requiresWeakConfirmation: true,
+      strengthMessage: 'Only 40 bits.',
+    );
+    const draft = EnrollmentDraft(
+      account: AuthenticatorAccount(
+        id: 'draft-1',
+        issuer: 'Example',
+        label: 'user@example.com',
+        secret: '2FASTEST',
+        config: TotpConfig(
+          algorithm: HashAlgorithm.sha1,
+          digits: 6,
+          periodSeconds: 30,
+        ),
+      ),
+      requiresWeakConfirmation: true,
+    );
+    when(() => repository.preview(any())).thenReturn((preview, draft));
+    when(() => repository.addDraft(any())).thenAnswer((_) async {});
+    final bloc = await _pumpSheetModal(tester, repository);
+    bloc.add(const AuthenticatorMutationEvent.previewEnrollment('uri'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+
+    expect(find.text('Weak secret'), findsOneWidget);
+    expect(find.text('Import weak key'), findsOneWidget);
+    await tester.tap(find.text('Import weak key'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    verify(() => repository.addDraft(any())).called(1);
+    await tester.runAsync(bloc.close);
+  });
+}

@@ -218,4 +218,22 @@ void main() {
     ],
     verify: (_) => verify(repository.setOnboardingComplete).called(1),
   );
+
+  blocTest<SecurityMutationBloc, SecurityMutationState>(
+    'persists locale selection',
+    setUp: () => when(
+      () => repository.setLocaleCode('ne'),
+    ).thenAnswer((_) async {}),
+    build: () => SecurityMutationBloc(repository),
+    act: (bloc) => bloc.add(
+      const SecurityMutationEvent.setLocaleCode('ne'),
+    ),
+    expect: () => [
+      const SecurityMutationState(status: SecurityMutationStatus.inProgress),
+      const SecurityMutationState(
+        status: SecurityMutationStatus.success,
+      ),
+    ],
+    verify: (_) => verify(() => repository.setLocaleCode('ne')).called(1),
+  );
 }

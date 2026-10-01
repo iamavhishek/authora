@@ -19,7 +19,7 @@ class TrashQueryBloc extends Bloc<TrashQueryEvent, TrashQueryState> {
     emit(state.copyWith(status: TrashQueryStatus.loading));
     try {
       final accessEpoch = _accessEpoch;
-      final accounts = await _repository.loadTrashedAccounts();
+      final accounts = await _repository.loadTrashedSummaries();
       if (accessEpoch != _accessEpoch) return;
       emit(
         state.copyWith(
