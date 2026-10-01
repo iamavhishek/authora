@@ -37,6 +37,13 @@ class SecurityRepository {
   );
   Future<bool> canAuthenticate() => _service.canAuthenticate();
   Future<bool> authenticate() => _service.authenticate();
+  Future<bool> authenticateAppLockChange(bool enabled) =>
+      _service.authenticateAppLockChange(enabled);
+  Future<bool> unlockAccounts() => _service.unlockAccounts();
+  void clearVaultKey() => _service.clearVaultKey();
+  Future<void> finalizeAccountUnlock() => _service.finalizeAccountUnlock();
+  Future<void> copySensitiveCode(String code) =>
+      _service.copySensitiveCode(code);
   Future<void> setAppLockEnabled(bool enabled) =>
       _service.setAppLockEnabled(enabled);
   Future<void> setScreenPrivacyEnabled(bool enabled) =>

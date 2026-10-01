@@ -16,7 +16,8 @@ void main() {
     'requires successful authentication before enabling app lock',
     setUp: () {
       when(() => repository.canAuthenticate()).thenAnswer((_) async => true);
-      when(() => repository.authenticate()).thenAnswer((_) async => false);
+      when(() => repository.authenticateAppLockChange(true))
+          .thenAnswer((_) async => false);
     },
     build: () => SecurityMutationBloc(repository),
     act: (bloc) => bloc.add(const SecurityMutationEvent.setAppLock(true)),
@@ -34,7 +35,8 @@ void main() {
     'keeps app lock enabled when disabling authentication fails',
     setUp: () {
       when(() => repository.canAuthenticate()).thenAnswer((_) async => true);
-      when(() => repository.authenticate()).thenAnswer((_) async => false);
+      when(() => repository.authenticateAppLockChange(false))
+          .thenAnswer((_) async => false);
     },
     build: () => SecurityMutationBloc(repository),
     act: (bloc) => bloc.add(const SecurityMutationEvent.setAppLock(false)),

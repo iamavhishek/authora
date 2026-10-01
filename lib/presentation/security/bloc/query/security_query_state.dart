@@ -17,6 +17,7 @@ abstract class SecurityQueryState with _$SecurityQueryState {
     int? deviceAccent,
     @Default(false) bool onboardingComplete,
     @Default(false) bool isLocked,
+    @Default(false) bool secretsAccessible,
     String? errorMessage,
   }) = _SecurityQueryState;
 }

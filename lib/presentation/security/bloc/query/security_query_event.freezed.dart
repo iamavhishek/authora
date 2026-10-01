@@ -56,13 +56,14 @@ extension SecurityQueryEventPatterns on SecurityQueryEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SecurityQueryLoad value)?  load,TResult Function( SecurityQueryRefresh value)?  refresh,TResult Function( SecurityQueryLock value)?  lock,TResult Function( SecurityQueryUnlock value)?  unlock,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SecurityQueryLoad value)?  load,TResult Function( SecurityQueryRefresh value)?  refresh,TResult Function( SecurityQueryLock value)?  lock,TResult Function( SecurityQueryResume value)?  resume,TResult Function( SecurityQueryUnlock value)?  unlock,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case SecurityQueryLoad() when load != null:
 return load(_that);case SecurityQueryRefresh() when refresh != null:
 return refresh(_that);case SecurityQueryLock() when lock != null:
-return lock(_that);case SecurityQueryUnlock() when unlock != null:
+return lock(_that);case SecurityQueryResume() when resume != null:
+return resume(_that);case SecurityQueryUnlock() when unlock != null:
 return unlock(_that);case _:
   return orElse();
 
@@ -81,13 +82,14 @@ return unlock(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SecurityQueryLoad value)  load,required TResult Function( SecurityQueryRefresh value)  refresh,required TResult Function( SecurityQueryLock value)  lock,required TResult Function( SecurityQueryUnlock value)  unlock,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SecurityQueryLoad value)  load,required TResult Function( SecurityQueryRefresh value)  refresh,required TResult Function( SecurityQueryLock value)  lock,required TResult Function( SecurityQueryResume value)  resume,required TResult Function( SecurityQueryUnlock value)  unlock,}){
 final _that = this;
 switch (_that) {
 case SecurityQueryLoad():
 return load(_that);case SecurityQueryRefresh():
 return refresh(_that);case SecurityQueryLock():
-return lock(_that);case SecurityQueryUnlock():
+return lock(_that);case SecurityQueryResume():
+return resume(_that);case SecurityQueryUnlock():
 return unlock(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -102,13 +104,14 @@ return unlock(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SecurityQueryLoad value)?  load,TResult? Function( SecurityQueryRefresh value)?  refresh,TResult? Function( SecurityQueryLock value)?  lock,TResult? Function( SecurityQueryUnlock value)?  unlock,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SecurityQueryLoad value)?  load,TResult? Function( SecurityQueryRefresh value)?  refresh,TResult? Function( SecurityQueryLock value)?  lock,TResult? Function( SecurityQueryResume value)?  resume,TResult? Function( SecurityQueryUnlock value)?  unlock,}){
 final _that = this;
 switch (_that) {
 case SecurityQueryLoad() when load != null:
 return load(_that);case SecurityQueryRefresh() when refresh != null:
 return refresh(_that);case SecurityQueryLock() when lock != null:
-return lock(_that);case SecurityQueryUnlock() when unlock != null:
+return lock(_that);case SecurityQueryResume() when resume != null:
+return resume(_that);case SecurityQueryUnlock() when unlock != null:
 return unlock(_that);case _:
   return null;
 
@@ -126,12 +129,13 @@ return unlock(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  load,TResult Function()?  refresh,TResult Function()?  lock,TResult Function()?  unlock,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  load,TResult Function()?  refresh,TResult Function()?  lock,TResult Function()?  resume,TResult Function()?  unlock,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case SecurityQueryLoad() when load != null:
 return load();case SecurityQueryRefresh() when refresh != null:
 return refresh();case SecurityQueryLock() when lock != null:
-return lock();case SecurityQueryUnlock() when unlock != null:
+return lock();case SecurityQueryResume() when resume != null:
+return resume();case SecurityQueryUnlock() when unlock != null:
 return unlock();case _:
   return orElse();
 
@@ -150,12 +154,13 @@ return unlock();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  load,required TResult Function()  refresh,required TResult Function()  lock,required TResult Function()  unlock,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  load,required TResult Function()  refresh,required TResult Function()  lock,required TResult Function()  resume,required TResult Function()  unlock,}) {final _that = this;
 switch (_that) {
 case SecurityQueryLoad():
 return load();case SecurityQueryRefresh():
 return refresh();case SecurityQueryLock():
-return lock();case SecurityQueryUnlock():
+return lock();case SecurityQueryResume():
+return resume();case SecurityQueryUnlock():
 return unlock();}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -170,12 +175,13 @@ return unlock();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  load,TResult? Function()?  refresh,TResult? Function()?  lock,TResult? Function()?  unlock,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  load,TResult? Function()?  refresh,TResult? Function()?  lock,TResult? Function()?  resume,TResult? Function()?  unlock,}) {final _that = this;
 switch (_that) {
 case SecurityQueryLoad() when load != null:
 return load();case SecurityQueryRefresh() when refresh != null:
 return refresh();case SecurityQueryLock() when lock != null:
-return lock();case SecurityQueryUnlock() when unlock != null:
+return lock();case SecurityQueryResume() when resume != null:
+return resume();case SecurityQueryUnlock() when unlock != null:
 return unlock();case _:
   return null;
 
@@ -272,6 +278,38 @@ int get hashCode => runtimeType.hashCode;
 @override
 String toString() {
     return 'SecurityQueryEvent.lock()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class SecurityQueryResume implements SecurityQueryEvent {
+  const SecurityQueryResume();
+
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SecurityQueryResume);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'SecurityQueryEvent.resume()';
 }
 
 

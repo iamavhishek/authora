@@ -2,8 +2,10 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'security_mutation_event.freezed.dart';
 
-@freezed
+@Freezed(toStringOverride: false)
 sealed class SecurityMutationEvent with _$SecurityMutationEvent {
+  const factory SecurityMutationEvent.copySensitiveCode(String code) =
+      SecurityMutationCopySensitiveCode;
   const factory SecurityMutationEvent.setAppLock(bool enabled) =
       SecurityMutationSetAppLock;
   const factory SecurityMutationEvent.setScreenPrivacy(bool enabled) =

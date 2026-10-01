@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:auth_app/data/services/secure_account_store.dart';
 import 'package:auth_app/data/services/totp_service.dart';
 import 'package:auth_app/domain/models/auth_account.dart';
@@ -7,6 +9,7 @@ class AuthenticatorRepository {
   AuthenticatorRepository({required this.store, required this.totpService});
   final SecureAccountStore store;
   final TotpService totpService;
+  Future<void> _mutationQueue = Future<void>.value();
   Future<List<AuthAccount>> loadAccounts() async => (await store.read())
       .where((account) => account.deletedAt == null)
       .toList();
@@ -25,7 +28,7 @@ class AuthenticatorRepository {
     ),
   );
 
-  Future<void> addFromUri(String uri) async {
+  Future<void> addFromUri(String uri) => _serializeMutation(() async {
     final accounts = await store.read();
     final account = accountFromUri(uri);
     if (accounts.any(
@@ -36,7 +39,7 @@ class AuthenticatorRepository {
       );
     }
     await saveAccounts([...accounts, account]);
-  }
+  });
 
   Future<void> addManual({
     required String issuer,
@@ -51,7 +54,7 @@ class AuthenticatorRepository {
     ).toString(),
   );
 
-  Future<void> remove(String id) async {
+  Future<void> remove(String id) => _serializeMutation(() async {
     final accounts = await store.read();
     await saveAccounts(
       accounts
@@ -62,9 +65,9 @@ class AuthenticatorRepository {
           )
           .toList(growable: false),
     );
-  }
+  });
 
-  Future<void> restore(String id) async {
+  Future<void> restore(String id) => _serializeMutation(() async {
     final accounts = await store.read();
     await saveAccounts(
       accounts
@@ -74,12 +77,24 @@ class AuthenticatorRepository {
           )
           .toList(growable: false),
     );
-  }
+  });
 
-  Future<void> permanentlyDelete(String id) async {
+  Future<void> permanentlyDelete(String id) => _serializeMutation(() async {
     final accounts = await store.read();
     await saveAccounts(
       accounts.where((account) => account.id != id).toList(growable: false),
     );
+  });
+
+  Future<T> _serializeMutation<T>(Future<T> Function() operation) {
+    final completer = Completer<T>();
+    _mutationQueue = _mutationQueue.then((_) async {
+      try {
+        completer.complete(await operation());
+      } catch (error, stackTrace) {
+        completer.completeError(error, stackTrace);
+      }
+    });
+    return completer.future;
   }
 }

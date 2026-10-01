@@ -5,7 +5,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Scan authentication QR codes to add accounts.</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Unlock Authly to view your verification codes.</string>
+	<string>Unlock Tokn to view your verification codes.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Select an authentication QR code from your photo library.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
@@ -13,7 +13,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Auth App</string>
+	<string>Tokn</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -21,7 +21,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>auth_app</string>
+	<string>Tokn</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

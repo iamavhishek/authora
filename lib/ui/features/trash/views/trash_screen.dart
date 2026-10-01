@@ -21,9 +21,10 @@ class TrashScreen extends StatelessWidget {
       BlocListener<SecurityQueryBloc, SecurityQueryState>(
         listenWhen: (previous, current) =>
             previous.status != current.status ||
-            previous.isLocked != current.isLocked,
+            previous.isLocked != current.isLocked ||
+            previous.secretsAccessible != current.secretsAccessible,
         listener: (context, state) => context.read<TrashQueryBloc>().add(
-          state.status == SecurityQueryStatus.loaded && !state.isLocked
+          state.secretsAccessible
               ? const TrashQueryEvent.load()
               : const TrashQueryEvent.clear(),
         ),

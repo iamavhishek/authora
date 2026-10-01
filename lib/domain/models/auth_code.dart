@@ -4,7 +4,7 @@ import 'package:auth_app/domain/models/auth_account.dart';
 
 part 'auth_code.freezed.dart';
 
-@freezed
+@Freezed(toStringOverride: false)
 abstract class AuthCode with _$AuthCode {
   const factory AuthCode({
     required AuthAccount account,

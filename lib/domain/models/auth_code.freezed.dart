@@ -37,11 +37,6 @@ int get hashCode {
   return Object.hash(runtimeType,_this.account,_this.code,_this.nextCode);
 }
 
-@override
-String toString() {
-  final _this = this as AuthCode;
-  return 'AuthCode(account: ${_this.account}, code: ${_this.code}, nextCode: ${_this.nextCode})';
-}
 
 
 }
@@ -249,10 +244,6 @@ int get hashCode {
     return Object.hash(runtimeType,account,code,nextCode);
 }
 
-@override
-String toString() {
-    return 'AuthCode(account: $account, code: $code, nextCode: $nextCode)';
-}
 
 
 }

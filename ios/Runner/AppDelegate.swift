@@ -3,8 +3,7 @@ import UIKit
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
-  private var privacyShield: UIVisualEffectView?
-  private var screenPrivacyEnabled = true
+  static var screenPrivacyEnabled = true
 
   override func application(
     _ application: UIApplication,
@@ -19,30 +18,27 @@ import UIKit
       name: "authly/security",
       binaryMessenger: engineBridge.applicationRegistrar.messenger()
     )
-    channel.setMethodCallHandler { [weak self] call, result in
+    channel.setMethodCallHandler { call, result in
       guard call.method == "setScreenPrivacy" else {
+        if call.method == "copySensitiveCode",
+           let arguments = call.arguments as? [String: Any],
+           let code = arguments["code"] as? String {
+          UIPasteboard.general.setItems(
+            [["public.utf8-plain-text": code]],
+            options: [
+              .localOnly: true,
+              .expirationDate: Date().addingTimeInterval(31)
+            ]
+          )
+          result(nil)
+          return
+        }
         result(FlutterMethodNotImplemented)
         return
       }
       let arguments = call.arguments as? [String: Any]
-      self?.screenPrivacyEnabled = arguments?["enabled"] as? Bool ?? true
+      AppDelegate.screenPrivacyEnabled = arguments?["enabled"] as? Bool ?? true
       result(nil)
     }
-  }
-
-  override func applicationWillResignActive(_ application: UIApplication) {
-    super.applicationWillResignActive(application)
-    guard screenPrivacyEnabled, privacyShield == nil, let window = window else { return }
-    let shield = UIVisualEffectView(effect: UIBlurEffect(style: .systemChromeMaterial))
-    shield.frame = window.bounds
-    shield.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-    window.addSubview(shield)
-    privacyShield = shield
-  }
-
-  override func applicationDidBecomeActive(_ application: UIApplication) {
-    super.applicationDidBecomeActive(application)
-    privacyShield?.removeFromSuperview()
-    privacyShield = nil
   }
 }

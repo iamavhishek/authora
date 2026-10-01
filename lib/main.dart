@@ -1,21 +1,39 @@
 import 'package:flutter/material.dart';
 
 import 'package:auth_app/app.dart';
+import 'package:auth_app/core/security/native_interaction_tracker.dart';
 import 'package:auth_app/data/repositories/authenticator_repository.dart';
 import 'package:auth_app/data/repositories/security_repository.dart';
+import 'package:auth_app/data/services/account_access_guard.dart';
+import 'package:auth_app/data/services/account_vault_cipher.dart';
 import 'package:auth_app/data/services/secure_account_store.dart';
 import 'package:auth_app/data/services/security_service.dart';
 import 'package:auth_app/data/services/totp_service.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  final accessGuard = AccountAccessGuard();
+  final nativeInteractionTracker = NativeInteractionTracker();
+  final accountStore = SecureAccountStore(
+    accessGuard,
+    vaultCipher: AccountVaultCipher(
+      nativeInteractionTracker: nativeInteractionTracker,
+    ),
+  );
   runApp(
-    AuthlyApp(
+    ToknApp(
+      accountAccessGuard: accessGuard,
+      nativeInteractionTracker: nativeInteractionTracker,
       authenticatorRepository: AuthenticatorRepository(
-        store: const SecureAccountStore(),
+        store: accountStore,
         totpService: const TotpService(),
       ),
-      securityRepository: SecurityRepository(SecurityService()),
+      securityRepository: SecurityRepository(
+        SecurityService(
+          nativeInteractionTracker: nativeInteractionTracker,
+          accountStore: accountStore,
+        ),
+      ),
     ),
   );
 }

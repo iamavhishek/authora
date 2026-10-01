@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:auth_app/data/services/temporary_file_cleanup.dart';
+import 'package:auth_app/core/security/native_interaction_tracker.dart';
 import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_bloc.dart';
 import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_event.dart';
 import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_state.dart';
@@ -57,8 +59,11 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
   Future<void> _pickFromGallery() async {
     if (_importing) return;
     setState(() => _importing = true);
+    XFile? image;
     try {
-      final image = await _imagePicker.pickImage(source: ImageSource.gallery);
+      image = await context.read<NativeInteractionTracker>().run(
+        () => _imagePicker.pickImage(source: ImageSource.gallery),
+      );
       if (image == null) return;
       final capture = await _scannerController.analyzeImage(image.path);
       final value = capture?.barcodes.firstOrNull?.rawValue;
@@ -75,6 +80,9 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
         AuthenticatorMutationEvent.addFromUri(value),
       );
     } finally {
+      if (image != null) {
+        await deleteTemporaryPickedImage(image.path);
+      }
       if (mounted) setState(() => _importing = false);
     }
   }
@@ -519,7 +527,7 @@ class _ManualAccountForm extends StatelessWidget {
         },
         decoration: InputDecoration(
           labelText: 'Setup key',
-          hintText: 'Usually 16–32 characters',
+          hintText: '8 or more Base32 characters',
           prefixIcon: const Icon(Icons.key_rounded),
           suffixIcon: IconButton(
             tooltip: showSecret ? 'Hide setup key' : 'Show setup key',

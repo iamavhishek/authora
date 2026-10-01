@@ -9,9 +9,20 @@ class SecurityQueryBloc extends Bloc<SecurityQueryEvent, SecurityQueryState> {
     on<SecurityQueryLoad>(_onLoad);
     on<SecurityQueryRefresh>(_onRefresh);
     on<SecurityQueryLock>(_onLock);
+    on<SecurityQueryResume>(_onResume);
     on<SecurityQueryUnlock>(_onUnlock);
   }
   final SecurityRepository _repository;
+  bool _foreground = true;
+  int _session = 0;
+  bool _nativeSuspended = false;
+  bool _nativePausePending = false;
+  bool _authenticationActive = false;
+
+  void suspendForNativeInteraction() {
+    _nativePausePending = true;
+    add(const SecurityQueryEvent.lock());
+  }
 
   Future<void> _onLoad(
     SecurityQueryLoad event,
@@ -44,17 +55,29 @@ class SecurityQueryBloc extends Bloc<SecurityQueryEvent, SecurityQueryState> {
           accentColor: settings.accentColor,
           deviceAccent: settings.deviceAccent,
           onboardingComplete: settings.onboardingComplete,
-          isLocked: settings.appLockEnabled && unlockAfterLoad,
+          isLocked:
+              settings.appLockEnabled &&
+              (unlockAfterLoad ||
+                  state.isLocked ||
+                  (!_foreground && !_nativeSuspended)),
+          secretsAccessible:
+              _foreground &&
+              (!settings.appLockEnabled ||
+                  (!unlockAfterLoad && state.secretsAccessible)),
           errorMessage: null,
         ),
       );
-      if (settings.appLockEnabled && unlockAfterLoad) {
+      if (_foreground && settings.appLockEnabled && unlockAfterLoad) {
         add(const SecurityQueryEvent.unlock());
       }
     } catch (_) {
+      _session++;
+      _repository.clearVaultKey();
       emit(
         state.copyWith(
           status: SecurityQueryStatus.error,
+          isLocked: true,
+          secretsAccessible: false,
           errorMessage: 'Security settings could not be loaded.',
         ),
       );
@@ -62,18 +85,52 @@ class SecurityQueryBloc extends Bloc<SecurityQueryEvent, SecurityQueryState> {
   }
 
   void _onLock(SecurityQueryLock event, Emitter<SecurityQueryState> emit) {
-    if (!state.appLockEnabled ||
-        state.status == SecurityQueryStatus.authenticating) {
+    _foreground = false;
+    if (_nativePausePending) {
+      _nativePausePending = false;
+      _nativeSuspended = true;
+      emit(state.copyWith(secretsAccessible: false));
       return;
     }
-    emit(state.copyWith(isLocked: true, errorMessage: null));
+    _nativeSuspended = false;
+    _repository.clearVaultKey();
+    _session++;
+    emit(
+      state.copyWith(
+        isLocked: state.appLockEnabled,
+        secretsAccessible: false,
+        status: state.status == SecurityQueryStatus.authenticating
+            ? SecurityQueryStatus.loaded
+            : state.status,
+        errorMessage: null,
+      ),
+    );
+  }
+
+  void _onResume(SecurityQueryResume event, Emitter<SecurityQueryState> emit) {
+    _foreground = true;
+    if (state.status == SecurityQueryStatus.initial ||
+        state.status == SecurityQueryStatus.loading ||
+        state.status == SecurityQueryStatus.error) {
+      return;
+    }
+    if (_nativeSuspended) {
+      _nativeSuspended = false;
+      emit(state.copyWith(secretsAccessible: !state.isLocked));
+      return;
+    }
+    if (state.appLockEnabled || state.secretsAccessible) return;
+    emit(state.copyWith(secretsAccessible: true));
   }
 
   Future<void> _onUnlock(
     SecurityQueryUnlock event,
     Emitter<SecurityQueryState> emit,
   ) async {
-    if (!state.isLocked || state.status == SecurityQueryStatus.authenticating) {
+    if (!_foreground ||
+        !state.isLocked ||
+        _authenticationActive ||
+        state.status == SecurityQueryStatus.error) {
       return;
     }
     emit(
@@ -82,11 +139,45 @@ class SecurityQueryBloc extends Bloc<SecurityQueryEvent, SecurityQueryState> {
         errorMessage: null,
       ),
     );
-    final authenticated = await _repository.authenticate();
+    final session = _session;
+    _authenticationActive = true;
+    bool authenticated;
+    try {
+      authenticated = await _repository.unlockAccounts();
+    } catch (_) {
+      authenticated = false;
+    } finally {
+      _authenticationActive = false;
+    }
+    if (session != _session || isClosed) {
+      _repository.clearVaultKey();
+      return;
+    }
+    if (!_foreground) {
+      _repository.clearVaultKey();
+      emit(state.copyWith(status: SecurityQueryStatus.loaded));
+      return;
+    }
+    if (authenticated) {
+      _authenticationActive = true;
+      try {
+        await _repository.finalizeAccountUnlock();
+      } catch (_) {
+        authenticated = false;
+        _repository.clearVaultKey();
+      } finally {
+        _authenticationActive = false;
+      }
+      if (!_foreground || session != _session || isClosed) {
+        _repository.clearVaultKey();
+        return;
+      }
+    }
     emit(
       state.copyWith(
         status: SecurityQueryStatus.loaded,
         isLocked: !authenticated,
+        secretsAccessible: authenticated,
         errorMessage: authenticated
             ? null
             : 'Authentication was not completed.',

@@ -14,6 +14,16 @@ void main() {
 
   setUp(() => repository = _MockAuthenticatorRepository());
 
+  test('enrollment events do not expose secrets in toString', () {
+    const secret = 'JBSWY3DPEHPK3PXP';
+    const event = AuthenticatorMutationEvent.addManual(
+      issuer: 'Example',
+      label: 'user',
+      secret: secret,
+    );
+    expect(event.toString(), isNot(contains(secret)));
+  });
+
   blocTest<AuthenticatorMutationBloc, AuthenticatorMutationState>(
     'emits progress then success when an account is removed',
     setUp: () =>
