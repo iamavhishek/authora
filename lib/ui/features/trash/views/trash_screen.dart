@@ -1,4 +1,4 @@
-import 'package:auth_app/domain/models/auth_account.dart';
+import 'package:auth_app/domain/models/account_summary.dart';
 import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_bloc.dart';
 import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_event.dart';
 import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_state.dart';
@@ -79,7 +79,7 @@ class TrashScreen extends StatelessWidget {
 
 class _TrashCard extends StatelessWidget {
   const _TrashCard({required this.account});
-  final AuthAccount account;
+  final AccountSummary account;
 
   @override
   Widget build(BuildContext context) => Card(

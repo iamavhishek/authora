@@ -1,4 +1,4 @@
-import 'package:auth_app/domain/models/auth_account.dart';
+import 'package:auth_app/domain/models/account_summary.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'trash_query_state.freezed.dart';
@@ -9,7 +9,7 @@ enum TrashQueryStatus { initial, loading, loaded, error }
 abstract class TrashQueryState with _$TrashQueryState {
   const factory TrashQueryState({
     @Default(TrashQueryStatus.initial) TrashQueryStatus status,
-    @Default([]) List<AuthAccount> accounts,
+    @Default([]) List<AccountSummary> accounts,
     String? errorMessage,
   }) = _TrashQueryState;
 }

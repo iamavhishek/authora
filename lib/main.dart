@@ -6,9 +6,10 @@ import 'package:auth_app/data/repositories/authenticator_repository.dart';
 import 'package:auth_app/data/repositories/security_repository.dart';
 import 'package:auth_app/data/services/account_access_guard.dart';
 import 'package:auth_app/data/services/account_vault_cipher.dart';
+import 'package:auth_app/data/services/enrollment_parser.dart';
 import 'package:auth_app/data/services/secure_account_store.dart';
 import 'package:auth_app/data/services/security_service.dart';
-import 'package:auth_app/data/services/totp_service.dart';
+import 'package:auth_app/domain/use_cases/generate_auth_code.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,7 +27,8 @@ void main() {
       nativeInteractionTracker: nativeInteractionTracker,
       authenticatorRepository: AuthenticatorRepository(
         store: accountStore,
-        totpService: const TotpService(),
+        enrollmentParser: const EnrollmentParser(),
+        generateAuthCode: const GenerateAuthCode(),
       ),
       securityRepository: SecurityRepository(
         SecurityService(

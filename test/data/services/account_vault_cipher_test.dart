@@ -5,6 +5,9 @@ import 'package:auth_app/data/services/account_access_guard.dart';
 import 'package:auth_app/data/services/account_vault_cipher.dart';
 import 'package:auth_app/data/services/secure_account_store.dart';
 import 'package:auth_app/domain/models/auth_account.dart';
+import 'package:auth_app/domain/models/authenticator_account.dart';
+import 'package:auth_app/domain/models/authenticator_config.dart';
+import 'package:auth_app/domain/models/hash_algorithm.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/foundation.dart';
@@ -45,6 +48,18 @@ void main() {
     label: 'user',
     secret: 'JBSWY3DPEHPK3PXP',
   );
+  // The legacy v1 fixture above migrates to this v2 account on first read.
+  const migrated = AuthenticatorAccount(
+    id: 'id',
+    issuer: 'Example',
+    label: 'user',
+    secret: 'JBSWY3DPEHPK3PXP',
+    config: TotpConfig(
+      algorithm: HashAlgorithm.sha1,
+      digits: 6,
+      periodSeconds: 30,
+    ),
+  );
 
   setUp(() {
     accountData = {
@@ -74,7 +89,7 @@ void main() {
       accountData.values.any((value) => value.contains(account.secret)),
       isFalse,
     );
-    expect(await store.read(), [account]);
+    expect(await store.read(), [migrated]);
     expect(await store.requiresAuthentication(), isTrue);
     expect(protectedKeys.length, 1);
     expect(deviceKeys, isEmpty);
@@ -143,7 +158,7 @@ void main() {
     ).thenThrow(StateError('Authentication cancelled'));
     await expectLater(store.setAuthenticationRequired(true), throwsStateError);
     expect(accountData['authly.accounts.v1'], original);
-    expect(await store.read(), [account]);
+    expect(await store.read(), [migrated]);
     expect(await store.requiresAuthentication(), isFalse);
   });
 
@@ -152,7 +167,7 @@ void main() {
     () async {
       await store.setAuthenticationRequired(true);
       await store.setAuthenticationRequired(false);
-      expect(await store.read(), [account]);
+      expect(await store.read(), [migrated]);
       expect(await store.requiresAuthentication(), isFalse);
       expect(protectedKeys, isEmpty);
       expect(deviceKeys.length, 1);

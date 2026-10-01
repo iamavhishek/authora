@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:auth_app/data/repositories/authenticator_repository.dart';
-import 'package:auth_app/domain/models/auth_account.dart';
+import 'package:auth_app/domain/models/authenticator_account.dart';
+import 'package:auth_app/domain/models/authenticator_config.dart';
+import 'package:auth_app/domain/models/generated_code.dart';
 import 'package:auth_app/presentation/authenticator/bloc/query/authenticator_query_event.dart';
 import 'package:auth_app/presentation/authenticator/bloc/query/authenticator_query_state.dart';
 
@@ -16,10 +18,17 @@ class AuthenticatorQueryBloc
     on<AuthenticatorQueryClear>(_onClear);
     on<AuthenticatorQueryTick>(_onTick);
     on<AuthenticatorQuerySearch>(_onSearch);
+    on<AuthenticatorQuerySubmitPin>(_onSubmitPin);
+    on<AuthenticatorQueryClearPin>(_onClearPin);
+    on<AuthenticatorQueryHotpRevealed>(_onHotpRevealed);
   }
 
   final AuthenticatorRepository _repository;
-  List<AuthAccount> _accounts = const [];
+  List<AuthenticatorAccount> _accounts = const [];
+  // Foreground-session-only legacy PINs. Never persisted, never logged.
+  final Map<String, String> _sessionPins = {};
+  // Last explicitly generated HOTP codes, keyed by account id.
+  final Map<String, GeneratedCode> _lastHotp = {};
   Timer? _ticker;
   int _accessEpoch = 0;
 
@@ -57,6 +66,16 @@ class AuthenticatorQueryBloc
       final accounts = await _repository.loadAccounts();
       if (accessEpoch != _accessEpoch) return;
       _accounts = accounts;
+      // Drop HOTP entries whose accounts vanished (deleted); keep the rest
+      // so a refresh never advances or replaces a revealed code.
+      _lastHotp.removeWhere(
+        (id, code) {
+          final account = _accounts.where((a) => a.id == id).firstOrNull;
+          final config = account?.config;
+          return config is! HotpConfig ||
+              config.counter != (code.counter ?? -2) + 1;
+        },
+      );
       _emitCodes(emit, DateTime.now());
     } catch (_) {
       emit(state.copyWith(errorMessage: 'Could not refresh accounts.'));
@@ -71,6 +90,8 @@ class AuthenticatorQueryBloc
     _ticker?.cancel();
     _ticker = null;
     _accounts = const [];
+    _wipeSessionSecrets();
+    _lastHotp.clear();
     emit(const AuthenticatorQueryState());
   }
 
@@ -87,32 +108,107 @@ class AuthenticatorQueryBloc
     _emitCodes(emit, DateTime.now());
   }
 
+  void _onSubmitPin(
+    AuthenticatorQuerySubmitPin event,
+    Emitter<AuthenticatorQueryState> emit,
+  ) {
+    final account = _accounts
+        .where((item) => item.id == event.accountId)
+        .firstOrNull;
+    if (account == null) return;
+    // Validate before holding: a wrong PIN must not be cached.
+    try {
+      _repository.codeFor(account, DateTime.now(), pin: event.pin);
+    } catch (_) {
+      emit(state.copyWith(errorMessage: 'That PIN is not correct.'));
+      return;
+    }
+    _sessionPins[event.accountId] = event.pin;
+    _emitCodes(emit, DateTime.now());
+  }
+
+  void _onClearPin(
+    AuthenticatorQueryClearPin event,
+    Emitter<AuthenticatorQueryState> emit,
+  ) {
+    _sessionPins.remove(event.accountId);
+    _emitCodes(emit, DateTime.now());
+  }
+
+  void _onHotpRevealed(
+    AuthenticatorQueryHotpRevealed event,
+    Emitter<AuthenticatorQueryState> emit,
+  ) {
+    if (!_accounts.any(
+      (a) => a.id == event.code.accountId && a.kind == 'hotp',
+    )) {
+      return;
+    }
+    _lastHotp[event.code.accountId] = event.code;
+    _emitCodes(emit, DateTime.now());
+  }
+
   void _emitCodes(Emitter<AuthenticatorQueryState> emit, DateTime now) {
     final query = state.query.toLowerCase();
-    final accounts = _accounts.where(
-      (account) =>
-          query.isEmpty ||
-          account.issuer.toLowerCase().contains(query) ||
-          account.label.toLowerCase().contains(query),
-    );
-    final seconds = 30 - (now.second % 30);
+    final codes = <GeneratedCode>[];
+    for (final account in _accounts) {
+      if (query.isNotEmpty &&
+          !account.issuer.toLowerCase().contains(query) &&
+          !account.label.toLowerCase().contains(query)) {
+        continue;
+      }
+      final revealed = _lastHotp[account.id];
+      if (revealed != null && account.kind == 'hotp') {
+        codes.add(revealed);
+        continue;
+      }
+      if (account.kind == 'hotp') {
+        codes.add(
+          GeneratedCode(
+            accountId: account.id,
+            issuer: account.issuer,
+            label: account.label,
+            kind: account.kind,
+            code: '',
+          ),
+        );
+        continue;
+      }
+      try {
+        codes.add(
+          _repository.codeFor(
+            account,
+            now,
+            pin: _sessionPins[account.id],
+          ),
+        );
+      } catch (_) {
+        // A single unreadable account must not blank the whole list.
+        continue;
+      }
+    }
     emit(
       state.copyWith(
         status: AuthenticatorQueryStatus.loaded,
-        codes: accounts
-            .map((account) => _repository.codeFor(account, now))
-            .toList(growable: false),
-        secondsRemaining: seconds,
-        progress: seconds / 30,
+        codes: codes,
         errorMessage: null,
       ),
     );
   }
 
+  void _wipeSessionSecrets() {
+    // Strings are immutable; dropping references is the practical wipe.
+    _sessionPins.clear();
+  }
+
   @override
   Future<void> close() {
+    _accessEpoch++;
+    _accounts = const [];
     _ticker?.cancel();
     _ticker = null;
+    _wipeSessionSecrets();
+    _lastHotp.clear();
     return super.close();
   }
 }
