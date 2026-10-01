@@ -8,6 +8,7 @@ class SecuritySettings {
     required this.themeMode,
     required this.accentColor,
     required this.deviceAccent,
+    required this.onboardingComplete,
   });
   final bool appLockEnabled;
   final bool screenPrivacyEnabled;
@@ -15,6 +16,7 @@ class SecuritySettings {
   final String themeMode;
   final String accentColor;
   final int? deviceAccent;
+  final bool onboardingComplete;
 }
 
 class SecurityRepository {
@@ -28,6 +30,7 @@ class SecurityRepository {
     themeMode: await _service.themeMode(),
     accentColor: await _service.accentColor(),
     deviceAccent: await _service.deviceAccent(),
+    onboardingComplete: await _service.isOnboardingComplete(),
   );
   Future<bool> canAuthenticate() => _service.canAuthenticate();
   Future<bool> authenticate() => _service.authenticate();
@@ -38,4 +41,5 @@ class SecurityRepository {
   Future<void> setCodesHidden(bool hidden) => _service.setCodesHidden(hidden);
   Future<void> setThemeMode(String mode) => _service.setThemeMode(mode);
   Future<void> setAccentColor(String color) => _service.setAccentColor(color);
+  Future<void> setOnboardingComplete() => _service.setOnboardingComplete();
 }

@@ -21,9 +21,11 @@ class SettingsScreen extends StatelessWidget {
             context.read<SecurityQueryBloc>().add(
               const SecurityQueryEvent.refresh(),
             );
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(mutation.message ?? 'Settings saved.')),
-            );
+            if (mutation.message case final message?) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(message)),
+              );
+            }
           } else if (mutation.status == SecurityMutationStatus.failure) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
