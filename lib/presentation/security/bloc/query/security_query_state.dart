@@ -1,0 +1,16 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'security_query_state.freezed.dart';
+
+enum SecurityQueryStatus { initial, loading, loaded, authenticating, error }
+
+@freezed
+abstract class SecurityQueryState with _$SecurityQueryState {
+  const factory SecurityQueryState({
+    @Default(SecurityQueryStatus.initial) SecurityQueryStatus status,
+    @Default(false) bool appLockEnabled,
+    @Default(true) bool screenPrivacyEnabled,
+    @Default(false) bool isLocked,
+    String? errorMessage,
+  }) = _SecurityQueryState;
+}

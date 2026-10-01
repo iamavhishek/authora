@@ -1,7 +1,11 @@
-import 'auth_account.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-class AuthCode {
-  const AuthCode({required this.account, required this.code});
-  final AuthAccount account;
-  final String code;
+import 'package:auth_app/domain/models/auth_account.dart';
+
+part 'auth_code.freezed.dart';
+
+@freezed
+abstract class AuthCode with _$AuthCode {
+  const factory AuthCode({required AuthAccount account, required String code}) =
+      _AuthCode;
 }

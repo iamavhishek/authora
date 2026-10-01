@@ -10,6 +10,7 @@ class SecurityService {
        _localAuthentication = localAuthentication ?? LocalAuthentication();
 
   static const _appLockKey = 'authly.app_lock.enabled';
+  static const _screenPrivacyKey = 'authly.screen_privacy.enabled';
   static const _securityChannel = MethodChannel('authly/security');
   final FlutterSecureStorage _storage;
   final LocalAuthentication _localAuthentication;
@@ -17,15 +18,18 @@ class SecurityService {
   Future<bool> isAppLockEnabled() async =>
       await _storage.read(key: _appLockKey) == 'true';
 
+  Future<bool> isScreenPrivacyEnabled() async {
+    final value = await _storage.read(key: _screenPrivacyKey);
+    return value == null || value == 'true';
+  }
+
   Future<bool> canAuthenticate() => _localAuthentication.isDeviceSupported();
 
   Future<bool> authenticate() async {
     try {
       return await _localAuthentication.authenticate(
         localizedReason: 'Unlock Authly to view your verification codes',
-        biometricOnly: false,
         persistAcrossBackgrounding: true,
-        sensitiveTransaction: true,
       );
     } catch (_) {
       return false;
@@ -35,9 +39,13 @@ class SecurityService {
   Future<void> setAppLockEnabled(bool enabled) =>
       _storage.write(key: _appLockKey, value: enabled.toString());
 
-  Future<void> enableScreenProtection() async {
+  Future<void> setScreenPrivacyEnabled(bool enabled) async {
+    await _storage.write(key: _screenPrivacyKey, value: enabled.toString());
     try {
-      await _securityChannel.invokeMethod<void>('enableScreenProtection');
+      await _securityChannel.invokeMethod<void>(
+        'setScreenPrivacy',
+        <String, bool>{'enabled': enabled},
+      );
     } on MissingPluginException {
       // Some desktop targets do not expose native screenshot controls.
     }

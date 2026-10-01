@@ -1,0 +1,17 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'authenticator_mutation_event.freezed.dart';
+
+@freezed
+sealed class AuthenticatorMutationEvent with _$AuthenticatorMutationEvent {
+  const factory AuthenticatorMutationEvent.addFromUri(String uri) =
+      AuthenticatorMutationAddFromUri;
+  const factory AuthenticatorMutationEvent.addManual({
+    required String issuer,
+    required String label,
+    required String secret,
+  }) = AuthenticatorMutationAddManual;
+  const factory AuthenticatorMutationEvent.remove(String id) =
+      AuthenticatorMutationRemove;
+  const factory AuthenticatorMutationEvent.reset() = AuthenticatorMutationReset;
+}
