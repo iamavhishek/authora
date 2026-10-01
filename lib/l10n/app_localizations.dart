@@ -1,0 +1,1502 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_ne.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations? of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations);
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('ne'),
+  ];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tokn'**
+  String get appTitle;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @appearanceSection.
+  ///
+  /// In en, this message translates to:
+  /// **'APPEARANCE'**
+  String get appearanceSection;
+
+  /// No description provided for @appTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'App theme'**
+  String get appTheme;
+
+  /// No description provided for @appThemeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how Tokn looks'**
+  String get appThemeSubtitle;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @accentColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Accent color'**
+  String get accentColor;
+
+  /// No description provided for @accentDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Device'**
+  String get accentDevice;
+
+  /// No description provided for @accentEmerald.
+  ///
+  /// In en, this message translates to:
+  /// **'Emerald'**
+  String get accentEmerald;
+
+  /// No description provided for @accentMint.
+  ///
+  /// In en, this message translates to:
+  /// **'Mint'**
+  String get accentMint;
+
+  /// No description provided for @accentCyan.
+  ///
+  /// In en, this message translates to:
+  /// **'Cyan'**
+  String get accentCyan;
+
+  /// No description provided for @accentOcean.
+  ///
+  /// In en, this message translates to:
+  /// **'Ocean'**
+  String get accentOcean;
+
+  /// No description provided for @accentIndigo.
+  ///
+  /// In en, this message translates to:
+  /// **'Indigo'**
+  String get accentIndigo;
+
+  /// No description provided for @accentViolet.
+  ///
+  /// In en, this message translates to:
+  /// **'Violet'**
+  String get accentViolet;
+
+  /// No description provided for @accentPurple.
+  ///
+  /// In en, this message translates to:
+  /// **'Purple'**
+  String get accentPurple;
+
+  /// No description provided for @accentMagenta.
+  ///
+  /// In en, this message translates to:
+  /// **'Magenta'**
+  String get accentMagenta;
+
+  /// No description provided for @accentSunset.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunset'**
+  String get accentSunset;
+
+  /// No description provided for @accentAmber.
+  ///
+  /// In en, this message translates to:
+  /// **'Amber'**
+  String get accentAmber;
+
+  /// No description provided for @accentRose.
+  ///
+  /// In en, this message translates to:
+  /// **'Rose'**
+  String get accentRose;
+
+  /// No description provided for @accentCrimson.
+  ///
+  /// In en, this message translates to:
+  /// **'Crimson'**
+  String get accentCrimson;
+
+  /// No description provided for @securityPrivacySection.
+  ///
+  /// In en, this message translates to:
+  /// **'SECURITY & PRIVACY'**
+  String get securityPrivacySection;
+
+  /// No description provided for @requireDeviceAuth.
+  ///
+  /// In en, this message translates to:
+  /// **'Require device authentication'**
+  String get requireDeviceAuth;
+
+  /// No description provided for @requireDeviceAuthSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use biometrics or your device PIN to open Tokn'**
+  String get requireDeviceAuthSubtitle;
+
+  /// No description provided for @screenPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen privacy'**
+  String get screenPrivacy;
+
+  /// No description provided for @screenPrivacyUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen privacy is unavailable on this platform'**
+  String get screenPrivacyUnavailable;
+
+  /// No description provided for @screenPrivacyIos.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide Tokn in the app switcher'**
+  String get screenPrivacyIos;
+
+  /// No description provided for @screenPrivacyAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide previews and block screenshots and recordings'**
+  String get screenPrivacyAndroid;
+
+  /// No description provided for @hideCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide verification codes'**
+  String get hideCodes;
+
+  /// No description provided for @hideCodesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Display codes as ### ###'**
+  String get hideCodesSubtitle;
+
+  /// No description provided for @showNextCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Show next code'**
+  String get showNextCode;
+
+  /// No description provided for @showNextCodeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview the code coming after the current one'**
+  String get showNextCodeSubtitle;
+
+  /// No description provided for @dataSection.
+  ///
+  /// In en, this message translates to:
+  /// **'DATA'**
+  String get dataSection;
+
+  /// No description provided for @trashSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore or permanently delete accounts'**
+  String get trashSubtitle;
+
+  /// No description provided for @aboutSection.
+  ///
+  /// In en, this message translates to:
+  /// **'ABOUT'**
+  String get aboutSection;
+
+  /// No description provided for @localEncryptedStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Local encrypted storage'**
+  String get localEncryptedStorage;
+
+  /// No description provided for @localEncryptedStorageSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Secrets never leave this device'**
+  String get localEncryptedStorageSubtitle;
+
+  /// No description provided for @versionNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Version 1.0.0'**
+  String get versionNumber;
+
+  /// No description provided for @languageSection.
+  ///
+  /// In en, this message translates to:
+  /// **'LANGUAGE'**
+  String get languageSection;
+
+  /// No description provided for @appLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'App language'**
+  String get appLanguage;
+
+  /// No description provided for @appLanguageSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your preferred language'**
+  String get appLanguageSubtitle;
+
+  /// No description provided for @languageSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System default'**
+  String get languageSystem;
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// No description provided for @languageNepali.
+  ///
+  /// In en, this message translates to:
+  /// **'Nepali'**
+  String get languageNepali;
+
+  /// No description provided for @couldNotSaveSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save settings.'**
+  String get couldNotSaveSettings;
+
+  /// No description provided for @settingsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTooltip;
+
+  /// No description provided for @verificationCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification codes'**
+  String get verificationCodes;
+
+  /// No description provided for @tapToCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a code to copy it'**
+  String get tapToCopy;
+
+  /// No description provided for @searchAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Search accounts'**
+  String get searchAccounts;
+
+  /// No description provided for @addAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Add account'**
+  String get addAccount;
+
+  /// No description provided for @changesSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes saved.'**
+  String get changesSaved;
+
+  /// No description provided for @couldNotUpdateAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update account.'**
+  String get couldNotUpdateAccount;
+
+  /// No description provided for @showCodesInSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Show verification codes in Settings to copy.'**
+  String get showCodesInSettings;
+
+  /// Snackbar confirming a code was copied
+  ///
+  /// In en, this message translates to:
+  /// **'{issuer} code copied'**
+  String codeCopied(String issuer);
+
+  /// No description provided for @generateToReveal.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate a code to reveal it'**
+  String get generateToReveal;
+
+  /// HOTP counter label
+  ///
+  /// In en, this message translates to:
+  /// **'Counter {counter}'**
+  String counterLabel(int counter);
+
+  /// No description provided for @generateNextCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate next code'**
+  String get generateNextCode;
+
+  /// No description provided for @forgetPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Forget PIN'**
+  String get forgetPin;
+
+  /// No description provided for @removeSavedPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove saved PIN'**
+  String get removeSavedPin;
+
+  /// No description provided for @removeSavedPinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove saved PIN?'**
+  String get removeSavedPinTitle;
+
+  /// No description provided for @removeSavedPinBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The app will ask for the PIN each time instead.'**
+  String get removeSavedPinBody;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// No description provided for @enterPinToReveal.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter PIN to reveal the code'**
+  String get enterPinToReveal;
+
+  /// No description provided for @enterPinRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the PIN'**
+  String get enterPinRequired;
+
+  /// No description provided for @digitsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Digits only'**
+  String get digitsOnly;
+
+  /// No description provided for @atLeast4Digits.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 4 digits'**
+  String get atLeast4Digits;
+
+  /// No description provided for @atMost16Digits.
+  ///
+  /// In en, this message translates to:
+  /// **'At most 16 digits'**
+  String get atMost16Digits;
+
+  /// No description provided for @pinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN'**
+  String get pinHint;
+
+  /// No description provided for @reveal.
+  ///
+  /// In en, this message translates to:
+  /// **'Reveal'**
+  String get reveal;
+
+  /// No description provided for @savePinInVault.
+  ///
+  /// In en, this message translates to:
+  /// **'Save PIN in encrypted vault'**
+  String get savePinInVault;
+
+  /// No description provided for @enterPinFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the PIN first.'**
+  String get enterPinFirst;
+
+  /// No description provided for @savePinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Save this PIN?'**
+  String get savePinTitle;
+
+  /// No description provided for @savePinBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone holding the unlocked vault will then be able to generate codes without knowing the PIN. The PIN is kept only inside the encrypted vault. You will authenticate with your device first.'**
+  String get savePinBody;
+
+  /// No description provided for @savePin.
+  ///
+  /// In en, this message translates to:
+  /// **'Save PIN'**
+  String get savePin;
+
+  /// No description provided for @resyncCounterAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Resync counter…'**
+  String get resyncCounterAction;
+
+  /// No description provided for @resyncCounterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Resync counter'**
+  String get resyncCounterTitle;
+
+  /// No description provided for @enterNextCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the next counter value from your provider.'**
+  String get enterNextCounter;
+
+  /// Resync hint with current counter
+  ///
+  /// In en, this message translates to:
+  /// **'Current counter: {counter}. Enter a higher value to skip ahead.'**
+  String currentCounterEnterHigher(int counter);
+
+  /// No description provided for @counterField.
+  ///
+  /// In en, this message translates to:
+  /// **'Counter'**
+  String get counterField;
+
+  /// No description provided for @allowBackward.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow moving backwards (replay risk — requires device authentication)'**
+  String get allowBackward;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @nextLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'NEXT'**
+  String get nextLabel;
+
+  /// No description provided for @moveToTrash.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to Trash'**
+  String get moveToTrash;
+
+  /// No description provided for @noAccountsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No accounts yet'**
+  String get noAccountsYet;
+
+  /// No description provided for @noAccountsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a QR code or enter a setup key\nto create rotating verification codes.'**
+  String get noAccountsBody;
+
+  /// No description provided for @addFirstAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first account'**
+  String get addFirstAccount;
+
+  /// No description provided for @onboardingSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save setup.'**
+  String get onboardingSaveFailed;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @continueAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueAction;
+
+  /// No description provided for @finishSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish setup'**
+  String get finishSetup;
+
+  /// Onboarding page indicator
+  ///
+  /// In en, this message translates to:
+  /// **'{current} of {total}'**
+  String pageOf(int current, int total);
+
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your codes, without the clutter'**
+  String get welcomeTitle;
+
+  /// No description provided for @welcomeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Tokn creates secure verification codes for the accounts you already use.'**
+  String get welcomeDesc;
+
+  /// No description provided for @addInSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Add in seconds'**
+  String get addInSeconds;
+
+  /// No description provided for @addInSecondsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a QR code, choose an image, or enter a key.'**
+  String get addInSecondsSubtitle;
+
+  /// No description provided for @alwaysReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Always ready'**
+  String get alwaysReady;
+
+  /// No description provided for @alwaysReadySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fresh verification codes, even when you are offline.'**
+  String get alwaysReadySubtitle;
+
+  /// No description provided for @privateByDesign.
+  ///
+  /// In en, this message translates to:
+  /// **'Private by design'**
+  String get privateByDesign;
+
+  /// No description provided for @privateByDesignDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account secrets stay encrypted on this device. Tokn does not need an account or cloud connection.'**
+  String get privateByDesignDesc;
+
+  /// No description provided for @worksOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Works offline'**
+  String get worksOffline;
+
+  /// No description provided for @worksOfflineSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Code generation never depends on a server.'**
+  String get worksOfflineSubtitle;
+
+  /// No description provided for @deviceProtected.
+  ///
+  /// In en, this message translates to:
+  /// **'Device protected'**
+  String get deviceProtected;
+
+  /// No description provided for @deviceProtectedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use screen privacy and device authentication.'**
+  String get deviceProtectedSubtitle;
+
+  /// No description provided for @makeItYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Make it yours'**
+  String get makeItYours;
+
+  /// No description provided for @makeItYoursDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a display mode and accent. You can change these later in Settings.'**
+  String get makeItYoursDesc;
+
+  /// No description provided for @setProtection.
+  ///
+  /// In en, this message translates to:
+  /// **'Set your protection'**
+  String get setProtection;
+
+  /// No description provided for @setProtectionDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how Tokn protects codes on this phone.'**
+  String get setProtectionDesc;
+
+  /// No description provided for @requireDeviceAuthOnboardingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use biometrics, PIN, or device password'**
+  String get requireDeviceAuthOnboardingSubtitle;
+
+  /// No description provided for @toknLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Tokn is locked'**
+  String get toknLocked;
+
+  /// No description provided for @verifyIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your identity to view your codes.'**
+  String get verifyIdentity;
+
+  /// No description provided for @authenticating.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticating…'**
+  String get authenticating;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @unlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get unlock;
+
+  /// No description provided for @authNotCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication was not completed.'**
+  String get authNotCompleted;
+
+  /// No description provided for @couldNotLoadSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Security settings could not be loaded.'**
+  String get couldNotLoadSecurity;
+
+  /// No description provided for @unlockReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Tokn to view your verification codes'**
+  String get unlockReason;
+
+  /// No description provided for @trashTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Trash'**
+  String get trashTitle;
+
+  /// No description provided for @trashUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Trash updated.'**
+  String get trashUpdated;
+
+  /// No description provided for @couldNotUpdateTrash.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update Trash.'**
+  String get couldNotUpdateTrash;
+
+  /// No description provided for @couldNotLoadTrash.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load Trash.'**
+  String get couldNotLoadTrash;
+
+  /// No description provided for @restoreAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get restoreAction;
+
+  /// No description provided for @deletePermanently.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete permanently'**
+  String get deletePermanently;
+
+  /// No description provided for @deletePermanentlyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete permanently?'**
+  String get deletePermanentlyTitle;
+
+  /// Permanent delete confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'{issuer} ({label}) and its secret cannot be recovered.'**
+  String deletePermanentlyBody(String issuer, String label);
+
+  /// No description provided for @trashEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Trash is empty'**
+  String get trashEmpty;
+
+  /// No description provided for @trashEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted accounts will appear here until you remove them permanently.'**
+  String get trashEmptyBody;
+
+  /// No description provided for @noQrInImage.
+  ///
+  /// In en, this message translates to:
+  /// **'No QR code found in that image.'**
+  String get noQrInImage;
+
+  /// No description provided for @weakKeyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weak key'**
+  String get weakKeyTitle;
+
+  /// Weak key confirmation prompt
+  ///
+  /// In en, this message translates to:
+  /// **'{message}\n\nImport it anyway?'**
+  String importAnyway(String message);
+
+  /// No description provided for @importWeakKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Import weak key'**
+  String get importWeakKey;
+
+  /// No description provided for @addAnAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an account'**
+  String get addAnAccount;
+
+  /// No description provided for @secretStaysEncrypted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your secret stays encrypted on this device'**
+  String get secretStaysEncrypted;
+
+  /// No description provided for @closeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get closeAction;
+
+  /// No description provided for @scanQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR'**
+  String get scanQr;
+
+  /// No description provided for @setupKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup key'**
+  String get setupKey;
+
+  /// No description provided for @saveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Save account'**
+  String get saveAccount;
+
+  /// No description provided for @reviewService.
+  ///
+  /// In en, this message translates to:
+  /// **'Service'**
+  String get reviewService;
+
+  /// No description provided for @reviewAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get reviewAccount;
+
+  /// No description provided for @reviewType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get reviewType;
+
+  /// No description provided for @reviewAlgorithm.
+  ///
+  /// In en, this message translates to:
+  /// **'Algorithm'**
+  String get reviewAlgorithm;
+
+  /// No description provided for @reviewDigits.
+  ///
+  /// In en, this message translates to:
+  /// **'Digits'**
+  String get reviewDigits;
+
+  /// No description provided for @reviewPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get reviewPeriod;
+
+  /// No description provided for @reviewCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'Counter'**
+  String get reviewCounter;
+
+  /// No description provided for @standardLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get standardLabel;
+
+  /// No description provided for @readyToImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to import.'**
+  String get readyToImport;
+
+  /// No description provided for @legacyFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Legacy format'**
+  String get legacyFormat;
+
+  /// No description provided for @keptForCompatibility.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept for compatibility.'**
+  String get keptForCompatibility;
+
+  /// No description provided for @weakSecret.
+  ///
+  /// In en, this message translates to:
+  /// **'Weak secret'**
+  String get weakSecret;
+
+  /// No description provided for @weakRecommended.
+  ///
+  /// In en, this message translates to:
+  /// **'This key is weaker than recommended.'**
+  String get weakRecommended;
+
+  /// No description provided for @importAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get importAction;
+
+  /// No description provided for @readingCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading code…'**
+  String get readingCode;
+
+  /// No description provided for @placeQrInside.
+  ///
+  /// In en, this message translates to:
+  /// **'Place the QR code inside the frame'**
+  String get placeQrInside;
+
+  /// No description provided for @scanningOnlyDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning happens only on your device'**
+  String get scanningOnlyDevice;
+
+  /// No description provided for @scanQrCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR code'**
+  String get scanQrCode;
+
+  /// No description provided for @scanQrCodeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your camera to scan a setup code'**
+  String get scanQrCodeSubtitle;
+
+  /// No description provided for @addFromGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Add from gallery'**
+  String get addFromGallery;
+
+  /// No description provided for @addFromGallerySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a QR code image from your phone'**
+  String get addFromGallerySubtitle;
+
+  /// No description provided for @enterSetupKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter setup key'**
+  String get enterSetupKey;
+
+  /// No description provided for @enterSetupKeySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the service details and secret manually'**
+  String get enterSetupKeySubtitle;
+
+  /// No description provided for @accountType.
+  ///
+  /// In en, this message translates to:
+  /// **'Account type'**
+  String get accountType;
+
+  /// No description provided for @totpLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Time-based (TOTP)'**
+  String get totpLabel;
+
+  /// No description provided for @hotpLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Counter-based (HOTP)'**
+  String get hotpLabel;
+
+  /// No description provided for @steamLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Steam Guard'**
+  String get steamLabel;
+
+  /// No description provided for @motpLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile-OTP (Legacy)'**
+  String get motpLabel;
+
+  /// No description provided for @yaotpLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Yandex Key (Legacy)'**
+  String get yaotpLabel;
+
+  /// No description provided for @enterServiceName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the service name'**
+  String get enterServiceName;
+
+  /// No description provided for @serviceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Service'**
+  String get serviceLabel;
+
+  /// No description provided for @serviceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub, Dropbox, Microsoft…'**
+  String get serviceHint;
+
+  /// No description provided for @enterAccountName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the account name'**
+  String get enterAccountName;
+
+  /// No description provided for @accountNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Account name'**
+  String get accountNameLabel;
+
+  /// No description provided for @accountNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'name@example.com'**
+  String get accountNameHint;
+
+  /// No description provided for @enterSetupKeyValidation.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the setup key'**
+  String get enterSetupKeyValidation;
+
+  /// No description provided for @sharedSecret.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared secret'**
+  String get sharedSecret;
+
+  /// No description provided for @initSecret.
+  ///
+  /// In en, this message translates to:
+  /// **'Init secret (at least 16 characters)'**
+  String get initSecret;
+
+  /// No description provided for @yandexPayload.
+  ///
+  /// In en, this message translates to:
+  /// **'Yandex payload or raw key'**
+  String get yandexPayload;
+
+  /// No description provided for @setupKeyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Setup key'**
+  String get setupKeyLabel;
+
+  /// No description provided for @motpHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Case-sensitive; at least 16 characters'**
+  String get motpHint;
+
+  /// No description provided for @steamHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Steam shared secret'**
+  String get steamHint;
+
+  /// No description provided for @base32Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'8 or more Base32 characters'**
+  String get base32Hint;
+
+  /// No description provided for @algorithmLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Algorithm'**
+  String get algorithmLabel;
+
+  /// No description provided for @digitsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Digits'**
+  String get digitsLabel;
+
+  /// No description provided for @periodSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Period (seconds)'**
+  String get periodSeconds;
+
+  /// No description provided for @periodHint.
+  ///
+  /// In en, this message translates to:
+  /// **'30'**
+  String get periodHint;
+
+  /// No description provided for @initialCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'Initial counter'**
+  String get initialCounter;
+
+  /// No description provided for @counterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'0'**
+  String get counterHint;
+
+  /// No description provided for @pinOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN (optional)'**
+  String get pinOptional;
+
+  /// No description provided for @pinOptionalFull.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN (optional for full payload)'**
+  String get pinOptionalFull;
+
+  /// No description provided for @pinHintDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to ask every time'**
+  String get pinHintDefault;
+
+  /// No description provided for @pinHintYandex.
+  ///
+  /// In en, this message translates to:
+  /// **'Required for raw keys to specify PIN length; not stored'**
+  String get pinHintYandex;
+
+  /// No description provided for @steamNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Steam Guard offline login codes only. Trade and market confirmations are not supported.'**
+  String get steamNotice;
+
+  /// No description provided for @motpNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile-OTP is a legacy format (MD5, 64-bit secret) kept for compatibility. Prefer time-based codes for new credentials.'**
+  String get motpNotice;
+
+  /// No description provided for @yaotpNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Legacy Yandex Key payload. Standard Yandex TOTP codes are imported as ordinary time-based accounts.'**
+  String get yaotpNotice;
+
+  /// No description provided for @showSetupKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Show setup key'**
+  String get showSetupKey;
+
+  /// No description provided for @hideSetupKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide setup key'**
+  String get hideSetupKey;
+
+  /// No description provided for @protectionShowCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Show codes'**
+  String get protectionShowCodes;
+
+  /// No description provided for @protectionEnablePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable preview'**
+  String get protectionEnablePreview;
+
+  /// No description provided for @protectionDisable.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable'**
+  String get protectionDisable;
+
+  /// No description provided for @disableDeviceAuthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable device authentication?'**
+  String get disableDeviceAuthTitle;
+
+  /// No description provided for @disableScreenPrivacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable screen privacy?'**
+  String get disableScreenPrivacyTitle;
+
+  /// No description provided for @showCodesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show verification codes?'**
+  String get showCodesTitle;
+
+  /// No description provided for @showNextCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the next code?'**
+  String get showNextCodeTitle;
+
+  /// No description provided for @disableDeviceAuthBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Anyone with access to your unlocked phone could open Tokn and access your accounts without verifying their identity. Your account vault will no longer require device authentication.'**
+  String get disableDeviceAuthBody;
+
+  /// No description provided for @disableScreenPrivacyIos.
+  ///
+  /// In en, this message translates to:
+  /// **'Your verification codes and account details may become visible in app-switcher previews.'**
+  String get disableScreenPrivacyIos;
+
+  /// No description provided for @disableScreenPrivacyAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Your verification codes and account details may become visible in screenshots, screen recordings and app-switcher previews.'**
+  String get disableScreenPrivacyAndroid;
+
+  /// No description provided for @showCodesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your current verification codes will be visible instead of masked. Someone looking at your screen could read and use a code before it expires.'**
+  String get showCodesBody;
+
+  /// No description provided for @showNextBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tokn will preview the upcoming verification code before it becomes active. Someone looking at your screen could read it and use it when its turn begins.'**
+  String get showNextBody;
+
+  /// No description provided for @needVerifyIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'You will need to verify your identity to continue.'**
+  String get needVerifyIdentity;
+
+  /// No description provided for @keepProtection.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep protection'**
+  String get keepProtection;
+
+  /// No description provided for @msgCodeCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Code copied'**
+  String get msgCodeCopied;
+
+  /// No description provided for @msgSetupPinFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up a device PIN, fingerprint, or Face ID first.'**
+  String get msgSetupPinFirst;
+
+  /// No description provided for @msgAuthEnableLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticate to enable app lock.'**
+  String get msgAuthEnableLock;
+
+  /// No description provided for @msgAuthDisableLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticate to disable app lock.'**
+  String get msgAuthDisableLock;
+
+  /// No description provided for @msgAppLockEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock enabled'**
+  String get msgAppLockEnabled;
+
+  /// No description provided for @msgAppLockDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock disabled'**
+  String get msgAppLockDisabled;
+
+  /// No description provided for @msgAuthDisablePrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticate to disable screen privacy.'**
+  String get msgAuthDisablePrivacy;
+
+  /// No description provided for @msgPrivacyEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen privacy enabled'**
+  String get msgPrivacyEnabled;
+
+  /// No description provided for @msgPrivacyDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen privacy disabled'**
+  String get msgPrivacyDisabled;
+
+  /// No description provided for @msgAuthShowCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticate to show verification codes.'**
+  String get msgAuthShowCodes;
+
+  /// No description provided for @msgCodesHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification codes hidden'**
+  String get msgCodesHidden;
+
+  /// No description provided for @msgCodesVisible.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification codes visible'**
+  String get msgCodesVisible;
+
+  /// No description provided for @msgAuthShowNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticate to show the next code.'**
+  String get msgAuthShowNext;
+
+  /// No description provided for @msgNextEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Next code preview enabled'**
+  String get msgNextEnabled;
+
+  /// No description provided for @msgNextDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Next code preview disabled'**
+  String get msgNextDisabled;
+
+  /// No description provided for @msgOnboardingComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Onboarding complete'**
+  String get msgOnboardingComplete;
+
+  /// No description provided for @msgSecurityUpdateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Security settings could not be updated.'**
+  String get msgSecurityUpdateFailed;
+
+  /// HOTP code generated confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Code generated for counter {counter}.'**
+  String codeGenerated(int counter);
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'ne'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'ne':
+      return AppLocalizationsNe();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

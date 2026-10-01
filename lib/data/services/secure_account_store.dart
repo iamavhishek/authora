@@ -30,6 +30,11 @@ class SecureAccountStore {
                accessibility: KeychainAccessibility.unlocked_this_device,
                useSecureEnclave: true,
              ),
+             // No App Groups are used, so skip the data-protection keychain
+             // on macOS: it would require the Keychain Sharing entitlement
+             // plus provisioning, and the app would then only launch on the
+             // Mac that built it for free developer accounts.
+             mOptions: MacOsOptions(usesDataProtectionKeychain: false),
            ),
        _vaultCipher = vaultCipher {
     if (vaultCipher != null) _accessGuard.addLockListener(vaultCipher.clear);

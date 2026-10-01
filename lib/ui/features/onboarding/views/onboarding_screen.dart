@@ -1,3 +1,4 @@
+import 'package:auth_app/core/l10n/l10n_helpers.dart';
 import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_bloc.dart';
 import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_event.dart';
 import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_state.dart';
@@ -51,7 +52,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         );
       } else if (mutation.status == SecurityMutationStatus.failure) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(mutation.message ?? 'Could not save setup.')),
+          SnackBar(
+            content: Text(
+              mutation.message == null
+                  ? context.l10n.onboardingSaveFailed
+                  : localizeMessage(context.l10n, mutation.message),
+            ),
+          ),
         );
       }
     },
@@ -65,13 +72,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 children: [
                   _BrandMark(color: Theme.of(context).colorScheme.primary),
                   const SizedBox(width: 10),
-                  const Text(
-                    'Tokn',
-                    style: TextStyle(fontSize: 21, fontWeight: FontWeight.w700),
+                  Text(
+                    context.l10n.appTitle,
+                    style: const TextStyle(
+                      fontSize: 21,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   const Spacer(),
                   Text(
-                    '${_page + 1} of $_pageCount',
+                    context.l10n.pageOf(_page + 1, _pageCount),
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
@@ -123,7 +133,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             duration: const Duration(milliseconds: 280),
                             curve: Curves.easeOut,
                           ),
-                          child: const Text('Back'),
+                          child: Text(context.l10n.back),
                         ),
                       if (_page > 0) const SizedBox(width: 8),
                       Expanded(
@@ -131,8 +141,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           onPressed: _next,
                           child: Text(
                             _page == _pageCount - 1
-                                ? 'Finish setup'
-                                : 'Continue',
+                                ? context.l10n.finishSetup
+                                : context.l10n.continueAction,
                           ),
                         ),
                       ),
@@ -151,51 +161,57 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 class _WelcomeStep extends StatelessWidget {
   const _WelcomeStep();
   @override
-  Widget build(BuildContext context) => const _StepShell(
-    icon: Icons.password_rounded,
-    title: 'Your codes, without the clutter',
-    description: 'Tokn creates secure verification codes for the accounts you already use.',
-    child: Column(
-      children: [
-        _FeatureTile(
-          icon: Icons.qr_code_scanner_rounded,
-          title: 'Add in seconds',
-          subtitle: 'Scan a QR code, choose an image, or enter a key.',
-        ),
-        SizedBox(height: 10),
-        _FeatureTile(
-          icon: Icons.timer_outlined,
-          title: 'Always ready',
-          subtitle: 'Fresh verification codes, even when you are offline.',
-        ),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return _StepShell(
+      icon: Icons.password_rounded,
+      title: l10n.welcomeTitle,
+      description: l10n.welcomeDesc,
+      child: Column(
+        children: [
+          _FeatureTile(
+            icon: Icons.qr_code_scanner_rounded,
+            title: l10n.addInSeconds,
+            subtitle: l10n.addInSecondsSubtitle,
+          ),
+          const SizedBox(height: 10),
+          _FeatureTile(
+            icon: Icons.timer_outlined,
+            title: l10n.alwaysReady,
+            subtitle: l10n.alwaysReadySubtitle,
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _PrivacyStep extends StatelessWidget {
   const _PrivacyStep();
   @override
-  Widget build(BuildContext context) => const _StepShell(
-    icon: Icons.shield_outlined,
-    title: 'Private by design',
-    description: 'Your account secrets stay encrypted on this device. Tokn does not need an account or cloud connection.',
-    child: Column(
-      children: [
-        _FeatureTile(
-          icon: Icons.cloud_off_outlined,
-          title: 'Works offline',
-          subtitle: 'Code generation never depends on a server.',
-        ),
-        SizedBox(height: 10),
-        _FeatureTile(
-          icon: Icons.phonelink_lock_outlined,
-          title: 'Device protected',
-          subtitle: 'Use screen privacy and device authentication.',
-        ),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return _StepShell(
+      icon: Icons.shield_outlined,
+      title: l10n.privateByDesign,
+      description: l10n.privateByDesignDesc,
+      child: Column(
+        children: [
+          _FeatureTile(
+            icon: Icons.cloud_off_outlined,
+            title: l10n.worksOffline,
+            subtitle: l10n.worksOfflineSubtitle,
+          ),
+          const SizedBox(height: 10),
+          _FeatureTile(
+            icon: Icons.phonelink_lock_outlined,
+            title: l10n.deviceProtected,
+            subtitle: l10n.deviceProtectedSubtitle,
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _AppearanceStep extends StatelessWidget {
@@ -204,71 +220,98 @@ class _AppearanceStep extends StatelessWidget {
   Widget build(
     BuildContext context,
   ) => BlocBuilder<SecurityQueryBloc, SecurityQueryState>(
-    builder: (context, state) => _StepShell(
-      icon: Icons.palette_outlined,
-      title: 'Make it yours',
-      description: 'Choose a display mode and accent. You can change these later in Settings.',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: double.infinity,
-            child: SegmentedButton<String>(
-              segments: const [
-                ButtonSegment(value: 'system', label: Text('System')),
-                ButtonSegment(value: 'light', label: Text('Light')),
-                ButtonSegment(value: 'dark', label: Text('Dark')),
-              ],
-              selected: {state.themeMode},
-              showSelectedIcon: false,
-              onSelectionChanged: (value) => context
-                  .read<SecurityMutationBloc>()
-                  .add(SecurityMutationEvent.setThemeMode(value.first)),
+    builder: (context, state) {
+      final l10n = context.l10n;
+      return _StepShell(
+        icon: Icons.palette_outlined,
+        title: l10n.makeItYours,
+        description: l10n.makeItYoursDesc,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<String>(
+                segments: [
+                  ButtonSegment(value: 'system', label: Text(l10n.themeSystem)),
+                  ButtonSegment(value: 'light', label: Text(l10n.themeLight)),
+                  ButtonSegment(value: 'dark', label: Text(l10n.themeDark)),
+                ],
+                selected: {state.themeMode},
+                showSelectedIcon: false,
+                onSelectionChanged: (value) => context
+                    .read<SecurityMutationBloc>()
+                    .add(SecurityMutationEvent.setThemeMode(value.first)),
+              ),
             ),
-          ),
-          const SizedBox(height: 20),
-          const Text(
-            'Accent color',
-            style: TextStyle(fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            height: 48,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: AppTheme.accentColors.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 12),
-              itemBuilder: (context, index) {
-                final entry = AppTheme.accentColors.entries.elementAt(index);
-                final selected = state.accentColor == entry.key;
-                return InkWell(
-                  onTap: () => context.read<SecurityMutationBloc>().add(
-                    SecurityMutationEvent.setAccentColor(entry.key),
-                  ),
-                  borderRadius: BorderRadius.circular(24),
-                  child: Container(
-                    width: 48,
-                    decoration: BoxDecoration(
-                      color: entry.value,
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: selected
-                            ? Theme.of(context).colorScheme.onSurface
-                            : Colors.transparent,
-                        width: 3,
-                      ),
+            const SizedBox(height: 20),
+            Text(
+              l10n.accentColor,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 48,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: AppTheme.accentColors.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 12),
+                itemBuilder: (context, index) {
+                  final entry = AppTheme.accentColors.entries.elementAt(index);
+                  final selected = state.accentColor == entry.key;
+                  return InkWell(
+                    onTap: () => context.read<SecurityMutationBloc>().add(
+                      SecurityMutationEvent.setAccentColor(entry.key),
                     ),
-                    child: selected
-                        ? const Icon(Icons.check_rounded, color: Colors.white)
-                        : null,
-                  ),
-                );
-              },
+                    borderRadius: BorderRadius.circular(24),
+                    child: Container(
+                      width: 48,
+                      decoration: BoxDecoration(
+                        color: entry.value,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: selected
+                              ? Theme.of(context).colorScheme.onSurface
+                              : Colors.transparent,
+                          width: 3,
+                        ),
+                      ),
+                      child: selected
+                          ? const Icon(Icons.check_rounded, color: Colors.white)
+                          : null,
+                    ),
+                  );
+                },
+              ),
             ),
-          ),
-        ],
-      ),
-    ),
+            const SizedBox(height: 20),
+            Text(
+              l10n.appLanguage,
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<String>(
+                segments: [
+                  ButtonSegment(
+                    value: 'system',
+                    label: Text(l10n.languageSystem),
+                  ),
+                  ButtonSegment(value: 'en', label: Text(l10n.languageEnglish)),
+                  ButtonSegment(value: 'ne', label: Text(l10n.languageNepali)),
+                ],
+                selected: {state.localeCode},
+                showSelectedIcon: false,
+                onSelectionChanged: (value) => context
+                    .read<SecurityMutationBloc>()
+                    .add(SecurityMutationEvent.setLocaleCode(value.first)),
+              ),
+            ),
+          ],
+        ),
+      );
+    },
   );
 }
 
@@ -277,42 +320,45 @@ class _SecurityStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       BlocBuilder<SecurityQueryBloc, SecurityQueryState>(
-        builder: (context, state) => _StepShell(
-          icon: Icons.security_rounded,
-          title: 'Set your protection',
-          description: 'Choose how Tokn protects codes on this phone.',
-          child: Card(
-            child: Column(
-              children: [
-                SwitchListTile.adaptive(
-                  title: const Text('Require device authentication'),
-                  subtitle: const Text(
-                    'Use biometrics, PIN, or device password',
+        builder: (context, state) {
+          final l10n = context.l10n;
+          return _StepShell(
+            icon: Icons.security_rounded,
+            title: l10n.setProtection,
+            description: l10n.setProtectionDesc,
+            child: Card(
+              child: Column(
+                children: [
+                  SwitchListTile.adaptive(
+                    title: Text(l10n.requireDeviceAuth),
+                    subtitle: Text(
+                      l10n.requireDeviceAuthOnboardingSubtitle,
+                    ),
+                    value: state.appLockEnabled,
+                    onChanged: (value) => changeSecurityProtection(
+                      context,
+                      protection: SecurityProtection.deviceAuthentication,
+                      enabled: value,
+                    ),
                   ),
-                  value: state.appLockEnabled,
-                  onChanged: (value) => changeSecurityProtection(
-                    context,
-                    protection: SecurityProtection.deviceAuthentication,
-                    enabled: value,
+                  const Divider(height: 1),
+                  SwitchListTile.adaptive(
+                    title: Text(l10n.screenPrivacy),
+                    subtitle: Text(localizedScreenPrivacyDescription(l10n)),
+                    value: state.screenPrivacyEnabled,
+                    onChanged: !SecurityService.supportsScreenPrivacy
+                        ? null
+                        : (value) => changeSecurityProtection(
+                            context,
+                            protection: SecurityProtection.screenPrivacy,
+                            enabled: value,
+                          ),
                   ),
-                ),
-                const Divider(height: 1),
-                SwitchListTile.adaptive(
-                  title: const Text('Screen privacy'),
-                  subtitle: Text(SecurityService.screenPrivacyDescription),
-                  value: state.screenPrivacyEnabled,
-                  onChanged: !SecurityService.supportsScreenPrivacy
-                      ? null
-                      : (value) => changeSecurityProtection(
-                          context,
-                          protection: SecurityProtection.screenPrivacy,
-                          enabled: value,
-                        ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ),
+          );
+        },
       );
 }
 

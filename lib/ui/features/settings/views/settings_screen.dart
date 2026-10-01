@@ -3,6 +3,7 @@ import 'package:auth_app/data/services/security_service.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:auth_app/core/l10n/l10n_helpers.dart';
 import 'package:auth_app/core/router/route_names.dart';
 import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_bloc.dart';
 import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_event.dart';
@@ -26,236 +27,313 @@ class SettingsScreen extends StatelessWidget {
         );
         if (mutation.message case final message?) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(message)),
+            SnackBar(content: Text(localizeMessage(context.l10n, message))),
           );
         }
       } else if (mutation.status == SecurityMutationStatus.failure) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(mutation.message ?? 'Could not save settings.'),
+            content: Text(
+              localizeMessage(
+                context.l10n,
+                mutation.message ?? 'Could not save settings.',
+              ),
+            ),
           ),
         );
       }
     },
     child: BlocBuilder<SecurityQueryBloc, SecurityQueryState>(
-      builder: (context, state) => Scaffold(
-        appBar: AppBar(title: const Text('Settings')),
-        body: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
-          children: [
-            const _SectionLabel('APPEARANCE'),
-            const SizedBox(height: 8),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        _SettingIcon(
-                          icon: Icons.palette_outlined,
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
-                        const SizedBox(width: 12),
-                        const Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'App theme',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w700,
+      builder: (context, state) {
+        final l10n = context.l10n;
+        return Scaffold(
+          appBar: AppBar(title: Text(l10n.settingsTitle)),
+          body: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
+            children: [
+              _SectionLabel(l10n.appearanceSection),
+              const SizedBox(height: 8),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          _SettingIcon(
+                            icon: Icons.palette_outlined,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  l10n.appTheme,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
-                              ),
-                              SizedBox(height: 2),
-                              Text('Choose how Tokn looks'),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    SizedBox(
-                      width: double.infinity,
-                      child: SegmentedButton<String>(
-                        segments: const [
-                          ButtonSegment(
-                            value: 'system',
-                            icon: Icon(Icons.brightness_auto_rounded),
-                            label: Text('System'),
-                          ),
-                          ButtonSegment(
-                            value: 'light',
-                            icon: Icon(Icons.light_mode_outlined),
-                            label: Text('Light'),
-                          ),
-                          ButtonSegment(
-                            value: 'dark',
-                            icon: Icon(Icons.dark_mode_outlined),
-                            label: Text('Dark'),
+                                const SizedBox(height: 2),
+                                Text(l10n.appThemeSubtitle),
+                              ],
+                            ),
                           ),
                         ],
-                        selected: {state.themeMode},
-                        showSelectedIcon: false,
-                        onSelectionChanged: (selection) =>
-                            context.read<SecurityMutationBloc>().add(
-                              SecurityMutationEvent.setThemeMode(
-                                selection.first,
-                              ),
+                      ),
+                      const SizedBox(height: 16),
+                      SizedBox(
+                        width: double.infinity,
+                        child: SegmentedButton<String>(
+                          segments: [
+                            ButtonSegment(
+                              value: 'system',
+                              icon: const Icon(Icons.brightness_auto_rounded),
+                              label: Text(l10n.themeSystem),
                             ),
+                            ButtonSegment(
+                              value: 'light',
+                              icon: const Icon(Icons.light_mode_outlined),
+                              label: Text(l10n.themeLight),
+                            ),
+                            ButtonSegment(
+                              value: 'dark',
+                              icon: const Icon(Icons.dark_mode_outlined),
+                              label: Text(l10n.themeDark),
+                            ),
+                          ],
+                          selected: {state.themeMode},
+                          showSelectedIcon: false,
+                          onSelectionChanged: (selection) =>
+                              context.read<SecurityMutationBloc>().add(
+                                SecurityMutationEvent.setThemeMode(
+                                  selection.first,
+                                ),
+                              ),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      Text(
+                        l10n.accentColor,
+                        style: Theme.of(context).textTheme.labelLarge,
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        height: 100,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          physics: const BouncingScrollPhysics(),
+                          itemCount: AppTheme.accentColors.length + 1,
+                          separatorBuilder: (_, _) => const SizedBox(width: 12),
+                          itemBuilder: (context, index) {
+                            if (index == 0) {
+                              return _AccentChoice(
+                                label: l10n.accentDevice,
+                                color: state.deviceAccent == null
+                                    ? Theme.of(context).colorScheme.primary
+                                    : Color(state.deviceAccent!),
+                                selected: state.accentColor == 'system',
+                                isDevice: true,
+                                onTap: () => _setAccent(context, 'system'),
+                              );
+                            }
+                            final entry = AppTheme.accentColors.entries
+                                .elementAt(
+                                  index - 1,
+                                );
+                            return _AccentChoice(
+                              label: _accentLabel(context, entry.key),
+                              color: entry.value,
+                              selected: state.accentColor == entry.key,
+                              onTap: () => _setAccent(context, entry.key),
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+              _SectionLabel(l10n.languageSection),
+              const SizedBox(height: 8),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          _SettingIcon(
+                            icon: Icons.language_rounded,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  l10n.appLanguage,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(l10n.appLanguageSubtitle),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      SizedBox(
+                        width: double.infinity,
+                        child: SegmentedButton<String>(
+                          segments: [
+                            ButtonSegment(
+                              value: 'system',
+                              icon: const Icon(Icons.smartphone_rounded),
+                              label: Text(l10n.languageSystem),
+                            ),
+                            ButtonSegment(
+                              value: 'en',
+                              icon: const Icon(Icons.translate_rounded),
+                              label: Text(l10n.languageEnglish),
+                            ),
+                            ButtonSegment(
+                              value: 'ne',
+                              icon: const Icon(Icons.translate_rounded),
+                              label: Text(l10n.languageNepali),
+                            ),
+                          ],
+                          selected: {state.localeCode},
+                          showSelectedIcon: false,
+                          onSelectionChanged: (selection) =>
+                              context.read<SecurityMutationBloc>().add(
+                                SecurityMutationEvent.setLocaleCode(
+                                  selection.first,
+                                ),
+                              ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 24),
+              _SectionLabel(l10n.securityPrivacySection),
+              const SizedBox(height: 8),
+              Card(
+                child: Column(
+                  children: [
+                    _SettingToggle(
+                      icon: Icons.fingerprint_rounded,
+                      color: Theme.of(context).colorScheme.primary,
+                      title: l10n.requireDeviceAuth,
+                      subtitle: l10n.requireDeviceAuthSubtitle,
+                      value: state.appLockEnabled,
+                      onChanged: (value) => changeSecurityProtection(
+                        context,
+                        protection: SecurityProtection.deviceAuthentication,
+                        enabled: value,
                       ),
                     ),
-                    const SizedBox(height: 20),
-                    Text(
-                      'Accent color',
-                      style: Theme.of(context).textTheme.labelLarge,
+                    const Divider(height: 1, indent: 72),
+                    _SettingToggle(
+                      icon: Icons.visibility_off_rounded,
+                      color: Theme.of(context).colorScheme.tertiary,
+                      title: l10n.screenPrivacy,
+                      subtitle: localizedScreenPrivacyDescription(l10n),
+                      value: state.screenPrivacyEnabled,
+                      onChanged: !SecurityService.supportsScreenPrivacy
+                          ? null
+                          : (value) => changeSecurityProtection(
+                              context,
+                              protection: SecurityProtection.screenPrivacy,
+                              enabled: value,
+                            ),
                     ),
-                    const SizedBox(height: 12),
-                    SizedBox(
-                      height: 76,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        physics: const BouncingScrollPhysics(),
-                        itemCount: AppTheme.accentColors.length + 1,
-                        separatorBuilder: (_, _) => const SizedBox(width: 12),
-                        itemBuilder: (context, index) {
-                          if (index == 0) {
-                            return _AccentChoice(
-                              label: 'Device',
-                              color: state.deviceAccent == null
-                                  ? Theme.of(context).colorScheme.primary
-                                  : Color(state.deviceAccent!),
-                              selected: state.accentColor == 'system',
-                              isDevice: true,
-                              onTap: () => _setAccent(context, 'system'),
-                            );
-                          }
-                          final entry = AppTheme.accentColors.entries.elementAt(
-                            index - 1,
-                          );
-                          return _AccentChoice(
-                            label: _accentLabel(entry.key),
-                            color: entry.value,
-                            selected: state.accentColor == entry.key,
-                            onTap: () => _setAccent(context, entry.key),
-                          );
-                        },
+                    const Divider(height: 1, indent: 72),
+                    _SettingToggle(
+                      icon: Icons.password_rounded,
+                      color: Theme.of(context).colorScheme.secondary,
+                      title: l10n.hideCodes,
+                      subtitle: l10n.hideCodesSubtitle,
+                      value: state.hideCodes,
+                      onChanged: (value) => changeSecurityProtection(
+                        context,
+                        protection: SecurityProtection.hiddenCodes,
+                        enabled: value,
+                      ),
+                    ),
+                    const Divider(height: 1, indent: 72),
+                    _SettingToggle(
+                      icon: Icons.rotate_90_degrees_cw_rounded,
+                      color: Theme.of(context).colorScheme.primary,
+                      title: l10n.showNextCode,
+                      subtitle: l10n.showNextCodeSubtitle,
+                      value: state.showNextCode,
+                      onChanged: (value) => changeSecurityProtection(
+                        context,
+                        protection: SecurityProtection.nextCode,
+                        enabled: value,
                       ),
                     ),
                   ],
                 ),
               ),
-            ),
-            const SizedBox(height: 24),
-            const _SectionLabel('SECURITY & PRIVACY'),
-            const SizedBox(height: 8),
-            Card(
-              child: Column(
-                children: [
-                  _SettingToggle(
-                    icon: Icons.fingerprint_rounded,
-                    color: Theme.of(context).colorScheme.primary,
-                    title: 'Require device authentication',
-                    subtitle: 'Use biometrics or your device PIN to open Tokn',
-                    value: state.appLockEnabled,
-                    onChanged: (value) => changeSecurityProtection(
-                      context,
-                      protection: SecurityProtection.deviceAuthentication,
-                      enabled: value,
-                    ),
+              const SizedBox(height: 24),
+              _SectionLabel(l10n.dataSection),
+              const SizedBox(height: 8),
+              Card(
+                child: ListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
                   ),
-                  const Divider(height: 1, indent: 72),
-                  _SettingToggle(
-                    icon: Icons.visibility_off_rounded,
-                    color: Theme.of(context).colorScheme.tertiary,
-                    title: 'Screen privacy',
-                    subtitle: SecurityService.screenPrivacyDescription,
-                    value: state.screenPrivacyEnabled,
-                    onChanged: !SecurityService.supportsScreenPrivacy
-                        ? null
-                        : (value) => changeSecurityProtection(
-                            context,
-                            protection: SecurityProtection.screenPrivacy,
-                            enabled: value,
-                          ),
+                  leading: const _SettingIcon(
+                    icon: Icons.delete_outline_rounded,
+                    color: Color(0xFFDC3F4D),
                   ),
-                  const Divider(height: 1, indent: 72),
-                  _SettingToggle(
-                    icon: Icons.password_rounded,
-                    color: Theme.of(context).colorScheme.secondary,
-                    title: 'Hide verification codes',
-                    subtitle: 'Display codes as ### ###',
-                    value: state.hideCodes,
-                    onChanged: (value) => changeSecurityProtection(
-                      context,
-                      protection: SecurityProtection.hiddenCodes,
-                      enabled: value,
-                    ),
+                  title: Text(
+                    l10n.trashTitle,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
-                  const Divider(height: 1, indent: 72),
-                  _SettingToggle(
-                    icon: Icons.rotate_90_degrees_cw_rounded,
-                    color: Theme.of(context).colorScheme.primary,
-                    title: 'Show next code',
-                    subtitle: 'Preview the code coming after the current one',
-                    value: state.showNextCode,
-                    onChanged: (value) => changeSecurityProtection(
-                      context,
-                      protection: SecurityProtection.nextCode,
-                      enabled: value,
-                    ),
+                  subtitle: Text(
+                    l10n.trashSubtitle,
                   ),
-                ],
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.pushNamed(RouteNames.trash),
+                ),
               ),
-            ),
-            const SizedBox(height: 24),
-            const _SectionLabel('DATA'),
-            const SizedBox(height: 8),
-            Card(
-              child: ListTile(
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
+              const SizedBox(height: 24),
+              _SectionLabel(l10n.aboutSection),
+              const SizedBox(height: 8),
+              Card(
+                child: Column(
+                  children: [
+                    _InfoTile(
+                      icon: Icons.lock_outline_rounded,
+                      title: l10n.localEncryptedStorage,
+                      subtitle: l10n.localEncryptedStorageSubtitle,
+                    ),
+                    const Divider(height: 1, indent: 72),
+                    _InfoTile(
+                      icon: Icons.info_outline_rounded,
+                      title: l10n.appTitle,
+                      subtitle: l10n.versionNumber,
+                    ),
+                  ],
                 ),
-                leading: const _SettingIcon(
-                  icon: Icons.delete_outline_rounded,
-                  color: Color(0xFFDC3F4D),
-                ),
-                title: const Text(
-                  'Trash',
-                  style: TextStyle(fontWeight: FontWeight.w700),
-                ),
-                subtitle: const Text(
-                  'Restore or permanently delete accounts',
-                ),
-                trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => context.pushNamed(RouteNames.trash),
               ),
-            ),
-            const SizedBox(height: 24),
-            const _SectionLabel('ABOUT'),
-            const SizedBox(height: 8),
-            const Card(
-              child: Column(
-                children: [
-                  _InfoTile(
-                    icon: Icons.lock_outline_rounded,
-                    title: 'Local encrypted storage',
-                    subtitle: 'Secrets never leave this device',
-                  ),
-                  Divider(height: 1, indent: 72),
-                  _InfoTile(
-                    icon: Icons.info_outline_rounded,
-                    title: 'Tokn',
-                    subtitle: 'Version 1.0.0',
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
+            ],
+          ),
+        );
+      },
     ),
   );
 
@@ -263,21 +341,24 @@ class SettingsScreen extends StatelessWidget {
       .read<SecurityMutationBloc>()
       .add(SecurityMutationEvent.setAccentColor(color));
 
-  String _accentLabel(String value) => switch (value) {
-    'emerald' => 'Emerald',
-    'mint' => 'Mint',
-    'cyan' => 'Cyan',
-    'ocean' => 'Ocean',
-    'indigo' => 'Indigo',
-    'violet' => 'Violet',
-    'purple' => 'Purple',
-    'magenta' => 'Magenta',
-    'sunset' => 'Sunset',
-    'amber' => 'Amber',
-    'rose' => 'Rose',
-    'crimson' => 'Crimson',
-    _ => value,
-  };
+  String _accentLabel(BuildContext context, String value) {
+    final l10n = context.l10n;
+    return switch (value) {
+      'emerald' => l10n.accentEmerald,
+      'mint' => l10n.accentMint,
+      'cyan' => l10n.accentCyan,
+      'ocean' => l10n.accentOcean,
+      'indigo' => l10n.accentIndigo,
+      'violet' => l10n.accentViolet,
+      'purple' => l10n.accentPurple,
+      'magenta' => l10n.accentMagenta,
+      'sunset' => l10n.accentSunset,
+      'amber' => l10n.accentAmber,
+      'rose' => l10n.accentRose,
+      'crimson' => l10n.accentCrimson,
+      _ => value,
+    };
+  }
 }
 
 class _SectionLabel extends StatelessWidget {
@@ -379,6 +460,8 @@ class _AccentChoice extends StatelessWidget {
           ),
         ),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
               width: 28,
@@ -396,6 +479,9 @@ class _AccentChoice extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               label,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
             ),
           ],

@@ -29,6 +29,15 @@ void main() {
     );
     when(store.requiresAuthentication).thenAnswer((_) async => true);
     when(store.prepareUnlock).thenAnswer((_) async {});
+    when(
+      () => settings.read(key: any(named: 'key')),
+    ).thenAnswer((_) async => null);
+    when(
+      () => settings.write(
+        key: any(named: 'key'),
+        value: any(named: 'value'),
+      ),
+    ).thenAnswer((_) async {});
   });
 
   Future<bool> challenge() => auth.authenticate(
@@ -125,5 +134,61 @@ void main() {
     when(challenge).thenAnswer((_) async => false);
     expect(await service.unlockAccounts(), isFalse);
     verifyNever(store.prepareUnlock);
+  });
+
+  test('macOS challenges before unwrapping an app-locked vault', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    when(challenge).thenAnswer((_) async => true);
+    expect(await service.unlockAccounts(), isTrue);
+    verifyInOrder([challenge, store.prepareUnlock]);
+  });
+
+  test(
+    'macOS keeps the vault closed when the challenge is cancelled',
+    () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      when(challenge).thenAnswer((_) async => false);
+      expect(await service.unlockAccounts(), isFalse);
+      verifyNever(store.prepareUnlock);
+    },
+  );
+
+  test(
+    'device capability check does not depend on screen privacy support',
+    () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      when(() => auth.isDeviceSupported()).thenAnswer((_) async => true);
+      expect(await service.canAuthenticate(), isTrue);
+    },
+  );
+
+  test('missing device support reports cannot authenticate', () async {
+    when(() => auth.isDeviceSupported()).thenThrow(Exception('unsupported'));
+    expect(await service.canAuthenticate(), isFalse);
+  });
+
+  test('locale defaults to system and persists the selection', () async {
+    expect(await service.localeCode(), 'system');
+    await service.setLocaleCode('ne');
+    verify(
+      () => settings.write(key: 'authly.locale', value: 'ne'),
+    ).called(1);
+  });
+
+  test('device challenge uses Nepali when Nepali locale is stored', () async {
+    when(
+      () => settings.read(key: any(named: 'key')),
+    ).thenAnswer((_) async => 'ne');
+    Future<bool> nepaliChallenge() => auth.authenticate(
+      localizedReason: 'प्रमाणीकरण कोडहरू हेर्न Tokn अनलक गर्नुहोस्',
+      persistAcrossBackgrounding: true,
+    );
+    when(nepaliChallenge).thenAnswer((_) async => true);
+    expect(await service.authenticate(), isTrue);
+    verify(nepaliChallenge).called(1);
+    verifyNever(challenge);
   });
 }

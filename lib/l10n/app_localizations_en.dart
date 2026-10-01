@@ -1,0 +1,743 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Tokn';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get appearanceSection => 'APPEARANCE';
+
+  @override
+  String get appTheme => 'App theme';
+
+  @override
+  String get appThemeSubtitle => 'Choose how Tokn looks';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get accentColor => 'Accent color';
+
+  @override
+  String get accentDevice => 'Device';
+
+  @override
+  String get accentEmerald => 'Emerald';
+
+  @override
+  String get accentMint => 'Mint';
+
+  @override
+  String get accentCyan => 'Cyan';
+
+  @override
+  String get accentOcean => 'Ocean';
+
+  @override
+  String get accentIndigo => 'Indigo';
+
+  @override
+  String get accentViolet => 'Violet';
+
+  @override
+  String get accentPurple => 'Purple';
+
+  @override
+  String get accentMagenta => 'Magenta';
+
+  @override
+  String get accentSunset => 'Sunset';
+
+  @override
+  String get accentAmber => 'Amber';
+
+  @override
+  String get accentRose => 'Rose';
+
+  @override
+  String get accentCrimson => 'Crimson';
+
+  @override
+  String get securityPrivacySection => 'SECURITY & PRIVACY';
+
+  @override
+  String get requireDeviceAuth => 'Require device authentication';
+
+  @override
+  String get requireDeviceAuthSubtitle =>
+      'Use biometrics or your device PIN to open Tokn';
+
+  @override
+  String get screenPrivacy => 'Screen privacy';
+
+  @override
+  String get screenPrivacyUnavailable =>
+      'Screen privacy is unavailable on this platform';
+
+  @override
+  String get screenPrivacyIos => 'Hide Tokn in the app switcher';
+
+  @override
+  String get screenPrivacyAndroid =>
+      'Hide previews and block screenshots and recordings';
+
+  @override
+  String get hideCodes => 'Hide verification codes';
+
+  @override
+  String get hideCodesSubtitle => 'Display codes as ### ###';
+
+  @override
+  String get showNextCode => 'Show next code';
+
+  @override
+  String get showNextCodeSubtitle =>
+      'Preview the code coming after the current one';
+
+  @override
+  String get dataSection => 'DATA';
+
+  @override
+  String get trashSubtitle => 'Restore or permanently delete accounts';
+
+  @override
+  String get aboutSection => 'ABOUT';
+
+  @override
+  String get localEncryptedStorage => 'Local encrypted storage';
+
+  @override
+  String get localEncryptedStorageSubtitle => 'Secrets never leave this device';
+
+  @override
+  String get versionNumber => 'Version 1.0.0';
+
+  @override
+  String get languageSection => 'LANGUAGE';
+
+  @override
+  String get appLanguage => 'App language';
+
+  @override
+  String get appLanguageSubtitle => 'Choose your preferred language';
+
+  @override
+  String get languageSystem => 'System default';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageNepali => 'Nepali';
+
+  @override
+  String get couldNotSaveSettings => 'Could not save settings.';
+
+  @override
+  String get settingsTooltip => 'Settings';
+
+  @override
+  String get verificationCodes => 'Verification codes';
+
+  @override
+  String get tapToCopy => 'Tap a code to copy it';
+
+  @override
+  String get searchAccounts => 'Search accounts';
+
+  @override
+  String get addAccount => 'Add account';
+
+  @override
+  String get changesSaved => 'Changes saved.';
+
+  @override
+  String get couldNotUpdateAccount => 'Could not update account.';
+
+  @override
+  String get showCodesInSettings =>
+      'Show verification codes in Settings to copy.';
+
+  @override
+  String codeCopied(String issuer) {
+    return '$issuer code copied';
+  }
+
+  @override
+  String get generateToReveal => 'Generate a code to reveal it';
+
+  @override
+  String counterLabel(int counter) {
+    return 'Counter $counter';
+  }
+
+  @override
+  String get generateNextCode => 'Generate next code';
+
+  @override
+  String get forgetPin => 'Forget PIN';
+
+  @override
+  String get removeSavedPin => 'Remove saved PIN';
+
+  @override
+  String get removeSavedPinTitle => 'Remove saved PIN?';
+
+  @override
+  String get removeSavedPinBody =>
+      'The app will ask for the PIN each time instead.';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String get enterPinToReveal => 'Enter PIN to reveal the code';
+
+  @override
+  String get enterPinRequired => 'Enter the PIN';
+
+  @override
+  String get digitsOnly => 'Digits only';
+
+  @override
+  String get atLeast4Digits => 'At least 4 digits';
+
+  @override
+  String get atMost16Digits => 'At most 16 digits';
+
+  @override
+  String get pinHint => 'PIN';
+
+  @override
+  String get reveal => 'Reveal';
+
+  @override
+  String get savePinInVault => 'Save PIN in encrypted vault';
+
+  @override
+  String get enterPinFirst => 'Enter the PIN first.';
+
+  @override
+  String get savePinTitle => 'Save this PIN?';
+
+  @override
+  String get savePinBody =>
+      'Anyone holding the unlocked vault will then be able to generate codes without knowing the PIN. The PIN is kept only inside the encrypted vault. You will authenticate with your device first.';
+
+  @override
+  String get savePin => 'Save PIN';
+
+  @override
+  String get resyncCounterAction => 'Resync counter…';
+
+  @override
+  String get resyncCounterTitle => 'Resync counter';
+
+  @override
+  String get enterNextCounter =>
+      'Enter the next counter value from your provider.';
+
+  @override
+  String currentCounterEnterHigher(int counter) {
+    return 'Current counter: $counter. Enter a higher value to skip ahead.';
+  }
+
+  @override
+  String get counterField => 'Counter';
+
+  @override
+  String get allowBackward =>
+      'Allow moving backwards (replay risk — requires device authentication)';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get nextLabel => 'NEXT';
+
+  @override
+  String get moveToTrash => 'Move to Trash';
+
+  @override
+  String get noAccountsYet => 'No accounts yet';
+
+  @override
+  String get noAccountsBody =>
+      'Scan a QR code or enter a setup key\nto create rotating verification codes.';
+
+  @override
+  String get addFirstAccount => 'Add your first account';
+
+  @override
+  String get onboardingSaveFailed => 'Could not save setup.';
+
+  @override
+  String get back => 'Back';
+
+  @override
+  String get continueAction => 'Continue';
+
+  @override
+  String get finishSetup => 'Finish setup';
+
+  @override
+  String pageOf(int current, int total) {
+    return '$current of $total';
+  }
+
+  @override
+  String get welcomeTitle => 'Your codes, without the clutter';
+
+  @override
+  String get welcomeDesc =>
+      'Tokn creates secure verification codes for the accounts you already use.';
+
+  @override
+  String get addInSeconds => 'Add in seconds';
+
+  @override
+  String get addInSecondsSubtitle =>
+      'Scan a QR code, choose an image, or enter a key.';
+
+  @override
+  String get alwaysReady => 'Always ready';
+
+  @override
+  String get alwaysReadySubtitle =>
+      'Fresh verification codes, even when you are offline.';
+
+  @override
+  String get privateByDesign => 'Private by design';
+
+  @override
+  String get privateByDesignDesc =>
+      'Your account secrets stay encrypted on this device. Tokn does not need an account or cloud connection.';
+
+  @override
+  String get worksOffline => 'Works offline';
+
+  @override
+  String get worksOfflineSubtitle =>
+      'Code generation never depends on a server.';
+
+  @override
+  String get deviceProtected => 'Device protected';
+
+  @override
+  String get deviceProtectedSubtitle =>
+      'Use screen privacy and device authentication.';
+
+  @override
+  String get makeItYours => 'Make it yours';
+
+  @override
+  String get makeItYoursDesc =>
+      'Choose a display mode and accent. You can change these later in Settings.';
+
+  @override
+  String get setProtection => 'Set your protection';
+
+  @override
+  String get setProtectionDesc =>
+      'Choose how Tokn protects codes on this phone.';
+
+  @override
+  String get requireDeviceAuthOnboardingSubtitle =>
+      'Use biometrics, PIN, or device password';
+
+  @override
+  String get toknLocked => 'Tokn is locked';
+
+  @override
+  String get verifyIdentity => 'Verify your identity to view your codes.';
+
+  @override
+  String get authenticating => 'Authenticating…';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get unlock => 'Unlock';
+
+  @override
+  String get authNotCompleted => 'Authentication was not completed.';
+
+  @override
+  String get couldNotLoadSecurity => 'Security settings could not be loaded.';
+
+  @override
+  String get unlockReason => 'Unlock Tokn to view your verification codes';
+
+  @override
+  String get trashTitle => 'Trash';
+
+  @override
+  String get trashUpdated => 'Trash updated.';
+
+  @override
+  String get couldNotUpdateTrash => 'Could not update Trash.';
+
+  @override
+  String get couldNotLoadTrash => 'Could not load Trash.';
+
+  @override
+  String get restoreAction => 'Restore';
+
+  @override
+  String get deletePermanently => 'Delete permanently';
+
+  @override
+  String get deletePermanentlyTitle => 'Delete permanently?';
+
+  @override
+  String deletePermanentlyBody(String issuer, String label) {
+    return '$issuer ($label) and its secret cannot be recovered.';
+  }
+
+  @override
+  String get trashEmpty => 'Trash is empty';
+
+  @override
+  String get trashEmptyBody =>
+      'Deleted accounts will appear here until you remove them permanently.';
+
+  @override
+  String get noQrInImage => 'No QR code found in that image.';
+
+  @override
+  String get weakKeyTitle => 'Weak key';
+
+  @override
+  String importAnyway(String message) {
+    return '$message\n\nImport it anyway?';
+  }
+
+  @override
+  String get importWeakKey => 'Import weak key';
+
+  @override
+  String get addAnAccount => 'Add an account';
+
+  @override
+  String get secretStaysEncrypted =>
+      'Your secret stays encrypted on this device';
+
+  @override
+  String get closeAction => 'Close';
+
+  @override
+  String get scanQr => 'Scan QR';
+
+  @override
+  String get setupKey => 'Setup key';
+
+  @override
+  String get saveAccount => 'Save account';
+
+  @override
+  String get reviewService => 'Service';
+
+  @override
+  String get reviewAccount => 'Account';
+
+  @override
+  String get reviewType => 'Type';
+
+  @override
+  String get reviewAlgorithm => 'Algorithm';
+
+  @override
+  String get reviewDigits => 'Digits';
+
+  @override
+  String get reviewPeriod => 'Period';
+
+  @override
+  String get reviewCounter => 'Counter';
+
+  @override
+  String get standardLabel => 'Standard';
+
+  @override
+  String get readyToImport => 'Ready to import.';
+
+  @override
+  String get legacyFormat => 'Legacy format';
+
+  @override
+  String get keptForCompatibility => 'Kept for compatibility.';
+
+  @override
+  String get weakSecret => 'Weak secret';
+
+  @override
+  String get weakRecommended => 'This key is weaker than recommended.';
+
+  @override
+  String get importAction => 'Import';
+
+  @override
+  String get readingCode => 'Reading code…';
+
+  @override
+  String get placeQrInside => 'Place the QR code inside the frame';
+
+  @override
+  String get scanningOnlyDevice => 'Scanning happens only on your device';
+
+  @override
+  String get scanQrCode => 'Scan QR code';
+
+  @override
+  String get scanQrCodeSubtitle => 'Use your camera to scan a setup code';
+
+  @override
+  String get addFromGallery => 'Add from gallery';
+
+  @override
+  String get addFromGallerySubtitle => 'Choose a QR code image from your phone';
+
+  @override
+  String get enterSetupKey => 'Enter setup key';
+
+  @override
+  String get enterSetupKeySubtitle =>
+      'Type the service details and secret manually';
+
+  @override
+  String get accountType => 'Account type';
+
+  @override
+  String get totpLabel => 'Time-based (TOTP)';
+
+  @override
+  String get hotpLabel => 'Counter-based (HOTP)';
+
+  @override
+  String get steamLabel => 'Steam Guard';
+
+  @override
+  String get motpLabel => 'Mobile-OTP (Legacy)';
+
+  @override
+  String get yaotpLabel => 'Yandex Key (Legacy)';
+
+  @override
+  String get enterServiceName => 'Enter the service name';
+
+  @override
+  String get serviceLabel => 'Service';
+
+  @override
+  String get serviceHint => 'GitHub, Dropbox, Microsoft…';
+
+  @override
+  String get enterAccountName => 'Enter the account name';
+
+  @override
+  String get accountNameLabel => 'Account name';
+
+  @override
+  String get accountNameHint => 'name@example.com';
+
+  @override
+  String get enterSetupKeyValidation => 'Enter the setup key';
+
+  @override
+  String get sharedSecret => 'Shared secret';
+
+  @override
+  String get initSecret => 'Init secret (at least 16 characters)';
+
+  @override
+  String get yandexPayload => 'Yandex payload or raw key';
+
+  @override
+  String get setupKeyLabel => 'Setup key';
+
+  @override
+  String get motpHint => 'Case-sensitive; at least 16 characters';
+
+  @override
+  String get steamHint => 'Steam shared secret';
+
+  @override
+  String get base32Hint => '8 or more Base32 characters';
+
+  @override
+  String get algorithmLabel => 'Algorithm';
+
+  @override
+  String get digitsLabel => 'Digits';
+
+  @override
+  String get periodSeconds => 'Period (seconds)';
+
+  @override
+  String get periodHint => '30';
+
+  @override
+  String get initialCounter => 'Initial counter';
+
+  @override
+  String get counterHint => '0';
+
+  @override
+  String get pinOptional => 'PIN (optional)';
+
+  @override
+  String get pinOptionalFull => 'PIN (optional for full payload)';
+
+  @override
+  String get pinHintDefault => 'Leave empty to ask every time';
+
+  @override
+  String get pinHintYandex =>
+      'Required for raw keys to specify PIN length; not stored';
+
+  @override
+  String get steamNotice =>
+      'Steam Guard offline login codes only. Trade and market confirmations are not supported.';
+
+  @override
+  String get motpNotice =>
+      'Mobile-OTP is a legacy format (MD5, 64-bit secret) kept for compatibility. Prefer time-based codes for new credentials.';
+
+  @override
+  String get yaotpNotice =>
+      'Legacy Yandex Key payload. Standard Yandex TOTP codes are imported as ordinary time-based accounts.';
+
+  @override
+  String get showSetupKey => 'Show setup key';
+
+  @override
+  String get hideSetupKey => 'Hide setup key';
+
+  @override
+  String get protectionShowCodes => 'Show codes';
+
+  @override
+  String get protectionEnablePreview => 'Enable preview';
+
+  @override
+  String get protectionDisable => 'Disable';
+
+  @override
+  String get disableDeviceAuthTitle => 'Disable device authentication?';
+
+  @override
+  String get disableScreenPrivacyTitle => 'Disable screen privacy?';
+
+  @override
+  String get showCodesTitle => 'Show verification codes?';
+
+  @override
+  String get showNextCodeTitle => 'Show the next code?';
+
+  @override
+  String get disableDeviceAuthBody =>
+      'Anyone with access to your unlocked phone could open Tokn and access your accounts without verifying their identity. Your account vault will no longer require device authentication.';
+
+  @override
+  String get disableScreenPrivacyIos =>
+      'Your verification codes and account details may become visible in app-switcher previews.';
+
+  @override
+  String get disableScreenPrivacyAndroid =>
+      'Your verification codes and account details may become visible in screenshots, screen recordings and app-switcher previews.';
+
+  @override
+  String get showCodesBody =>
+      'Your current verification codes will be visible instead of masked. Someone looking at your screen could read and use a code before it expires.';
+
+  @override
+  String get showNextBody =>
+      'Tokn will preview the upcoming verification code before it becomes active. Someone looking at your screen could read it and use it when its turn begins.';
+
+  @override
+  String get needVerifyIdentity =>
+      'You will need to verify your identity to continue.';
+
+  @override
+  String get keepProtection => 'Keep protection';
+
+  @override
+  String get msgCodeCopied => 'Code copied';
+
+  @override
+  String get msgSetupPinFirst =>
+      'Set up a device PIN, fingerprint, or Face ID first.';
+
+  @override
+  String get msgAuthEnableLock => 'Authenticate to enable app lock.';
+
+  @override
+  String get msgAuthDisableLock => 'Authenticate to disable app lock.';
+
+  @override
+  String get msgAppLockEnabled => 'App lock enabled';
+
+  @override
+  String get msgAppLockDisabled => 'App lock disabled';
+
+  @override
+  String get msgAuthDisablePrivacy => 'Authenticate to disable screen privacy.';
+
+  @override
+  String get msgPrivacyEnabled => 'Screen privacy enabled';
+
+  @override
+  String get msgPrivacyDisabled => 'Screen privacy disabled';
+
+  @override
+  String get msgAuthShowCodes => 'Authenticate to show verification codes.';
+
+  @override
+  String get msgCodesHidden => 'Verification codes hidden';
+
+  @override
+  String get msgCodesVisible => 'Verification codes visible';
+
+  @override
+  String get msgAuthShowNext => 'Authenticate to show the next code.';
+
+  @override
+  String get msgNextEnabled => 'Next code preview enabled';
+
+  @override
+  String get msgNextDisabled => 'Next code preview disabled';
+
+  @override
+  String get msgOnboardingComplete => 'Onboarding complete';
+
+  @override
+  String get msgSecurityUpdateFailed =>
+      'Security settings could not be updated.';
+
+  @override
+  String codeGenerated(int counter) {
+    return 'Code generated for counter $counter.';
+  }
+}
