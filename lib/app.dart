@@ -33,9 +33,7 @@ class AuthlyApp extends StatelessWidget {
     child: MultiBlocProvider(
       providers: [
         BlocProvider(
-          create: (_) =>
-              AuthenticatorQueryBloc(authenticatorRepository)
-                ..add(const AuthenticatorQueryEvent.load()),
+          create: (_) => AuthenticatorQueryBloc(authenticatorRepository),
         ),
         BlocProvider(
           create: (_) => AuthenticatorMutationBloc(authenticatorRepository),
@@ -47,40 +45,52 @@ class AuthlyApp extends StatelessWidget {
         ),
         BlocProvider(create: (_) => SecurityMutationBloc(securityRepository)),
       ],
-      child: BlocBuilder<SecurityQueryBloc, SecurityQueryState>(
-        buildWhen: (previous, current) =>
-            previous.themeMode != current.themeMode ||
-            previous.accentColor != current.accentColor ||
-            previous.deviceAccent != current.deviceAccent,
-        builder: (context, state) {
-          final deviceAccent =
-              state.accentColor == 'system' && state.deviceAccent != null
-              ? Color(state.deviceAccent!)
-              : null;
-          return MaterialApp.router(
-            title: 'Authly',
-            debugShowCheckedModeBanner: false,
-            theme: AppTheme.light(
-              state.accentColor,
-              deviceAccent: deviceAccent,
-            ),
-            darkTheme: AppTheme.dark(
-              state.accentColor,
-              deviceAccent: deviceAccent,
-            ),
-            themeMode: switch (state.themeMode) {
-              'light' => ThemeMode.light,
-              'dark' => ThemeMode.dark,
-              _ => ThemeMode.system,
-            },
-            routerConfig: appRouter,
-            builder: (context, child) => SecurityGate(
-              child: OnboardingGate(
-                child: child ?? const SizedBox.shrink(),
-              ),
-            ),
+      child: BlocListener<SecurityQueryBloc, SecurityQueryState>(
+        listenWhen: (previous, current) =>
+            previous.status != current.status ||
+            previous.isLocked != current.isLocked,
+        listener: (context, state) {
+          context.read<AuthenticatorQueryBloc>().add(
+            state.status == SecurityQueryStatus.loaded && !state.isLocked
+                ? const AuthenticatorQueryEvent.load()
+                : const AuthenticatorQueryEvent.clear(),
           );
         },
+        child: BlocBuilder<SecurityQueryBloc, SecurityQueryState>(
+          buildWhen: (previous, current) =>
+              previous.themeMode != current.themeMode ||
+              previous.accentColor != current.accentColor ||
+              previous.deviceAccent != current.deviceAccent,
+          builder: (context, state) {
+            final deviceAccent =
+                state.accentColor == 'system' && state.deviceAccent != null
+                ? Color(state.deviceAccent!)
+                : null;
+            return MaterialApp.router(
+              title: 'Authly',
+              debugShowCheckedModeBanner: false,
+              theme: AppTheme.light(
+                state.accentColor,
+                deviceAccent: deviceAccent,
+              ),
+              darkTheme: AppTheme.dark(
+                state.accentColor,
+                deviceAccent: deviceAccent,
+              ),
+              themeMode: switch (state.themeMode) {
+                'light' => ThemeMode.light,
+                'dark' => ThemeMode.dark,
+                _ => ThemeMode.system,
+              },
+              routerConfig: appRouter,
+              builder: (context, child) => SecurityGate(
+                child: OnboardingGate(
+                  child: child ?? const SizedBox.shrink(),
+                ),
+              ),
+            );
+          },
+        ),
       ),
     ),
   );

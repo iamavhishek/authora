@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:auth_app/data/repositories/authenticator_repository.dart';
 import 'package:auth_app/presentation/trash/bloc/query/trash_query_bloc.dart';
 import 'package:auth_app/presentation/trash/bloc/query/trash_query_event.dart';
+import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
+import 'package:auth_app/presentation/security/bloc/query/security_query_state.dart';
 import 'package:auth_app/ui/features/trash/views/trash_screen.dart';
 
 import 'package:auth_app/ui/features/home/views/home_screen.dart';
@@ -26,12 +28,20 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       name: RouteNames.trash,
       path: RoutePaths.trash,
-      builder: (context, state) => BlocProvider(
-        create: (_) => TrashQueryBloc(
+      builder: (context, state) {
+        final security = context.read<SecurityQueryBloc>().state;
+        final trashBloc = TrashQueryBloc(
           context.read<AuthenticatorRepository>(),
-        )..add(const TrashQueryEvent.load()),
-        child: const TrashScreen(),
-      ),
+        );
+        if (security.status == SecurityQueryStatus.loaded &&
+            !security.isLocked) {
+          trashBloc.add(const TrashQueryEvent.load());
+        }
+        return BlocProvider(
+          create: (_) => trashBloc,
+          child: const TrashScreen(),
+        );
+      },
     ),
   ],
 );

@@ -7,6 +7,8 @@ import 'package:auth_app/presentation/authenticator/bloc/query/authenticator_que
 import 'package:auth_app/presentation/trash/bloc/query/trash_query_bloc.dart';
 import 'package:auth_app/presentation/trash/bloc/query/trash_query_event.dart';
 import 'package:auth_app/presentation/trash/bloc/query/trash_query_state.dart';
+import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
+import 'package:auth_app/presentation/security/bloc/query/security_query_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -14,7 +16,18 @@ class TrashScreen extends StatelessWidget {
   const TrashScreen({super.key});
 
   @override
-  Widget build(BuildContext context) =>
+  Widget build(BuildContext context) => MultiBlocListener(
+    listeners: [
+      BlocListener<SecurityQueryBloc, SecurityQueryState>(
+        listenWhen: (previous, current) =>
+            previous.status != current.status ||
+            previous.isLocked != current.isLocked,
+        listener: (context, state) => context.read<TrashQueryBloc>().add(
+          state.status == SecurityQueryStatus.loaded && !state.isLocked
+              ? const TrashQueryEvent.load()
+              : const TrashQueryEvent.clear(),
+        ),
+      ),
       BlocListener<AuthenticatorMutationBloc, AuthenticatorMutationState>(
         listener: (context, state) {
           if (state.status == AuthenticatorMutationStatus.success) {
@@ -33,32 +46,34 @@ class TrashScreen extends StatelessWidget {
             );
           }
         },
-        child: Scaffold(
-          appBar: AppBar(title: const Text('Trash')),
-          body: BlocBuilder<TrashQueryBloc, TrashQueryState>(
-            builder: (context, state) {
-              if (state.status == TrashQueryStatus.loading ||
-                  state.status == TrashQueryStatus.initial) {
-                return const Center(child: CircularProgressIndicator());
-              } else if (state.status == TrashQueryStatus.error) {
-                return Center(
-                  child: Text(state.errorMessage ?? 'Could not load Trash.'),
-                );
-              } else if (state.accounts.isEmpty) {
-                return const _EmptyTrash();
-              }
-              return ListView.separated(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-                itemCount: state.accounts.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 10),
-                itemBuilder: (context, index) => _TrashCard(
-                  account: state.accounts[index],
-                ),
-              );
-            },
-          ),
-        ),
-      );
+      ),
+    ],
+    child: Scaffold(
+      appBar: AppBar(title: const Text('Trash')),
+      body: BlocBuilder<TrashQueryBloc, TrashQueryState>(
+        builder: (context, state) {
+          if (state.status == TrashQueryStatus.loading ||
+              state.status == TrashQueryStatus.initial) {
+            return const Center(child: CircularProgressIndicator());
+          } else if (state.status == TrashQueryStatus.error) {
+            return Center(
+              child: Text(state.errorMessage ?? 'Could not load Trash.'),
+            );
+          } else if (state.accounts.isEmpty) {
+            return const _EmptyTrash();
+          }
+          return ListView.separated(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+            itemCount: state.accounts.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 10),
+            itemBuilder: (context, index) => _TrashCard(
+              account: state.accounts[index],
+            ),
+          );
+        },
+      ),
+    ),
+  );
 }
 
 class _TrashCard extends StatelessWidget {

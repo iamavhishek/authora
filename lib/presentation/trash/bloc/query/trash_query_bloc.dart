@@ -7,8 +7,10 @@ class TrashQueryBloc extends Bloc<TrashQueryEvent, TrashQueryState> {
   TrashQueryBloc(this._repository) : super(const TrashQueryState()) {
     on<TrashQueryLoad>(_load);
     on<TrashQueryRefresh>(_load);
+    on<TrashQueryClear>(_clear);
   }
   final AuthenticatorRepository _repository;
+  int _accessEpoch = 0;
 
   Future<void> _load(
     TrashQueryEvent event,
@@ -16,7 +18,9 @@ class TrashQueryBloc extends Bloc<TrashQueryEvent, TrashQueryState> {
   ) async {
     emit(state.copyWith(status: TrashQueryStatus.loading));
     try {
+      final accessEpoch = _accessEpoch;
       final accounts = await _repository.loadTrashedAccounts();
+      if (accessEpoch != _accessEpoch) return;
       emit(
         state.copyWith(
           status: TrashQueryStatus.loaded,
@@ -32,5 +36,10 @@ class TrashQueryBloc extends Bloc<TrashQueryEvent, TrashQueryState> {
         ),
       );
     }
+  }
+
+  void _clear(TrashQueryClear event, Emitter<TrashQueryState> emit) {
+    _accessEpoch++;
+    emit(const TrashQueryState());
   }
 }

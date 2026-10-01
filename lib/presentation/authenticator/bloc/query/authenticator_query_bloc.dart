@@ -13,6 +13,7 @@ class AuthenticatorQueryBloc
     : super(const AuthenticatorQueryState()) {
     on<AuthenticatorQueryLoad>(_onLoad);
     on<AuthenticatorQueryRefresh>(_onRefresh);
+    on<AuthenticatorQueryClear>(_onClear);
     on<AuthenticatorQueryTick>(_onTick);
     on<AuthenticatorQuerySearch>(_onSearch);
   }
@@ -20,6 +21,7 @@ class AuthenticatorQueryBloc
   final AuthenticatorRepository _repository;
   List<AuthAccount> _accounts = const [];
   Timer? _ticker;
+  int _accessEpoch = 0;
 
   Future<void> _onLoad(
     AuthenticatorQueryLoad event,
@@ -27,7 +29,10 @@ class AuthenticatorQueryBloc
   ) async {
     emit(state.copyWith(status: AuthenticatorQueryStatus.loading));
     try {
-      _accounts = await _repository.loadAccounts();
+      final accessEpoch = _accessEpoch;
+      final accounts = await _repository.loadAccounts();
+      if (accessEpoch != _accessEpoch) return;
+      _accounts = accounts;
       _ticker ??= Timer.periodic(
         const Duration(seconds: 1),
         (_) => add(AuthenticatorQueryEvent.tick(DateTime.now())),
@@ -48,11 +53,25 @@ class AuthenticatorQueryBloc
     Emitter<AuthenticatorQueryState> emit,
   ) async {
     try {
-      _accounts = await _repository.loadAccounts();
+      final accessEpoch = _accessEpoch;
+      final accounts = await _repository.loadAccounts();
+      if (accessEpoch != _accessEpoch) return;
+      _accounts = accounts;
       _emitCodes(emit, DateTime.now());
     } catch (_) {
       emit(state.copyWith(errorMessage: 'Could not refresh accounts.'));
     }
+  }
+
+  void _onClear(
+    AuthenticatorQueryClear event,
+    Emitter<AuthenticatorQueryState> emit,
+  ) {
+    _accessEpoch++;
+    _ticker?.cancel();
+    _ticker = null;
+    _accounts = const [];
+    emit(const AuthenticatorQueryState());
   }
 
   void _onTick(
