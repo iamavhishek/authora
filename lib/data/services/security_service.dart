@@ -11,12 +11,6 @@ class SecurityService {
       !kIsWeb &&
       (defaultTargetPlatform == TargetPlatform.android ||
           defaultTargetPlatform == TargetPlatform.iOS);
-
-  static String get screenPrivacyDescription => !supportsScreenPrivacy
-      ? 'Screen privacy is unavailable on this platform'
-      : defaultTargetPlatform == TargetPlatform.iOS
-      ? 'Hide Tokn in the app switcher'
-      : 'Hide previews and block screenshots and recordings';
   SecurityService({
     FlutterSecureStorage? storage,
     LocalAuthentication? localAuthentication,
@@ -29,6 +23,11 @@ class SecurityService {
                resetOnError: false,
                migrateWithBackup: true,
              ),
+             // No App Groups are used, so skip the data-protection keychain
+             // on macOS: it would require the Keychain Sharing entitlement
+             // plus provisioning, and the app would then only launch on the
+             // Mac that built it for free developer accounts.
+             mOptions: MacOsOptions(usesDataProtectionKeychain: false),
            ),
        _localAuthentication = localAuthentication ?? LocalAuthentication(),
        _nativeInteractionTracker =
@@ -40,6 +39,7 @@ class SecurityService {
   static const _showNextCodeKey = 'authly.show_next_code.enabled';
   static const _themeModeKey = 'authly.theme_mode';
   static const _accentColorKey = 'authly.accent_color';
+  static const _localeKey = 'authly.locale';
   static const _onboardingCompleteKey = 'authly.onboarding.complete';
   static const _securityChannel = MethodChannel('authly/security');
   final FlutterSecureStorage _storage;
@@ -55,6 +55,15 @@ class SecurityService {
     try {
       _accountStore?.clearVaultKey();
       if (await _accountStore?.requiresAuthentication() == true) {
+        // On mobile the OS gates the vault-key read itself (biometric
+        // keychain protection). macOS keys carry no access control — that
+        // would require the Keychain Sharing entitlement — so challenge
+        // explicitly before unwrapping them.
+        if (!kIsWeb &&
+            defaultTargetPlatform == TargetPlatform.macOS &&
+            !await authenticate()) {
+          return false;
+        }
         await _accountStore!.prepareUnlock();
         return true;
       }
@@ -95,6 +104,10 @@ class SecurityService {
   Future<String> accentColor() async =>
       await _storage.read(key: _accentColorKey) ?? 'emerald';
 
+  /// Stored app locale: 'system' (default), 'en', or 'ne'.
+  Future<String> localeCode() async =>
+      await _storage.read(key: _localeKey) ?? 'system';
+
   Future<int?> deviceAccent() async {
     try {
       return await _securityChannel.invokeMethod<int>('getDeviceAccent');
@@ -106,14 +119,26 @@ class SecurityService {
   Future<bool> isOnboardingComplete() async =>
       await _storage.read(key: _onboardingCompleteKey) == 'true';
 
-  Future<bool> canAuthenticate() async =>
-      supportsScreenPrivacy && await _localAuthentication.isDeviceSupported();
+  /// Device authentication (biometrics / device PIN) is available on every
+  /// desktop and mobile target; only screen privacy is limited to Android
+  /// and iOS, so it must not gate this check.
+  Future<bool> canAuthenticate() async {
+    try {
+      return await _localAuthentication.isDeviceSupported();
+    } catch (_) {
+      return false;
+    }
+  }
 
   Future<bool> authenticate() async {
+    final locale = await _storage.read(key: _localeKey);
+    final reason = locale == 'ne'
+        ? 'प्रमाणीकरण कोडहरू हेर्न Tokn अनलक गर्नुहोस्'
+        : 'Unlock Tokn to view your verification codes';
     try {
       return await _nativeInteractionTracker.run(
         () => _localAuthentication.authenticate(
-          localizedReason: 'Unlock Tokn to view your verification codes',
+          localizedReason: reason,
           persistAcrossBackgrounding: true,
         ),
       );
@@ -172,6 +197,9 @@ class SecurityService {
 
   Future<void> setAccentColor(String color) =>
       _storage.write(key: _accentColorKey, value: color);
+
+  Future<void> setLocaleCode(String code) =>
+      _storage.write(key: _localeKey, value: code);
 
   Future<void> setOnboardingComplete() =>
       _storage.write(key: _onboardingCompleteKey, value: 'true');

@@ -10,6 +10,7 @@ class SecuritySettings {
     required this.accentColor,
     required this.deviceAccent,
     required this.onboardingComplete,
+    this.localeCode = 'system',
   });
   final bool appLockEnabled;
   final bool screenPrivacyEnabled;
@@ -19,6 +20,7 @@ class SecuritySettings {
   final String accentColor;
   final int? deviceAccent;
   final bool onboardingComplete;
+  final String localeCode;
 }
 
 class SecurityRepository {
@@ -34,6 +36,7 @@ class SecurityRepository {
     accentColor: await _service.accentColor(),
     deviceAccent: await _service.deviceAccent(),
     onboardingComplete: await _service.isOnboardingComplete(),
+    localeCode: await _service.localeCode(),
   );
   Future<bool> canAuthenticate() => _service.canAuthenticate();
   Future<bool> authenticate() => _service.authenticate();
@@ -52,5 +55,6 @@ class SecurityRepository {
   Future<void> setNextCodeShown(bool shown) => _service.setNextCodeShown(shown);
   Future<void> setThemeMode(String mode) => _service.setThemeMode(mode);
   Future<void> setAccentColor(String color) => _service.setAccentColor(color);
+  Future<void> setLocaleCode(String code) => _service.setLocaleCode(code);
   Future<void> setOnboardingComplete() => _service.setOnboardingComplete();
 }

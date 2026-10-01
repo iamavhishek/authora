@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:auth_app/core/l10n/l10n_helpers.dart';
 import 'package:auth_app/data/services/temporary_file_cleanup.dart';
 import 'package:auth_app/core/security/native_interaction_tracker.dart';
 import 'package:auth_app/domain/models/enrollment_preview.dart';
@@ -84,7 +85,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
       if (value == null) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('No QR code found in that image.')),
+            SnackBar(content: Text(context.l10n.noQrInImage)),
           );
         }
         return;
@@ -157,16 +158,16 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Weak key'),
-        content: Text('$message\n\nImport it anyway?'),
+        title: Text(dialogContext.l10n.weakKeyTitle),
+        content: Text(dialogContext.l10n.importAnyway(message)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
+            child: Text(dialogContext.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Import weak key'),
+            child: Text(dialogContext.l10n.importWeakKey),
           ),
         ],
       ),
@@ -239,24 +240,24 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                   ),
                 ),
                 const SizedBox(width: 12),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Add an account',
-                        style: TextStyle(
+                        context.l10n.addAnAccount,
+                        style: const TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      SizedBox(height: 2),
-                      Text('Your secret stays encrypted on this device'),
+                      const SizedBox(height: 2),
+                      Text(context.l10n.secretStaysEncrypted),
                     ],
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Close',
+                  tooltip: context.l10n.closeAction,
                   onPressed: () => Navigator.of(context).pop(),
                   icon: const Icon(Icons.close_rounded),
                 ),
@@ -267,16 +268,16 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
               SizedBox(
                 width: double.infinity,
                 child: SegmentedButton<_AddMode>(
-                  segments: const [
+                  segments: [
                     ButtonSegment(
                       value: _AddMode.scan,
-                      icon: Icon(Icons.qr_code_scanner_rounded),
-                      label: Text('Scan QR'),
+                      icon: const Icon(Icons.qr_code_scanner_rounded),
+                      label: Text(context.l10n.scanQr),
                     ),
                     ButtonSegment(
                       value: _AddMode.manual,
-                      icon: Icon(Icons.keyboard_alt_outlined),
-                      label: Text('Setup key'),
+                      icon: const Icon(Icons.keyboard_alt_outlined),
+                      label: Text(context.l10n.setupKey),
                     ),
                   ],
                   selected: {_mode},
@@ -320,7 +321,9 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                   if (state.status == AuthenticatorMutationStatus.failure &&
                       state.message != null) ...[
                     const SizedBox(height: 12),
-                    _ErrorBanner(message: state.message!),
+                    _ErrorBanner(
+                      message: localizeMessage(context.l10n, state.message),
+                    ),
                   ],
                   if (_mode == _AddMode.manual) ...[
                     const SizedBox(height: 16),
@@ -338,7 +341,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                                 strokeWidth: 2,
                               ),
                             )
-                          : const Text('Save account'),
+                          : Text(context.l10n.saveAccount),
                     ),
                   ],
                 ],
@@ -364,24 +367,39 @@ class _ReviewScreen extends StatelessWidget {
             return const Center(child: CircularProgressIndicator());
           }
           final busy = state.status == AuthenticatorMutationStatus.inProgress;
+          final l10n = context.l10n;
+          final kindLabel = switch (preview.kind) {
+            'totp' => l10n.totpLabel,
+            'hotp' => l10n.hotpLabel,
+            'steam' => l10n.steamLabel,
+            'motp' => l10n.motpLabel,
+            'yaotp' => l10n.yaotpLabel,
+            _ => preview.kind,
+          };
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _ReviewRow(label: 'Service', value: preview.issuer),
-              _ReviewRow(label: 'Account', value: preview.label),
-              _ReviewRow(label: 'Type', value: preview.kindLabel),
+              _ReviewRow(label: l10n.reviewService, value: preview.issuer),
+              _ReviewRow(label: l10n.reviewAccount, value: preview.label),
+              _ReviewRow(label: l10n.reviewType, value: kindLabel),
               if (preview.algorithm != null)
-                _ReviewRow(label: 'Algorithm', value: preview.algorithm!),
+                _ReviewRow(
+                  label: l10n.reviewAlgorithm,
+                  value: preview.algorithm!,
+                ),
               if (preview.digits != null)
-                _ReviewRow(label: 'Digits', value: '${preview.digits}'),
+                _ReviewRow(
+                  label: l10n.reviewDigits,
+                  value: '${preview.digits}',
+                ),
               if (preview.periodSeconds != null)
                 _ReviewRow(
-                  label: 'Period',
+                  label: l10n.reviewPeriod,
                   value: '${preview.periodSeconds}s',
                 ),
               if (preview.counter != null)
                 _ReviewRow(
-                  label: 'Counter',
+                  label: l10n.reviewCounter,
                   value: '${preview.counter}',
                 ),
               const SizedBox(height: 12),
@@ -392,7 +410,7 @@ class _ReviewScreen extends StatelessWidget {
                   Expanded(
                     child: OutlinedButton(
                       onPressed: busy ? null : onBack,
-                      child: const Text('Cancel'),
+                      child: Text(l10n.cancel),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -415,8 +433,8 @@ class _ReviewScreen extends StatelessWidget {
                             )
                           : Text(
                               preview.requiresWeakConfirmation
-                                  ? 'Import weak key'
-                                  : 'Import',
+                                  ? l10n.importWeakKey
+                                  : l10n.importAction,
                             ),
                     ),
                   ),
@@ -466,25 +484,26 @@ class _SecurityStatus extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
     final (icon, color, title, body) = preview.requiresWeakConfirmation
         ? (
             Icons.warning_amber_rounded,
             scheme.error,
-            'Weak secret',
-            preview.strengthMessage ?? 'This key is weaker than recommended.',
+            l10n.weakSecret,
+            preview.strengthMessage ?? l10n.weakRecommended,
           )
         : preview.isLegacy
         ? (
             Icons.history_rounded,
             scheme.tertiary,
-            'Legacy format',
-            preview.legacyMessage ?? 'Kept for compatibility.',
+            l10n.legacyFormat,
+            preview.legacyMessage ?? l10n.keptForCompatibility,
           )
         : (
             Icons.check_circle_outline_rounded,
             scheme.primary,
-            'Standard',
-            preview.strengthMessage ?? 'Ready to import.',
+            l10n.standardLabel,
+            preview.strengthMessage ?? l10n.readyToImport,
           );
     return Container(
       padding: const EdgeInsets.all(12),
@@ -572,8 +591,8 @@ class _Scanner extends StatelessWidget {
                       >(
                         builder: (context, state) => Text(
                           state.status == AuthenticatorMutationStatus.inProgress
-                              ? 'Reading code…'
-                              : 'Place the QR code inside the frame',
+                              ? context.l10n.readingCode
+                              : context.l10n.placeQrInside,
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             color: Colors.white,
@@ -598,7 +617,7 @@ class _Scanner extends StatelessWidget {
           ),
           const SizedBox(width: 6),
           Text(
-            'Scanning happens only on your device',
+            context.l10n.scanningOnlyDevice,
             style: TextStyle(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
@@ -623,38 +642,41 @@ class _AddMethodChoices extends StatelessWidget {
   final VoidCallback onManual;
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      _MethodTile(
-        icon: Icons.qr_code_scanner_rounded,
-        title: 'Scan QR code',
-        subtitle: 'Use your camera to scan a setup code',
-        onTap: onScan,
-        emphasized: true,
-      ),
-      const SizedBox(height: 10),
-      _MethodTile(
-        icon: Icons.photo_library_outlined,
-        title: 'Add from gallery',
-        subtitle: 'Choose a QR code image from your phone',
-        onTap: importing ? null : onGallery,
-        trailing: importing
-            ? const SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-            : null,
-      ),
-      const SizedBox(height: 10),
-      _MethodTile(
-        icon: Icons.keyboard_alt_outlined,
-        title: 'Enter setup key',
-        subtitle: 'Type the service details and secret manually',
-        onTap: onManual,
-      ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(
+      children: [
+        _MethodTile(
+          icon: Icons.qr_code_scanner_rounded,
+          title: l10n.scanQrCode,
+          subtitle: l10n.scanQrCodeSubtitle,
+          onTap: onScan,
+          emphasized: true,
+        ),
+        const SizedBox(height: 10),
+        _MethodTile(
+          icon: Icons.photo_library_outlined,
+          title: l10n.addFromGallery,
+          subtitle: l10n.addFromGallerySubtitle,
+          onTap: importing ? null : onGallery,
+          trailing: importing
+              ? const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : null,
+        ),
+        const SizedBox(height: 10),
+        _MethodTile(
+          icon: Icons.keyboard_alt_outlined,
+          title: l10n.enterSetupKey,
+          subtitle: l10n.enterSetupKeySubtitle,
+          onTap: onManual,
+        ),
+      ],
+    );
+  }
 }
 
 class _MethodTile extends StatelessWidget {
@@ -748,86 +770,89 @@ class _ManualAccountForm extends StatelessWidget {
   final VoidCallback onToggleSecret;
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      ReactiveDropdownField<_ManualKind>(
-        formControlName: 'kind',
-        onChanged: (control) {
-          if (control.value == _ManualKind.hotp) {
-            final group = ReactiveForm.of(context) as FormGroup;
-            final digits = group.control('digits');
-            if ((digits.value as int? ?? 6) > 8) {
-              digits.updateValue(8);
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(
+      children: [
+        ReactiveDropdownField<_ManualKind>(
+          formControlName: 'kind',
+          onChanged: (control) {
+            if (control.value == _ManualKind.hotp) {
+              final group = ReactiveForm.of(context) as FormGroup;
+              final digits = group.control('digits');
+              if ((digits.value as int? ?? 6) > 8) {
+                digits.updateValue(8);
+              }
             }
-          }
-        },
-        decoration: const InputDecoration(
-          labelText: 'Account type',
-          border: OutlineInputBorder(),
+          },
+          decoration: InputDecoration(
+            labelText: l10n.accountType,
+            border: const OutlineInputBorder(),
+          ),
+          items: [
+            DropdownMenuItem(
+              value: _ManualKind.totp,
+              child: Text(l10n.totpLabel),
+            ),
+            DropdownMenuItem(
+              value: _ManualKind.hotp,
+              child: Text(l10n.hotpLabel),
+            ),
+            DropdownMenuItem(
+              value: _ManualKind.steam,
+              child: Text(l10n.steamLabel),
+            ),
+            DropdownMenuItem(
+              value: _ManualKind.motp,
+              child: Text(l10n.motpLabel),
+            ),
+            DropdownMenuItem(
+              value: _ManualKind.yaotp,
+              child: Text(l10n.yaotpLabel),
+            ),
+          ],
         ),
-        items: const [
-          DropdownMenuItem(
-            value: _ManualKind.totp,
-            child: Text('Time-based (TOTP)'),
+        const SizedBox(height: 12),
+        ReactiveTextField<String>(
+          formControlName: 'issuer',
+          textCapitalization: TextCapitalization.words,
+          validationMessages: {
+            ValidationMessage.required: (_) => l10n.enterServiceName,
+          },
+          decoration: InputDecoration(
+            labelText: l10n.serviceLabel,
+            hintText: l10n.serviceHint,
+            prefixIcon: const Icon(Icons.business_rounded),
           ),
-          DropdownMenuItem(
-            value: _ManualKind.hotp,
-            child: Text('Counter-based (HOTP)'),
-          ),
-          DropdownMenuItem(
-            value: _ManualKind.steam,
-            child: Text('Steam Guard'),
-          ),
-          DropdownMenuItem(
-            value: _ManualKind.motp,
-            child: Text('Mobile-OTP (Legacy)'),
-          ),
-          DropdownMenuItem(
-            value: _ManualKind.yaotp,
-            child: Text('Yandex Key (Legacy)'),
-          ),
-        ],
-      ),
-      const SizedBox(height: 12),
-      ReactiveTextField<String>(
-        formControlName: 'issuer',
-        textCapitalization: TextCapitalization.words,
-        validationMessages: {
-          ValidationMessage.required: (_) => 'Enter the service name',
-        },
-        decoration: const InputDecoration(
-          labelText: 'Service',
-          hintText: 'GitHub, Dropbox, Microsoft…',
-          prefixIcon: Icon(Icons.business_rounded),
         ),
-      ),
-      const SizedBox(height: 12),
-      ReactiveTextField<String>(
-        formControlName: 'label',
-        keyboardType: TextInputType.emailAddress,
-        validationMessages: {
-          ValidationMessage.required: (_) => 'Enter the account name',
-        },
-        decoration: const InputDecoration(
-          labelText: 'Account name',
-          hintText: 'name@example.com',
-          prefixIcon: Icon(Icons.alternate_email_rounded),
+        const SizedBox(height: 12),
+        ReactiveTextField<String>(
+          formControlName: 'label',
+          keyboardType: TextInputType.emailAddress,
+          validationMessages: {
+            ValidationMessage.required: (_) => l10n.enterAccountName,
+          },
+          decoration: InputDecoration(
+            labelText: l10n.accountNameLabel,
+            hintText: l10n.accountNameHint,
+            prefixIcon: const Icon(Icons.alternate_email_rounded),
+          ),
         ),
-      ),
-      const SizedBox(height: 12),
-      ReactiveValueListenableBuilder<_ManualKind>(
-        formControlName: 'kind',
-        builder: (context, kindControl, _) {
-          final kind = kindControl.value ?? _ManualKind.totp;
-          return _KindFields(
-            kind: kind,
-            showSecret: showSecret,
-            onToggleSecret: onToggleSecret,
-          );
-        },
-      ),
-    ],
-  );
+        const SizedBox(height: 12),
+        ReactiveValueListenableBuilder<_ManualKind>(
+          formControlName: 'kind',
+          builder: (context, kindControl, _) {
+            final kind = kindControl.value ?? _ManualKind.totp;
+            return _KindFields(
+              kind: kind,
+              showSecret: showSecret,
+              onToggleSecret: onToggleSecret,
+            );
+          },
+        ),
+      ],
+    );
+  }
 }
 
 class _KindFields extends StatelessWidget {
@@ -841,153 +866,150 @@ class _KindFields extends StatelessWidget {
   final VoidCallback onToggleSecret;
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      ReactiveTextField<String>(
-        formControlName: 'secret',
-        autocorrect: false,
-        obscureText: !showSecret,
-        textCapitalization:
-            kind == _ManualKind.motp || kind == _ManualKind.steam
-            ? TextCapitalization.none
-            : TextCapitalization.characters,
-        validationMessages: {
-          ValidationMessage.required: (_) => 'Enter the setup key',
-        },
-        decoration: InputDecoration(
-          labelText: switch (kind) {
-            _ManualKind.steam => 'Shared secret',
-            _ManualKind.motp => 'Init secret (at least 16 characters)',
-            _ManualKind.yaotp => 'Yandex payload or raw key',
-            _ => 'Setup key',
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(
+      children: [
+        ReactiveTextField<String>(
+          formControlName: 'secret',
+          autocorrect: false,
+          obscureText: !showSecret,
+          textCapitalization:
+              kind == _ManualKind.motp || kind == _ManualKind.steam
+              ? TextCapitalization.none
+              : TextCapitalization.characters,
+          validationMessages: {
+            ValidationMessage.required: (_) => l10n.enterSetupKeyValidation,
           },
-          hintText: switch (kind) {
-            _ManualKind.motp => 'Case-sensitive; at least 16 characters',
-            _ManualKind.steam => 'Steam shared secret',
-            _ => '8 or more Base32 characters',
-          },
-          prefixIcon: const Icon(Icons.key_rounded),
-          suffixIcon: IconButton(
-            tooltip: showSecret ? 'Hide setup key' : 'Show setup key',
-            onPressed: onToggleSecret,
-            icon: Icon(
-              showSecret
-                  ? Icons.visibility_off_outlined
-                  : Icons.visibility_outlined,
-            ),
-          ),
-        ),
-      ),
-      if (kind == _ManualKind.totp || kind == _ManualKind.hotp) ...[
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: ReactiveDropdownField<HashAlgorithm>(
-                formControlName: 'algorithm',
-                decoration: const InputDecoration(
-                  labelText: 'Algorithm',
-                  border: OutlineInputBorder(),
-                ),
-                items: const [
-                  DropdownMenuItem(
-                    value: HashAlgorithm.sha1,
-                    child: Text('SHA-1'),
-                  ),
-                  DropdownMenuItem(
-                    value: HashAlgorithm.sha256,
-                    child: Text('SHA-256'),
-                  ),
-                  DropdownMenuItem(
-                    value: HashAlgorithm.sha512,
-                    child: Text('SHA-512'),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: ReactiveDropdownField<int>(
-                formControlName: 'digits',
-                decoration: const InputDecoration(
-                  labelText: 'Digits',
-                  border: OutlineInputBorder(),
-                ),
-                items: [
-                  for (
-                    var digits = 6;
-                    digits <= (kind == _ManualKind.totp ? 10 : 8);
-                    digits++
-                  )
-                    DropdownMenuItem(value: digits, child: Text('$digits')),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ],
-      if (kind == _ManualKind.totp) ...[
-        const SizedBox(height: 12),
-        ReactiveTextField<String>(
-          formControlName: 'period',
-          keyboardType: TextInputType.number,
-          decoration: const InputDecoration(
-            labelText: 'Period (seconds)',
-            hintText: '30',
-            border: OutlineInputBorder(),
-          ),
-        ),
-      ],
-      if (kind == _ManualKind.hotp) ...[
-        const SizedBox(height: 12),
-        ReactiveTextField<String>(
-          formControlName: 'counter',
-          keyboardType: TextInputType.number,
-          decoration: const InputDecoration(
-            labelText: 'Initial counter',
-            hintText: '0',
-            border: OutlineInputBorder(),
-          ),
-        ),
-      ],
-      if (kind == _ManualKind.motp || kind == _ManualKind.yaotp) ...[
-        const SizedBox(height: 12),
-        ReactiveTextField<String>(
-          formControlName: 'pin',
-          obscureText: true,
-          keyboardType: TextInputType.number,
           decoration: InputDecoration(
-            labelText: kind == _ManualKind.yaotp
-                ? 'PIN (optional for full payload)'
-                : 'PIN (optional)',
-            hintText: kind == _ManualKind.yaotp
-                ? 'Required for raw keys to specify PIN length; not stored'
-                : 'Leave empty to ask every time',
-            prefixIcon: const Icon(Icons.pin_outlined),
-            border: const OutlineInputBorder(),
+            labelText: switch (kind) {
+              _ManualKind.steam => l10n.sharedSecret,
+              _ManualKind.motp => l10n.initSecret,
+              _ManualKind.yaotp => l10n.yandexPayload,
+              _ => l10n.setupKeyLabel,
+            },
+            hintText: switch (kind) {
+              _ManualKind.motp => l10n.motpHint,
+              _ManualKind.steam => l10n.steamHint,
+              _ => l10n.base32Hint,
+            },
+            prefixIcon: const Icon(Icons.key_rounded),
+            suffixIcon: IconButton(
+              tooltip: showSecret ? l10n.hideSetupKey : l10n.showSetupKey,
+              onPressed: onToggleSecret,
+              icon: Icon(
+                showSecret
+                    ? Icons.visibility_off_outlined
+                    : Icons.visibility_outlined,
+              ),
+            ),
           ),
         ),
+        if (kind == _ManualKind.totp || kind == _ManualKind.hotp) ...[
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: ReactiveDropdownField<HashAlgorithm>(
+                  formControlName: 'algorithm',
+                  decoration: InputDecoration(
+                    labelText: l10n.algorithmLabel,
+                    border: const OutlineInputBorder(),
+                  ),
+                  items: const [
+                    DropdownMenuItem(
+                      value: HashAlgorithm.sha1,
+                      child: Text('SHA-1'),
+                    ),
+                    DropdownMenuItem(
+                      value: HashAlgorithm.sha256,
+                      child: Text('SHA-256'),
+                    ),
+                    DropdownMenuItem(
+                      value: HashAlgorithm.sha512,
+                      child: Text('SHA-512'),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: ReactiveDropdownField<int>(
+                  formControlName: 'digits',
+                  decoration: InputDecoration(
+                    labelText: l10n.digitsLabel,
+                    border: const OutlineInputBorder(),
+                  ),
+                  items: [
+                    for (
+                      var digits = 6;
+                      digits <= (kind == _ManualKind.totp ? 10 : 8);
+                      digits++
+                    )
+                      DropdownMenuItem(value: digits, child: Text('$digits')),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+        if (kind == _ManualKind.totp) ...[
+          const SizedBox(height: 12),
+          ReactiveTextField<String>(
+            formControlName: 'period',
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(
+              labelText: l10n.periodSeconds,
+              hintText: l10n.periodHint,
+              border: const OutlineInputBorder(),
+            ),
+          ),
+        ],
+        if (kind == _ManualKind.hotp) ...[
+          const SizedBox(height: 12),
+          ReactiveTextField<String>(
+            formControlName: 'counter',
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(
+              labelText: l10n.initialCounter,
+              hintText: l10n.counterHint,
+              border: const OutlineInputBorder(),
+            ),
+          ),
+        ],
+        if (kind == _ManualKind.motp || kind == _ManualKind.yaotp) ...[
+          const SizedBox(height: 12),
+          ReactiveTextField<String>(
+            formControlName: 'pin',
+            obscureText: true,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(
+              labelText: kind == _ManualKind.yaotp
+                  ? l10n.pinOptionalFull
+                  : l10n.pinOptional,
+              hintText: kind == _ManualKind.yaotp
+                  ? l10n.pinHintYandex
+                  : l10n.pinHintDefault,
+              prefixIcon: const Icon(Icons.pin_outlined),
+              border: const OutlineInputBorder(),
+            ),
+          ),
+        ],
+        if (kind == _ManualKind.steam)
+          _LegacyNotice(
+            text: l10n.steamNotice,
+          ),
+        if (kind == _ManualKind.motp)
+          _LegacyNotice(
+            text: l10n.motpNotice,
+          ),
+        if (kind == _ManualKind.yaotp)
+          _LegacyNotice(
+            text: l10n.yaotpNotice,
+          ),
       ],
-      if (kind == _ManualKind.steam)
-        const _LegacyNotice(
-          text:
-              'Steam Guard offline login codes only. '
-              'Trade and market confirmations are not supported.',
-        ),
-      if (kind == _ManualKind.motp)
-        const _LegacyNotice(
-          text:
-              'Mobile-OTP is a legacy format (MD5, 64-bit secret) kept for '
-              'compatibility. Prefer time-based codes for new credentials.',
-        ),
-      if (kind == _ManualKind.yaotp)
-        const _LegacyNotice(
-          text:
-              'Legacy Yandex Key payload. Standard Yandex TOTP codes are '
-              'imported as ordinary time-based accounts.',
-        ),
-    ],
-  );
+    );
+  }
 }
 
 class _LegacyNotice extends StatelessWidget {

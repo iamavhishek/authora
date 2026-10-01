@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:auth_app/core/l10n/l10n_helpers.dart';
 import 'package:auth_app/core/router/route_names.dart';
 import 'package:auth_app/domain/models/generated_code.dart';
 import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_bloc.dart';
@@ -29,6 +30,7 @@ class HomeScreen extends StatelessWidget {
     );
     return BlocListener<AuthenticatorMutationBloc, AuthenticatorMutationState>(
       listener: (context, mutation) {
+        final l10n = context.l10n;
         if (mutation.status == AuthenticatorMutationStatus.success) {
           final hotpCode = mutation.hotpCode;
           if (hotpCode != null) {
@@ -42,107 +44,119 @@ class HomeScreen extends StatelessWidget {
             );
           }
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(mutation.message ?? 'Changes saved.')),
+            SnackBar(
+              content: Text(localizeMessage(l10n, mutation.message)),
+            ),
           );
         } else if (mutation.status == AuthenticatorMutationStatus.failure) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(mutation.message ?? 'Could not update account.'),
+              content: Text(
+                mutation.message == null
+                    ? l10n.couldNotUpdateAccount
+                    : localizeMessage(l10n, mutation.message),
+              ),
             ),
           );
         }
       },
       child: BlocBuilder<AuthenticatorQueryBloc, AuthenticatorQueryState>(
-        builder: (context, state) => Scaffold(
-          appBar: AppBar(
-            title: Row(
-              children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.primary,
-                    borderRadius: BorderRadius.circular(11),
+        builder: (context, state) {
+          final l10n = context.l10n;
+          return Scaffold(
+            appBar: AppBar(
+              title: Row(
+                children: [
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.primary,
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: Icon(
+                      Icons.shield_rounded,
+                      size: 20,
+                      color: Theme.of(context).colorScheme.onPrimary,
+                    ),
                   ),
-                  child: Icon(
-                    Icons.shield_rounded,
-                    size: 20,
-                    color: Theme.of(context).colorScheme.onPrimary,
-                  ),
+                  const SizedBox(width: 10),
+                  Text(l10n.appTitle),
+                ],
+              ),
+              actions: [
+                IconButton(
+                  tooltip: l10n.settingsTooltip,
+                  onPressed: () => context.pushNamed(RouteNames.settings),
+                  icon: const Icon(Icons.settings_outlined),
                 ),
-                const SizedBox(width: 10),
-                const Text('Tokn'),
+                const SizedBox(width: 8),
               ],
             ),
-            actions: [
-              IconButton(
-                tooltip: 'Settings',
-                onPressed: () => context.pushNamed(RouteNames.settings),
-                icon: const Icon(Icons.settings_outlined),
-              ),
-              const SizedBox(width: 8),
-            ],
-          ),
-          body:
-              state.status == AuthenticatorQueryStatus.loading ||
-                  state.status == AuthenticatorQueryStatus.initial
-              ? const Center(child: CircularProgressIndicator())
-              : Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Verification codes',
-                        style: Theme.of(context).textTheme.headlineSmall
-                            ?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -.4,
-                            ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Tap a code to copy it',
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      TextField(
-                        onChanged: (value) => context
-                            .read<AuthenticatorQueryBloc>()
-                            .add(AuthenticatorQueryEvent.search(value)),
-                        decoration: const InputDecoration(
-                          hintText: 'Search accounts',
-                          prefixIcon: Icon(Icons.search_rounded),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Expanded(
-                        child: state.codes.isEmpty
-                            ? _EmptyState(onAdd: () => _showAdd(context))
-                            : ListView.separated(
-                                itemCount: state.codes.length,
-                                separatorBuilder: (_, _) =>
-                                    const SizedBox(height: 10),
-                                itemBuilder: (context, index) => _CodeCard(
-                                  item: state.codes[index],
-                                  hideCode: hideCodes,
-                                  showNextCode: showNextCode,
-                                ),
+            body:
+                state.status == AuthenticatorQueryStatus.loading ||
+                    state.status == AuthenticatorQueryStatus.initial
+                ? const Center(child: CircularProgressIndicator())
+                : Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.verificationCodes,
+                          style: Theme.of(context).textTheme.headlineSmall
+                              ?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: -.4,
                               ),
-                      ),
-                    ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          l10n.tapToCopy,
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
+                              ),
+                        ),
+                        const SizedBox(height: 20),
+                        TextField(
+                          onChanged: (value) => context
+                              .read<AuthenticatorQueryBloc>()
+                              .add(AuthenticatorQueryEvent.search(value)),
+                          decoration: InputDecoration(
+                            hintText: l10n.searchAccounts,
+                            prefixIcon: const Icon(Icons.search_rounded),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Expanded(
+                          child: state.codes.isEmpty
+                              ? _EmptyState(onAdd: () => _showAdd(context))
+                              : ListView.separated(
+                                  itemCount: state.codes.length,
+                                  separatorBuilder: (_, _) =>
+                                      const SizedBox(height: 10),
+                                  itemBuilder: (context, index) => _CodeCard(
+                                    item: state.codes[index],
+                                    hideCode: hideCodes,
+                                    showNextCode: showNextCode,
+                                  ),
+                                ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-          floatingActionButton: state.codes.isEmpty
-              ? null
-              : FloatingActionButton.extended(
-                  onPressed: () => _showAdd(context),
-                  icon: const Icon(Icons.add_rounded),
-                  label: const Text('Add account'),
-                ),
-        ),
+            floatingActionButton: state.codes.isEmpty
+                ? null
+                : FloatingActionButton.extended(
+                    onPressed: () => _showAdd(context),
+                    icon: const Icon(Icons.add_rounded),
+                    label: Text(l10n.addAccount),
+                  ),
+          );
+        },
       ),
     );
   }
@@ -229,7 +243,7 @@ class _CodeCard extends StatelessWidget {
                         if (item.pinRequired)
                           _PinPrompt(accountId: item.accountId, kind: item.kind)
                         else if (_isHotp && item.code.isEmpty)
-                          const Text('Generate a code to reveal it')
+                          Text(context.l10n.generateToReveal)
                         else
                           _CodeWheel(
                             item: item,
@@ -245,7 +259,7 @@ class _CodeCard extends StatelessWidget {
                         if (_isHotp && item.counter != null) ...[
                           const SizedBox(height: 2),
                           Text(
-                            'Counter ${item.counter}',
+                            context.l10n.counterLabel(item.counter!),
                             style: Theme.of(context).textTheme.labelSmall
                                 ?.copyWith(
                                   color: scheme.onSurfaceVariant,
@@ -313,10 +327,11 @@ class _CodeCard extends StatelessWidget {
   }
 
   void _copyCode(BuildContext context) {
+    final l10n = context.l10n;
     if (hideCode) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Show verification codes in Settings to copy.'),
+        SnackBar(
+          content: Text(l10n.showCodesInSettings),
         ),
       );
       return;
@@ -327,7 +342,7 @@ class _CodeCard extends StatelessWidget {
       SecurityMutationEvent.copySensitiveCode(item.code),
     );
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('${item.issuer} code copied')),
+      SnackBar(content: Text(l10n.codeCopied(item.issuer))),
     );
   }
 }
@@ -387,7 +402,7 @@ class _HotpGenerateButton extends StatelessWidget {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.refresh_rounded, size: 18),
-            label: const Text('Generate next code'),
+            label: Text(context.l10n.generateNextCode),
           );
         },
       );
@@ -398,40 +413,43 @@ class _PinActions extends StatelessWidget {
   final String accountId;
 
   @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: 8,
-    children: [
-      TextButton.icon(
-        onPressed: () => context.read<AuthenticatorQueryBloc>().add(
-          AuthenticatorQueryEvent.clearPin(accountId),
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Wrap(
+      spacing: 8,
+      children: [
+        TextButton.icon(
+          onPressed: () => context.read<AuthenticatorQueryBloc>().add(
+            AuthenticatorQueryEvent.clearPin(accountId),
+          ),
+          icon: const Icon(Icons.lock_outline_rounded, size: 16),
+          label: Text(l10n.forgetPin),
         ),
-        icon: const Icon(Icons.lock_outline_rounded, size: 16),
-        label: const Text('Forget PIN'),
-      ),
-      TextButton.icon(
-        onPressed: () => _confirmRemoveSavedPin(context),
-        icon: const Icon(Icons.delete_outline_rounded, size: 16),
-        label: const Text('Remove saved PIN'),
-      ),
-    ],
-  );
+        TextButton.icon(
+          onPressed: () => _confirmRemoveSavedPin(context),
+          icon: const Icon(Icons.delete_outline_rounded, size: 16),
+          label: Text(l10n.removeSavedPin),
+        ),
+      ],
+    );
+  }
 
   Future<void> _confirmRemoveSavedPin(BuildContext context) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Remove saved PIN?'),
-        content: const Text(
-          'The app will ask for the PIN each time instead.',
+        title: Text(dialogContext.l10n.removeSavedPinTitle),
+        content: Text(
+          dialogContext.l10n.removeSavedPinBody,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
+            child: Text(dialogContext.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Remove'),
+            child: Text(dialogContext.l10n.remove),
           ),
         ],
       ),
@@ -478,90 +496,91 @@ class _PinPromptState extends State<_PinPrompt> {
   }
 
   @override
-  Widget build(BuildContext context) => ReactiveForm(
-    formGroup: form,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Enter PIN to reveal the code',
-          style: Theme.of(context).textTheme.labelMedium,
-        ),
-        const SizedBox(height: 6),
-        Row(
-          children: [
-            Expanded(
-              child: ReactiveTextField<String>(
-                formControlName: 'pin',
-                obscureText: true,
-                keyboardType: TextInputType.number,
-                validationMessages: {
-                  ValidationMessage.required: (_) => 'Enter the PIN',
-                  'pattern': (_) => 'Digits only',
-                  'minLength': (_) => 'At least 4 digits',
-                  'maxLength': (_) => 'At most 16 digits',
-                },
-                decoration: const InputDecoration(
-                  hintText: 'PIN',
-                  isDense: true,
-                  border: OutlineInputBorder(),
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return ReactiveForm(
+      formGroup: form,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.enterPinToReveal,
+            style: Theme.of(context).textTheme.labelMedium,
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              Expanded(
+                child: ReactiveTextField<String>(
+                  formControlName: 'pin',
+                  obscureText: true,
+                  keyboardType: TextInputType.number,
+                  validationMessages: {
+                    ValidationMessage.required: (_) => l10n.enterPinRequired,
+                    'pattern': (_) => l10n.digitsOnly,
+                    'minLength': (_) => l10n.atLeast4Digits,
+                    'maxLength': (_) => l10n.atMost16Digits,
+                  },
+                  decoration: InputDecoration(
+                    hintText: l10n.pinHint,
+                    isDense: true,
+                    border: const OutlineInputBorder(),
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(width: 8),
-            ReactiveFormConsumer(
-              builder: (context, formGroup, _) => FilledButton(
-                onPressed: formGroup.valid
-                    ? () {
-                        final pin = formGroup.control('pin').value as String;
-                        context.read<AuthenticatorQueryBloc>().add(
-                          AuthenticatorQueryEvent.submitPin(
-                            accountId: widget.accountId,
-                            pin: pin.trim(),
-                          ),
-                        );
-                        formGroup.control('pin').reset();
-                      }
-                    : null,
-                child: const Text('Reveal'),
+              const SizedBox(width: 8),
+              ReactiveFormConsumer(
+                builder: (context, formGroup, _) => FilledButton(
+                  onPressed: formGroup.valid
+                      ? () {
+                          final pin = formGroup.control('pin').value as String;
+                          context.read<AuthenticatorQueryBloc>().add(
+                            AuthenticatorQueryEvent.submitPin(
+                              accountId: widget.accountId,
+                              pin: pin.trim(),
+                            ),
+                          );
+                          formGroup.control('pin').reset();
+                        }
+                      : null,
+                  child: Text(l10n.reveal),
+                ),
               ),
-            ),
-          ],
-        ),
-        TextButton(
-          onPressed: () => _offerSavePin(context),
-          child: const Text('Save PIN in encrypted vault'),
-        ),
-      ],
-    ),
-  );
+            ],
+          ),
+          TextButton(
+            onPressed: () => _offerSavePin(context),
+            child: Text(l10n.savePinInVault),
+          ),
+        ],
+      ),
+    );
+  }
 
   Future<void> _offerSavePin(BuildContext context) async {
     final pinControl = form.control('pin');
     final pin = (pinControl.value as String?)?.trim() ?? '';
     if (pin.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter the PIN first.')),
+        SnackBar(content: Text(context.l10n.enterPinFirst)),
       );
       return;
     }
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Save this PIN?'),
-        content: const Text(
-          'Anyone holding the unlocked vault will then be able to generate '
-          'codes without knowing the PIN. The PIN is kept only inside the '
-          'encrypted vault. You will authenticate with your device first.',
+        title: Text(dialogContext.l10n.savePinTitle),
+        content: Text(
+          dialogContext.l10n.savePinBody,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Cancel'),
+            child: Text(dialogContext.l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Save PIN'),
+            child: Text(dialogContext.l10n.savePin),
           ),
         ],
       ),
@@ -583,17 +602,17 @@ class _CardMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PopupMenuButton<void>(
-    itemBuilder: (_) => [
+    itemBuilder: (popupContext) => [
       if (item.kind == 'hotp')
         PopupMenuItem(
           onTap: () => _showResyncDialog(context),
-          child: const Text('Resync counter…'),
+          child: Text(popupContext.l10n.resyncCounterAction),
         ),
       PopupMenuItem(
         onTap: () => context.read<AuthenticatorMutationBloc>().add(
           AuthenticatorMutationEvent.remove(item.accountId),
         ),
-        child: const Text('Move to Trash'),
+        child: Text(popupContext.l10n.moveToTrash),
       ),
     ],
   );
@@ -663,7 +682,7 @@ class _CounterResyncDialogState extends State<_CounterResyncDialog> {
       }
     },
     child: AlertDialog(
-      title: const Text('Resync counter'),
+      title: Text(context.l10n.resyncCounterTitle),
       content: ReactiveForm(
         formGroup: form,
         child: Column(
@@ -672,16 +691,18 @@ class _CounterResyncDialogState extends State<_CounterResyncDialog> {
           children: [
             Text(
               widget.currentCounter == null
-                  ? 'Enter the next counter value from your provider.'
-                  : 'Current counter: ${widget.currentCounter}. Enter a higher value to skip ahead.',
+                  ? context.l10n.enterNextCounter
+                  : context.l10n.currentCounterEnterHigher(
+                      widget.currentCounter!,
+                    ),
             ),
             const SizedBox(height: 12),
             ReactiveTextField<String>(
               formControlName: 'counter',
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Counter',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: context.l10n.counterField,
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 8),
@@ -692,9 +713,9 @@ class _CounterResyncDialogState extends State<_CounterResyncDialog> {
                   onChanged: (value) =>
                       setState(() => _allowBackward = value ?? false),
                 ),
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'Allow moving backwards (replay risk — requires device authentication)',
+                    context.l10n.allowBackward,
                   ),
                 ),
               ],
@@ -705,7 +726,7 @@ class _CounterResyncDialogState extends State<_CounterResyncDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(context.l10n.cancel),
         ),
         ReactiveForm(
           formGroup: form,
@@ -734,7 +755,7 @@ class _CounterResyncDialogState extends State<_CounterResyncDialog> {
                             );
                           }
                         : null,
-                    child: const Text('Save'),
+                    child: Text(context.l10n.save),
                   ),
                 ),
           ),
@@ -905,7 +926,7 @@ class _RollingCode extends StatelessWidget {
               Opacity(
                 opacity: labelOpacity.clamp(0, 1),
                 child: Text(
-                  'NEXT',
+                  context.l10n.nextLabel,
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
                     color: Theme.of(context).colorScheme.primary,
                     fontWeight: FontWeight.w700,
@@ -927,33 +948,36 @@ class _EmptyState extends StatelessWidget {
   const _EmptyState({required this.onAdd});
   final VoidCallback onAdd;
   @override
-  Widget build(BuildContext context) => Center(
-    child: SingleChildScrollView(
-      child: Column(
-        children: [
-          CircleAvatar(
-            radius: 44,
-            backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-            child: const Icon(Icons.password_rounded, size: 40),
-          ),
-          const SizedBox(height: 24),
-          const Text(
-            'No accounts yet',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 8),
-          const Text(
-            'Scan a QR code or enter a setup key\nto create rotating verification codes.',
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 24),
-          FilledButton.icon(
-            onPressed: onAdd,
-            icon: const Icon(Icons.qr_code_scanner),
-            label: const Text('Add your first account'),
-          ),
-        ],
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Center(
+      child: SingleChildScrollView(
+        child: Column(
+          children: [
+            CircleAvatar(
+              radius: 44,
+              backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+              child: const Icon(Icons.password_rounded, size: 40),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              l10n.noAccountsYet,
+              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              l10n.noAccountsBody,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 24),
+            FilledButton.icon(
+              onPressed: onAdd,
+              icon: const Icon(Icons.qr_code_scanner),
+              label: Text(l10n.addFirstAccount),
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

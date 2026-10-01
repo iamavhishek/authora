@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:auth_app/core/l10n/l10n_helpers.dart';
 import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_bloc.dart';
 import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_event.dart';
 
@@ -20,16 +21,18 @@ Future<void> changeSecurityProtection(
   final exposesCodes = protection == SecurityProtection.nextCode
       ? enabled
       : !enabled;
+  final l10n = context.l10n;
   final action = switch (protection) {
-    SecurityProtection.hiddenCodes => 'Show codes',
-    SecurityProtection.nextCode => 'Enable preview',
-    _ => 'Disable',
+    SecurityProtection.hiddenCodes => l10n.protectionShowCodes,
+    SecurityProtection.nextCode => l10n.protectionEnablePreview,
+    _ => l10n.protectionDisable,
   };
   if (exposesCodes) {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
         final colors = Theme.of(dialogContext).colorScheme;
+        final dialogL10n = dialogContext.l10n;
         return AlertDialog(
           icon: Icon(
             Icons.warning_amber_rounded,
@@ -39,10 +42,11 @@ Future<void> changeSecurityProtection(
           title: Text(
             switch (protection) {
               SecurityProtection.deviceAuthentication =>
-                'Disable device authentication?',
-              SecurityProtection.screenPrivacy => 'Disable screen privacy?',
-              SecurityProtection.hiddenCodes => 'Show verification codes?',
-              SecurityProtection.nextCode => 'Show the next code?',
+                dialogL10n.disableDeviceAuthTitle,
+              SecurityProtection.screenPrivacy =>
+                dialogL10n.disableScreenPrivacyTitle,
+              SecurityProtection.hiddenCodes => dialogL10n.showCodesTitle,
+              SecurityProtection.nextCode => dialogL10n.showNextCodeTitle,
             },
           ),
           content: Column(
@@ -51,18 +55,19 @@ Future<void> changeSecurityProtection(
             children: [
               Text(
                 switch (protection) {
-                  SecurityProtection.deviceAuthentication => 'Anyone with access to your unlocked phone could open Tokn and access your accounts without verifying their identity. Your account vault will no longer require device authentication.',
+                  SecurityProtection.deviceAuthentication =>
+                    dialogL10n.disableDeviceAuthBody,
                   SecurityProtection.screenPrivacy =>
                     defaultTargetPlatform == TargetPlatform.iOS
-                        ? 'Your verification codes and account details may become visible in app-switcher previews.'
-                        : 'Your verification codes and account details may become visible in screenshots, screen recordings and app-switcher previews.',
-                  SecurityProtection.hiddenCodes => 'Your current verification codes will be visible instead of masked. Someone looking at your screen could read and use a code before it expires.',
-                  SecurityProtection.nextCode => 'Tokn will preview the upcoming verification code before it becomes active. Someone looking at your screen could read it and use it when its turn begins.',
+                        ? dialogL10n.disableScreenPrivacyIos
+                        : dialogL10n.disableScreenPrivacyAndroid,
+                  SecurityProtection.hiddenCodes => dialogL10n.showCodesBody,
+                  SecurityProtection.nextCode => dialogL10n.showNextBody,
                 },
               ),
               const SizedBox(height: 16),
               Text(
-                'You will need to verify your identity to continue.',
+                dialogL10n.needVerifyIdentity,
                 style: TextStyle(color: colors.onSurfaceVariant),
               ),
             ],
@@ -70,7 +75,7 @@ Future<void> changeSecurityProtection(
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Keep protection'),
+              child: Text(dialogL10n.keepProtection),
             ),
             FilledButton(
               style: FilledButton.styleFrom(
