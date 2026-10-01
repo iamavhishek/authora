@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SecurityQueryState {
 
- SecurityQueryStatus get status; bool get appLockEnabled; bool get screenPrivacyEnabled; bool get hideCodes; String get themeMode; String get accentColor; int? get deviceAccent; bool get onboardingComplete; bool get isLocked; String? get errorMessage;
+ SecurityQueryStatus get status; bool get appLockEnabled; bool get screenPrivacyEnabled; bool get hideCodes; bool get showNextCode; String get themeMode; String get accentColor; int? get deviceAccent; bool get onboardingComplete; bool get isLocked; String? get errorMessage;
 /// Create a copy of SecurityQueryState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $SecurityQueryStateCopyWith<SecurityQueryState> get copyWith => _$SecurityQueryS
 @override
 bool operator ==(Object other) {
   final _this = this as SecurityQueryState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SecurityQueryState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.appLockEnabled, _this.appLockEnabled) || other.appLockEnabled == _this.appLockEnabled)&&(identical(other.screenPrivacyEnabled, _this.screenPrivacyEnabled) || other.screenPrivacyEnabled == _this.screenPrivacyEnabled)&&(identical(other.hideCodes, _this.hideCodes) || other.hideCodes == _this.hideCodes)&&(identical(other.themeMode, _this.themeMode) || other.themeMode == _this.themeMode)&&(identical(other.accentColor, _this.accentColor) || other.accentColor == _this.accentColor)&&(identical(other.deviceAccent, _this.deviceAccent) || other.deviceAccent == _this.deviceAccent)&&(identical(other.onboardingComplete, _this.onboardingComplete) || other.onboardingComplete == _this.onboardingComplete)&&(identical(other.isLocked, _this.isLocked) || other.isLocked == _this.isLocked)&&(identical(other.errorMessage, _this.errorMessage) || other.errorMessage == _this.errorMessage));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SecurityQueryState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.appLockEnabled, _this.appLockEnabled) || other.appLockEnabled == _this.appLockEnabled)&&(identical(other.screenPrivacyEnabled, _this.screenPrivacyEnabled) || other.screenPrivacyEnabled == _this.screenPrivacyEnabled)&&(identical(other.hideCodes, _this.hideCodes) || other.hideCodes == _this.hideCodes)&&(identical(other.showNextCode, _this.showNextCode) || other.showNextCode == _this.showNextCode)&&(identical(other.themeMode, _this.themeMode) || other.themeMode == _this.themeMode)&&(identical(other.accentColor, _this.accentColor) || other.accentColor == _this.accentColor)&&(identical(other.deviceAccent, _this.deviceAccent) || other.deviceAccent == _this.deviceAccent)&&(identical(other.onboardingComplete, _this.onboardingComplete) || other.onboardingComplete == _this.onboardingComplete)&&(identical(other.isLocked, _this.isLocked) || other.isLocked == _this.isLocked)&&(identical(other.errorMessage, _this.errorMessage) || other.errorMessage == _this.errorMessage));
 }
 
 
 @override
 int get hashCode {
   final _this = this as SecurityQueryState;
-  return Object.hash(runtimeType,_this.status,_this.appLockEnabled,_this.screenPrivacyEnabled,_this.hideCodes,_this.themeMode,_this.accentColor,_this.deviceAccent,_this.onboardingComplete,_this.isLocked,_this.errorMessage);
+  return Object.hash(runtimeType,_this.status,_this.appLockEnabled,_this.screenPrivacyEnabled,_this.hideCodes,_this.showNextCode,_this.themeMode,_this.accentColor,_this.deviceAccent,_this.onboardingComplete,_this.isLocked,_this.errorMessage);
 }
 
 @override
 String toString() {
   final _this = this as SecurityQueryState;
-  return 'SecurityQueryState(status: ${_this.status}, appLockEnabled: ${_this.appLockEnabled}, screenPrivacyEnabled: ${_this.screenPrivacyEnabled}, hideCodes: ${_this.hideCodes}, themeMode: ${_this.themeMode}, accentColor: ${_this.accentColor}, deviceAccent: ${_this.deviceAccent}, onboardingComplete: ${_this.onboardingComplete}, isLocked: ${_this.isLocked}, errorMessage: ${_this.errorMessage})';
+  return 'SecurityQueryState(status: ${_this.status}, appLockEnabled: ${_this.appLockEnabled}, screenPrivacyEnabled: ${_this.screenPrivacyEnabled}, hideCodes: ${_this.hideCodes}, showNextCode: ${_this.showNextCode}, themeMode: ${_this.themeMode}, accentColor: ${_this.accentColor}, deviceAccent: ${_this.deviceAccent}, onboardingComplete: ${_this.onboardingComplete}, isLocked: ${_this.isLocked}, errorMessage: ${_this.errorMessage})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $SecurityQueryStateCopyWith<$Res>  {
   factory $SecurityQueryStateCopyWith(SecurityQueryState value, $Res Function(SecurityQueryState) _then) = _$SecurityQueryStateCopyWithImpl;
 @useResult
 $Res call({
- SecurityQueryStatus status, bool appLockEnabled, bool screenPrivacyEnabled, bool hideCodes, String themeMode, String accentColor, int? deviceAccent, bool onboardingComplete, bool isLocked, String? errorMessage
+ SecurityQueryStatus status, bool appLockEnabled, bool screenPrivacyEnabled, bool hideCodes, bool showNextCode, String themeMode, String accentColor, int? deviceAccent, bool onboardingComplete, bool isLocked, String? errorMessage
 });
 
 
@@ -68,12 +68,13 @@ class _$SecurityQueryStateCopyWithImpl<$Res>
 
 /// Create a copy of SecurityQueryState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? appLockEnabled = null,Object? screenPrivacyEnabled = null,Object? hideCodes = null,Object? themeMode = null,Object? accentColor = null,Object? deviceAccent = freezed,Object? onboardingComplete = null,Object? isLocked = null,Object? errorMessage = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? appLockEnabled = null,Object? screenPrivacyEnabled = null,Object? hideCodes = null,Object? showNextCode = null,Object? themeMode = null,Object? accentColor = null,Object? deviceAccent = freezed,Object? onboardingComplete = null,Object? isLocked = null,Object? errorMessage = freezed,}) {
   return _then(SecurityQueryState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as SecurityQueryStatus,appLockEnabled: null == appLockEnabled ? _self.appLockEnabled : appLockEnabled // ignore: cast_nullable_to_non_nullable
 as bool,screenPrivacyEnabled: null == screenPrivacyEnabled ? _self.screenPrivacyEnabled : screenPrivacyEnabled // ignore: cast_nullable_to_non_nullable
 as bool,hideCodes: null == hideCodes ? _self.hideCodes : hideCodes // ignore: cast_nullable_to_non_nullable
+as bool,showNextCode: null == showNextCode ? _self.showNextCode : showNextCode // ignore: cast_nullable_to_non_nullable
 as bool,themeMode: null == themeMode ? _self.themeMode : themeMode // ignore: cast_nullable_to_non_nullable
 as String,accentColor: null == accentColor ? _self.accentColor : accentColor // ignore: cast_nullable_to_non_nullable
 as String,deviceAccent: freezed == deviceAccent ? _self.deviceAccent : deviceAccent // ignore: cast_nullable_to_non_nullable
@@ -165,10 +166,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( SecurityQueryStatus status,  bool appLockEnabled,  bool screenPrivacyEnabled,  bool hideCodes,  String themeMode,  String accentColor,  int? deviceAccent,  bool onboardingComplete,  bool isLocked,  String? errorMessage)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( SecurityQueryStatus status,  bool appLockEnabled,  bool screenPrivacyEnabled,  bool hideCodes,  bool showNextCode,  String themeMode,  String accentColor,  int? deviceAccent,  bool onboardingComplete,  bool isLocked,  String? errorMessage)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SecurityQueryState() when $default != null:
-return $default(_that.status,_that.appLockEnabled,_that.screenPrivacyEnabled,_that.hideCodes,_that.themeMode,_that.accentColor,_that.deviceAccent,_that.onboardingComplete,_that.isLocked,_that.errorMessage);case _:
+return $default(_that.status,_that.appLockEnabled,_that.screenPrivacyEnabled,_that.hideCodes,_that.showNextCode,_that.themeMode,_that.accentColor,_that.deviceAccent,_that.onboardingComplete,_that.isLocked,_that.errorMessage);case _:
   return orElse();
 
 }
@@ -186,10 +187,10 @@ return $default(_that.status,_that.appLockEnabled,_that.screenPrivacyEnabled,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( SecurityQueryStatus status,  bool appLockEnabled,  bool screenPrivacyEnabled,  bool hideCodes,  String themeMode,  String accentColor,  int? deviceAccent,  bool onboardingComplete,  bool isLocked,  String? errorMessage)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( SecurityQueryStatus status,  bool appLockEnabled,  bool screenPrivacyEnabled,  bool hideCodes,  bool showNextCode,  String themeMode,  String accentColor,  int? deviceAccent,  bool onboardingComplete,  bool isLocked,  String? errorMessage)  $default,) {final _that = this;
 switch (_that) {
 case _SecurityQueryState():
-return $default(_that.status,_that.appLockEnabled,_that.screenPrivacyEnabled,_that.hideCodes,_that.themeMode,_that.accentColor,_that.deviceAccent,_that.onboardingComplete,_that.isLocked,_that.errorMessage);case _:
+return $default(_that.status,_that.appLockEnabled,_that.screenPrivacyEnabled,_that.hideCodes,_that.showNextCode,_that.themeMode,_that.accentColor,_that.deviceAccent,_that.onboardingComplete,_that.isLocked,_that.errorMessage);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -206,10 +207,10 @@ return $default(_that.status,_that.appLockEnabled,_that.screenPrivacyEnabled,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( SecurityQueryStatus status,  bool appLockEnabled,  bool screenPrivacyEnabled,  bool hideCodes,  String themeMode,  String accentColor,  int? deviceAccent,  bool onboardingComplete,  bool isLocked,  String? errorMessage)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( SecurityQueryStatus status,  bool appLockEnabled,  bool screenPrivacyEnabled,  bool hideCodes,  bool showNextCode,  String themeMode,  String accentColor,  int? deviceAccent,  bool onboardingComplete,  bool isLocked,  String? errorMessage)?  $default,) {final _that = this;
 switch (_that) {
 case _SecurityQueryState() when $default != null:
-return $default(_that.status,_that.appLockEnabled,_that.screenPrivacyEnabled,_that.hideCodes,_that.themeMode,_that.accentColor,_that.deviceAccent,_that.onboardingComplete,_that.isLocked,_that.errorMessage);case _:
+return $default(_that.status,_that.appLockEnabled,_that.screenPrivacyEnabled,_that.hideCodes,_that.showNextCode,_that.themeMode,_that.accentColor,_that.deviceAccent,_that.onboardingComplete,_that.isLocked,_that.errorMessage);case _:
   return null;
 
 }
@@ -221,13 +222,14 @@ return $default(_that.status,_that.appLockEnabled,_that.screenPrivacyEnabled,_th
 
 
 class _SecurityQueryState implements SecurityQueryState {
-  const _SecurityQueryState({this.status = SecurityQueryStatus.initial, this.appLockEnabled = false, this.screenPrivacyEnabled = true, this.hideCodes = false, this.themeMode = 'system', this.accentColor = 'emerald', this.deviceAccent, this.onboardingComplete = false, this.isLocked = false, this.errorMessage});
+  const _SecurityQueryState({this.status = SecurityQueryStatus.initial, this.appLockEnabled = false, this.screenPrivacyEnabled = true, this.hideCodes = false, this.showNextCode = false, this.themeMode = 'system', this.accentColor = 'emerald', this.deviceAccent, this.onboardingComplete = false, this.isLocked = false, this.errorMessage});
   
 
 @override@JsonKey() final  SecurityQueryStatus status;
 @override@JsonKey() final  bool appLockEnabled;
 @override@JsonKey() final  bool screenPrivacyEnabled;
 @override@JsonKey() final  bool hideCodes;
+@override@JsonKey() final  bool showNextCode;
 @override@JsonKey() final  String themeMode;
 @override@JsonKey() final  String accentColor;
 @override final  int? deviceAccent;
@@ -245,18 +247,18 @@ _$SecurityQueryStateCopyWith<_SecurityQueryState> get copyWith => __$SecurityQue
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SecurityQueryState&&(identical(other.status, status) || other.status == status)&&(identical(other.appLockEnabled, appLockEnabled) || other.appLockEnabled == appLockEnabled)&&(identical(other.screenPrivacyEnabled, screenPrivacyEnabled) || other.screenPrivacyEnabled == screenPrivacyEnabled)&&(identical(other.hideCodes, hideCodes) || other.hideCodes == hideCodes)&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.accentColor, accentColor) || other.accentColor == accentColor)&&(identical(other.deviceAccent, deviceAccent) || other.deviceAccent == deviceAccent)&&(identical(other.onboardingComplete, onboardingComplete) || other.onboardingComplete == onboardingComplete)&&(identical(other.isLocked, isLocked) || other.isLocked == isLocked)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SecurityQueryState&&(identical(other.status, status) || other.status == status)&&(identical(other.appLockEnabled, appLockEnabled) || other.appLockEnabled == appLockEnabled)&&(identical(other.screenPrivacyEnabled, screenPrivacyEnabled) || other.screenPrivacyEnabled == screenPrivacyEnabled)&&(identical(other.hideCodes, hideCodes) || other.hideCodes == hideCodes)&&(identical(other.showNextCode, showNextCode) || other.showNextCode == showNextCode)&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.accentColor, accentColor) || other.accentColor == accentColor)&&(identical(other.deviceAccent, deviceAccent) || other.deviceAccent == deviceAccent)&&(identical(other.onboardingComplete, onboardingComplete) || other.onboardingComplete == onboardingComplete)&&(identical(other.isLocked, isLocked) || other.isLocked == isLocked)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,status,appLockEnabled,screenPrivacyEnabled,hideCodes,themeMode,accentColor,deviceAccent,onboardingComplete,isLocked,errorMessage);
+    return Object.hash(runtimeType,status,appLockEnabled,screenPrivacyEnabled,hideCodes,showNextCode,themeMode,accentColor,deviceAccent,onboardingComplete,isLocked,errorMessage);
 }
 
 @override
 String toString() {
-    return 'SecurityQueryState(status: $status, appLockEnabled: $appLockEnabled, screenPrivacyEnabled: $screenPrivacyEnabled, hideCodes: $hideCodes, themeMode: $themeMode, accentColor: $accentColor, deviceAccent: $deviceAccent, onboardingComplete: $onboardingComplete, isLocked: $isLocked, errorMessage: $errorMessage)';
+    return 'SecurityQueryState(status: $status, appLockEnabled: $appLockEnabled, screenPrivacyEnabled: $screenPrivacyEnabled, hideCodes: $hideCodes, showNextCode: $showNextCode, themeMode: $themeMode, accentColor: $accentColor, deviceAccent: $deviceAccent, onboardingComplete: $onboardingComplete, isLocked: $isLocked, errorMessage: $errorMessage)';
 }
 
 
@@ -267,7 +269,7 @@ abstract mixin class _$SecurityQueryStateCopyWith<$Res> implements $SecurityQuer
   factory _$SecurityQueryStateCopyWith(_SecurityQueryState value, $Res Function(_SecurityQueryState) _then) = __$SecurityQueryStateCopyWithImpl;
 @override @useResult
 $Res call({
- SecurityQueryStatus status, bool appLockEnabled, bool screenPrivacyEnabled, bool hideCodes, String themeMode, String accentColor, int? deviceAccent, bool onboardingComplete, bool isLocked, String? errorMessage
+ SecurityQueryStatus status, bool appLockEnabled, bool screenPrivacyEnabled, bool hideCodes, bool showNextCode, String themeMode, String accentColor, int? deviceAccent, bool onboardingComplete, bool isLocked, String? errorMessage
 });
 
 
@@ -284,12 +286,13 @@ class __$SecurityQueryStateCopyWithImpl<$Res>
 
 /// Create a copy of SecurityQueryState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? appLockEnabled = null,Object? screenPrivacyEnabled = null,Object? hideCodes = null,Object? themeMode = null,Object? accentColor = null,Object? deviceAccent = freezed,Object? onboardingComplete = null,Object? isLocked = null,Object? errorMessage = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? appLockEnabled = null,Object? screenPrivacyEnabled = null,Object? hideCodes = null,Object? showNextCode = null,Object? themeMode = null,Object? accentColor = null,Object? deviceAccent = freezed,Object? onboardingComplete = null,Object? isLocked = null,Object? errorMessage = freezed,}) {
   return _then(_SecurityQueryState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as SecurityQueryStatus,appLockEnabled: null == appLockEnabled ? _self.appLockEnabled : appLockEnabled // ignore: cast_nullable_to_non_nullable
 as bool,screenPrivacyEnabled: null == screenPrivacyEnabled ? _self.screenPrivacyEnabled : screenPrivacyEnabled // ignore: cast_nullable_to_non_nullable
 as bool,hideCodes: null == hideCodes ? _self.hideCodes : hideCodes // ignore: cast_nullable_to_non_nullable
+as bool,showNextCode: null == showNextCode ? _self.showNextCode : showNextCode // ignore: cast_nullable_to_non_nullable
 as bool,themeMode: null == themeMode ? _self.themeMode : themeMode // ignore: cast_nullable_to_non_nullable
 as String,accentColor: null == accentColor ? _self.accentColor : accentColor // ignore: cast_nullable_to_non_nullable
 as String,deviceAccent: freezed == deviceAccent ? _self.deviceAccent : deviceAccent // ignore: cast_nullable_to_non_nullable

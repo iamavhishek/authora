@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:auth_app/core/router/route_names.dart';
 import 'package:auth_app/domain/models/auth_code.dart';
 import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_bloc.dart';
@@ -19,6 +21,9 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final hideCodes = context.select(
       (SecurityQueryBloc bloc) => bloc.state.hideCodes,
+    );
+    final showNextCode = context.select(
+      (SecurityQueryBloc bloc) => bloc.state.showNextCode,
     );
     return BlocListener<AuthenticatorMutationBloc, AuthenticatorMutationState>(
       listener: (context, mutation) {
@@ -114,6 +119,7 @@ class HomeScreen extends StatelessWidget {
                                   item: state.codes[index],
                                   progress: state.progress,
                                   hideCode: hideCodes,
+                                  showNextCode: showNextCode,
                                   onDelete: () => context
                                       .read<AuthenticatorMutationBloc>()
                                       .add(
@@ -127,11 +133,13 @@ class HomeScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-          floatingActionButton: FloatingActionButton.extended(
-            onPressed: () => _showAdd(context),
-            icon: const Icon(Icons.add_rounded),
-            label: const Text('Add account'),
-          ),
+          floatingActionButton: state.codes.isEmpty
+              ? null
+              : FloatingActionButton.extended(
+                  onPressed: () => _showAdd(context),
+                  icon: const Icon(Icons.add_rounded),
+                  label: const Text('Add account'),
+                ),
         ),
       ),
     );
@@ -153,18 +161,17 @@ class _CodeCard extends StatelessWidget {
     required this.item,
     required this.progress,
     required this.hideCode,
+    required this.showNextCode,
     required this.onDelete,
   });
   final AuthCode item;
   final double progress;
   final bool hideCode;
+  final bool showNextCode;
   final VoidCallback onDelete;
   @override
   Widget build(BuildContext context) {
     final code = item.code;
-    final split = hideCode
-        ? '${List.filled(code.length ~/ 2, '#').join()} ${List.filled(code.length - code.length ~/ 2, '#').join()}'
-        : '${code.substring(0, code.length ~/ 2)} ${code.substring(code.length ~/ 2)}';
     final scheme = Theme.of(context).colorScheme;
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -224,15 +231,10 @@ class _CodeCard extends StatelessWidget {
                           style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                         const SizedBox(height: 6),
-                        Text(
-                          split,
-                          style: TextStyle(
-                            fontFamily: 'monospace',
-                            fontSize: 26,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1.5,
-                            color: scheme.onSurface,
-                          ),
+                        _CodeWheel(
+                          item: item,
+                          hideCode: hideCode,
+                          showNextCode: showNextCode,
                         ),
                         const SizedBox(height: 2),
                         Text(
@@ -297,6 +299,182 @@ class _CodeCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _CodeWheel extends StatefulWidget {
+  const _CodeWheel({
+    required this.item,
+    required this.hideCode,
+    required this.showNextCode,
+  });
+
+  final AuthCode item;
+  final bool hideCode;
+  final bool showNextCode;
+
+  @override
+  State<_CodeWheel> createState() => _CodeWheelState();
+}
+
+class _CodeWheelState extends State<_CodeWheel>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late String _outgoingCode;
+  late String _incomingCode;
+  late String _followingCode;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 680),
+      value: 1,
+    );
+    _outgoingCode = widget.item.code;
+    _incomingCode = widget.item.code;
+    _followingCode = widget.item.nextCode;
+  }
+
+  @override
+  void didUpdateWidget(covariant _CodeWheel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.item.code == widget.item.code) return;
+    _outgoingCode = oldWidget.item.code;
+    _incomingCode = widget.item.code;
+    _followingCode = widget.item.nextCode;
+    if (widget.showNextCode) {
+      _controller.forward(from: 0);
+    } else {
+      _controller.value = 1;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  String _format(String value) {
+    final visible = widget.hideCode ? '#' * value.length : value;
+    final middle = visible.length ~/ 2;
+    return '${visible.substring(0, middle)} ${visible.substring(middle)}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final currentStyle = TextStyle(
+      fontFamily: 'monospace',
+      fontSize: 26,
+      fontWeight: FontWeight.w700,
+      letterSpacing: 1.5,
+      color: scheme.onSurface,
+    );
+    final nextStyle = currentStyle.copyWith(
+      fontSize: 17,
+      fontWeight: FontWeight.w600,
+      letterSpacing: 1.2,
+      color: scheme.onSurfaceVariant,
+    );
+
+    if (!widget.showNextCode) {
+      return Text(_format(widget.item.code), style: currentStyle);
+    }
+
+    return SizedBox(
+      height: 72,
+      child: ClipRect(
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, _) {
+            final movement = Curves.easeInOutCubic.transform(
+              _controller.value,
+            );
+            return Stack(
+              children: [
+                _RollingCode(
+                  code: _format(_outgoingCode),
+                  top: -44 * movement,
+                  angle: -math.pi * .38 * movement,
+                  opacity: 1 - movement,
+                  style: currentStyle,
+                ),
+                _RollingCode(
+                  code: _format(_incomingCode),
+                  top: 44 * (1 - movement),
+                  angle: math.pi * .38 * (1 - movement),
+                  opacity: 1,
+                  style: TextStyle.lerp(nextStyle, currentStyle, movement)!,
+                  labelOpacity: 1 - movement,
+                ),
+                _RollingCode(
+                  code: _format(_followingCode),
+                  top: 44 + (44 * (1 - movement)),
+                  angle: math.pi * .22 * (1 - movement),
+                  opacity: movement,
+                  style: nextStyle,
+                  labelOpacity: movement,
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _RollingCode extends StatelessWidget {
+  const _RollingCode({
+    required this.code,
+    required this.top,
+    required this.angle,
+    required this.opacity,
+    required this.style,
+    this.labelOpacity = 0,
+  });
+
+  final String code;
+  final double top;
+  final double angle;
+  final double opacity;
+  final TextStyle style;
+  final double labelOpacity;
+
+  @override
+  Widget build(BuildContext context) => Transform.translate(
+    offset: Offset(0, top),
+    child: Transform(
+      alignment: Alignment.centerLeft,
+      transform: Matrix4.identity()
+        ..setEntry(3, 2, .002)
+        ..rotateX(angle),
+      child: Opacity(
+        opacity: opacity.clamp(0, 1),
+        child: Row(
+          children: [
+            if (labelOpacity > 0) ...[
+              Opacity(
+                opacity: labelOpacity.clamp(0, 1),
+                child: Text(
+                  'NEXT',
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: Theme.of(context).colorScheme.primary,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: .8,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+            ],
+            Text(code, style: style),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class _EmptyState extends StatelessWidget {

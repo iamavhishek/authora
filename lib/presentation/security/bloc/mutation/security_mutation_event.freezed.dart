@@ -56,13 +56,14 @@ extension SecurityMutationEventPatterns on SecurityMutationEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SecurityMutationSetAppLock value)?  setAppLock,TResult Function( SecurityMutationSetScreenPrivacy value)?  setScreenPrivacy,TResult Function( SecurityMutationSetCodesHidden value)?  setCodesHidden,TResult Function( SecurityMutationSetThemeMode value)?  setThemeMode,TResult Function( SecurityMutationSetAccentColor value)?  setAccentColor,TResult Function( SecurityMutationCompleteOnboarding value)?  completeOnboarding,TResult Function( SecurityMutationReset value)?  reset,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SecurityMutationSetAppLock value)?  setAppLock,TResult Function( SecurityMutationSetScreenPrivacy value)?  setScreenPrivacy,TResult Function( SecurityMutationSetCodesHidden value)?  setCodesHidden,TResult Function( SecurityMutationSetNextCodeShown value)?  setNextCodeShown,TResult Function( SecurityMutationSetThemeMode value)?  setThemeMode,TResult Function( SecurityMutationSetAccentColor value)?  setAccentColor,TResult Function( SecurityMutationCompleteOnboarding value)?  completeOnboarding,TResult Function( SecurityMutationReset value)?  reset,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case SecurityMutationSetAppLock() when setAppLock != null:
 return setAppLock(_that);case SecurityMutationSetScreenPrivacy() when setScreenPrivacy != null:
 return setScreenPrivacy(_that);case SecurityMutationSetCodesHidden() when setCodesHidden != null:
-return setCodesHidden(_that);case SecurityMutationSetThemeMode() when setThemeMode != null:
+return setCodesHidden(_that);case SecurityMutationSetNextCodeShown() when setNextCodeShown != null:
+return setNextCodeShown(_that);case SecurityMutationSetThemeMode() when setThemeMode != null:
 return setThemeMode(_that);case SecurityMutationSetAccentColor() when setAccentColor != null:
 return setAccentColor(_that);case SecurityMutationCompleteOnboarding() when completeOnboarding != null:
 return completeOnboarding(_that);case SecurityMutationReset() when reset != null:
@@ -84,13 +85,14 @@ return reset(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SecurityMutationSetAppLock value)  setAppLock,required TResult Function( SecurityMutationSetScreenPrivacy value)  setScreenPrivacy,required TResult Function( SecurityMutationSetCodesHidden value)  setCodesHidden,required TResult Function( SecurityMutationSetThemeMode value)  setThemeMode,required TResult Function( SecurityMutationSetAccentColor value)  setAccentColor,required TResult Function( SecurityMutationCompleteOnboarding value)  completeOnboarding,required TResult Function( SecurityMutationReset value)  reset,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SecurityMutationSetAppLock value)  setAppLock,required TResult Function( SecurityMutationSetScreenPrivacy value)  setScreenPrivacy,required TResult Function( SecurityMutationSetCodesHidden value)  setCodesHidden,required TResult Function( SecurityMutationSetNextCodeShown value)  setNextCodeShown,required TResult Function( SecurityMutationSetThemeMode value)  setThemeMode,required TResult Function( SecurityMutationSetAccentColor value)  setAccentColor,required TResult Function( SecurityMutationCompleteOnboarding value)  completeOnboarding,required TResult Function( SecurityMutationReset value)  reset,}){
 final _that = this;
 switch (_that) {
 case SecurityMutationSetAppLock():
 return setAppLock(_that);case SecurityMutationSetScreenPrivacy():
 return setScreenPrivacy(_that);case SecurityMutationSetCodesHidden():
-return setCodesHidden(_that);case SecurityMutationSetThemeMode():
+return setCodesHidden(_that);case SecurityMutationSetNextCodeShown():
+return setNextCodeShown(_that);case SecurityMutationSetThemeMode():
 return setThemeMode(_that);case SecurityMutationSetAccentColor():
 return setAccentColor(_that);case SecurityMutationCompleteOnboarding():
 return completeOnboarding(_that);case SecurityMutationReset():
@@ -108,13 +110,14 @@ return reset(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SecurityMutationSetAppLock value)?  setAppLock,TResult? Function( SecurityMutationSetScreenPrivacy value)?  setScreenPrivacy,TResult? Function( SecurityMutationSetCodesHidden value)?  setCodesHidden,TResult? Function( SecurityMutationSetThemeMode value)?  setThemeMode,TResult? Function( SecurityMutationSetAccentColor value)?  setAccentColor,TResult? Function( SecurityMutationCompleteOnboarding value)?  completeOnboarding,TResult? Function( SecurityMutationReset value)?  reset,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SecurityMutationSetAppLock value)?  setAppLock,TResult? Function( SecurityMutationSetScreenPrivacy value)?  setScreenPrivacy,TResult? Function( SecurityMutationSetCodesHidden value)?  setCodesHidden,TResult? Function( SecurityMutationSetNextCodeShown value)?  setNextCodeShown,TResult? Function( SecurityMutationSetThemeMode value)?  setThemeMode,TResult? Function( SecurityMutationSetAccentColor value)?  setAccentColor,TResult? Function( SecurityMutationCompleteOnboarding value)?  completeOnboarding,TResult? Function( SecurityMutationReset value)?  reset,}){
 final _that = this;
 switch (_that) {
 case SecurityMutationSetAppLock() when setAppLock != null:
 return setAppLock(_that);case SecurityMutationSetScreenPrivacy() when setScreenPrivacy != null:
 return setScreenPrivacy(_that);case SecurityMutationSetCodesHidden() when setCodesHidden != null:
-return setCodesHidden(_that);case SecurityMutationSetThemeMode() when setThemeMode != null:
+return setCodesHidden(_that);case SecurityMutationSetNextCodeShown() when setNextCodeShown != null:
+return setNextCodeShown(_that);case SecurityMutationSetThemeMode() when setThemeMode != null:
 return setThemeMode(_that);case SecurityMutationSetAccentColor() when setAccentColor != null:
 return setAccentColor(_that);case SecurityMutationCompleteOnboarding() when completeOnboarding != null:
 return completeOnboarding(_that);case SecurityMutationReset() when reset != null:
@@ -135,12 +138,13 @@ return reset(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( bool enabled)?  setAppLock,TResult Function( bool enabled)?  setScreenPrivacy,TResult Function( bool hidden)?  setCodesHidden,TResult Function( String mode)?  setThemeMode,TResult Function( String color)?  setAccentColor,TResult Function()?  completeOnboarding,TResult Function()?  reset,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( bool enabled)?  setAppLock,TResult Function( bool enabled)?  setScreenPrivacy,TResult Function( bool hidden)?  setCodesHidden,TResult Function( bool shown)?  setNextCodeShown,TResult Function( String mode)?  setThemeMode,TResult Function( String color)?  setAccentColor,TResult Function()?  completeOnboarding,TResult Function()?  reset,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case SecurityMutationSetAppLock() when setAppLock != null:
 return setAppLock(_that.enabled);case SecurityMutationSetScreenPrivacy() when setScreenPrivacy != null:
 return setScreenPrivacy(_that.enabled);case SecurityMutationSetCodesHidden() when setCodesHidden != null:
-return setCodesHidden(_that.hidden);case SecurityMutationSetThemeMode() when setThemeMode != null:
+return setCodesHidden(_that.hidden);case SecurityMutationSetNextCodeShown() when setNextCodeShown != null:
+return setNextCodeShown(_that.shown);case SecurityMutationSetThemeMode() when setThemeMode != null:
 return setThemeMode(_that.mode);case SecurityMutationSetAccentColor() when setAccentColor != null:
 return setAccentColor(_that.color);case SecurityMutationCompleteOnboarding() when completeOnboarding != null:
 return completeOnboarding();case SecurityMutationReset() when reset != null:
@@ -162,12 +166,13 @@ return reset();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( bool enabled)  setAppLock,required TResult Function( bool enabled)  setScreenPrivacy,required TResult Function( bool hidden)  setCodesHidden,required TResult Function( String mode)  setThemeMode,required TResult Function( String color)  setAccentColor,required TResult Function()  completeOnboarding,required TResult Function()  reset,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( bool enabled)  setAppLock,required TResult Function( bool enabled)  setScreenPrivacy,required TResult Function( bool hidden)  setCodesHidden,required TResult Function( bool shown)  setNextCodeShown,required TResult Function( String mode)  setThemeMode,required TResult Function( String color)  setAccentColor,required TResult Function()  completeOnboarding,required TResult Function()  reset,}) {final _that = this;
 switch (_that) {
 case SecurityMutationSetAppLock():
 return setAppLock(_that.enabled);case SecurityMutationSetScreenPrivacy():
 return setScreenPrivacy(_that.enabled);case SecurityMutationSetCodesHidden():
-return setCodesHidden(_that.hidden);case SecurityMutationSetThemeMode():
+return setCodesHidden(_that.hidden);case SecurityMutationSetNextCodeShown():
+return setNextCodeShown(_that.shown);case SecurityMutationSetThemeMode():
 return setThemeMode(_that.mode);case SecurityMutationSetAccentColor():
 return setAccentColor(_that.color);case SecurityMutationCompleteOnboarding():
 return completeOnboarding();case SecurityMutationReset():
@@ -185,12 +190,13 @@ return reset();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( bool enabled)?  setAppLock,TResult? Function( bool enabled)?  setScreenPrivacy,TResult? Function( bool hidden)?  setCodesHidden,TResult? Function( String mode)?  setThemeMode,TResult? Function( String color)?  setAccentColor,TResult? Function()?  completeOnboarding,TResult? Function()?  reset,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( bool enabled)?  setAppLock,TResult? Function( bool enabled)?  setScreenPrivacy,TResult? Function( bool hidden)?  setCodesHidden,TResult? Function( bool shown)?  setNextCodeShown,TResult? Function( String mode)?  setThemeMode,TResult? Function( String color)?  setAccentColor,TResult? Function()?  completeOnboarding,TResult? Function()?  reset,}) {final _that = this;
 switch (_that) {
 case SecurityMutationSetAppLock() when setAppLock != null:
 return setAppLock(_that.enabled);case SecurityMutationSetScreenPrivacy() when setScreenPrivacy != null:
 return setScreenPrivacy(_that.enabled);case SecurityMutationSetCodesHidden() when setCodesHidden != null:
-return setCodesHidden(_that.hidden);case SecurityMutationSetThemeMode() when setThemeMode != null:
+return setCodesHidden(_that.hidden);case SecurityMutationSetNextCodeShown() when setNextCodeShown != null:
+return setNextCodeShown(_that.shown);case SecurityMutationSetThemeMode() when setThemeMode != null:
 return setThemeMode(_that.mode);case SecurityMutationSetAccentColor() when setAccentColor != null:
 return setAccentColor(_that.color);case SecurityMutationCompleteOnboarding() when completeOnboarding != null:
 return completeOnboarding();case SecurityMutationReset() when reset != null:
@@ -399,6 +405,74 @@ class _$SecurityMutationSetCodesHiddenCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') $Res call({Object? hidden = null,}) {
   return _then(SecurityMutationSetCodesHidden(
 null == hidden ? _self.hidden : hidden // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class SecurityMutationSetNextCodeShown implements SecurityMutationEvent {
+  const SecurityMutationSetNextCodeShown(this.shown);
+
+
+ final  bool shown;
+
+/// Create a copy of SecurityMutationEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SecurityMutationSetNextCodeShownCopyWith<SecurityMutationSetNextCodeShown> get copyWith => _$SecurityMutationSetNextCodeShownCopyWithImpl<SecurityMutationSetNextCodeShown>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SecurityMutationSetNextCodeShown&&(identical(other.shown, shown) || other.shown == shown));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,shown);
+}
+
+@override
+String toString() {
+    return 'SecurityMutationEvent.setNextCodeShown(shown: $shown)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SecurityMutationSetNextCodeShownCopyWith<$Res> implements $SecurityMutationEventCopyWith<$Res> {
+  factory $SecurityMutationSetNextCodeShownCopyWith(SecurityMutationSetNextCodeShown value, $Res Function(SecurityMutationSetNextCodeShown) _then) = _$SecurityMutationSetNextCodeShownCopyWithImpl;
+@useResult
+$Res call({
+ bool shown
+});
+
+
+
+
+}
+/// @nodoc
+class _$SecurityMutationSetNextCodeShownCopyWithImpl<$Res>
+    implements $SecurityMutationSetNextCodeShownCopyWith<$Res> {
+  _$SecurityMutationSetNextCodeShownCopyWithImpl(this._self, this._then);
+
+  final SecurityMutationSetNextCodeShown _self;
+  final $Res Function(SecurityMutationSetNextCodeShown) _then;
+
+/// Create a copy of SecurityMutationEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? shown = null,}) {
+  return _then(SecurityMutationSetNextCodeShown(
+null == shown ? _self.shown : shown // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

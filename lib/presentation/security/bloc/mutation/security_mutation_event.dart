@@ -10,6 +10,8 @@ sealed class SecurityMutationEvent with _$SecurityMutationEvent {
       SecurityMutationSetScreenPrivacy;
   const factory SecurityMutationEvent.setCodesHidden(bool hidden) =
       SecurityMutationSetCodesHidden;
+  const factory SecurityMutationEvent.setNextCodeShown(bool shown) =
+      SecurityMutationSetNextCodeShown;
   const factory SecurityMutationEvent.setThemeMode(String mode) =
       SecurityMutationSetThemeMode;
   const factory SecurityMutationEvent.setAccentColor(String color) =

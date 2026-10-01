@@ -16,8 +16,14 @@ class AuthenticatorRepository {
   Future<void> saveAccounts(List<AuthAccount> accounts) =>
       store.write(accounts);
   AuthAccount accountFromUri(String uri) => totpService.parseUri(uri);
-  AuthCode codeFor(AuthAccount account, DateTime now) =>
-      AuthCode(account: account, code: totpService.generate(account, now));
+  AuthCode codeFor(AuthAccount account, DateTime now) => AuthCode(
+    account: account,
+    code: totpService.generate(account, now),
+    nextCode: totpService.generate(
+      account,
+      now.add(Duration(seconds: account.period)),
+    ),
+  );
 
   Future<void> addFromUri(String uri) async {
     final accounts = await store.read();

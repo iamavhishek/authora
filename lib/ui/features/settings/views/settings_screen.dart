@@ -184,6 +184,19 @@ class SettingsScreen extends StatelessWidget {
                             .read<SecurityMutationBloc>()
                             .add(SecurityMutationEvent.setCodesHidden(value)),
                       ),
+                      const Divider(height: 1, indent: 72),
+                      _SettingToggle(
+                        icon: Icons.rotate_90_degrees_cw_rounded,
+                        color: Theme.of(context).colorScheme.primary,
+                        title: 'Show next code',
+                        subtitle:
+                            'Preview the code coming after the current one',
+                        value: state.showNextCode,
+                        onChanged: (value) =>
+                            context.read<SecurityMutationBloc>().add(
+                              SecurityMutationEvent.setNextCodeShown(value),
+                            ),
+                      ),
                     ],
                   ),
                 ),
