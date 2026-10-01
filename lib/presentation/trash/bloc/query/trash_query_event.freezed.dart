@@ -56,12 +56,13 @@ extension TrashQueryEventPatterns on TrashQueryEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( TrashQueryLoad value)?  load,TResult Function( TrashQueryRefresh value)?  refresh,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( TrashQueryLoad value)?  load,TResult Function( TrashQueryRefresh value)?  refresh,TResult Function( TrashQueryClear value)?  clear,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case TrashQueryLoad() when load != null:
 return load(_that);case TrashQueryRefresh() when refresh != null:
-return refresh(_that);case _:
+return refresh(_that);case TrashQueryClear() when clear != null:
+return clear(_that);case _:
   return orElse();
 
 }
@@ -79,12 +80,13 @@ return refresh(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( TrashQueryLoad value)  load,required TResult Function( TrashQueryRefresh value)  refresh,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( TrashQueryLoad value)  load,required TResult Function( TrashQueryRefresh value)  refresh,required TResult Function( TrashQueryClear value)  clear,}){
 final _that = this;
 switch (_that) {
 case TrashQueryLoad():
 return load(_that);case TrashQueryRefresh():
-return refresh(_that);}
+return refresh(_that);case TrashQueryClear():
+return clear(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -98,12 +100,13 @@ return refresh(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( TrashQueryLoad value)?  load,TResult? Function( TrashQueryRefresh value)?  refresh,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( TrashQueryLoad value)?  load,TResult? Function( TrashQueryRefresh value)?  refresh,TResult? Function( TrashQueryClear value)?  clear,}){
 final _that = this;
 switch (_that) {
 case TrashQueryLoad() when load != null:
 return load(_that);case TrashQueryRefresh() when refresh != null:
-return refresh(_that);case _:
+return refresh(_that);case TrashQueryClear() when clear != null:
+return clear(_that);case _:
   return null;
 
 }
@@ -120,11 +123,12 @@ return refresh(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  load,TResult Function()?  refresh,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  load,TResult Function()?  refresh,TResult Function()?  clear,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case TrashQueryLoad() when load != null:
 return load();case TrashQueryRefresh() when refresh != null:
-return refresh();case _:
+return refresh();case TrashQueryClear() when clear != null:
+return clear();case _:
   return orElse();
 
 }
@@ -142,11 +146,12 @@ return refresh();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  load,required TResult Function()  refresh,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  load,required TResult Function()  refresh,required TResult Function()  clear,}) {final _that = this;
 switch (_that) {
 case TrashQueryLoad():
 return load();case TrashQueryRefresh():
-return refresh();}
+return refresh();case TrashQueryClear():
+return clear();}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -160,11 +165,12 @@ return refresh();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  load,TResult? Function()?  refresh,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  load,TResult? Function()?  refresh,TResult? Function()?  clear,}) {final _that = this;
 switch (_that) {
 case TrashQueryLoad() when load != null:
 return load();case TrashQueryRefresh() when refresh != null:
-return refresh();case _:
+return refresh();case TrashQueryClear() when clear != null:
+return clear();case _:
   return null;
 
 }
@@ -228,6 +234,38 @@ int get hashCode => runtimeType.hashCode;
 @override
 String toString() {
     return 'TrashQueryEvent.refresh()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class TrashQueryClear implements TrashQueryEvent {
+  const TrashQueryClear();
+
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is TrashQueryClear);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'TrashQueryEvent.clear()';
 }
 
 

@@ -56,12 +56,13 @@ extension AuthenticatorQueryEventPatterns on AuthenticatorQueryEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AuthenticatorQueryLoad value)?  load,TResult Function( AuthenticatorQueryRefresh value)?  refresh,TResult Function( AuthenticatorQueryTick value)?  tick,TResult Function( AuthenticatorQuerySearch value)?  search,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AuthenticatorQueryLoad value)?  load,TResult Function( AuthenticatorQueryRefresh value)?  refresh,TResult Function( AuthenticatorQueryClear value)?  clear,TResult Function( AuthenticatorQueryTick value)?  tick,TResult Function( AuthenticatorQuerySearch value)?  search,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case AuthenticatorQueryLoad() when load != null:
 return load(_that);case AuthenticatorQueryRefresh() when refresh != null:
-return refresh(_that);case AuthenticatorQueryTick() when tick != null:
+return refresh(_that);case AuthenticatorQueryClear() when clear != null:
+return clear(_that);case AuthenticatorQueryTick() when tick != null:
 return tick(_that);case AuthenticatorQuerySearch() when search != null:
 return search(_that);case _:
   return orElse();
@@ -81,12 +82,13 @@ return search(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AuthenticatorQueryLoad value)  load,required TResult Function( AuthenticatorQueryRefresh value)  refresh,required TResult Function( AuthenticatorQueryTick value)  tick,required TResult Function( AuthenticatorQuerySearch value)  search,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AuthenticatorQueryLoad value)  load,required TResult Function( AuthenticatorQueryRefresh value)  refresh,required TResult Function( AuthenticatorQueryClear value)  clear,required TResult Function( AuthenticatorQueryTick value)  tick,required TResult Function( AuthenticatorQuerySearch value)  search,}){
 final _that = this;
 switch (_that) {
 case AuthenticatorQueryLoad():
 return load(_that);case AuthenticatorQueryRefresh():
-return refresh(_that);case AuthenticatorQueryTick():
+return refresh(_that);case AuthenticatorQueryClear():
+return clear(_that);case AuthenticatorQueryTick():
 return tick(_that);case AuthenticatorQuerySearch():
 return search(_that);}
 }
@@ -102,12 +104,13 @@ return search(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AuthenticatorQueryLoad value)?  load,TResult? Function( AuthenticatorQueryRefresh value)?  refresh,TResult? Function( AuthenticatorQueryTick value)?  tick,TResult? Function( AuthenticatorQuerySearch value)?  search,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AuthenticatorQueryLoad value)?  load,TResult? Function( AuthenticatorQueryRefresh value)?  refresh,TResult? Function( AuthenticatorQueryClear value)?  clear,TResult? Function( AuthenticatorQueryTick value)?  tick,TResult? Function( AuthenticatorQuerySearch value)?  search,}){
 final _that = this;
 switch (_that) {
 case AuthenticatorQueryLoad() when load != null:
 return load(_that);case AuthenticatorQueryRefresh() when refresh != null:
-return refresh(_that);case AuthenticatorQueryTick() when tick != null:
+return refresh(_that);case AuthenticatorQueryClear() when clear != null:
+return clear(_that);case AuthenticatorQueryTick() when tick != null:
 return tick(_that);case AuthenticatorQuerySearch() when search != null:
 return search(_that);case _:
   return null;
@@ -126,11 +129,12 @@ return search(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  load,TResult Function()?  refresh,TResult Function( DateTime now)?  tick,TResult Function( String query)?  search,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  load,TResult Function()?  refresh,TResult Function()?  clear,TResult Function( DateTime now)?  tick,TResult Function( String query)?  search,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AuthenticatorQueryLoad() when load != null:
 return load();case AuthenticatorQueryRefresh() when refresh != null:
-return refresh();case AuthenticatorQueryTick() when tick != null:
+return refresh();case AuthenticatorQueryClear() when clear != null:
+return clear();case AuthenticatorQueryTick() when tick != null:
 return tick(_that.now);case AuthenticatorQuerySearch() when search != null:
 return search(_that.query);case _:
   return orElse();
@@ -150,11 +154,12 @@ return search(_that.query);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  load,required TResult Function()  refresh,required TResult Function( DateTime now)  tick,required TResult Function( String query)  search,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  load,required TResult Function()  refresh,required TResult Function()  clear,required TResult Function( DateTime now)  tick,required TResult Function( String query)  search,}) {final _that = this;
 switch (_that) {
 case AuthenticatorQueryLoad():
 return load();case AuthenticatorQueryRefresh():
-return refresh();case AuthenticatorQueryTick():
+return refresh();case AuthenticatorQueryClear():
+return clear();case AuthenticatorQueryTick():
 return tick(_that.now);case AuthenticatorQuerySearch():
 return search(_that.query);}
 }
@@ -170,11 +175,12 @@ return search(_that.query);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  load,TResult? Function()?  refresh,TResult? Function( DateTime now)?  tick,TResult? Function( String query)?  search,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  load,TResult? Function()?  refresh,TResult? Function()?  clear,TResult? Function( DateTime now)?  tick,TResult? Function( String query)?  search,}) {final _that = this;
 switch (_that) {
 case AuthenticatorQueryLoad() when load != null:
 return load();case AuthenticatorQueryRefresh() when refresh != null:
-return refresh();case AuthenticatorQueryTick() when tick != null:
+return refresh();case AuthenticatorQueryClear() when clear != null:
+return clear();case AuthenticatorQueryTick() when tick != null:
 return tick(_that.now);case AuthenticatorQuerySearch() when search != null:
 return search(_that.query);case _:
   return null;
@@ -240,6 +246,38 @@ int get hashCode => runtimeType.hashCode;
 @override
 String toString() {
     return 'AuthenticatorQueryEvent.refresh()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class AuthenticatorQueryClear implements AuthenticatorQueryEvent {
+  const AuthenticatorQueryClear();
+
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthenticatorQueryClear);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'AuthenticatorQueryEvent.clear()';
 }
 
 
