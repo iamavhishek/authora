@@ -1,31 +1,20 @@
-class AuthAccount {
-  const AuthAccount({
-    required this.id,
-    required this.issuer,
-    required this.label,
-    required this.secret,
-    this.digits = 6,
-    this.period = 30,
-    this.algorithm = 'SHA1',
-  });
-  final String id, issuer, label, secret, algorithm;
-  final int digits, period;
-  Map<String, Object> toJson() => {
-    'id': id,
-    'issuer': issuer,
-    'label': label,
-    'secret': secret,
-    'digits': digits,
-    'period': period,
-    'algorithm': algorithm,
-  };
-  factory AuthAccount.fromJson(Map<String, dynamic> json) => AuthAccount(
-    id: json['id'] as String,
-    issuer: json['issuer'] as String,
-    label: json['label'] as String,
-    secret: json['secret'] as String,
-    digits: json['digits'] as int? ?? 6,
-    period: json['period'] as int? ?? 30,
-    algorithm: json['algorithm'] as String? ?? 'SHA1',
-  );
+import 'package:freezed_annotation/freezed_annotation.dart';
+
+part 'auth_account.freezed.dart';
+part 'auth_account.g.dart';
+
+@freezed
+abstract class AuthAccount with _$AuthAccount {
+  const factory AuthAccount({
+    required String id,
+    required String issuer,
+    required String label,
+    required String secret,
+    @Default(6) int digits,
+    @Default(30) int period,
+    @Default('SHA1') String algorithm,
+  }) = _AuthAccount;
+
+  factory AuthAccount.fromJson(Map<String, dynamic> json) =>
+      _$AuthAccountFromJson(json);
 }

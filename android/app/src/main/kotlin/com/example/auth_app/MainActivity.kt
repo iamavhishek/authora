@@ -10,8 +10,13 @@ class MainActivity : FlutterFragmentActivity() {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "authly/security")
             .setMethodCallHandler { call, result ->
-                if (call.method == "enableScreenProtection") {
-                    window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                if (call.method == "setScreenPrivacy") {
+                    val enabled = call.argument<Boolean>("enabled") ?: true
+                    if (enabled) {
+                        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                    } else {
+                        window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                    }
                     result.success(null)
                 } else {
                     result.notImplemented()

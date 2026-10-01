@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-import '../../domain/models/auth_account.dart';
+import 'package:auth_app/domain/models/auth_account.dart';
 
 class SecureAccountStore {
   const SecureAccountStore({FlutterSecureStorage? storage})

@@ -1,0 +1,49 @@
+import 'package:auth_app/data/repositories/security_repository.dart';
+import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_bloc.dart';
+import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_event.dart';
+import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_state.dart';
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _MockSecurityRepository extends Mock implements SecurityRepository {}
+
+void main() {
+  late _MockSecurityRepository repository;
+  setUp(() => repository = _MockSecurityRepository());
+
+  blocTest<SecurityMutationBloc, SecurityMutationState>(
+    'requires successful authentication before enabling app lock',
+    setUp: () {
+      when(() => repository.canAuthenticate()).thenAnswer((_) async => true);
+      when(() => repository.authenticate()).thenAnswer((_) async => false);
+    },
+    build: () => SecurityMutationBloc(repository),
+    act: (bloc) => bloc.add(const SecurityMutationEvent.setAppLock(true)),
+    expect: () => [
+      const SecurityMutationState(status: SecurityMutationStatus.inProgress),
+      const SecurityMutationState(
+        status: SecurityMutationStatus.failure,
+        message: 'Authenticate to enable app lock.',
+      ),
+    ],
+    verify: (_) => verifyNever(() => repository.setAppLockEnabled(any())),
+  );
+
+  blocTest<SecurityMutationBloc, SecurityMutationState>(
+    'persists screen privacy changes',
+    setUp: () =>
+        when(() => repository.setScreenPrivacyEnabled(false))
+            .thenAnswer((_) async {}),
+    build: () => SecurityMutationBloc(repository),
+    act: (bloc) =>
+        bloc.add(const SecurityMutationEvent.setScreenPrivacy(false)),
+    expect: () => [
+      const SecurityMutationState(status: SecurityMutationStatus.inProgress),
+      const SecurityMutationState(
+        status: SecurityMutationStatus.success,
+        message: 'Screen privacy disabled',
+      ),
+    ],
+  );
+}

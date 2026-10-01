@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../view_models/security_view_model.dart';
+import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
+import 'package:auth_app/presentation/security/bloc/query/security_query_event.dart';
+import 'package:auth_app/presentation/security/bloc/query/security_query_state.dart';
 
 class SecurityGate extends StatefulWidget {
-  const SecurityGate({super.key, required this.viewModel, required this.child});
-  final SecurityViewModel viewModel;
+  const SecurityGate({super.key, required this.child});
   final Widget child;
-
   @override
   State<SecurityGate> createState() => _SecurityGateState();
 }
@@ -29,18 +30,21 @@ class _SecurityGateState extends State<SecurityGate>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.detached) {
-      widget.viewModel.lock();
+      context.read<SecurityQueryBloc>().add(const SecurityQueryEvent.lock());
     }
   }
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: widget.viewModel,
-    builder: (context, _) {
-      if (widget.viewModel.isLoading) {
+  Widget build(
+    BuildContext context,
+  ) => BlocBuilder<SecurityQueryBloc, SecurityQueryState>(
+    builder: (context, state) {
+      if (state.status == SecurityQueryStatus.initial ||
+          state.status == SecurityQueryStatus.loading) {
         return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      } else if (!state.isLocked) {
+        return widget.child;
       }
-      if (!widget.viewModel.isLocked) return widget.child;
       return Scaffold(
         body: SafeArea(
           child: Center(
@@ -66,10 +70,10 @@ class _SecurityGateState extends State<SecurityGate>
                     'Verify your identity to view your codes.',
                     textAlign: TextAlign.center,
                   ),
-                  if (widget.viewModel.error != null) ...[
+                  if (state.errorMessage != null) ...[
                     const SizedBox(height: 16),
                     Text(
-                      widget.viewModel.error!,
+                      state.errorMessage!,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.error,
@@ -78,12 +82,15 @@ class _SecurityGateState extends State<SecurityGate>
                   ],
                   const SizedBox(height: 24),
                   FilledButton.icon(
-                    onPressed: widget.viewModel.isAuthenticating
+                    onPressed:
+                        state.status == SecurityQueryStatus.authenticating
                         ? null
-                        : widget.viewModel.unlock,
+                        : () => context.read<SecurityQueryBloc>().add(
+                            const SecurityQueryEvent.unlock(),
+                          ),
                     icon: const Icon(Icons.fingerprint_rounded),
                     label: Text(
-                      widget.viewModel.isAuthenticating
+                      state.status == SecurityQueryStatus.authenticating
                           ? 'Authenticating…'
                           : 'Unlock',
                     ),

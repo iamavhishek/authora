@@ -1,6 +1,6 @@
 import 'package:otp/otp.dart';
 
-import '../../domain/models/auth_account.dart';
+import 'package:auth_app/domain/models/auth_account.dart';
 
 class TotpService {
   const TotpService();
