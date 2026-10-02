@@ -90,8 +90,6 @@ not received an independent security certification.
 - No cloud sync, server enrollment, or online code/PIN validation.
 - Reference-vector tests do not guarantee compatibility with every provider.
   Real-device authentication and Android/iOS release behavior need device testing.
-- Changing the application/bundle ID creates a separate installation; account
-  data from an old ID does not transfer automatically.
 
 ## Development
 
