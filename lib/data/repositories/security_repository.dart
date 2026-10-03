@@ -11,11 +11,17 @@ class SecuritySettings {
     required this.deviceAccent,
     required this.onboardingComplete,
     this.localeCode = 'system',
+    this.tapToCopyEnabled = false,
+    this.showAccountName = true,
+    this.accountSort = 'oldest',
   });
   final bool appLockEnabled;
   final bool screenPrivacyEnabled;
   final bool hideCodes;
   final bool showNextCode;
+  final bool tapToCopyEnabled;
+  final bool showAccountName;
+  final String accountSort;
   final String themeMode;
   final String accentColor;
   final int? deviceAccent;
@@ -32,6 +38,9 @@ class SecurityRepository {
     screenPrivacyEnabled: await _service.isScreenPrivacyEnabled(),
     hideCodes: await _service.areCodesHidden(),
     showNextCode: await _service.isNextCodeShown(),
+    tapToCopyEnabled: await _service.isTapToCopyEnabled(),
+    showAccountName: await _service.isAccountNameShown(),
+    accountSort: await _service.accountSort(),
     themeMode: await _service.themeMode(),
     accentColor: await _service.accentColor(),
     deviceAccent: await _service.deviceAccent(),
@@ -53,6 +62,11 @@ class SecurityRepository {
       _service.setScreenPrivacyEnabled(enabled);
   Future<void> setCodesHidden(bool hidden) => _service.setCodesHidden(hidden);
   Future<void> setNextCodeShown(bool shown) => _service.setNextCodeShown(shown);
+  Future<void> setTapToCopyEnabled(bool enabled) =>
+      _service.setTapToCopyEnabled(enabled);
+  Future<void> setAccountNameShown(bool shown) =>
+      _service.setAccountNameShown(shown);
+  Future<void> setAccountSort(String sort) => _service.setAccountSort(sort);
   Future<void> setThemeMode(String mode) => _service.setThemeMode(mode);
   Future<void> setAccentColor(String color) => _service.setAccentColor(color);
   Future<void> setLocaleCode(String code) => _service.setLocaleCode(code);

@@ -161,6 +161,68 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tapToCopy => 'Tap a code to copy it';
 
   @override
+  String get tapToCopySubtitle =>
+      'Tap the next code to copy it, or elsewhere for the current code. Enabling requires authentication.';
+
+  @override
+  String get msgAuthTapToCopy => 'Authenticate to enable tap to copy.';
+
+  @override
+  String get tapToCopySetting => 'Tap to copy';
+
+  @override
+  String get showAccountName => 'Show account name';
+
+  @override
+  String get showAccountNameSubtitle =>
+      'Display the username or email below each code';
+
+  @override
+  String get sortAccounts => 'Sort accounts';
+
+  @override
+  String get sortNameAsc => 'Name · A–Z';
+
+  @override
+  String get sortNameDesc => 'Name · Z–A';
+
+  @override
+  String get sortNewest => 'Added date · newest first';
+
+  @override
+  String get sortOldest => 'Added date · oldest first';
+
+  @override
+  String get accentForest => 'Forest';
+
+  @override
+  String get accentOlive => 'Olive';
+
+  @override
+  String get accentLime => 'Lime';
+
+  @override
+  String get accentTurquoise => 'Turquoise';
+
+  @override
+  String get accentSky => 'Sky';
+
+  @override
+  String get accentNavy => 'Navy';
+
+  @override
+  String get accentLavender => 'Lavender';
+
+  @override
+  String get accentCoral => 'Coral';
+
+  @override
+  String get accentCopper => 'Copper';
+
+  @override
+  String get accentSlate => 'Slate';
+
+  @override
   String get searchAccounts => 'Search accounts';
 
   @override

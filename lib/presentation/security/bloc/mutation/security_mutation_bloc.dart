@@ -14,7 +14,57 @@ class SecurityMutationBloc
     on<SecurityMutationSetScreenPrivacy>(_onSetScreenPrivacy);
     on<SecurityMutationSetCodesHidden>(_onSetCodesHidden);
     on<SecurityMutationSetNextCodeShown>(_onSetNextCodeShown);
+    on<SecurityMutationSetTapToCopy>((event, emit) async {
+      emit(state.copyWith(status: SecurityMutationStatus.inProgress));
+      if (event.enabled) {
+        try {
+          if (!await _repository.canAuthenticate()) {
+            emit(
+              state.copyWith(
+                status: SecurityMutationStatus.failure,
+                message: 'Set up a device PIN, fingerprint, or Face ID first.',
+              ),
+            );
+            return;
+          }
+          if (!await _repository.authenticate()) {
+            emit(
+              state.copyWith(
+                status: SecurityMutationStatus.failure,
+                message: 'Authenticate to enable tap to copy.',
+              ),
+            );
+            return;
+          }
+        } catch (_) {
+          emit(
+            state.copyWith(
+              status: SecurityMutationStatus.failure,
+              message: 'Authenticate to enable tap to copy.',
+            ),
+          );
+          return;
+        }
+      }
+      await _save(
+        emit,
+        () => _repository.setTapToCopyEnabled(event.enabled),
+        null,
+      );
+    });
     on<SecurityMutationSetThemeMode>(_onSetThemeMode);
+    on<SecurityMutationSetAccountNameShown>((event, emit) async {
+      emit(state.copyWith(status: SecurityMutationStatus.inProgress));
+      await _save(
+        emit,
+        () => _repository.setAccountNameShown(event.shown),
+        null,
+      );
+    });
+    on<SecurityMutationSetAccountSort>((event, emit) async {
+      emit(state.copyWith(status: SecurityMutationStatus.inProgress));
+      await _save(emit, () => _repository.setAccountSort(event.sort), null);
+    });
     on<SecurityMutationSetAccentColor>(_onSetAccentColor);
     on<SecurityMutationSetLocaleCode>(_onSetLocaleCode);
     on<SecurityMutationCompleteOnboarding>(_onCompleteOnboarding);

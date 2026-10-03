@@ -78,11 +78,13 @@ Future<AuthenticatorRepository> _seedRepository(
   return repository;
 }
 
-Future<void> _pumpHome(
+Future<_MockSecurityRepository> _pumpHome(
   WidgetTester tester,
   AuthenticatorRepository repository, {
   bool hideCodes = false,
   bool showNextCode = false,
+  bool tapToCopyEnabled = true,
+  bool showAccountName = true,
 }) async {
   // Tall surface so every card is built (ListView lazily builds items).
   tester.view.physicalSize = const Size(800, 2400);
@@ -95,6 +97,8 @@ Future<void> _pumpHome(
       screenPrivacyEnabled: true,
       hideCodes: hideCodes,
       showNextCode: showNextCode,
+      tapToCopyEnabled: tapToCopyEnabled,
+      showAccountName: showAccountName,
       themeMode: 'system',
       accentColor: 'emerald',
       deviceAccent: null,
@@ -136,9 +140,108 @@ Future<void> _pumpHome(
   await tester.pump();
   await tester.pump(const Duration(seconds: 1));
   await tester.pump();
+  return security;
 }
 
 void main() {
+  testWidgets('filter icon opens sort sheet and saves the selected order', (
+    tester,
+  ) async {
+    final repository = await _seedRepository({});
+    final security = await _pumpHome(tester, repository);
+    when(() => security.setAccountSort('nameAsc')).thenAnswer((_) async {});
+    await tester.tap(find.byIcon(Icons.filter_list_rounded));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Name · A–Z'), findsOneWidget);
+    expect(find.text('Name · Z–A'), findsOneWidget);
+    expect(find.text('Added date · newest first'), findsOneWidget);
+    expect(find.text('Added date · oldest first'), findsOneWidget);
+    await tester.tap(find.text('Name · A–Z'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump();
+    verify(() => security.setAccountSort('nameAsc')).called(1);
+    expect(find.text('Name · A–Z'), findsNothing);
+    final bloc = tester
+        .element(find.byType(HomeScreen))
+        .read<AuthenticatorQueryBloc>();
+    expect(bloc.state.codes.map((code) => code.issuer), [
+      'Bank',
+      'GitHub',
+      'Steam',
+      'VPN',
+      'Yandex',
+    ]);
+    expect(tester.takeException(), isNull);
+  });
+  testWidgets(
+    'next preview copies next code and card background copies current',
+    (tester) async {
+      final repository = await _seedRepository({});
+      final security = await _pumpHome(tester, repository, showNextCode: true);
+      final bloc = tester
+          .element(find.byType(HomeScreen))
+          .read<AuthenticatorQueryBloc>();
+      final item = bloc.state.codes.firstWhere((c) => c.kind == 'totp');
+      final next = item.nextCode!;
+      final middle = next.length ~/ 2;
+      await tester.tap(
+        find.text('${next.substring(0, middle)} ${next.substring(middle)}'),
+      );
+      await tester.pump();
+      verify(() => security.copySensitiveCode(next)).called(1);
+      verifyNever(() => security.copySensitiveCode(item.code));
+      await tester.tap(find.text('GitHub'));
+      await tester.pump();
+      verify(() => security.copySensitiveCode(item.code)).called(1);
+    },
+  );
+  testWidgets('hides account labels while keeping service names and codes', (
+    tester,
+  ) async {
+    final repository = await _seedRepository({});
+    await _pumpHome(tester, repository, showAccountName: false);
+    expect(find.text('dev@example.com'), findsNothing);
+    expect(find.text('GitHub'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Text &&
+            widget.data != null &&
+            RegExp(r'^\d{3} \d{3}$').hasMatch(widget.data!),
+      ),
+      findsOneWidget,
+    );
+  });
+  for (final enabled in [true, false]) {
+    testWidgets('tap to copy respects enabled=$enabled', (tester) async {
+      final repository = await _seedRepository({});
+      final security = await _pumpHome(
+        tester,
+        repository,
+        tapToCopyEnabled: enabled,
+      );
+      expect(
+        find.text('Tap a code to copy it'),
+        enabled ? findsOneWidget : findsNothing,
+      );
+      final code = find.byWidgetPredicate(
+        (widget) =>
+            widget is Text &&
+            widget.data != null &&
+            RegExp(r'^\d{3} \d{3}$').hasMatch(widget.data!),
+      );
+      expect(code, findsOneWidget);
+      await tester.tap(code);
+      await tester.pump();
+      if (enabled) {
+        verify(() => security.copySensitiveCode(any())).called(1);
+      } else {
+        verifyNever(() => security.copySensitiveCode(any()));
+      }
+    });
+  }
   testWidgets('renders type badges and formats per token kind', (
     tester,
   ) async {
@@ -246,4 +349,42 @@ void main() {
     // and PIN-gated legacy cards never do.
     expect(find.text('NEXT'), findsOneWidget);
   });
+
+  testWidgets(
+    'next code rolls into current without overflow on a narrow phone',
+    (tester) async {
+      final repository = await _seedRepository({});
+      await _pumpHome(tester, repository, showNextCode: true);
+      tester.view.physicalSize = const Size(360, 2400);
+      await tester.pump();
+      final context = tester.element(find.byType(HomeScreen));
+      final bloc = context.read<AuthenticatorQueryBloc>();
+      final current = bloc.state.codes.firstWhere(
+        (code) => code.kind == 'totp',
+      );
+      final expected = current.nextCode!;
+      final now = DateTime.now();
+      bloc.add(
+        AuthenticatorQueryEvent.tick(
+          now.add(Duration(seconds: current.secondsRemaining!)),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.takeException(), isNull);
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(tester.takeException(), isNull);
+      expect(
+        bloc.state.codes.firstWhere((code) => code.kind == 'totp').code,
+        expected,
+      );
+      final middle = expected.length ~/ 2;
+      expect(
+        find.text(
+          '${expected.substring(0, middle)} ${expected.substring(middle)}',
+        ),
+        findsOneWidget,
+      );
+    },
+  );
 }

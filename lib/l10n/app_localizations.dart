@@ -392,6 +392,126 @@ abstract class AppLocalizations {
   /// **'Tap a code to copy it'**
   String get tapToCopy;
 
+  /// No description provided for @tapToCopySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the next code to copy it, or elsewhere for the current code. Enabling requires authentication.'**
+  String get tapToCopySubtitle;
+
+  /// No description provided for @msgAuthTapToCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticate to enable tap to copy.'**
+  String get msgAuthTapToCopy;
+
+  /// No description provided for @tapToCopySetting.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to copy'**
+  String get tapToCopySetting;
+
+  /// No description provided for @showAccountName.
+  ///
+  /// In en, this message translates to:
+  /// **'Show account name'**
+  String get showAccountName;
+
+  /// No description provided for @showAccountNameSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Display the username or email below each code'**
+  String get showAccountNameSubtitle;
+
+  /// No description provided for @sortAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort accounts'**
+  String get sortAccounts;
+
+  /// No description provided for @sortNameAsc.
+  ///
+  /// In en, this message translates to:
+  /// **'Name · A–Z'**
+  String get sortNameAsc;
+
+  /// No description provided for @sortNameDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Name · Z–A'**
+  String get sortNameDesc;
+
+  /// No description provided for @sortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Added date · newest first'**
+  String get sortNewest;
+
+  /// No description provided for @sortOldest.
+  ///
+  /// In en, this message translates to:
+  /// **'Added date · oldest first'**
+  String get sortOldest;
+
+  /// No description provided for @accentForest.
+  ///
+  /// In en, this message translates to:
+  /// **'Forest'**
+  String get accentForest;
+
+  /// No description provided for @accentOlive.
+  ///
+  /// In en, this message translates to:
+  /// **'Olive'**
+  String get accentOlive;
+
+  /// No description provided for @accentLime.
+  ///
+  /// In en, this message translates to:
+  /// **'Lime'**
+  String get accentLime;
+
+  /// No description provided for @accentTurquoise.
+  ///
+  /// In en, this message translates to:
+  /// **'Turquoise'**
+  String get accentTurquoise;
+
+  /// No description provided for @accentSky.
+  ///
+  /// In en, this message translates to:
+  /// **'Sky'**
+  String get accentSky;
+
+  /// No description provided for @accentNavy.
+  ///
+  /// In en, this message translates to:
+  /// **'Navy'**
+  String get accentNavy;
+
+  /// No description provided for @accentLavender.
+  ///
+  /// In en, this message translates to:
+  /// **'Lavender'**
+  String get accentLavender;
+
+  /// No description provided for @accentCoral.
+  ///
+  /// In en, this message translates to:
+  /// **'Coral'**
+  String get accentCoral;
+
+  /// No description provided for @accentCopper.
+  ///
+  /// In en, this message translates to:
+  /// **'Copper'**
+  String get accentCopper;
+
+  /// No description provided for @accentSlate.
+  ///
+  /// In en, this message translates to:
+  /// **'Slate'**
+  String get accentSlate;
+
   /// No description provided for @searchAccounts.
   ///
   /// In en, this message translates to:

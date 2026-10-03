@@ -12,6 +12,8 @@ sealed class AuthenticatorQueryEvent with _$AuthenticatorQueryEvent {
       AuthenticatorQueryTick;
   const factory AuthenticatorQueryEvent.search(String query) =
       AuthenticatorQuerySearch;
+  const factory AuthenticatorQueryEvent.setSort(String sort) =
+      AuthenticatorQuerySetSort;
 
   /// Holds a legacy PIN only in memory for the unlocked session.
   /// Cleared on lock/background via [clear].

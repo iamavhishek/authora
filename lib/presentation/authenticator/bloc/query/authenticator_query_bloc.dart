@@ -18,6 +18,12 @@ class AuthenticatorQueryBloc
     on<AuthenticatorQueryClear>(_onClear);
     on<AuthenticatorQueryTick>(_onTick);
     on<AuthenticatorQuerySearch>(_onSearch);
+    on<AuthenticatorQuerySetSort>((event, emit) {
+      _sort = event.sort;
+      if (state.status == AuthenticatorQueryStatus.loaded) {
+        _emitCodes(emit, DateTime.now());
+      }
+    });
     on<AuthenticatorQuerySubmitPin>(_onSubmitPin);
     on<AuthenticatorQueryClearPin>(_onClearPin);
     on<AuthenticatorQueryHotpRevealed>(_onHotpRevealed);
@@ -31,6 +37,7 @@ class AuthenticatorQueryBloc
   final Map<String, GeneratedCode> _lastHotp = {};
   Timer? _ticker;
   int _accessEpoch = 0;
+  String _sort = 'oldest';
 
   Future<void> _onLoad(
     AuthenticatorQueryLoad event,
@@ -151,7 +158,30 @@ class AuthenticatorQueryBloc
   void _emitCodes(Emitter<AuthenticatorQueryState> emit, DateTime now) {
     final query = state.query.toLowerCase();
     final codes = <GeneratedCode>[];
-    for (final account in _accounts) {
+    final accounts = [..._accounts];
+    final positions = {
+      for (var i = 0; i < _accounts.length; i++) _accounts[i].id: i,
+    };
+    accounts.sort((a, b) {
+      int comparison;
+      if (_sort == 'nameAsc' || _sort == 'nameDesc') {
+        comparison = a.issuer.toLowerCase().compareTo(b.issuer.toLowerCase());
+        if (comparison == 0) {
+          comparison = a.label.toLowerCase().compareTo(b.label.toLowerCase());
+        }
+        if (_sort == 'nameDesc') comparison = -comparison;
+      } else {
+        // Legacy accounts without dates retain their order before dated accounts.
+        final aDate = a.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+        final bDate = b.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+        comparison = aDate.compareTo(bDate);
+        if (_sort == 'newest') comparison = -comparison;
+      }
+      return comparison == 0
+          ? positions[a.id]!.compareTo(positions[b.id]!)
+          : comparison;
+    });
+    for (final account in accounts) {
       if (query.isNotEmpty &&
           !account.issuer.toLowerCase().contains(query) &&
           !account.label.toLowerCase().contains(query)) {

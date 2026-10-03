@@ -41,6 +41,49 @@ void main() {
     pendingAccounts = Completer<List<AuthenticatorAccount>>();
   });
 
+  for (final entry in <String, List<String>>{
+    'nameAsc': ['a', 'b', 'c'],
+    'nameDesc': ['c', 'b', 'a'],
+    'newest': ['b', 'a', 'c'],
+    'oldest': ['c', 'a', 'b'],
+  }.entries) {
+    test('sorts accounts by ${entry.key} and retains order on tick', () async {
+      AuthenticatorAccount account(String id, String issuer, DateTime? date) =>
+          AuthenticatorAccount(
+            id: id,
+            issuer: issuer,
+            label: '$id@example.com',
+            secret: 'JBSWY3DPEHPK3PXP',
+            createdAt: date,
+            config: const HotpConfig(
+              algorithm: HashAlgorithm.sha1,
+              digits: 6,
+              counter: 0,
+            ),
+          );
+      when(repository.loadAccounts).thenAnswer(
+        (_) async => [
+          account('b', 'beta', DateTime(2026, 3)),
+          account('c', 'Charlie', null),
+          account('a', 'Alpha', DateTime(2026)),
+        ],
+      );
+      final bloc = AuthenticatorQueryBloc(repository);
+      addTearDown(bloc.close);
+      final loaded = bloc.stream.firstWhere(
+        (s) => s.status == AuthenticatorQueryStatus.loaded,
+      );
+      bloc.add(const AuthenticatorQueryEvent.load());
+      await loaded;
+      bloc.add(AuthenticatorQueryEvent.setSort(entry.key));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(bloc.state.codes.map((c) => c.accountId), entry.value);
+      bloc.add(AuthenticatorQueryEvent.tick(DateTime(2026, 5)));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(bloc.state.codes.map((c) => c.accountId), entry.value);
+    });
+  }
+
   blocTest<AuthenticatorQueryBloc, AuthenticatorQueryState>(
     'does not expose accounts when a pending load completes after clear',
     build: () {

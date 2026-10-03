@@ -12,6 +12,63 @@ void main() {
   late _MockSecurityRepository repository;
   setUp(() => repository = _MockSecurityRepository());
 
+  for (final outcome in ['success', 'cancelled', 'unavailable', 'error']) {
+    blocTest<SecurityMutationBloc, SecurityMutationState>(
+      'tap to copy enabling requires auth: $outcome',
+      setUp: () {
+        when(repository.canAuthenticate)
+            .thenAnswer((_) async => outcome != 'unavailable');
+        if (outcome == 'error') {
+          when(repository.authenticate).thenThrow(StateError('auth failed'));
+        } else {
+          when(repository.authenticate)
+              .thenAnswer((_) async => outcome == 'success');
+        }
+        when(() => repository.setTapToCopyEnabled(true))
+            .thenAnswer((_) async {});
+      },
+      build: () => SecurityMutationBloc(repository),
+      act: (bloc) => bloc.add(const SecurityMutationEvent.setTapToCopy(true)),
+      expect: () => [
+        const SecurityMutationState(status: SecurityMutationStatus.inProgress),
+        SecurityMutationState(
+          status: outcome == 'success'
+              ? SecurityMutationStatus.success
+              : SecurityMutationStatus.failure,
+          message: outcome == 'success'
+              ? null
+              : outcome == 'unavailable'
+              ? 'Set up a device PIN, fingerprint, or Face ID first.'
+              : 'Authenticate to enable tap to copy.',
+        ),
+      ],
+      verify: (_) {
+        if (outcome == 'success') {
+          verify(() => repository.setTapToCopyEnabled(true)).called(1);
+        } else {
+          verifyNever(() => repository.setTapToCopyEnabled(any()));
+        }
+      },
+    );
+  }
+
+  blocTest<SecurityMutationBloc, SecurityMutationState>(
+    'tap to copy can be disabled without authentication',
+    setUp: () =>
+        when(() => repository.setTapToCopyEnabled(false))
+            .thenAnswer((_) async {}),
+    build: () => SecurityMutationBloc(repository),
+    act: (bloc) => bloc.add(const SecurityMutationEvent.setTapToCopy(false)),
+    expect: () => [
+      const SecurityMutationState(status: SecurityMutationStatus.inProgress),
+      const SecurityMutationState(status: SecurityMutationStatus.success),
+    ],
+    verify: (_) {
+      verify(() => repository.setTapToCopyEnabled(false)).called(1);
+      verifyNever(repository.authenticate);
+    },
+  );
+
   blocTest<SecurityMutationBloc, SecurityMutationState>(
     'requires successful authentication before enabling app lock',
     setUp: () {
