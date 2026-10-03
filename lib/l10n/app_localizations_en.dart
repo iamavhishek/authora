@@ -37,6 +37,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accentColor => 'Accent color';
 
   @override
+  String get showAllColors => 'Show all';
+
+  @override
   String get accentDevice => 'Device';
 
   @override
@@ -175,7 +178,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get showAccountNameSubtitle =>
-      'Display the username or email below each code';
+      'Display the username or email below each code. Enabling requires authentication.';
+
+  @override
+  String get msgAuthShowAccountNames => 'Authenticate to show account names.';
 
   @override
   String get sortAccounts => 'Sort accounts';

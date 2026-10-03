@@ -55,6 +55,36 @@ class SecurityMutationBloc
     on<SecurityMutationSetThemeMode>(_onSetThemeMode);
     on<SecurityMutationSetAccountNameShown>((event, emit) async {
       emit(state.copyWith(status: SecurityMutationStatus.inProgress));
+      if (event.shown) {
+        try {
+          if (!await _repository.canAuthenticate()) {
+            emit(
+              state.copyWith(
+                status: SecurityMutationStatus.failure,
+                message: 'Set up a device PIN, fingerprint, or Face ID first.',
+              ),
+            );
+            return;
+          }
+          if (!await _repository.authenticate()) {
+            emit(
+              state.copyWith(
+                status: SecurityMutationStatus.failure,
+                message: 'Authenticate to show account names.',
+              ),
+            );
+            return;
+          }
+        } catch (_) {
+          emit(
+            state.copyWith(
+              status: SecurityMutationStatus.failure,
+              message: 'Authenticate to show account names.',
+            ),
+          );
+          return;
+        }
+      }
       await _save(
         emit,
         () => _repository.setAccountNameShown(event.shown),

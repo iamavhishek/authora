@@ -115,32 +115,36 @@ class SettingsScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 20),
-                      Text(
-                        l10n.accentColor,
-                        style: Theme.of(context).textTheme.labelLarge,
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              l10n.accentColor,
+                              style: Theme.of(context).textTheme.labelLarge,
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () => _showAllAccents(context),
+                            child: Text(l10n.showAllColors),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 12),
-                      Wrap(
-                        spacing: 12,
-                        runSpacing: 12,
-                        children: [
-                          _AccentChoice(
-                            label: l10n.accentDevice,
-                            color: state.deviceAccent == null
-                                ? Theme.of(context).colorScheme.primary
-                                : Color(state.deviceAccent!),
-                            selected: state.accentColor == 'system',
-                            isDevice: true,
-                            onTap: () => _setAccent(context, 'system'),
-                          ),
-                          for (final entry in AppTheme.accentColors.entries)
-                            _AccentChoice(
-                              label: _accentLabel(context, entry.key),
-                              color: entry.value,
-                              selected: state.accentColor == entry.key,
-                              onTap: () => _setAccent(context, entry.key),
-                            ),
-                        ],
+                      SingleChildScrollView(
+                        key: const ValueKey('accent-color-row'),
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            for (final choice in _accentChoices(context, state))
+                              Padding(
+                                padding: const EdgeInsetsDirectional.only(
+                                  end: 12,
+                                ),
+                                child: choice,
+                              ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
@@ -382,6 +386,108 @@ class SettingsScreen extends StatelessWidget {
       'slate' => l10n.accentSlate,
       _ => value,
     };
+  }
+
+  List<Widget> _accentChoices(
+    BuildContext context,
+    SecurityQueryState state, {
+    VoidCallback? onSelected,
+  }) {
+    void choose(String value) {
+      _setAccent(context, value);
+      onSelected?.call();
+    }
+
+    return [
+      _AccentChoice(
+        label: context.l10n.accentDevice,
+        color: state.deviceAccent == null
+            ? Theme.of(context).colorScheme.primary
+            : Color(state.deviceAccent!),
+        selected: state.accentColor == 'system',
+        isDevice: true,
+        onTap: () => choose('system'),
+      ),
+      for (final entry in AppTheme.accentColors.entries)
+        _AccentChoice(
+          label: _accentLabel(context, entry.key),
+          color: entry.value,
+          selected: state.accentColor == entry.key,
+          onTap: () => choose(entry.key),
+        ),
+    ];
+  }
+
+  void _showAllAccents(BuildContext context) {
+    Widget palette(BuildContext overlayContext) =>
+        BlocBuilder<SecurityQueryBloc, SecurityQueryState>(
+          bloc: context.read<SecurityQueryBloc>(),
+          builder: (_, state) => ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: 560,
+              maxHeight: MediaQuery.sizeOf(overlayContext).height * .75,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          context.l10n.accentColor,
+                          style: Theme.of(overlayContext).textTheme.titleLarge,
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: MaterialLocalizations.of(overlayContext)
+                            .closeButtonTooltip,
+                        onPressed: () => Navigator.of(overlayContext).pop(),
+                        icon: const Icon(Icons.close_rounded),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Flexible(
+                    child: SingleChildScrollView(
+                      child: Wrap(
+                        spacing: 12,
+                        runSpacing: 12,
+                        children: _accentChoices(
+                          context,
+                          state,
+                          onSelected: () => Navigator.of(overlayContext).pop(),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+    final desktop = switch (Theme.of(context).platform) {
+      TargetPlatform.macOS ||
+      TargetPlatform.windows ||
+      TargetPlatform.linux => true,
+      _ => false,
+    };
+    if (desktop || MediaQuery.sizeOf(context).width >= 600) {
+      showDialog<void>(
+        context: context,
+        builder: (dialogContext) => Dialog(child: palette(dialogContext)),
+      );
+    } else {
+      showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        showDragHandle: true,
+        builder: (sheetContext) =>
+            SafeArea(top: false, child: palette(sheetContext)),
+      );
+    }
   }
 }
 

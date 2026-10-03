@@ -37,6 +37,9 @@ class AppLocalizationsNe extends AppLocalizations {
   String get accentColor => 'मुख्य रङ';
 
   @override
+  String get showAllColors => 'सबै देखाउने';
+
+  @override
   String get accentDevice => 'फोनको रङ';
 
   @override
@@ -178,7 +181,11 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get showAccountNameSubtitle =>
-      'प्रत्येक कोडमुनि प्रयोगकर्ता नाम वा इमेल देखाउनुहोस्';
+      'प्रत्येक कोडमुनि प्रयोगकर्ता नाम वा इमेल देखाउनुहोस्। सक्षम गर्न प्रमाणीकरण आवश्यक छ।';
+
+  @override
+  String get msgAuthShowAccountNames =>
+      'खाताका नामहरू देखाउन प्रमाणीकरण गर्नुहोस्।';
 
   @override
   String get sortAccounts => 'खाताको क्रम';
