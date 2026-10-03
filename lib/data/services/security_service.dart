@@ -5,6 +5,8 @@ import 'package:local_auth/local_auth.dart';
 
 import 'package:auth_app/core/security/native_interaction_tracker.dart';
 import 'package:auth_app/data/services/secure_account_store.dart';
+import 'package:auth_app/l10n/app_localizations_en.dart';
+import 'package:auth_app/l10n/app_localizations_ne.dart';
 
 class SecurityService {
   static bool get supportsScreenPrivacy =>
@@ -132,9 +134,11 @@ class SecurityService {
 
   Future<bool> authenticate() async {
     final locale = await _storage.read(key: _localeKey);
+    // Reason strings come from the generated localizations (never
+    // hardcoded) so arb edits can't silently desync the device prompt.
     final reason = locale == 'ne'
-        ? 'प्रमाणीकरण कोडहरू हेर्न Tokn अनलक गर्नुहोस्'
-        : 'Unlock Tokn to view your verification codes';
+        ? AppLocalizationsNe().unlockReason
+        : AppLocalizationsEn().unlockReason;
     try {
       return await _nativeInteractionTracker.run(
         () => _localAuthentication.authenticate(

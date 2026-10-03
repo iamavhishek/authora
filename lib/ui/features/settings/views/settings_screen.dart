@@ -120,37 +120,28 @@ class SettingsScreen extends StatelessWidget {
                         style: Theme.of(context).textTheme.labelLarge,
                       ),
                       const SizedBox(height: 12),
-                      SizedBox(
-                        height: 100,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          physics: const BouncingScrollPhysics(),
-                          itemCount: AppTheme.accentColors.length + 1,
-                          separatorBuilder: (_, _) => const SizedBox(width: 12),
-                          itemBuilder: (context, index) {
-                            if (index == 0) {
-                              return _AccentChoice(
-                                label: l10n.accentDevice,
-                                color: state.deviceAccent == null
-                                    ? Theme.of(context).colorScheme.primary
-                                    : Color(state.deviceAccent!),
-                                selected: state.accentColor == 'system',
-                                isDevice: true,
-                                onTap: () => _setAccent(context, 'system'),
-                              );
-                            }
-                            final entry = AppTheme.accentColors.entries
-                                .elementAt(
-                                  index - 1,
-                                );
-                            return _AccentChoice(
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 12,
+                        children: [
+                          _AccentChoice(
+                            label: l10n.accentDevice,
+                            color: state.deviceAccent == null
+                                ? Theme.of(context).colorScheme.primary
+                                : Color(state.deviceAccent!),
+                            selected: state.accentColor == 'system',
+                            isDevice: true,
+                            onTap: () => _setAccent(context, 'system'),
+                          ),
+                          for (final entry
+                              in AppTheme.accentColors.entries)
+                            _AccentChoice(
                               label: _accentLabel(context, entry.key),
                               color: entry.value,
                               selected: state.accentColor == entry.key,
                               onTap: () => _setAccent(context, entry.key),
-                            );
-                          },
-                        ),
+                            ),
+                        ],
                       ),
                     ],
                   ),

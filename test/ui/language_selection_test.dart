@@ -65,10 +65,10 @@ void main() {
 
     await _pumpSettings(tester, security);
 
-    expect(find.text('सेटिङहरू'), findsOneWidget);
-    expect(find.text('एप भाषा'), findsOneWidget);
-    expect(find.text('प्रमाणीकरण कोडहरू'), findsNothing);
-    expect(find.text('उपकरण प्रमाणीकरण आवश्यक'), findsOneWidget);
+    expect(find.text('सेटिङ'), findsOneWidget);
+    expect(find.text('एपको भाषा'), findsOneWidget);
+    expect(find.text('भेरिफिकेसन कोड'), findsNothing);
+    expect(find.text('खोल्दा फोनको लक चाहिने'), findsOneWidget);
     expect(find.text('ट्र्यास'), findsOneWidget);
   });
 
@@ -97,7 +97,7 @@ void main() {
 
     expect(find.text('Settings'), findsOneWidget);
     expect(find.text('App language'), findsOneWidget);
-    expect(find.text('सेटिङहरू'), findsNothing);
+    expect(find.text('सेटिङ'), findsNothing);
   });
 
   testWidgets('choosing Nepali persists the locale selection', (tester) async {
