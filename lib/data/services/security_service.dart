@@ -39,6 +39,9 @@ class SecurityService {
   static const _screenPrivacyKey = 'authly.screen_privacy.enabled';
   static const _hideCodesKey = 'authly.hide_codes.enabled';
   static const _showNextCodeKey = 'authly.show_next_code.enabled';
+  static const _tapToCopyKey = 'authly.tap_to_copy.enabled';
+  static const _showAccountNameKey = 'authly.show_account_name.enabled';
+  static const _accountSortKey = 'authly.account_sort';
   static const _themeModeKey = 'authly.theme_mode';
   static const _accentColorKey = 'authly.accent_color';
   static const _localeKey = 'authly.locale';
@@ -99,6 +102,15 @@ class SecurityService {
 
   Future<bool> isNextCodeShown() async =>
       await _storage.read(key: _showNextCodeKey) == 'true';
+
+  Future<bool> isTapToCopyEnabled() async =>
+      await _storage.read(key: _tapToCopyKey) == 'true';
+
+  Future<bool> isAccountNameShown() async =>
+      await _storage.read(key: _showAccountNameKey) != 'false';
+
+  Future<String> accountSort() async =>
+      await _storage.read(key: _accountSortKey) ?? 'oldest';
 
   Future<String> themeMode() async =>
       await _storage.read(key: _themeModeKey) ?? 'system';
@@ -195,6 +207,15 @@ class SecurityService {
 
   Future<void> setNextCodeShown(bool shown) =>
       _storage.write(key: _showNextCodeKey, value: shown.toString());
+
+  Future<void> setTapToCopyEnabled(bool enabled) =>
+      _storage.write(key: _tapToCopyKey, value: enabled.toString());
+
+  Future<void> setAccountNameShown(bool shown) =>
+      _storage.write(key: _showAccountNameKey, value: shown.toString());
+
+  Future<void> setAccountSort(String sort) =>
+      _storage.write(key: _accountSortKey, value: sort);
 
   Future<void> setThemeMode(String mode) =>
       _storage.write(key: _themeModeKey, value: mode);

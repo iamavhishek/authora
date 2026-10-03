@@ -133,8 +133,7 @@ class SettingsScreen extends StatelessWidget {
                             isDevice: true,
                             onTap: () => _setAccent(context, 'system'),
                           ),
-                          for (final entry
-                              in AppTheme.accentColors.entries)
+                          for (final entry in AppTheme.accentColors.entries)
                             _AccentChoice(
                               label: _accentLabel(context, entry.key),
                               color: entry.value,
@@ -274,6 +273,30 @@ class SettingsScreen extends StatelessWidget {
                         enabled: value,
                       ),
                     ),
+                    const Divider(height: 1, indent: 72),
+                    _SettingToggle(
+                      icon: Icons.copy_rounded,
+                      color: Theme.of(context).colorScheme.primary,
+                      title: l10n.tapToCopySetting,
+                      subtitle: l10n.tapToCopySubtitle,
+                      value: state.tapToCopyEnabled,
+                      onChanged: (value) =>
+                          context.read<SecurityMutationBloc>().add(
+                            SecurityMutationEvent.setTapToCopy(value),
+                          ),
+                    ),
+                    const Divider(height: 1, indent: 72),
+                    _SettingToggle(
+                      icon: Icons.person_outline_rounded,
+                      color: Theme.of(context).colorScheme.primary,
+                      title: l10n.showAccountName,
+                      subtitle: l10n.showAccountNameSubtitle,
+                      value: state.showAccountName,
+                      onChanged: (value) =>
+                          context.read<SecurityMutationBloc>().add(
+                            SecurityMutationEvent.setAccountNameShown(value),
+                          ),
+                    ),
                   ],
                 ),
               ),
@@ -347,6 +370,16 @@ class SettingsScreen extends StatelessWidget {
       'amber' => l10n.accentAmber,
       'rose' => l10n.accentRose,
       'crimson' => l10n.accentCrimson,
+      'forest' => l10n.accentForest,
+      'olive' => l10n.accentOlive,
+      'lime' => l10n.accentLime,
+      'turquoise' => l10n.accentTurquoise,
+      'sky' => l10n.accentSky,
+      'navy' => l10n.accentNavy,
+      'lavender' => l10n.accentLavender,
+      'coral' => l10n.accentCoral,
+      'copper' => l10n.accentCopper,
+      'slate' => l10n.accentSlate,
       _ => value,
     };
   }

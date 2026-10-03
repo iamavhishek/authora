@@ -14,6 +14,12 @@ sealed class SecurityMutationEvent with _$SecurityMutationEvent {
       SecurityMutationSetCodesHidden;
   const factory SecurityMutationEvent.setNextCodeShown(bool shown) =
       SecurityMutationSetNextCodeShown;
+  const factory SecurityMutationEvent.setTapToCopy(bool enabled) =
+      SecurityMutationSetTapToCopy;
+  const factory SecurityMutationEvent.setAccountNameShown(bool shown) =
+      SecurityMutationSetAccountNameShown;
+  const factory SecurityMutationEvent.setAccountSort(String sort) =
+      SecurityMutationSetAccountSort;
   const factory SecurityMutationEvent.setThemeMode(String mode) =
       SecurityMutationSetThemeMode;
   const factory SecurityMutationEvent.setAccentColor(String color) =

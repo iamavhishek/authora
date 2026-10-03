@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -79,44 +80,60 @@ class ToknApp extends StatelessWidget {
                 : const AuthenticatorQueryEvent.clear(),
           );
         },
-        child: BlocBuilder<SecurityQueryBloc, SecurityQueryState>(
-          buildWhen: (previous, current) =>
-              previous.themeMode != current.themeMode ||
-              previous.accentColor != current.accentColor ||
-              previous.deviceAccent != current.deviceAccent ||
-              previous.localeCode != current.localeCode,
-          builder: (context, state) {
-            final deviceAccent =
-                state.accentColor == 'system' && state.deviceAccent != null
-                ? Color(state.deviceAccent!)
-                : null;
-            return MaterialApp.router(
-              title: 'Tokn',
-              debugShowCheckedModeBanner: false,
-              locale: resolveAppLocale(state.localeCode),
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              theme: AppTheme.light(
-                state.accentColor,
-                deviceAccent: deviceAccent,
-              ),
-              darkTheme: AppTheme.dark(
-                state.accentColor,
-                deviceAccent: deviceAccent,
-              ),
-              themeMode: switch (state.themeMode) {
-                'light' => ThemeMode.light,
-                'dark' => ThemeMode.dark,
-                _ => ThemeMode.system,
-              },
-              routerConfig: appRouter,
-              builder: (context, child) => SecurityGate(
-                child: OnboardingGate(
-                  child: child ?? const SizedBox.shrink(),
+        child: BlocListener<SecurityQueryBloc, SecurityQueryState>(
+          listenWhen: (previous, current) =>
+              previous.accountSort != current.accountSort ||
+              previous.status != current.status,
+          listener: (context, state) => context
+              .read<AuthenticatorQueryBloc>()
+              .add(AuthenticatorQueryEvent.setSort(state.accountSort)),
+          child: BlocBuilder<SecurityQueryBloc, SecurityQueryState>(
+            buildWhen: (previous, current) =>
+                previous.themeMode != current.themeMode ||
+                previous.accentColor != current.accentColor ||
+                previous.deviceAccent != current.deviceAccent ||
+                previous.localeCode != current.localeCode,
+            builder: (context, state) {
+              final deviceAccent =
+                  state.accentColor == 'system' && state.deviceAccent != null
+                  ? Color(state.deviceAccent!)
+                  : null;
+              return MaterialApp.router(
+                title: 'Tokn',
+                debugShowCheckedModeBanner: false,
+                locale: resolveAppLocale(state.localeCode),
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                theme: AppTheme.light(
+                  state.accentColor,
+                  deviceAccent: deviceAccent,
                 ),
-              ),
-            );
-          },
+                darkTheme: AppTheme.dark(
+                  state.accentColor,
+                  deviceAccent: deviceAccent,
+                ),
+                themeMode: switch (state.themeMode) {
+                  'light' => ThemeMode.light,
+                  'dark' => ThemeMode.dark,
+                  _ => ThemeMode.system,
+                },
+                routerConfig: appRouter,
+                builder: (context, child) => TooltipVisibility(
+                  // Flutter #192030: offstage tooltip overlays assert on resize.
+                  // Keep semantic labels; only suppress macOS debug popups.
+                  visible:
+                      !(kDebugMode &&
+                          !kIsWeb &&
+                          defaultTargetPlatform == TargetPlatform.macOS),
+                  child: SecurityGate(
+                    child: OnboardingGate(
+                      child: child ?? const SizedBox.shrink(),
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
         ),
       ),
     ),

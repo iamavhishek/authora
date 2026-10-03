@@ -163,6 +163,69 @@ class AppLocalizationsNe extends AppLocalizations {
   String get tapToCopy => 'कपी गर्न कोडमा छुनुहोस्';
 
   @override
+  String get tapToCopySubtitle =>
+      'अर्को कोड कपी गर्न त्यसमा छुनुहोस्, हालको कोडका लागि अन्य ठाउँमा छुनुहोस्। सक्षम गर्न प्रमाणीकरण आवश्यक छ।';
+
+  @override
+  String get msgAuthTapToCopy =>
+      'छोएर कपी गर्न सक्षम बनाउन प्रमाणीकरण गर्नुहोस्।';
+
+  @override
+  String get tapToCopySetting => 'छोएर कपी गर्ने';
+
+  @override
+  String get showAccountName => 'खाताको नाम देखाउने';
+
+  @override
+  String get showAccountNameSubtitle =>
+      'प्रत्येक कोडमुनि प्रयोगकर्ता नाम वा इमेल देखाउनुहोस्';
+
+  @override
+  String get sortAccounts => 'खाताको क्रम';
+
+  @override
+  String get sortNameAsc => 'नाम · A–Z';
+
+  @override
+  String get sortNameDesc => 'नाम · Z–A';
+
+  @override
+  String get sortNewest => 'थपिएको मिति · नयाँ पहिले';
+
+  @override
+  String get sortOldest => 'थपिएको मिति · पुरानो पहिले';
+
+  @override
+  String get accentForest => 'वन हरियो';
+
+  @override
+  String get accentOlive => 'जैतुन';
+
+  @override
+  String get accentLime => 'कागती हरियो';
+
+  @override
+  String get accentTurquoise => 'फिरोजा';
+
+  @override
+  String get accentSky => 'आकाशे';
+
+  @override
+  String get accentNavy => 'गाढा नीलो';
+
+  @override
+  String get accentLavender => 'ल्याभेन्डर';
+
+  @override
+  String get accentCoral => 'कोरल';
+
+  @override
+  String get accentCopper => 'तामा';
+
+  @override
+  String get accentSlate => 'स्लेट';
+
+  @override
   String get searchAccounts => 'खाता खोज्नुहोस्';
 
   @override

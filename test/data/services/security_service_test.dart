@@ -46,6 +46,20 @@ void main() {
   );
 
   test(
+    'tap to copy is off by default and reads an explicit saved choice',
+    () async {
+      expect(await service.isTapToCopyEnabled(), isFalse);
+      when(() => settings.read(key: 'authly.tap_to_copy.enabled'))
+          .thenAnswer((_) async => 'true');
+      expect(await service.isTapToCopyEnabled(), isTrue);
+      await service.setTapToCopyEnabled(false);
+      verify(
+        () => settings.write(key: 'authly.tap_to_copy.enabled', value: 'false'),
+      ).called(1);
+    },
+  );
+
+  test(
     'enabling on Android defers authentication to the protected key operation',
     () async {
       debugDefaultTargetPlatformOverride = TargetPlatform.android;

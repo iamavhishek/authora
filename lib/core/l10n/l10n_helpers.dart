@@ -79,6 +79,8 @@ String localizeMessage(AppLocalizations l10n, String? message) {
       return l10n.msgCodesHidden;
     case 'Verification codes visible':
       return l10n.msgCodesVisible;
+    case 'Authenticate to enable tap to copy.':
+      return l10n.msgAuthTapToCopy;
     case 'Authenticate to show the next code.':
       return l10n.msgAuthShowNext;
     case 'Next code preview enabled':

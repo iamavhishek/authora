@@ -12,6 +12,8 @@ import 'package:auth_app/presentation/authenticator/bloc/query/authenticator_que
 import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
 import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_bloc.dart';
 import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_event.dart';
+import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_state.dart';
+import 'package:auth_app/presentation/security/bloc/query/security_query_event.dart';
 import 'package:auth_app/ui/features/add_account/views/add_account_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -27,6 +29,12 @@ class HomeScreen extends StatelessWidget {
     );
     final showNextCode = context.select(
       (SecurityQueryBloc bloc) => bloc.state.showNextCode,
+    );
+    final tapToCopyEnabled = context.select(
+      (SecurityQueryBloc bloc) => bloc.state.tapToCopyEnabled,
+    );
+    final showAccountName = context.select(
+      (SecurityQueryBloc bloc) => bloc.state.showAccountName,
     );
     return BlocListener<AuthenticatorMutationBloc, AuthenticatorMutationState>(
       listener: (context, mutation) {
@@ -86,6 +94,11 @@ class HomeScreen extends StatelessWidget {
               ),
               actions: [
                 IconButton(
+                  tooltip: l10n.sortAccounts,
+                  onPressed: () => _showSort(context),
+                  icon: const Icon(Icons.filter_list_rounded),
+                ),
+                IconButton(
                   tooltip: l10n.settingsTooltip,
                   onPressed: () => context.pushNamed(RouteNames.settings),
                   icon: const Icon(Icons.settings_outlined),
@@ -111,15 +124,16 @@ class HomeScreen extends StatelessWidget {
                               ),
                         ),
                         const SizedBox(height: 4),
-                        Text(
-                          l10n.tapToCopy,
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onSurfaceVariant,
-                              ),
-                        ),
+                        if (tapToCopyEnabled)
+                          Text(
+                            l10n.tapToCopy,
+                            style: Theme.of(context).textTheme.bodyMedium
+                                ?.copyWith(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                ),
+                          ),
                         const SizedBox(height: 20),
                         TextField(
                           onChanged: (value) => context
@@ -139,9 +153,12 @@ class HomeScreen extends StatelessWidget {
                                   separatorBuilder: (_, _) =>
                                       const SizedBox(height: 10),
                                   itemBuilder: (context, index) => _CodeCard(
+                                    key: ValueKey(state.codes[index].accountId),
                                     item: state.codes[index],
                                     hideCode: hideCodes,
                                     showNextCode: showNextCode,
+                                    tapToCopyEnabled: tapToCopyEnabled,
+                                    showAccountName: showAccountName,
                                   ),
                                 ),
                         ),
@@ -170,17 +187,112 @@ class HomeScreen extends StatelessWidget {
       child: const AddAccountSheet(),
     ),
   );
+
+  void _showSort(BuildContext context) {
+    String? pendingSort;
+    final l10n = context.l10n;
+    showModalBottomSheet<void>(
+      context: context,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (sheetContext) =>
+          BlocConsumer<SecurityMutationBloc, SecurityMutationState>(
+            bloc: context.read<SecurityMutationBloc>(),
+            listener: (sheetContext, state) {
+              if (pendingSort == null) return;
+              if (state.status == SecurityMutationStatus.success) {
+                context.read<AuthenticatorQueryBloc>().add(
+                  AuthenticatorQueryEvent.setSort(pendingSort!),
+                );
+                context.read<SecurityQueryBloc>().add(
+                  const SecurityQueryEvent.refresh(),
+                );
+                Navigator.of(sheetContext).pop();
+              } else if (state.status == SecurityMutationStatus.failure) {
+                pendingSort = null;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      localizeMessage(
+                        l10n,
+                        state.message ?? 'Could not save settings.',
+                      ),
+                    ),
+                  ),
+                );
+              }
+            },
+            builder: (sheetContext, mutation) {
+              final selected = context
+                  .read<SecurityQueryBloc>()
+                  .state
+                  .accountSort;
+              final busy = mutation.status == SecurityMutationStatus.inProgress;
+              return SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                        child: Text(
+                          l10n.sortAccounts,
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                      ),
+                      for (final option in <String, String>{
+                        'nameAsc': l10n.sortNameAsc,
+                        'nameDesc': l10n.sortNameDesc,
+                        'newest': l10n.sortNewest,
+                        'oldest': l10n.sortOldest,
+                      }.entries)
+                        ListTile(
+                          title: Text(option.value),
+                          selected: selected == option.key,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          trailing: selected == option.key
+                              ? Icon(
+                                  Icons.check_rounded,
+                                  color: Theme.of(context).colorScheme.primary,
+                                )
+                              : null,
+                          enabled: !busy,
+                          onTap: () {
+                            pendingSort = option.key;
+                            context.read<SecurityMutationBloc>().add(
+                              SecurityMutationEvent.setAccountSort(option.key),
+                            );
+                          },
+                        ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+    );
+  }
 }
 
 class _CodeCard extends StatelessWidget {
   const _CodeCard({
+    super.key,
     required this.item,
     required this.hideCode,
     required this.showNextCode,
+    required this.tapToCopyEnabled,
+    required this.showAccountName,
   });
   final GeneratedCode item;
   final bool hideCode;
   final bool showNextCode;
+  final bool tapToCopyEnabled;
+  final bool showAccountName;
 
   bool get _isHotp => item.kind == 'hotp';
   bool get _isSteam => item.kind == 'steam';
@@ -197,7 +309,7 @@ class _CodeCard extends StatelessWidget {
         children: [
           InkWell(
             borderRadius: BorderRadius.zero,
-            onTap: () => _copyCode(context),
+            onTap: tapToCopyEnabled ? () => _copyCode(context) : null,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 8, 16),
               child: Row(
@@ -249,13 +361,18 @@ class _CodeCard extends StatelessWidget {
                             item: item,
                             hideCode: hideCode,
                             showNextCode: showNextCode && !_isHotp && !_isSteam,
+                            onCopyNext: tapToCopyEnabled
+                                ? (code) => _copyCode(context, code: code)
+                                : null,
                           ),
-                        const SizedBox(height: 2),
-                        Text(
-                          item.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                        if (showAccountName) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            item.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
                         if (_isHotp && item.counter != null) ...[
                           const SizedBox(height: 2),
                           Text(
@@ -326,7 +443,7 @@ class _CodeCard extends StatelessWidget {
     );
   }
 
-  void _copyCode(BuildContext context) {
+  void _copyCode(BuildContext context, {String? code}) {
     final l10n = context.l10n;
     if (hideCode) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -336,10 +453,11 @@ class _CodeCard extends StatelessWidget {
       );
       return;
     }
-    if (item.pinRequired || item.code.isEmpty) return;
+    final value = code ?? item.code;
+    if (item.pinRequired || value.isEmpty) return;
     // Copy never advances an HOTP counter: only the visible code is copied.
     context.read<SecurityMutationBloc>().add(
-      SecurityMutationEvent.copySensitiveCode(item.code),
+      SecurityMutationEvent.copySensitiveCode(value),
     );
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(l10n.codeCopied(item.issuer))),
@@ -770,11 +888,13 @@ class _CodeWheel extends StatefulWidget {
     required this.item,
     required this.hideCode,
     required this.showNextCode,
+    this.onCopyNext,
   });
 
   final GeneratedCode item;
   final bool hideCode;
   final bool showNextCode;
+  final ValueChanged<String>? onCopyNext;
 
   @override
   State<_CodeWheel> createState() => _CodeWheelState();
@@ -792,7 +912,7 @@ class _CodeWheelState extends State<_CodeWheel>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 680),
+      duration: const Duration(milliseconds: 520),
       value: 1,
     );
     _outgoingCode = widget.item.code;
@@ -803,11 +923,20 @@ class _CodeWheelState extends State<_CodeWheel>
   @override
   void didUpdateWidget(covariant _CodeWheel oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.item.code == widget.item.code) return;
+    if (oldWidget.item.code == widget.item.code) {
+      _followingCode = widget.item.nextCode ?? widget.item.code;
+      if (oldWidget.hideCode != widget.hideCode ||
+          oldWidget.showNextCode != widget.showNextCode) {
+        _controller.value = 1;
+      }
+      return;
+    }
     _outgoingCode = oldWidget.item.code;
     _incomingCode = widget.item.code;
     _followingCode = widget.item.nextCode ?? widget.item.code;
-    if (widget.showNextCode) {
+    if (widget.showNextCode &&
+        !widget.hideCode &&
+        !MediaQuery.disableAnimationsOf(context)) {
       _controller.forward(from: 0);
     } else {
       _controller.value = 1;
@@ -856,7 +985,7 @@ class _CodeWheelState extends State<_CodeWheel>
         child: AnimatedBuilder(
           animation: _controller,
           builder: (context, _) {
-            final movement = Curves.easeInOutCubic.transform(
+            final movement = Curves.easeOutCubic.transform(
               _controller.value,
             );
             return Stack(
@@ -864,14 +993,14 @@ class _CodeWheelState extends State<_CodeWheel>
                 _RollingCode(
                   code: _format(_outgoingCode),
                   top: -44 * movement,
-                  angle: -math.pi * .38 * movement,
+                  angle: -math.pi * .28 * movement,
                   opacity: 1 - movement,
                   style: currentStyle,
                 ),
                 _RollingCode(
                   code: _format(_incomingCode),
                   top: 44 * (1 - movement),
-                  angle: math.pi * .38 * (1 - movement),
+                  angle: math.pi * .28 * (1 - movement),
                   opacity: 1,
                   style: TextStyle.lerp(nextStyle, currentStyle, movement)!,
                   labelOpacity: 1 - movement,
@@ -880,9 +1009,12 @@ class _CodeWheelState extends State<_CodeWheel>
                   code: _format(_followingCode),
                   top: 44 + (44 * (1 - movement)),
                   angle: math.pi * .22 * (1 - movement),
-                  opacity: movement,
+                  opacity: Curves.easeIn.transform(movement),
                   style: nextStyle,
                   labelOpacity: movement,
+                  onTap: widget.onCopyNext == null
+                      ? null
+                      : () => widget.onCopyNext!(_followingCode),
                 ),
               ],
             );
@@ -901,6 +1033,7 @@ class _RollingCode extends StatelessWidget {
     required this.opacity,
     required this.style,
     this.labelOpacity = 0,
+    this.onTap,
   });
 
   final String code;
@@ -909,35 +1042,46 @@ class _RollingCode extends StatelessWidget {
   final double opacity;
   final TextStyle style;
   final double labelOpacity;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => Transform.translate(
     offset: Offset(0, top),
     child: Transform(
-      alignment: Alignment.centerLeft,
+      alignment: Alignment.center,
       transform: Matrix4.identity()
         ..setEntry(3, 2, .002)
         ..rotateX(angle),
       child: Opacity(
         opacity: opacity.clamp(0, 1),
-        child: Row(
-          children: [
-            if (labelOpacity > 0) ...[
-              Opacity(
-                opacity: labelOpacity.clamp(0, 1),
-                child: Text(
-                  context.l10n.nextLabel,
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: Theme.of(context).colorScheme.primary,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: .8,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(right: 44),
+                child: Text(code, style: style),
+              ),
+              if (labelOpacity > 0)
+                Positioned(
+                  right: 0,
+                  top: 4,
+                  child: Opacity(
+                    opacity: labelOpacity.clamp(0, 1),
+                    child: Text(
+                      context.l10n.nextLabel,
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: Theme.of(context).colorScheme.primary,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: .8,
+                      ),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
             ],
-            Text(code, style: style),
-          ],
+          ),
         ),
       ),
     ),
