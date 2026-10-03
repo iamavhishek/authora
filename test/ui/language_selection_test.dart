@@ -15,8 +15,9 @@ Future<void> _pumpSettings(
   WidgetTester tester,
   _MockSecurityRepository security, {
   Locale locale = const Locale('ne'),
+  Size size = const Size(800, 2400),
 }) async {
-  tester.view.physicalSize = const Size(800, 2400);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   await tester.pumpWidget(
@@ -42,6 +43,63 @@ Future<void> _pumpSettings(
 }
 
 void main() {
+  for (final width in [360.0, 800.0]) {
+    testWidgets('accent row scrolls and Show all adapts at width $width', (
+      tester,
+    ) async {
+      final security = _MockSecurityRepository();
+      var accent = 'emerald';
+      when(security.loadSettings).thenAnswer(
+        (_) async => SecuritySettings(
+          appLockEnabled: false,
+          screenPrivacyEnabled: true,
+          hideCodes: false,
+          showNextCode: false,
+          themeMode: 'light',
+          accentColor: accent,
+          deviceAccent: null,
+          onboardingComplete: true,
+          localeCode: 'en',
+        ),
+      );
+      when(() => security.setScreenPrivacyEnabled(any()))
+          .thenAnswer((_) async {});
+      when(() => security.setAccentColor('mint')).thenAnswer((_) async {
+        accent = 'mint';
+      });
+      await _pumpSettings(
+        tester,
+        security,
+        locale: const Locale('en'),
+        size: Size(width, 800),
+      );
+      final row = find.byKey(const ValueKey('accent-color-row'));
+      expect(
+        tester.widget<SingleChildScrollView>(row).scrollDirection,
+        Axis.horizontal,
+      );
+      await tester.drag(row, const Offset(-2400, 0));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getRect(find.text('Slate')).overlaps(tester.getRect(row)),
+        isTrue,
+      );
+      await tester.tap(find.text('Show all'));
+      await tester.pumpAndSettle();
+      expect(find.byType(Dialog), width >= 600 ? findsOneWidget : findsNothing);
+      expect(
+        find.byType(BottomSheet),
+        width < 600 ? findsOneWidget : findsNothing,
+      );
+      expect(find.text('Slate'), findsNWidgets(2));
+      await tester.tap(find.text('Mint').last);
+      await tester.pumpAndSettle();
+      verify(() => security.setAccentColor('mint')).called(1);
+      expect(find.byType(Dialog), findsNothing);
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
   testWidgets('settings renders Nepali strings with Nepali locale', (
     tester,
   ) async {

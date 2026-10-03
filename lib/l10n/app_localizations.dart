@@ -152,6 +152,12 @@ abstract class AppLocalizations {
   /// **'Accent color'**
   String get accentColor;
 
+  /// No description provided for @showAllColors.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get showAllColors;
+
   /// No description provided for @accentDevice.
   ///
   /// In en, this message translates to:
@@ -419,8 +425,14 @@ abstract class AppLocalizations {
   /// No description provided for @showAccountNameSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Display the username or email below each code'**
+  /// **'Display the username or email below each code. Enabling requires authentication.'**
   String get showAccountNameSubtitle;
+
+  /// No description provided for @msgAuthShowAccountNames.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticate to show account names.'**
+  String get msgAuthShowAccountNames;
 
   /// No description provided for @sortAccounts.
   ///

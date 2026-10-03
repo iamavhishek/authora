@@ -14,6 +14,64 @@ void main() {
 
   for (final outcome in ['success', 'cancelled', 'unavailable', 'error']) {
     blocTest<SecurityMutationBloc, SecurityMutationState>(
+      'showing account names requires auth: $outcome',
+      setUp: () {
+        when(repository.canAuthenticate)
+            .thenAnswer((_) async => outcome != 'unavailable');
+        if (outcome == 'error') {
+          when(repository.authenticate).thenThrow(StateError('auth failed'));
+        } else {
+          when(repository.authenticate)
+              .thenAnswer((_) async => outcome == 'success');
+        }
+        when(() => repository.setAccountNameShown(true))
+            .thenAnswer((_) async {});
+      },
+      build: () => SecurityMutationBloc(repository),
+      act: (bloc) =>
+          bloc.add(const SecurityMutationEvent.setAccountNameShown(true)),
+      expect: () => [
+        const SecurityMutationState(status: SecurityMutationStatus.inProgress),
+        SecurityMutationState(
+          status: outcome == 'success'
+              ? SecurityMutationStatus.success
+              : SecurityMutationStatus.failure,
+          message: outcome == 'success'
+              ? null
+              : outcome == 'unavailable'
+              ? 'Set up a device PIN, fingerprint, or Face ID first.'
+              : 'Authenticate to show account names.',
+        ),
+      ],
+      verify: (_) {
+        if (outcome == 'success') {
+          verify(() => repository.setAccountNameShown(true)).called(1);
+        } else {
+          verifyNever(() => repository.setAccountNameShown(any()));
+        }
+      },
+    );
+  }
+  blocTest<SecurityMutationBloc, SecurityMutationState>(
+    'hiding account names needs no authentication',
+    setUp: () =>
+        when(() => repository.setAccountNameShown(false))
+            .thenAnswer((_) async {}),
+    build: () => SecurityMutationBloc(repository),
+    act: (bloc) =>
+        bloc.add(const SecurityMutationEvent.setAccountNameShown(false)),
+    expect: () => [
+      const SecurityMutationState(status: SecurityMutationStatus.inProgress),
+      const SecurityMutationState(status: SecurityMutationStatus.success),
+    ],
+    verify: (_) {
+      verify(() => repository.setAccountNameShown(false)).called(1);
+      verifyNever(repository.authenticate);
+    },
+  );
+
+  for (final outcome in ['success', 'cancelled', 'unavailable', 'error']) {
+    blocTest<SecurityMutationBloc, SecurityMutationState>(
       'tap to copy enabling requires auth: $outcome',
       setUp: () {
         when(repository.canAuthenticate)
