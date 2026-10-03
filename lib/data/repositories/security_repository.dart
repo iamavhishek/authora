@@ -14,6 +14,7 @@ class SecuritySettings {
     this.tapToCopyEnabled = false,
     this.showAccountName = true,
     this.accountSort = 'oldest',
+    this.gridViewEnabled = false,
   });
   final bool appLockEnabled;
   final bool screenPrivacyEnabled;
@@ -22,6 +23,7 @@ class SecuritySettings {
   final bool tapToCopyEnabled;
   final bool showAccountName;
   final String accountSort;
+  final bool gridViewEnabled;
   final String themeMode;
   final String accentColor;
   final int? deviceAccent;
@@ -41,6 +43,7 @@ class SecurityRepository {
     tapToCopyEnabled: await _service.isTapToCopyEnabled(),
     showAccountName: await _service.isAccountNameShown(),
     accountSort: await _service.accountSort(),
+    gridViewEnabled: await _service.isGridViewEnabled(),
     themeMode: await _service.themeMode(),
     accentColor: await _service.accentColor(),
     deviceAccent: await _service.deviceAccent(),
@@ -67,6 +70,8 @@ class SecurityRepository {
   Future<void> setAccountNameShown(bool shown) =>
       _service.setAccountNameShown(shown);
   Future<void> setAccountSort(String sort) => _service.setAccountSort(sort);
+  Future<void> setGridViewEnabled(bool enabled) =>
+      _service.setGridViewEnabled(enabled);
   Future<void> setThemeMode(String mode) => _service.setThemeMode(mode);
   Future<void> setAccentColor(String color) => _service.setAccentColor(color);
   Future<void> setLocaleCode(String code) => _service.setLocaleCode(code);

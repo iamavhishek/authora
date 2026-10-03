@@ -378,6 +378,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomeTitle => 'Your codes, without the clutter';
 
   @override
+  String get onboardingSampleAccount => 'Sample account';
+
+  @override
+  String get onboardingSampleCode => 'Demo code · not for signing in';
+
+  @override
+  String get onboardingSettingsHint =>
+      'You can change these anytime in Settings.';
+
+  @override
   String get welcomeDesc =>
       'Tokn creates secure verification codes for the accounts you already use.';
 
@@ -428,7 +438,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setProtectionDesc =>
-      'Choose how Tokn protects codes on this phone.';
+      'Choose how Tokn protects codes on this device.';
 
   @override
   String get requireDeviceAuthOnboardingSubtitle =>
@@ -523,6 +533,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get saveAccount => 'Save account';
+
+  @override
+  String get editAccount => 'Edit';
+
+  @override
+  String get qrCodeAction => 'QR Code';
+
+  @override
+  String get addTagAction => 'Add Tag';
+
+  @override
+  String get tagsLabel => 'Tags';
+
+  @override
+  String get addNewTag => 'Add new';
+
+  @override
+  String get tagName => 'Tag name';
+
+  @override
+  String get tagSaveFailed => 'Could not save tags. Please try again.';
+
+  @override
+  String get tagsLoadFailed => 'Could not load tags. Tap to retry.';
+
+  @override
+  String get allTags => 'All';
+
+  @override
+  String get showGridView => 'Grid view';
+
+  @override
+  String get showListView => 'List view';
+
+  @override
+  String get closeSearch => 'Close search';
+
+  @override
+  String get noMatchingAccounts => 'No matching accounts';
+
+  @override
+  String get tagsHint => 'Work, Personal (separate with commas)';
+
+  @override
+  String get notesLabel => 'Notes';
+
+  @override
+  String get qrCodeDescription =>
+      'This QR code contains your setup key. Scan it to add this account on another device.';
+
+  @override
+  String get qrAuthRequired => 'Authenticate to show the setup QR code.';
+
+  @override
+  String get accountDetailsFailed => 'Could not open this account.';
 
   @override
   String get reviewService => 'Service';

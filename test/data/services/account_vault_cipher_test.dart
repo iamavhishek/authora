@@ -95,6 +95,35 @@ void main() {
     expect(deviceKeys, isEmpty);
   });
 
+  test(
+    'tag catalog remains encrypted, survives reopening and auth-mode changes',
+    () async {
+      await store.setAuthenticationRequired(true);
+      await store.createTag('Private work');
+      expect(
+        accountData.values.any((value) => value.contains('Private work')),
+        isFalse,
+      );
+      final reopened = SecureAccountStore(
+        guard,
+        storage: storage,
+        vaultCipher: cipher,
+      );
+      expect(await reopened.readTags(), ['Private work']);
+      await reopened.write([migrated]);
+      expect(await reopened.readTags(), ['Private work']);
+      await reopened.setAuthenticationRequired(false);
+      expect(await reopened.readTags(), ['Private work']);
+      expect(
+        accountData.values.any((value) => value.contains('Private work')),
+        isFalse,
+      );
+      guard.lock();
+      await expectLater(reopened.readTags(), throwsStateError);
+      await expectLater(reopened.createTag('Secret'), throwsStateError);
+    },
+  );
+
   test('locked settings inspection never unwraps the account key', () async {
     await store.setAuthenticationRequired(true);
     guard.lock();

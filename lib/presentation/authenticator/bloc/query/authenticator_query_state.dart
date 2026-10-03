@@ -12,6 +12,7 @@ abstract class AuthenticatorQueryState with _$AuthenticatorQueryState {
     @Default(AuthenticatorQueryStatus.initial) AuthenticatorQueryStatus status,
     @Default([]) List<GeneratedCode> codes,
     @Default('') String query,
+    String? selectedTag,
     String? errorMessage,
   }) = _AuthenticatorQueryState;
 }

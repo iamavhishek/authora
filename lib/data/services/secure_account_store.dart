@@ -13,6 +13,7 @@ import 'package:auth_app/domain/models/auth_account.dart';
 import 'package:auth_app/domain/models/authenticator_account.dart';
 import 'package:auth_app/domain/models/authenticator_config.dart';
 import 'package:auth_app/domain/models/hash_algorithm.dart';
+import 'package:auth_app/domain/models/tag_names.dart';
 
 class SecureAccountStore {
   SecureAccountStore(
@@ -37,6 +38,7 @@ class SecureAccountStore {
              mOptions: MacOsOptions(usesDataProtectionKeychain: false),
            ),
        _vaultCipher = vaultCipher {
+    _accessGuard.addLockListener(() => _tagCatalog = const []);
     if (vaultCipher != null) _accessGuard.addLockListener(vaultCipher.clear);
   }
   static const _accountsKey = 'authly.accounts.v1';
@@ -47,6 +49,38 @@ class SecureAccountStore {
   final FlutterSecureStorage _storage;
   final AccountVaultCipher? _vaultCipher;
   Future<void> _writes = Future<void>.value();
+  List<String> _tagCatalog = const [];
+
+  Future<List<String>> readTags() => _serialize(() async {
+    final epoch = _accessGuard.epoch;
+    final accounts = await _readInternal();
+    _requireSession(epoch);
+    return TagNames.normalize([
+      ..._tagCatalog,
+      ...accounts.expand((account) => account.tags),
+    ]);
+  });
+
+  Future<String> createTag(String name) => _serialize(() async {
+    final epoch = _accessGuard.epoch;
+    final trimmed = name.trim();
+    if (trimmed.isEmpty || trimmed.length > 64) {
+      throw const FormatException('Enter a tag name (up to 64 characters).');
+    }
+    final accounts = await _readInternal();
+    _requireSession(epoch);
+    final tags = TagNames.normalize([
+      ..._tagCatalog,
+      ...accounts.expand((account) => account.tags),
+    ]);
+    final existing = tags
+        .where((tag) => tag.toLowerCase() == trimmed.toLowerCase())
+        .firstOrNull;
+    final tag = existing ?? trimmed;
+    await _writeInternal(accounts, tags: TagNames.normalize([...tags, tag]));
+    _requireSession(epoch);
+    return tag;
+  });
 
   Future<T> _serialize<T>(Future<T> Function() operation) {
     final completion = Completer<T>();
@@ -161,6 +195,7 @@ class SecureAccountStore {
     final raw = await _storage.read(key: _accountsKey);
     _requireSession(epoch);
     if (raw == null || raw.isEmpty) {
+      _tagCatalog = const [];
       return const [];
     }
     try {
@@ -188,13 +223,24 @@ class SecureAccountStore {
   Future<void> write(List<AuthenticatorAccount> accounts) =>
       _serialize(() => _writeInternal(accounts));
 
-  Future<void> _writeInternal(List<AuthenticatorAccount> accounts) async {
+  Future<void> _writeInternal(
+    List<AuthenticatorAccount> accounts, {
+    List<String>? tags,
+  }) async {
     _accessGuard.requireUnlocked();
     for (final account in accounts) {
       validateAccount(account);
     }
     final epoch = _accessGuard.epoch;
-    var encoded = _encodeEnvelope(accounts);
+    // Preserve the independent catalog during every account write.
+    await _readInternal();
+    _requireSession(epoch);
+    final catalog = TagNames.normalize([
+      ...?tags,
+      ..._tagCatalog,
+      ...accounts.expand((account) => account.tags),
+    ]);
+    var encoded = _encodeEnvelope(accounts, tags: catalog);
     final primary = await _storage.read(key: _accountsKey);
     _requireSession(epoch);
     if (primary != null && primary.startsWith(AccountVaultCipher.prefix)) {
@@ -208,6 +254,8 @@ class SecureAccountStore {
       );
     }
     await _commit(encoded: encoded, epoch: epoch);
+    _requireSession(epoch);
+    _tagCatalog = catalog;
   }
 
   Future<void> _commit({required String encoded, required int epoch}) async {
@@ -262,9 +310,13 @@ class SecureAccountStore {
   /// Used by recovery so a migrated payload is what gets promoted.
   String? _lastEncoded;
 
-  String _encodeEnvelope(List<AuthenticatorAccount> accounts) => jsonEncode({
+  String _encodeEnvelope(
+    List<AuthenticatorAccount> accounts, {
+    List<String>? tags,
+  }) => jsonEncode({
     'schemaVersion': AuthenticatorAccount.currentSchemaVersion,
     'accounts': accounts.map((a) => a.toJson()).toList(),
+    if ((tags ?? _tagCatalog).isNotEmpty) 'tags': tags ?? _tagCatalog,
   });
 
   /// Decodes a decrypted vault payload. A legacy v1 list is migrated to the
@@ -278,6 +330,7 @@ class SecureAccountStore {
   }) async {
     final decoded = jsonDecode(plaintext);
     if (decoded is List<dynamic>) {
+      _tagCatalog = const [];
       return _migrateV1List(
         decoded,
         previousRaw: previousRaw,
@@ -287,6 +340,15 @@ class SecureAccountStore {
     if (decoded is Map<String, dynamic> &&
         decoded['schemaVersion'] == 2 &&
         decoded['accounts'] is List<dynamic>) {
+      final tags = decoded['tags'];
+      if (tags != null &&
+          (tags is! List ||
+              tags.any(
+                (tag) =>
+                    tag is! String || tag.trim().isEmpty || tag.length > 64,
+              ))) {
+        throw const FormatException('Invalid tag catalog.');
+      }
       final accounts = (decoded['accounts'] as List<dynamic>)
           .map((value) {
             if (value is! Map<String, dynamic>) {
@@ -298,6 +360,9 @@ class SecureAccountStore {
           })
           .toList(growable: false);
       _lastEncoded = null;
+      _tagCatalog = TagNames.normalize(
+        (tags as List?)?.cast<String>() ?? const [],
+      );
       return accounts;
     }
     throw const FormatException('Secure account data is corrupted.');

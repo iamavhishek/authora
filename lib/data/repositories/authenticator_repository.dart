@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:auth_app/domain/models/tag_names.dart';
+
 import 'package:auth_app/data/services/enrollment_parser.dart';
 import 'package:auth_app/data/services/secure_account_store.dart';
 import 'package:auth_app/domain/models/account_summary.dart';
@@ -38,6 +40,70 @@ class AuthenticatorRepository {
   Future<void> saveAccounts(List<AuthenticatorAccount> accounts) =>
       store.write(accounts);
 
+  Future<AccountSummary> accountDetails(String id) async {
+    final account = (await loadAccounts()).where((a) => a.id == id).firstOrNull;
+    if (account == null) throw const FormatException('Account not found.');
+    return AccountSummary.fromAccount(account);
+  }
+
+  Future<void> updateDetails({
+    required String id,
+    String? issuer,
+    String? label,
+    List<String>? tags,
+    String? notes,
+  }) => _serializeMutation(() async {
+    final accounts = List<AuthenticatorAccount>.from(await store.read());
+    final index = accounts.indexWhere((a) => a.id == id && a.deletedAt == null);
+    if (index < 0) throw const FormatException('Account not found.');
+    if ((issuer != null && issuer.trim().isEmpty) ||
+        (label != null && label.trim().isEmpty)) {
+      throw const FormatException('Enter a service and account name.');
+    }
+    accounts[index] = accounts[index].copyWith(
+      issuer: issuer?.trim(),
+      label: label?.trim(),
+      tags: tags == null ? null : TagNames.normalize(tags),
+      notes: notes?.trim(),
+    );
+    await saveAccounts(accounts);
+  });
+
+  Future<String> enrollmentUriFor(String id) async {
+    final account = (await loadAccounts()).where((a) => a.id == id).firstOrNull;
+    if (account == null) throw const FormatException('Account not found.');
+    final parameters = <String, String>{
+      'issuer': account.issuer,
+      'secret': account.secret,
+    };
+    switch (account.config) {
+      case TotpConfig(:final algorithm, :final digits, :final periodSeconds):
+        parameters.addAll({
+          'algorithm': algorithm.wireName,
+          'digits': '$digits',
+          'period': '$periodSeconds',
+        });
+      case HotpConfig(:final algorithm, :final digits, :final counter):
+        parameters.addAll({
+          'algorithm': algorithm.wireName,
+          'digits': '$digits',
+          'counter': '$counter',
+        });
+      case SteamConfig():
+        break;
+      case MotpConfig():
+        break;
+      case YaotpConfig():
+        break;
+    }
+    return Uri(
+      scheme: 'otpauth',
+      host: account.kind,
+      path: '${account.issuer}:${account.label}',
+      queryParameters: parameters,
+    ).toString();
+  }
+
   GeneratedCode codeFor(
     AuthenticatorAccount account,
     DateTime now, {
@@ -46,7 +112,7 @@ class AuthenticatorRepository {
     account,
     now: now,
     pin: pin ?? account.storedPin,
-  );
+  ).copyWith(tags: account.tags);
 
   /// Parses [uri] without persisting. Throws [EnrollmentFailure] on invalid
   /// input; weak secrets surface as a failure with
@@ -430,5 +496,6 @@ extension on GeneratedCode {
     secondsRemaining: secondsRemaining,
     progress: progress,
     pinRequired: pinRequired,
+    tags: tags,
   );
 }

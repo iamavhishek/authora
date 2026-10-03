@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:auth_app/core/l10n/l10n_helpers.dart';
 import 'package:auth_app/core/router/route_names.dart';
 import 'package:auth_app/domain/models/generated_code.dart';
@@ -15,13 +13,99 @@ import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_e
 import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_state.dart';
 import 'package:auth_app/presentation/security/bloc/query/security_query_event.dart';
 import 'package:auth_app/ui/features/add_account/views/add_account_sheet.dart';
+import 'package:auth_app/ui/features/home/views/account_details_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:reactive_forms/reactive_forms.dart';
+import 'package:auth_app/presentation/tags/bloc/query/tag_query_bloc.dart';
+import 'package:auth_app/presentation/tags/bloc/query/tag_query_event.dart';
+import 'package:auth_app/presentation/tags/bloc/query/tag_query_state.dart';
+import 'package:auth_app/presentation/tags/bloc/mutation/tag_mutation_bloc.dart';
+import 'package:auth_app/presentation/tags/bloc/mutation/tag_mutation_state.dart';
+import 'package:auth_app/ui/core/tag_pill.dart';
+import 'package:auth_app/ui/core/adaptive_card_collection.dart';
+import 'package:auth_app/ui/features/home/views/account_token_pair.dart';
 
-class HomeScreen extends StatelessWidget {
+class _HomeTagFilters extends StatelessWidget {
+  const _HomeTagFilters({super.key, required this.selected});
+  final String? selected;
+  @override
+  Widget build(BuildContext context) =>
+      BlocBuilder<TagQueryBloc, TagQueryState>(
+        builder: (context, state) => SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              TagPill(
+                key: const ValueKey('all-tag-filter'),
+                label: context.l10n.allTags,
+                compact: true,
+                selected: selected == null,
+                onTap: () => context.read<AuthenticatorQueryBloc>().add(
+                  const AuthenticatorQueryEvent.filterTag(null),
+                ),
+              ),
+              for (final tag in state.tags) ...[
+                const SizedBox(width: 8),
+                TagPill(
+                  key: ValueKey('tag-filter-$tag'),
+                  label: tag,
+                  compact: true,
+                  selected: selected?.toLowerCase() == tag.toLowerCase(),
+                  onTap: () => context.read<AuthenticatorQueryBloc>().add(
+                    AuthenticatorQueryEvent.filterTag(tag),
+                  ),
+                ),
+              ],
+              if (state.status == TagQueryStatus.error)
+                IconButton(
+                  tooltip: context.l10n.tagsLoadFailed,
+                  onPressed: () => context.read<TagQueryBloc>().add(
+                    const TagQueryEvent.refresh(),
+                  ),
+                  icon: const Icon(Icons.refresh_rounded),
+                ),
+            ],
+          ),
+        ),
+      );
+}
+
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  bool _searchExpanded = false;
+  bool _changingLayout = false;
+  final _searchController = TextEditingController();
+  final _searchFocus = FocusNode();
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _searchFocus.dispose();
+    super.dispose();
+  }
+
+  void _toggleSearch() {
+    setState(() => _searchExpanded = !_searchExpanded);
+    if (_searchExpanded) {
+      context.read<AuthenticatorQueryBloc>().add(
+        const AuthenticatorQueryEvent.filterTag(null),
+      );
+      _searchFocus.requestFocus();
+    } else {
+      _searchFocus.unfocus();
+      _searchController.clear();
+      context.read<AuthenticatorQueryBloc>().add(
+        const AuthenticatorQueryEvent.search(''),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final hideCodes = context.select(
@@ -36,144 +120,234 @@ class HomeScreen extends StatelessWidget {
     final showAccountName = context.select(
       (SecurityQueryBloc bloc) => bloc.state.showAccountName,
     );
-    return BlocListener<AuthenticatorMutationBloc, AuthenticatorMutationState>(
+    final gridView = context.select(
+      (SecurityQueryBloc bloc) => bloc.state.gridViewEnabled,
+    );
+    return BlocListener<SecurityMutationBloc, SecurityMutationState>(
       listener: (context, mutation) {
-        final l10n = context.l10n;
-        if (mutation.status == AuthenticatorMutationStatus.success) {
-          final hotpCode = mutation.hotpCode;
-          if (hotpCode != null) {
-            // Consume the one-shot HOTP result into display state.
-            context.read<AuthenticatorQueryBloc>().add(
-              AuthenticatorQueryEvent.hotpRevealed(hotpCode),
-            );
-          } else {
-            context.read<AuthenticatorQueryBloc>().add(
-              const AuthenticatorQueryEvent.refresh(),
-            );
-          }
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(localizeMessage(l10n, mutation.message)),
-            ),
+        if (!_changingLayout) return;
+        if (mutation.status == SecurityMutationStatus.success) {
+          setState(() => _changingLayout = false);
+          context.read<SecurityQueryBloc>().add(
+            const SecurityQueryEvent.refresh(),
           );
-        } else if (mutation.status == AuthenticatorMutationStatus.failure) {
+        } else if (mutation.status == SecurityMutationStatus.failure) {
+          setState(() => _changingLayout = false);
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text(
-                mutation.message == null
-                    ? l10n.couldNotUpdateAccount
-                    : localizeMessage(l10n, mutation.message),
-              ),
+              content: Text(localizeMessage(context.l10n, mutation.message)),
             ),
           );
         }
       },
-      child: BlocBuilder<AuthenticatorQueryBloc, AuthenticatorQueryState>(
-        builder: (context, state) {
-          final l10n = context.l10n;
-          return Scaffold(
-            appBar: AppBar(
-              title: Row(
-                children: [
-                  Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.primary,
-                      borderRadius: BorderRadius.circular(11),
-                    ),
-                    child: Icon(
-                      Icons.shield_rounded,
-                      size: 20,
-                      color: Theme.of(context).colorScheme.onPrimary,
-                    ),
+      child: BlocListener<TagMutationBloc, TagMutationState>(
+        listener: (context, mutation) {
+          if (mutation.status == TagMutationStatus.success &&
+              mutation.accountId != null) {
+            context.read<AuthenticatorQueryBloc>().add(
+              const AuthenticatorQueryEvent.refresh(),
+            );
+            context.read<TagQueryBloc>().add(const TagQueryEvent.refresh());
+          }
+        },
+        child: BlocListener<AuthenticatorMutationBloc, AuthenticatorMutationState>(
+          listener: (context, mutation) {
+            final l10n = context.l10n;
+            if (mutation.status == AuthenticatorMutationStatus.success) {
+              context.read<TagQueryBloc>().add(const TagQueryEvent.refresh());
+              final hotpCode = mutation.hotpCode;
+              if (hotpCode != null) {
+                // Consume the one-shot HOTP result into display state.
+                context.read<AuthenticatorQueryBloc>().add(
+                  AuthenticatorQueryEvent.hotpRevealed(hotpCode),
+                );
+              } else {
+                context.read<AuthenticatorQueryBloc>().add(
+                  const AuthenticatorQueryEvent.refresh(),
+                );
+              }
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(localizeMessage(l10n, mutation.message)),
+                ),
+              );
+            } else if (mutation.status == AuthenticatorMutationStatus.failure) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    mutation.message == null
+                        ? l10n.couldNotUpdateAccount
+                        : localizeMessage(l10n, mutation.message),
                   ),
-                  const SizedBox(width: 10),
-                  Text(l10n.appTitle),
-                ],
-              ),
-              actions: [
-                IconButton(
-                  tooltip: l10n.sortAccounts,
-                  onPressed: () => _showSort(context),
-                  icon: const Icon(Icons.filter_list_rounded),
                 ),
-                IconButton(
-                  tooltip: l10n.settingsTooltip,
-                  onPressed: () => context.pushNamed(RouteNames.settings),
-                  icon: const Icon(Icons.settings_outlined),
+              );
+            }
+          },
+          child: BlocBuilder<AuthenticatorQueryBloc, AuthenticatorQueryState>(
+            builder: (context, state) {
+              final l10n = context.l10n;
+              return Scaffold(
+                appBar: AppBar(
+                  title: Row(
+                    children: [
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.primary,
+                          borderRadius: BorderRadius.circular(11),
+                        ),
+                        child: Icon(
+                          Icons.shield_rounded,
+                          size: 20,
+                          color: Theme.of(context).colorScheme.onPrimary,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Text(l10n.appTitle),
+                    ],
+                  ),
+                  actions: [
+                    IconButton(
+                      key: const ValueKey('toggle-card-layout'),
+                      tooltip: gridView ? l10n.showListView : l10n.showGridView,
+                      onPressed: _changingLayout
+                          ? null
+                          : () {
+                              setState(() => _changingLayout = true);
+                              context.read<SecurityMutationBloc>().add(
+                                SecurityMutationEvent.setGridView(!gridView),
+                              );
+                            },
+                      icon: Icon(
+                        gridView
+                            ? Icons.view_list_outlined
+                            : Icons.grid_view_rounded,
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: l10n.sortAccounts,
+                      onPressed: () => _showSort(context),
+                      icon: const Icon(Icons.filter_list_rounded),
+                    ),
+                    IconButton(
+                      tooltip: l10n.settingsTooltip,
+                      onPressed: () => context.pushNamed(RouteNames.settings),
+                      icon: const Icon(Icons.settings_outlined),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
                 ),
-                const SizedBox(width: 8),
-              ],
-            ),
-            body:
-                state.status == AuthenticatorQueryStatus.loading ||
-                    state.status == AuthenticatorQueryStatus.initial
-                ? const Center(child: CircularProgressIndicator())
-                : Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.verificationCodes,
-                          style: Theme.of(context).textTheme.headlineSmall
-                              ?.copyWith(
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: -.4,
-                              ),
-                        ),
-                        const SizedBox(height: 4),
-                        if (tapToCopyEnabled)
-                          Text(
-                            l10n.tapToCopy,
-                            style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .onSurfaceVariant,
-                                ),
-                          ),
-                        const SizedBox(height: 20),
-                        TextField(
-                          onChanged: (value) => context
-                              .read<AuthenticatorQueryBloc>()
-                              .add(AuthenticatorQueryEvent.search(value)),
-                          decoration: InputDecoration(
-                            hintText: l10n.searchAccounts,
-                            prefixIcon: const Icon(Icons.search_rounded),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Expanded(
-                          child: state.codes.isEmpty
-                              ? _EmptyState(onAdd: () => _showAdd(context))
-                              : ListView.separated(
-                                  itemCount: state.codes.length,
-                                  separatorBuilder: (_, _) =>
-                                      const SizedBox(height: 10),
-                                  itemBuilder: (context, index) => _CodeCard(
-                                    key: ValueKey(state.codes[index].accountId),
-                                    item: state.codes[index],
-                                    hideCode: hideCodes,
-                                    showNextCode: showNextCode,
-                                    tapToCopyEnabled: tapToCopyEnabled,
-                                    showAccountName: showAccountName,
+                body:
+                    state.status == AuthenticatorQueryStatus.loading ||
+                        state.status == AuthenticatorQueryStatus.initial
+                    ? const Center(child: CircularProgressIndicator())
+                    : Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: AnimatedSwitcher(
+                                    duration: const Duration(milliseconds: 200),
+                                    layoutBuilder: (current, previous) => Stack(
+                                      alignment: Alignment.centerLeft,
+                                      children: [
+                                        ...previous,
+                                        ?current,
+                                      ],
+                                    ),
+                                    child: _searchExpanded
+                                        ? TextField(
+                                            key: const ValueKey('home-search'),
+                                            controller: _searchController,
+                                            focusNode: _searchFocus,
+                                            onChanged: (value) => context
+                                                .read<AuthenticatorQueryBloc>()
+                                                .add(
+                                                  AuthenticatorQueryEvent.search(
+                                                    value,
+                                                  ),
+                                                ),
+                                            decoration: InputDecoration(
+                                              hintText: l10n.searchAccounts,
+                                              prefixIcon: const Icon(
+                                                Icons.search_rounded,
+                                              ),
+                                            ),
+                                          )
+                                        : _HomeTagFilters(
+                                            key: const ValueKey('home-tags'),
+                                            selected: state.selectedTag,
+                                          ),
                                   ),
                                 ),
+                                const SizedBox(width: 8),
+                                IconButton(
+                                  key: const ValueKey('toggle-search'),
+                                  tooltip: _searchExpanded
+                                      ? l10n.closeSearch
+                                      : l10n.searchAccounts,
+                                  onPressed: _toggleSearch,
+                                  icon: Icon(
+                                    _searchExpanded
+                                        ? Icons.close_rounded
+                                        : Icons.search_rounded,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 16),
+                            Expanded(
+                              child: state.codes.isEmpty
+                                  ? state.selectedTag != null ||
+                                            state.query.isNotEmpty
+                                        ? Center(
+                                            child: Text(
+                                              l10n.noMatchingAccounts,
+                                            ),
+                                          )
+                                        : _EmptyState(
+                                            onAdd: () => _showAdd(context),
+                                          )
+                                  : AdaptiveCardCollection(
+                                      grid: gridView,
+                                      itemCount: state.codes.length,
+                                      itemBuilder: (context, index) =>
+                                          _CodeCard(
+                                            key: ValueKey(
+                                              state.codes[index].accountId,
+                                            ),
+                                            item: state.codes[index],
+                                            hideCode: hideCodes,
+                                            showNextCode: showNextCode,
+                                            tapToCopyEnabled: tapToCopyEnabled,
+                                            showAccountName: showAccountName,
+                                            onLongPress: () => _CardActions(
+                                              item: state.codes[index],
+                                            ).show(context),
+                                          ),
+                                    ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                  ),
-            floatingActionButton: state.codes.isEmpty
-                ? null
-                : FloatingActionButton.extended(
-                    onPressed: () => _showAdd(context),
-                    icon: const Icon(Icons.add_rounded),
-                    label: Text(l10n.addAccount),
-                  ),
-          );
-        },
+                      ),
+                floatingActionButton:
+                    state.codes.isEmpty &&
+                        state.selectedTag == null &&
+                        state.query.isEmpty
+                    ? null
+                    : FloatingActionButton.extended(
+                        onPressed: () => _showAdd(context),
+                        icon: const Icon(Icons.add_rounded),
+                        label: Text(l10n.addAccount),
+                      ),
+              );
+            },
+          ),
+        ),
       ),
     );
   }
@@ -182,8 +356,12 @@ class HomeScreen extends StatelessWidget {
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (_) => BlocProvider.value(
-      value: context.read<AuthenticatorMutationBloc>(),
+    builder: (_) => MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: context.read<AuthenticatorMutationBloc>()),
+        BlocProvider.value(value: context.read<TagQueryBloc>()),
+        BlocProvider.value(value: context.read<TagMutationBloc>()),
+      ],
       child: const AddAccountSheet(),
     ),
   );
@@ -287,12 +465,14 @@ class _CodeCard extends StatelessWidget {
     required this.showNextCode,
     required this.tapToCopyEnabled,
     required this.showAccountName,
+    required this.onLongPress,
   });
   final GeneratedCode item;
   final bool hideCode;
   final bool showNextCode;
   final bool tapToCopyEnabled;
   final bool showAccountName;
+  final VoidCallback onLongPress;
 
   bool get _isHotp => item.kind == 'hotp';
   bool get _isSteam => item.kind == 'steam';
@@ -308,94 +488,125 @@ class _CodeCard extends StatelessWidget {
       child: Stack(
         children: [
           InkWell(
-            borderRadius: BorderRadius.zero,
             onTap: tapToCopyEnabled ? () => _copyCode(context) : null,
+            onLongPress: onLongPress,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 8, 16),
-              child: Row(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: scheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Text(
-                      item.issuer.characters.first.toUpperCase(),
-                      style: TextStyle(
-                        color: scheme.onPrimaryContainer,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: scheme.primaryContainer,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          item.issuer.characters.first.toUpperCase(),
+                          style: TextStyle(
+                            color: scheme.onPrimaryContainer,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Expanded(
-                              child: Text(
-                                item.issuer,
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    item.issuer,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleMedium
+                                        ?.copyWith(fontWeight: FontWeight.w700),
+                                  ),
+                                ),
+                                _TypeBadge(kind: item.kind),
+                              ],
+                            ),
+                            if (showAccountName) ...[
+                              const SizedBox(height: 4),
+                              Text(
+                                item.label,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                ),
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(color: scheme.onSurfaceVariant),
                               ),
-                            ),
-                            _TypeBadge(kind: item.kind),
+                            ],
+                            if (_isHotp && item.counter != null) ...[
+                              const SizedBox(height: 4),
+                              Text(
+                                context.l10n.counterLabel(item.counter!),
+                                style: Theme.of(context).textTheme.labelSmall
+                                    ?.copyWith(color: scheme.onSurfaceVariant),
+                              ),
+                            ],
                           ],
                         ),
-                        const SizedBox(height: 6),
-                        if (item.pinRequired)
-                          _PinPrompt(accountId: item.accountId, kind: item.kind)
-                        else if (_isHotp && item.code.isEmpty)
-                          Text(context.l10n.generateToReveal)
-                        else
-                          _CodeWheel(
-                            item: item,
-                            hideCode: hideCode,
-                            showNextCode: showNextCode && !_isHotp && !_isSteam,
-                            onCopyNext: tapToCopyEnabled
-                                ? (code) => _copyCode(context, code: code)
-                                : null,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  if (item.pinRequired)
+                    _PinPrompt(accountId: item.accountId, kind: item.kind)
+                  else if (_isHotp && item.code.isEmpty)
+                    Text(context.l10n.generateToReveal)
+                  else
+                    AccountTokenPair(
+                      code: item.code,
+                      nextCode: item.nextCode,
+                      kind: item.kind,
+                      hideCode: hideCode,
+                      showNextCode: showNextCode && !_isHotp && !_isSteam,
+                      nextLabel: context.l10n.nextLabel,
+                    ),
+                  if (_isHotp) ...[
+                    const SizedBox(height: 8),
+                    _HotpGenerateButton(item: item),
+                  ],
+                  if (_isLegacyPin && !item.pinRequired) ...[
+                    const SizedBox(height: 4),
+                    _PinActions(accountId: item.accountId),
+                  ],
+                  if (item.tags.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final tag in item.tags)
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: scheme.surfaceContainerHigh,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              '#$tag',
+                              style: Theme.of(context).textTheme.labelSmall
+                                  ?.copyWith(color: scheme.onSurfaceVariant),
+                            ),
                           ),
-                        if (showAccountName) ...[
-                          const SizedBox(height: 2),
-                          Text(
-                            item.label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                        if (_isHotp && item.counter != null) ...[
-                          const SizedBox(height: 2),
-                          Text(
-                            context.l10n.counterLabel(item.counter!),
-                            style: Theme.of(context).textTheme.labelSmall
-                                ?.copyWith(
-                                  color: scheme.onSurfaceVariant,
-                                ),
-                          ),
-                        ],
-                        if (_isHotp) ...[
-                          const SizedBox(height: 8),
-                          _HotpGenerateButton(item: item),
-                        ],
-                        if (_isLegacyPin && !item.pinRequired) ...[
-                          const SizedBox(height: 4),
-                          _PinActions(accountId: item.accountId),
-                        ],
                       ],
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  _CardMenu(item: item),
+                  ],
                 ],
               ),
             ),
@@ -443,7 +654,7 @@ class _CodeCard extends StatelessWidget {
     );
   }
 
-  void _copyCode(BuildContext context, {String? code}) {
+  void _copyCode(BuildContext context) {
     final l10n = context.l10n;
     if (hideCode) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -453,7 +664,7 @@ class _CodeCard extends StatelessWidget {
       );
       return;
     }
-    final value = code ?? item.code;
+    final value = item.code;
     if (item.pinRequired || value.isEmpty) return;
     // Copy never advances an HOTP counter: only the visible code is copied.
     context.read<SecurityMutationBloc>().add(
@@ -714,26 +925,79 @@ class _PinPromptState extends State<_PinPrompt> {
   }
 }
 
-class _CardMenu extends StatelessWidget {
-  const _CardMenu({required this.item});
+class _CardActions {
+  const _CardActions({required this.item});
   final GeneratedCode item;
 
-  @override
-  Widget build(BuildContext context) => PopupMenuButton<void>(
-    itemBuilder: (popupContext) => [
-      if (item.kind == 'hotp')
-        PopupMenuItem(
-          onTap: () => _showResyncDialog(context),
-          child: Text(popupContext.l10n.resyncCounterAction),
+  Future<void> show(BuildContext context) async {
+    final l10n = context.l10n;
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                title: Text(
+                  item.issuer,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.edit_outlined),
+                title: Text(l10n.editAccount),
+                onTap: () => Navigator.pop(sheetContext, 'edit'),
+              ),
+              ListTile(
+                leading: const Icon(Icons.qr_code_rounded),
+                title: Text(l10n.qrCodeAction),
+                onTap: () => Navigator.pop(sheetContext, 'qr'),
+              ),
+              ListTile(
+                leading: const Icon(Icons.sell_outlined),
+                title: Text(l10n.addTagAction),
+                onTap: () => Navigator.pop(sheetContext, 'tag'),
+              ),
+              ListTile(
+                leading: Icon(
+                  Icons.delete_outline_rounded,
+                  color: Theme.of(context).colorScheme.error,
+                ),
+                title: Text(l10n.trashTitle),
+                onTap: () => Navigator.pop(sheetContext, 'trash'),
+              ),
+              if (item.kind == 'hotp')
+                ListTile(
+                  leading: const Icon(Icons.sync_rounded),
+                  title: Text(l10n.resyncCounterAction),
+                  onTap: () => Navigator.pop(sheetContext, 'resync'),
+                ),
+            ],
+          ),
         ),
-      PopupMenuItem(
-        onTap: () => context.read<AuthenticatorMutationBloc>().add(
-          AuthenticatorMutationEvent.remove(item.accountId),
-        ),
-        child: Text(popupContext.l10n.moveToTrash),
       ),
-    ],
-  );
+    );
+    if (!context.mounted) return;
+    switch (action) {
+      case 'edit':
+        await showAccountEditor(context, item.accountId);
+      case 'qr':
+        await showAccountQr(context, item.accountId);
+      case 'tag':
+        await showAccountEditor(context, item.accountId, tagsOnly: true);
+      case 'trash':
+        context.read<AuthenticatorMutationBloc>().add(
+          AuthenticatorMutationEvent.remove(item.accountId),
+        );
+      case 'resync':
+        _showResyncDialog(context);
+    }
+  }
 
   void _showResyncDialog(BuildContext context) {
     showDialog<void>(
@@ -879,211 +1143,6 @@ class _CounterResyncDialogState extends State<_CounterResyncDialog> {
           ),
         ),
       ],
-    ),
-  );
-}
-
-class _CodeWheel extends StatefulWidget {
-  const _CodeWheel({
-    required this.item,
-    required this.hideCode,
-    required this.showNextCode,
-    this.onCopyNext,
-  });
-
-  final GeneratedCode item;
-  final bool hideCode;
-  final bool showNextCode;
-  final ValueChanged<String>? onCopyNext;
-
-  @override
-  State<_CodeWheel> createState() => _CodeWheelState();
-}
-
-class _CodeWheelState extends State<_CodeWheel>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  late String _outgoingCode;
-  late String _incomingCode;
-  late String _followingCode;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 520),
-      value: 1,
-    );
-    _outgoingCode = widget.item.code;
-    _incomingCode = widget.item.code;
-    _followingCode = widget.item.nextCode ?? widget.item.code;
-  }
-
-  @override
-  void didUpdateWidget(covariant _CodeWheel oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.item.code == widget.item.code) {
-      _followingCode = widget.item.nextCode ?? widget.item.code;
-      if (oldWidget.hideCode != widget.hideCode ||
-          oldWidget.showNextCode != widget.showNextCode) {
-        _controller.value = 1;
-      }
-      return;
-    }
-    _outgoingCode = oldWidget.item.code;
-    _incomingCode = widget.item.code;
-    _followingCode = widget.item.nextCode ?? widget.item.code;
-    if (widget.showNextCode &&
-        !widget.hideCode &&
-        !MediaQuery.disableAnimationsOf(context)) {
-      _controller.forward(from: 0);
-    } else {
-      _controller.value = 1;
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  String _format(String value) {
-    if (value.isEmpty) return value;
-    final visible = widget.hideCode ? '#' * value.length : value;
-    // Steam's five-character codes and hex/letter outputs are never grouped.
-    if (widget.item.kind != 'totp') return visible;
-    final middle = visible.length ~/ 2;
-    return '${visible.substring(0, middle)} ${visible.substring(middle)}';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final currentStyle = TextStyle(
-      fontFamily: 'monospace',
-      fontSize: 26,
-      fontWeight: FontWeight.w700,
-      letterSpacing: 1.5,
-      color: scheme.onSurface,
-    );
-    final nextStyle = currentStyle.copyWith(
-      fontSize: 17,
-      fontWeight: FontWeight.w600,
-      letterSpacing: 1.2,
-      color: scheme.onSurfaceVariant,
-    );
-
-    if (!widget.showNextCode || widget.item.nextCode == null) {
-      return Text(_format(widget.item.code), style: currentStyle);
-    }
-
-    return SizedBox(
-      height: 72,
-      child: ClipRect(
-        child: AnimatedBuilder(
-          animation: _controller,
-          builder: (context, _) {
-            final movement = Curves.easeOutCubic.transform(
-              _controller.value,
-            );
-            return Stack(
-              children: [
-                _RollingCode(
-                  code: _format(_outgoingCode),
-                  top: -44 * movement,
-                  angle: -math.pi * .28 * movement,
-                  opacity: 1 - movement,
-                  style: currentStyle,
-                ),
-                _RollingCode(
-                  code: _format(_incomingCode),
-                  top: 44 * (1 - movement),
-                  angle: math.pi * .28 * (1 - movement),
-                  opacity: 1,
-                  style: TextStyle.lerp(nextStyle, currentStyle, movement)!,
-                  labelOpacity: 1 - movement,
-                ),
-                _RollingCode(
-                  code: _format(_followingCode),
-                  top: 44 + (44 * (1 - movement)),
-                  angle: math.pi * .22 * (1 - movement),
-                  opacity: Curves.easeIn.transform(movement),
-                  style: nextStyle,
-                  labelOpacity: movement,
-                  onTap: widget.onCopyNext == null
-                      ? null
-                      : () => widget.onCopyNext!(_followingCode),
-                ),
-              ],
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
-
-class _RollingCode extends StatelessWidget {
-  const _RollingCode({
-    required this.code,
-    required this.top,
-    required this.angle,
-    required this.opacity,
-    required this.style,
-    this.labelOpacity = 0,
-    this.onTap,
-  });
-
-  final String code;
-  final double top;
-  final double angle;
-  final double opacity;
-  final TextStyle style;
-  final double labelOpacity;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) => Transform.translate(
-    offset: Offset(0, top),
-    child: Transform(
-      alignment: Alignment.center,
-      transform: Matrix4.identity()
-        ..setEntry(3, 2, .002)
-        ..rotateX(angle),
-      child: Opacity(
-        opacity: opacity.clamp(0, 1),
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(right: 44),
-                child: Text(code, style: style),
-              ),
-              if (labelOpacity > 0)
-                Positioned(
-                  right: 0,
-                  top: 4,
-                  child: Opacity(
-                    opacity: labelOpacity.clamp(0, 1),
-                    child: Text(
-                      context.l10n.nextLabel,
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: Theme.of(context).colorScheme.primary,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: .8,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
     ),
   );
 }

@@ -50,6 +50,40 @@ void main() {
 
   setUp(() => repository = _MockAuthenticatorRepository());
 
+  test(
+    'manual enrollment retains tags and notes through preview confirmation',
+    () async {
+      when(
+        () => repository.preview('uri'),
+      ).thenReturn((_preview, const EnrollmentDraft(account: _draftAccount)));
+      when(() => repository.addDraft(any())).thenAnswer((_) async {});
+      final bloc = AuthenticatorMutationBloc(repository);
+      addTearDown(bloc.close);
+      final previewReady = bloc.stream.firstWhere(
+        (state) => state.preview != null,
+      );
+      bloc.add(
+        const AuthenticatorMutationEvent.previewEnrollment(
+          'uri',
+          tags: [' Work ', 'work', 'Personal'],
+          notes: 'Private note',
+        ),
+      );
+      await previewReady;
+      final saved = bloc.stream.firstWhere(
+        (state) => state.status == AuthenticatorMutationStatus.success,
+      );
+      bloc.add(const AuthenticatorMutationEvent.confirmPreview());
+      await saved;
+      final draft =
+          verify(() => repository.addDraft(captureAny())).captured.single
+              as EnrollmentDraft;
+      expect(draft.account.tags, ['Work', 'Personal']);
+      expect(draft.account.notes, 'Private note');
+      expect(draft.account.secret, _draftAccount.secret);
+    },
+  );
+
   test('reset suppresses completion from an earlier session', () async {
     final completion = Completer<void>();
     when(() => repository.remove('account-1'))

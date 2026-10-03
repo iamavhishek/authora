@@ -12,6 +12,23 @@ void main() {
   late _MockSecurityRepository repository;
   setUp(() => repository = _MockSecurityRepository());
 
+  blocTest<SecurityMutationBloc, SecurityMutationState>(
+    'persists grid preference without authentication',
+    setUp: () =>
+        when(() => repository.setGridViewEnabled(true))
+            .thenAnswer((_) async {}),
+    build: () => SecurityMutationBloc(repository),
+    act: (bloc) => bloc.add(const SecurityMutationEvent.setGridView(true)),
+    expect: () => [
+      const SecurityMutationState(status: SecurityMutationStatus.inProgress),
+      const SecurityMutationState(status: SecurityMutationStatus.success),
+    ],
+    verify: (_) {
+      verify(() => repository.setGridViewEnabled(true)).called(1);
+      verifyNever(repository.authenticate);
+    },
+  );
+
   for (final outcome in ['success', 'cancelled', 'unavailable', 'error']) {
     blocTest<SecurityMutationBloc, SecurityMutationState>(
       'showing account names requires auth: $outcome',
