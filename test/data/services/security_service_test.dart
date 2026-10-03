@@ -183,7 +183,7 @@ void main() {
       () => settings.read(key: any(named: 'key')),
     ).thenAnswer((_) async => 'ne');
     Future<bool> nepaliChallenge() => auth.authenticate(
-      localizedReason: 'प्रमाणीकरण कोडहरू हेर्न Tokn अनलक गर्नुहोस्',
+      localizedReason: 'भेरिफिकेसन कोड हेर्न Tokn खोल्नुहोस्',
       persistAcrossBackgrounding: true,
     );
     when(nepaliChallenge).thenAnswer((_) async => true);

@@ -33,18 +33,18 @@ void main() {
     test('translates known settings messages', () {
       expect(
         localizeMessage(ne, 'Screen privacy disabled'),
-        'स्क्रिन गोपनीयता असक्षम भयो',
+        'स्क्रिन गोप्य राख्ने सुविधा बन्द भयो',
       );
       expect(
         localizeMessage(ne, 'Verification codes hidden'),
-        'प्रमाणीकरण कोड लुकाइयो',
+        'कोड लुकाइयो',
       );
       expect(
         localizeMessage(
           ne,
           'Set up a device PIN, fingerprint, or Face ID first.',
         ),
-        'पहिले उपकरण PIN, फिङ्गरप्रिन्ट, वा Face ID सेट गर्नुहोस्।',
+        'पहिले फोनमा PIN, फिङ्गरप्रिन्ट वा Face ID सेट गर्नुहोस्।',
       );
     });
 
@@ -55,7 +55,7 @@ void main() {
       );
       expect(
         localizeMessage(ne, 'Code generated for counter 8.'),
-        'काउन्टर 8 का लागि कोड उत्पन्न भयो।',
+        'काउन्टर 8 को कोड बन्यो।',
       );
     });
   });

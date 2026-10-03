@@ -13,19 +13,19 @@ class AppLocalizationsNe extends AppLocalizations {
   String get appTitle => 'Tokn';
 
   @override
-  String get settingsTitle => 'सेटिङहरू';
+  String get settingsTitle => 'सेटिङ';
 
   @override
-  String get appearanceSection => 'देखावट';
+  String get appearanceSection => 'रूप र रङ';
 
   @override
-  String get appTheme => 'एप थिम';
+  String get appTheme => 'थिम';
 
   @override
-  String get appThemeSubtitle => 'Tokn कस्तो देखिने छनौट गर्नुहोस्';
+  String get appThemeSubtitle => 'एप कस्तो देखियोस् छान्नुहोस्';
 
   @override
-  String get themeSystem => 'सिस्टम';
+  String get themeSystem => 'फोन अनुसार';
 
   @override
   String get themeLight => 'उज्यालो';
@@ -34,99 +34,100 @@ class AppLocalizationsNe extends AppLocalizations {
   String get themeDark => 'अँध्यारो';
 
   @override
-  String get accentColor => 'एक्सेन्ट रङ';
+  String get accentColor => 'मुख्य रङ';
 
   @override
-  String get accentDevice => 'उपकरण';
+  String get accentDevice => 'फोनको रङ';
 
   @override
-  String get accentEmerald => 'एमराल्ड';
+  String get accentEmerald => 'पन्ना हरियो';
 
   @override
-  String get accentMint => 'मिन्ट';
+  String get accentMint => 'पुदिना हरियो';
 
   @override
-  String get accentCyan => 'सियान';
+  String get accentCyan => 'आकाशी';
 
   @override
-  String get accentOcean => 'ओसन';
+  String get accentOcean => 'समुद्री निलो';
 
   @override
-  String get accentIndigo => 'इन्डिगो';
+  String get accentIndigo => 'गाढा निलो';
 
   @override
-  String get accentViolet => 'भायोलेट';
+  String get accentViolet => 'बैजनी';
 
   @override
-  String get accentPurple => 'पर्पल';
+  String get accentPurple => 'जामुनी';
 
   @override
-  String get accentMagenta => 'म्याजेन्टा';
+  String get accentMagenta => 'गाढा गुलाबी';
 
   @override
-  String get accentSunset => 'सनसेट';
+  String get accentSunset => 'सुन्तला';
 
   @override
-  String get accentAmber => 'एम्बर';
+  String get accentAmber => 'पहेँलो';
 
   @override
-  String get accentRose => 'रोज';
+  String get accentRose => 'गुलाबी';
 
   @override
-  String get accentCrimson => 'क्रिमसन';
+  String get accentCrimson => 'गाढा रातो';
 
   @override
   String get securityPrivacySection => 'सुरक्षा र गोपनीयता';
 
   @override
-  String get requireDeviceAuth => 'उपकरण प्रमाणीकरण आवश्यक';
+  String get requireDeviceAuth => 'खोल्दा फोनको लक चाहिने';
 
   @override
   String get requireDeviceAuthSubtitle =>
-      'Tokn खोल्न बायोमेट्रिक्स वा उपकरण PIN प्रयोग गर्नुहोस्';
+      'Tokn खोल्न फिङ्गरप्रिन्ट, फेस वा फोनको PIN प्रयोग गर्नुहोस्';
 
   @override
-  String get screenPrivacy => 'स्क्रिन गोपनीयता';
+  String get screenPrivacy => 'स्क्रिन गोप्य राख्ने';
 
   @override
   String get screenPrivacyUnavailable =>
-      'यो प्लेटफर्ममा स्क्रिन गोपनीयता उपलब्ध छैन';
+      'यो फोनमा स्क्रिन गोप्य राख्ने सुविधा छैन';
 
   @override
-  String get screenPrivacyIos => 'एप स्विचरमा Tokn लुकाउनुहोस्';
+  String get screenPrivacyIos => 'एप स्विचरमा Tokn को स्क्रिन नदेखाउने';
 
   @override
   String get screenPrivacyAndroid =>
-      'पूर्वावलोकन लुकाउनुहोस् र स्क्रिनसट तथा रेकर्डिङ रोक्नुहोस्';
+      'स्क्रिन नदेखाउने, स्क्रिनसट र रेकर्डिङ रोक्ने';
 
   @override
-  String get hideCodes => 'प्रमाणीकरण कोड लुकाउनुहोस्';
+  String get hideCodes => 'कोड लुकाउने';
 
   @override
-  String get hideCodesSubtitle => 'कोडहरू ### ### रूपमा देखाउनुहोस्';
+  String get hideCodesSubtitle => 'कोड ### ### देखाइन्छ';
 
   @override
-  String get showNextCode => 'अर्को कोड देखाउनुहोस्';
+  String get showNextCode => 'अर्को कोड देखाउने';
 
   @override
-  String get showNextCodeSubtitle => 'हालको कोडपछिको कोड पूर्वावलोकन गर्नुहोस्';
+  String get showNextCodeSubtitle =>
+      'अहिलेको कोडपछि आउने कोड पहिल्यै हेर्नुहोस्';
 
   @override
   String get dataSection => 'डाटा';
 
   @override
   String get trashSubtitle =>
-      'खाताहरू पुनर्स्थापना वा स्थायी रूपमा मेटाउनुहोस्';
+      'मेटिएका खाता फिर्ता ल्याउनुहोस् वा सधैँका लागि हटाउनुहोस्';
 
   @override
-  String get aboutSection => 'बारेमा';
+  String get aboutSection => 'एपबारे';
 
   @override
-  String get localEncryptedStorage => 'स्थानीय इन्क्रिप्टेड भण्डारण';
+  String get localEncryptedStorage => 'फोनमै सुरक्षित';
 
   @override
   String get localEncryptedStorageSubtitle =>
-      'गोप्य कोडहरू यो उपकरण कहिल्यै छोड्दैनन्';
+      'तपाईंका गोप्य कुञ्जी यो फोनबाट बाहिर जाँदैनन्';
 
   @override
   String get versionNumber => 'संस्करण 1.0.0';
@@ -135,13 +136,13 @@ class AppLocalizationsNe extends AppLocalizations {
   String get languageSection => 'भाषा';
 
   @override
-  String get appLanguage => 'एप भाषा';
+  String get appLanguage => 'एपको भाषा';
 
   @override
-  String get appLanguageSubtitle => 'आफ्नो मनपर्ने भाषा छनौट गर्नुहोस्';
+  String get appLanguageSubtitle => 'आफूलाई मन पर्ने भाषा छान्नुहोस्';
 
   @override
-  String get languageSystem => 'सिस्टम पूर्वनिर्धारित';
+  String get languageSystem => 'फोनको भाषा';
 
   @override
   String get languageEnglish => 'English';
@@ -150,40 +151,40 @@ class AppLocalizationsNe extends AppLocalizations {
   String get languageNepali => 'नेपाली';
 
   @override
-  String get couldNotSaveSettings => 'सेटिङहरू बचत गर्न सकिएन।';
+  String get couldNotSaveSettings => 'सेटिङ सुरक्षित गर्न सकिएन।';
 
   @override
-  String get settingsTooltip => 'सेटिङहरू';
+  String get settingsTooltip => 'सेटिङ';
 
   @override
-  String get verificationCodes => 'प्रमाणीकरण कोडहरू';
+  String get verificationCodes => 'भेरिफिकेसन कोड';
 
   @override
-  String get tapToCopy => 'प्रतिलिपि गर्न कोडमा ट्याप गर्नुहोस्';
+  String get tapToCopy => 'कपी गर्न कोडमा छुनुहोस्';
 
   @override
-  String get searchAccounts => 'खाताहरू खोज्नुहोस्';
+  String get searchAccounts => 'खाता खोज्नुहोस्';
 
   @override
   String get addAccount => 'खाता थप्नुहोस्';
 
   @override
-  String get changesSaved => 'परिवर्तनहरू बचत भए।';
+  String get changesSaved => 'परिवर्तन सुरक्षित भयो।';
 
   @override
-  String get couldNotUpdateAccount => 'खाता अद्यावधिक गर्न सकिएन।';
+  String get couldNotUpdateAccount => 'खाता अपडेट गर्न सकिएन।';
 
   @override
   String get showCodesInSettings =>
-      'प्रतिलिपि गर्न सेटिङहरूमा प्रमाणीकरण कोडहरू देखाउनुहोस्।';
+      'कपी गर्न पहिले सेटिङमा गएर कोड देखिने बनाउनुहोस्।';
 
   @override
   String codeCopied(String issuer) {
-    return '$issuer कोड प्रतिलिपि भयो';
+    return '$issuer को कोड कपी भयो';
   }
 
   @override
-  String get generateToReveal => 'देखाउन कोड उत्पन्न गर्नुहोस्';
+  String get generateToReveal => 'कोड हेर्न नयाँ कोड बनाउनुहोस्';
 
   @override
   String counterLabel(int counter) {
@@ -191,19 +192,19 @@ class AppLocalizationsNe extends AppLocalizations {
   }
 
   @override
-  String get generateNextCode => 'अर्को कोड उत्पन्न गर्नुहोस्';
+  String get generateNextCode => 'अर्को कोड बनाउनुहोस्';
 
   @override
-  String get forgetPin => 'PIN बिर्सनुहोस्';
+  String get forgetPin => 'PIN भुल्नुहोस्';
 
   @override
-  String get removeSavedPin => 'बचत गरिएको PIN हटाउनुहोस्';
+  String get removeSavedPin => 'राखिएको PIN हटाउनुहोस्';
 
   @override
-  String get removeSavedPinTitle => 'बचत गरिएको PIN हटाउने?';
+  String get removeSavedPinTitle => 'राखिएको PIN हटाउने?';
 
   @override
-  String get removeSavedPinBody => 'यसको सट्टा एपले हरेक पटक PIN सोध्नेछ।';
+  String get removeSavedPinBody => 'अब हरेक पटक एपले PIN सोध्नेछ।';
 
   @override
   String get cancel => 'रद्द गर्नुहोस्';
@@ -212,41 +213,41 @@ class AppLocalizationsNe extends AppLocalizations {
   String get remove => 'हटाउनुहोस्';
 
   @override
-  String get enterPinToReveal => 'कोड हेर्न PIN हाल्नुहोस्';
+  String get enterPinToReveal => 'कोड हेर्न PIN राख्नुहोस्';
 
   @override
-  String get enterPinRequired => 'PIN हाल्नुहोस्';
+  String get enterPinRequired => 'PIN राख्नुहोस्';
 
   @override
-  String get digitsOnly => 'अंक मात्र';
+  String get digitsOnly => 'अंक मात्र राख्नुहोस्';
 
   @override
-  String get atLeast4Digits => 'कम्तीमा 4 अंक';
+  String get atLeast4Digits => 'कम्तीमा ४ अंक चाहिन्छ';
 
   @override
-  String get atMost16Digits => 'बढीमा 16 अंक';
+  String get atMost16Digits => 'बढीमा १६ अंक मात्र हुन्छ';
 
   @override
   String get pinHint => 'PIN';
 
   @override
-  String get reveal => 'देखाउनुहोस्';
+  String get reveal => 'हेर्नुहोस्';
 
   @override
-  String get savePinInVault => 'इन्क्रिप्टेड भल्टमा PIN बचत गर्नुहोस्';
+  String get savePinInVault => 'PIN लाई सुरक्षित भल्टमा राख्नुहोस्';
 
   @override
-  String get enterPinFirst => 'पहिले PIN हाल्नुहोस्।';
+  String get enterPinFirst => 'पहिले PIN राख्नुहोस्।';
 
   @override
-  String get savePinTitle => 'यो PIN बचत गर्ने?';
+  String get savePinTitle => 'यो PIN राख्ने?';
 
   @override
   String get savePinBody =>
-      'अनलक गरिएको भल्ट भएको जो कोहीले PIN नजानी कोडहरू बनाउन सक्नेछ। PIN इन्क्रिप्टेड भल्टभित्र मात्र राखिन्छ। पहिले तपाईंले उपकरण प्रमाणीकरण गर्नुपर्नेछ।';
+      'खुला भल्ट हातमा पर्ने जोसुकैले PIN नजानी कोड बनाउन सक्छ। PIN इन्क्रिप्टेड भल्टभित्र मात्र रहन्छ। राख्नुअघि फोनको लकबाट पहिचान प्रमाणित गर्नुपर्छ।';
 
   @override
-  String get savePin => 'PIN बचत गर्नुहोस्';
+  String get savePin => 'PIN राख्नुहोस्';
 
   @override
   String get resyncCounterAction => 'काउन्टर मिलाउनुहोस्…';
@@ -256,11 +257,11 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get enterNextCounter =>
-      'आफ्नो प्रदायकबाट अर्को काउन्टर मान हाल्नुहोस्।';
+      'सेवा प्रदायकले दिएको अर्को काउन्टरको संख्या राख्नुहोस्।';
 
   @override
   String currentCounterEnterHigher(int counter) {
-    return 'हालको काउन्टर: $counter। अगाडि बढ्न उच्च मान हाल्नुहोस्।';
+    return 'अहिलेको काउन्टर: $counter। अगाडि बढ्न यसभन्दा ठूलो संख्या राख्नुहोस्।';
   }
 
   @override
@@ -268,38 +269,38 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get allowBackward =>
-      'पछाडि फर्कन अनुमति दिनुहोस् (पुनः प्रयोग जोखिम — उपकरण प्रमाणीकरण आवश्यक)';
+      'पछाडि फर्कन दिने (जोखिम: पुरानो कोड फेरि चल्न सक्छ — फोनको लक चाहिन्छ)';
 
   @override
-  String get save => 'बचत गर्नुहोस्';
+  String get save => 'सुरक्षित गर्नुहोस्';
 
   @override
   String get nextLabel => 'अर्को';
 
   @override
-  String get moveToTrash => 'ट्र्यासमा सार्नुहोस्';
+  String get moveToTrash => 'ट्र्यासमा पठाउनुहोस्';
 
   @override
-  String get noAccountsYet => 'अहिलेसम्म कुनै खाता छैन';
+  String get noAccountsYet => 'अहिले कुनै खाता छैन';
 
   @override
   String get noAccountsBody =>
-      'घुम्ने प्रमाणीकरण कोडहरू बनाउन QR कोड स्क्यान गर्नुहोस् वा सेटअप कुञ्जी हाल्नुहोस्।';
+      'QR कोड स्क्यान गर्नुहोस् वा सेटअप कुञ्जी राखेर\nबदलिइरहने भेरिफिकेसन कोड बनाउनुहोस्।';
 
   @override
-  String get addFirstAccount => 'आफ्नो पहिलो खाता थप्नुहोस्';
+  String get addFirstAccount => 'पहिलो खाता थप्नुहोस्';
 
   @override
-  String get onboardingSaveFailed => 'सेटअप बचत गर्न सकिएन।';
+  String get onboardingSaveFailed => 'सेटअप सुरक्षित गर्न सकिएन।';
 
   @override
   String get back => 'पछाडि';
 
   @override
-  String get continueAction => 'जारी राख्नुहोस्';
+  String get continueAction => 'अगाडि बढ्नुहोस्';
 
   @override
-  String get finishSetup => 'सेटअप समाप्त गर्नुहोस्';
+  String get finishSetup => 'सेटअप सक्नुहोस्';
 
   @override
   String pageOf(int current, int total) {
@@ -307,113 +308,111 @@ class AppLocalizationsNe extends AppLocalizations {
   }
 
   @override
-  String get welcomeTitle => 'तपाईंका कोडहरू, झन्झटबिना';
+  String get welcomeTitle => 'तपाईंका कोड, सजिलै र सफा';
 
   @override
   String get welcomeDesc =>
-      'Tokn ले तपाईंले पहिले नै प्रयोग गर्ने खाताहरूका लागि सुरक्षित प्रमाणीकरण कोडहरू बनाउँछ।';
+      'तपाईंले चलाउने खाताहरूका लागि Tokn ले सुरक्षित भेरिफिकेसन कोड बनाउँछ।';
 
   @override
-  String get addInSeconds => 'सेकेन्डमै थप्नुहोस्';
+  String get addInSeconds => 'केही सेकेन्डमै थप्नुहोस्';
 
   @override
   String get addInSecondsSubtitle =>
-      'QR कोड स्क्यान गर्नुहोस्, तस्बिर छान्नुहोस्, वा कुञ्जी हाल्नुहोस्।';
+      'QR स्क्यान गर्नुहोस्, फोटो छान्नुहोस् वा कुञ्जी लेख्नुहोस्।';
 
   @override
-  String get alwaysReady => 'सधैँ तयार';
+  String get alwaysReady => 'जहिले पनि तयार';
 
   @override
-  String get alwaysReadySubtitle => 'अफलाइन हुँदा पनि ताजा प्रमाणीकरण कोडहरू।';
+  String get alwaysReadySubtitle => 'इन्टरनेट नभए पनि नयाँ कोड आउँछ।';
 
   @override
-  String get privateByDesign => 'डिजाइनदेखि नै निजी';
+  String get privateByDesign => 'सुरुदेखि नै गोप्य';
 
   @override
   String get privateByDesignDesc =>
-      'तपाईंका खाता गोप्य कोडहरू यसै उपकरणमा इन्क्रिप्टेड रहन्छन्। Tokn लाई खाता वा क्लाउड जडान चाहिँदैन।';
+      'तपाईंका खाताका गोप्य कुञ्जी यही फोनमा इन्क्रिप्ट भएर रहन्छन्। Tokn मा खाता खोल्नु वा इन्टरनेट जोड्नु पर्दैन।';
 
   @override
-  String get worksOffline => 'अफलाइन काम गर्छ';
+  String get worksOffline => 'इन्टरनेट बिना पनि चल्छ';
 
   @override
-  String get worksOfflineSubtitle =>
-      'कोड बनाउने काम सर्भरमा कहिल्यै निर्भर हुँदैन।';
+  String get worksOfflineSubtitle => 'कोड बनाउन कुनै सर्भर चाहिँदैन।';
 
   @override
-  String get deviceProtected => 'उपकरण सुरक्षित';
+  String get deviceProtected => 'फोनको सुरक्षा';
 
   @override
   String get deviceProtectedSubtitle =>
-      'स्क्रिन गोपनीयता र उपकरण प्रमाणीकरण प्रयोग गर्नुहोस्।';
+      'स्क्रिन गोप्य राख्ने र फोनको लक प्रयोग गर्नुहोस्।';
 
   @override
-  String get makeItYours => 'यसलाई आफ्नो बनाउनुहोस्';
+  String get makeItYours => 'आफ्नो मनपर्ने बनाउनुहोस्';
 
   @override
   String get makeItYoursDesc =>
-      'प्रदर्शन मोड र एक्सेन्ट छान्नुहोस्। यी पछि सेटिङहरूमा परिवर्तन गर्न सक्नुहुन्छ।';
+      'उज्यालो/अँध्यारो मोड र रङ छान्नुहोस्। पछि सेटिङमा गएर फेर्न सकिन्छ।';
 
   @override
-  String get setProtection => 'आफ्नो सुरक्षा सेट गर्नुहोस्';
+  String get setProtection => 'सुरक्षा छान्नुहोस्';
 
   @override
   String get setProtectionDesc =>
-      'यो फोनमा Tokn ले कोडहरू कसरी सुरक्षित गर्छ छान्नुहोस्।';
+      'यो फोनमा Tokn ले तपाईंका कोड कसरी जोगाओस् छान्नुहोस्।';
 
   @override
   String get requireDeviceAuthOnboardingSubtitle =>
-      'बायोमेट्रिक्स, PIN, वा उपकरण पासवर्ड प्रयोग गर्नुहोस्';
+      'फिङ्गरप्रिन्ट, फेस, PIN वा पासवर्ड प्रयोग गर्नुहोस्';
 
   @override
   String get toknLocked => 'Tokn लक छ';
 
   @override
-  String get verifyIdentity =>
-      'आफ्ना कोडहरू हेर्न आफ्नो पहिचान प्रमाणित गर्नुहोस्।';
+  String get verifyIdentity => 'कोड हेर्न आफ्नो पहिचान प्रमाणित गर्नुहोस्।';
 
   @override
-  String get authenticating => 'प्रमाणीकरण हुँदैछ…';
+  String get authenticating => 'जाँच हुँदैछ…';
 
   @override
-  String get retry => 'पुनः प्रयास';
+  String get retry => 'फेरि प्रयास गर्नुहोस्';
 
   @override
-  String get unlock => 'अनलक';
+  String get unlock => 'खोल्नुहोस्';
 
   @override
-  String get authNotCompleted => 'प्रमाणीकरण पूरा भएन।';
+  String get authNotCompleted => 'पहिचान प्रमाणित भएन।';
 
   @override
-  String get couldNotLoadSecurity => 'सुरक्षा सेटिङहरू लोड गर्न सकिएन।';
+  String get couldNotLoadSecurity => 'सुरक्षा सेटिङ लोड गर्न सकिएन।';
 
   @override
-  String get unlockReason => 'प्रमाणीकरण कोडहरू हेर्न Tokn अनलक गर्नुहोस्';
+  String get unlockReason => 'भेरिफिकेसन कोड हेर्न Tokn खोल्नुहोस्';
 
   @override
   String get trashTitle => 'ट्र्यास';
 
   @override
-  String get trashUpdated => 'ट्र्यास अद्यावधिक भयो।';
+  String get trashUpdated => 'ट्र्यास अपडेट भयो।';
 
   @override
-  String get couldNotUpdateTrash => 'ट्र्यास अद्यावधिक गर्न सकिएन।';
+  String get couldNotUpdateTrash => 'ट्र्यास अपडेट गर्न सकिएन।';
 
   @override
   String get couldNotLoadTrash => 'ट्र्यास लोड गर्न सकिएन।';
 
   @override
-  String get restoreAction => 'पुनर्स्थापना';
+  String get restoreAction => 'फिर्ता ल्याउनुहोस्';
 
   @override
-  String get deletePermanently => 'स्थायी रूपमा मेटाउनुहोस्';
+  String get deletePermanently => 'सधैँका लागि मेट्नुहोस्';
 
   @override
-  String get deletePermanentlyTitle => 'स्थायी रूपमा मेटाउने?';
+  String get deletePermanentlyTitle => 'सधैँका लागि मेट्ने?';
 
   @override
   String deletePermanentlyBody(String issuer, String label) {
-    return '$issuer ($label) र यसको गोप्य कोड पुनः प्राप्त गर्न सकिँदैन।';
+    return '$issuer ($label) र यसको गोप्य कुञ्जी मेटेपछि फिर्ता ल्याउन सकिँदैन।';
   }
 
   @override
@@ -421,28 +420,28 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get trashEmptyBody =>
-      'स्थायी रूपमा नहटाएसम्म मेटिएका खाताहरू यहाँ देखिनेछन्।';
+      'मेटिएका खाता तपाईंले सधैँका लागि नमेटेसम्म यहीँ रहन्छन्।';
 
   @override
-  String get noQrInImage => 'त्यो तस्बिरमा कुनै QR कोड भेटिएन।';
+  String get noQrInImage => 'यो फोटोमा QR कोड भेटिएन।';
 
   @override
   String get weakKeyTitle => 'कमजोर कुञ्जी';
 
   @override
   String importAnyway(String message) {
-    return '$message\n\nतैपनि आयात गर्ने?';
+    return '$message\n\nतैपनि थप्ने?';
   }
 
   @override
-  String get importWeakKey => 'कमजोर कुञ्जी आयात गर्नुहोस्';
+  String get importWeakKey => 'कमजोर कुञ्जी थप्नुहोस्';
 
   @override
   String get addAnAccount => 'खाता थप्नुहोस्';
 
   @override
   String get secretStaysEncrypted =>
-      'तपाईंको गोप्य कोड यसै उपकरणमा इन्क्रिप्टेड रहन्छ';
+      'तपाईंको गोप्य कुञ्जी यही फोनमा इन्क्रिप्ट भएर रहन्छ';
 
   @override
   String get closeAction => 'बन्द गर्नुहोस्';
@@ -454,7 +453,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get setupKey => 'सेटअप कुञ्जी';
 
   @override
-  String get saveAccount => 'खाता बचत गर्नुहोस्';
+  String get saveAccount => 'खाता सुरक्षित गर्नुहोस्';
 
   @override
   String get reviewService => 'सेवा';
@@ -463,7 +462,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get reviewAccount => 'खाता';
 
   @override
-  String get reviewType => 'प्रकार';
+  String get reviewType => 'किसिम';
 
   @override
   String get reviewAlgorithm => 'एल्गोरिदम';
@@ -478,74 +477,74 @@ class AppLocalizationsNe extends AppLocalizations {
   String get reviewCounter => 'काउन्टर';
 
   @override
-  String get standardLabel => 'मानक';
+  String get standardLabel => 'सामान्य';
 
   @override
-  String get readyToImport => 'आयात गर्न तयार।';
+  String get readyToImport => 'थप्न तयार छ।';
 
   @override
-  String get legacyFormat => 'लेगासी ढाँचा';
+  String get legacyFormat => 'पुरानो किसिम';
 
   @override
-  String get keptForCompatibility => 'अनुकूलताका लागि राखिएको।';
+  String get keptForCompatibility => 'पुराना खातासँग मिल्ने गरी राखिएको हो।';
 
   @override
-  String get weakSecret => 'कमजोर गोप्य कोड';
+  String get weakSecret => 'कमजोर गोप्य कुञ्जी';
 
   @override
-  String get weakRecommended => 'यो कुञ्जी सिफारिस गरिएको भन्दा कमजोर छ।';
+  String get weakRecommended => 'यो कुञ्जी चाहिनेभन्दा कमजोर छ।';
 
   @override
-  String get importAction => 'आयात गर्नुहोस्';
+  String get importAction => 'थप्नुहोस्';
 
   @override
-  String get readingCode => 'कोड पढ्दै…';
+  String get readingCode => 'कोड पढ्दैछ…';
 
   @override
-  String get placeQrInside => 'QR कोड फ्रेमभित्र राख्नुहोस्';
+  String get placeQrInside => 'QR कोडलाई फ्रेमभित्र राख्नुहोस्';
 
   @override
-  String get scanningOnlyDevice => 'स्क्यानिङ तपाईंको उपकरणमै मात्र हुन्छ';
+  String get scanningOnlyDevice => 'स्क्यान तपाईंकै फोनमा हुन्छ';
 
   @override
   String get scanQrCode => 'QR कोड स्क्यान गर्नुहोस्';
 
   @override
-  String get scanQrCodeSubtitle =>
-      'सेटअप कोड स्क्यान गर्न क्यामेरा प्रयोग गर्नुहोस्';
+  String get scanQrCodeSubtitle => 'क्यामेराले सेटअप QR कोड स्क्यान गर्नुहोस्';
 
   @override
   String get addFromGallery => 'ग्यालरीबाट थप्नुहोस्';
 
   @override
-  String get addFromGallerySubtitle => 'फोनबाट QR कोड तस्बिर छान्नुहोस्';
+  String get addFromGallerySubtitle => 'फोनमा भएको QR कोडको फोटो छान्नुहोस्';
 
   @override
-  String get enterSetupKey => 'सेटअप कुञ्जी हाल्नुहोस्';
+  String get enterSetupKey => 'सेटअप कुञ्जी लेख्नुहोस्';
 
   @override
-  String get enterSetupKeySubtitle => 'सेवा विवरण र गोप्य कोड आफैँ लेख्नुहोस्';
+  String get enterSetupKeySubtitle =>
+      'सेवाको नाम र गोप्य कुञ्जी आफैँ लेख्नुहोस्';
 
   @override
-  String get accountType => 'खाता प्रकार';
+  String get accountType => 'खाताको किसिम';
 
   @override
-  String get totpLabel => 'समय-आधारित (TOTP)';
+  String get totpLabel => 'समयअनुसार बदलिने (TOTP)';
 
   @override
-  String get hotpLabel => 'काउन्टर-आधारित (HOTP)';
+  String get hotpLabel => 'गणनाअनुसार बदलिने (HOTP)';
 
   @override
   String get steamLabel => 'Steam Guard';
 
   @override
-  String get motpLabel => 'Mobile-OTP (लेगासी)';
+  String get motpLabel => 'Mobile-OTP (पुरानो)';
 
   @override
-  String get yaotpLabel => 'Yandex Key (लेगासी)';
+  String get yaotpLabel => 'Yandex Key (पुरानो)';
 
   @override
-  String get enterServiceName => 'सेवा नाम हाल्नुहोस्';
+  String get enterServiceName => 'सेवाको नाम लेख्नुहोस्';
 
   @override
   String get serviceLabel => 'सेवा';
@@ -554,22 +553,22 @@ class AppLocalizationsNe extends AppLocalizations {
   String get serviceHint => 'GitHub, Dropbox, Microsoft…';
 
   @override
-  String get enterAccountName => 'खाता नाम हाल्नुहोस्';
+  String get enterAccountName => 'खाताको नाम लेख्नुहोस्';
 
   @override
-  String get accountNameLabel => 'खाता नाम';
+  String get accountNameLabel => 'खाताको नाम';
 
   @override
   String get accountNameHint => 'name@example.com';
 
   @override
-  String get enterSetupKeyValidation => 'सेटअप कुञ्जी हाल्नुहोस्';
+  String get enterSetupKeyValidation => 'सेटअप कुञ्जी लेख्नुहोस्';
 
   @override
-  String get sharedSecret => 'साझा गोप्य कोड';
+  String get sharedSecret => 'साझा गोप्य कुञ्जी';
 
   @override
-  String get initSecret => 'Init गोप्य कोड (कम्तीमा 16 वर्ण)';
+  String get initSecret => 'सुरुको गोप्य कुञ्जी (कम्तीमा १६ अक्षर)';
 
   @override
   String get yandexPayload => 'Yandex पेलोड वा कच्चा कुञ्जी';
@@ -578,13 +577,13 @@ class AppLocalizationsNe extends AppLocalizations {
   String get setupKeyLabel => 'सेटअप कुञ्जी';
 
   @override
-  String get motpHint => 'केस-सेन्सिटिभ; कम्तीमा 16 वर्ण';
+  String get motpHint => 'ठूलो/सानो अक्षर फरक पर्छ; कम्तीमा १६ अक्षर';
 
   @override
-  String get steamHint => 'Steam साझा गोप्य कोड';
+  String get steamHint => 'Steam को साझा गोप्य कुञ्जी';
 
   @override
-  String get base32Hint => '8 वा बढी Base32 वर्ण';
+  String get base32Hint => '८ वा बढी Base32 अक्षर';
 
   @override
   String get algorithmLabel => 'एल्गोरिदम';
@@ -599,35 +598,35 @@ class AppLocalizationsNe extends AppLocalizations {
   String get periodHint => '30';
 
   @override
-  String get initialCounter => 'सुरुआती काउन्टर';
+  String get initialCounter => 'सुरुको काउन्टर';
 
   @override
   String get counterHint => '0';
 
   @override
-  String get pinOptional => 'PIN (वैकल्पिक)';
+  String get pinOptional => 'PIN (नराखे पनि हुन्छ)';
 
   @override
-  String get pinOptionalFull => 'PIN (पूर्ण पेलोडका लागि वैकल्पिक)';
+  String get pinOptionalFull => 'PIN (पूरा पेलोड भए नराखे पनि हुन्छ)';
 
   @override
-  String get pinHintDefault => 'हरेक पटक सोध्न खाली छोड्नुहोस्';
+  String get pinHintDefault => 'हरेक पटक सोधिओस् भने खाली छोड्नुहोस्';
 
   @override
   String get pinHintYandex =>
-      'कच्चा कुञ्जीका लागि PIN लम्बाइ तोक्न आवश्यक; भण्डारण गरिँदैन';
+      'कच्चा कुञ्जीमा PIN कति अंकको हो भन्ने जनाउन चाहिन्छ; सुरक्षित गरिँदैन';
 
   @override
   String get steamNotice =>
-      'Steam Guard अफलाइन लगइन कोड मात्र। ट्रेड र बजार पुष्टिहरू समर्थित छैनन्।';
+      'यसले Steam Guard को लगइन कोड मात्र दिन्छ। ट्रेड र मार्केटको पुष्टि गर्न मिल्दैन।';
 
   @override
   String get motpNotice =>
-      'Mobile-OTP अनुकूलताका लागि राखिएको लेगासी ढाँचा हो (MD5, 64-bit गोप्य कोड)। नयाँ खाताका लागि समय-आधारित कोड प्रयोग गर्नुहोस्।';
+      'Mobile-OTP पुरानो किसिम हो (MD5, 64-bit गोप्य कुञ्जी), पुराना खातासँग मिलाउन राखिएको हो। नयाँ खाताका लागि समयअनुसार बदलिने कोड नै प्रयोग गर्नुहोस्।';
 
   @override
   String get yaotpNotice =>
-      'लेगासी Yandex Key पेलोड। मानक Yandex TOTP कोडहरू साधारण समय-आधारित खाताका रूपमा आयात हुन्छन्।';
+      'यो पुरानो Yandex Key पेलोड हो। सामान्य Yandex TOTP कोड साधारण समयअनुसार बदलिने खाताका रूपमा थपिन्छन्।';
 
   @override
   String get showSetupKey => 'सेटअप कुञ्जी देखाउनुहोस्';
@@ -639,106 +638,106 @@ class AppLocalizationsNe extends AppLocalizations {
   String get protectionShowCodes => 'कोड देखाउनुहोस्';
 
   @override
-  String get protectionEnablePreview => 'पूर्वावलोकन सक्षम गर्नुहोस्';
+  String get protectionEnablePreview => 'पहिल्यै देखाउनुहोस्';
 
   @override
-  String get protectionDisable => 'असक्षम गर्नुहोस्';
+  String get protectionDisable => 'बन्द गर्नुहोस्';
 
   @override
-  String get disableDeviceAuthTitle => 'उपकरण प्रमाणीकरण असक्षम गर्ने?';
+  String get disableDeviceAuthTitle => 'फोनको लक बन्द गर्ने?';
 
   @override
-  String get disableScreenPrivacyTitle => 'स्क्रिन गोपनीयता असक्षम गर्ने?';
+  String get disableScreenPrivacyTitle =>
+      'स्क्रिन गोप्य राख्ने सुविधा बन्द गर्ने?';
 
   @override
-  String get showCodesTitle => 'प्रमाणीकरण कोडहरू देखाउने?';
+  String get showCodesTitle => 'कोड देखाउने?';
 
   @override
   String get showNextCodeTitle => 'अर्को कोड देखाउने?';
 
   @override
   String get disableDeviceAuthBody =>
-      'अनलक फोनमा पहुँच भएको जो कोहीले पहिचान प्रमाणित नगरी Tokn खोल्न र तपाईंका खाताहरू हेर्न सक्छ। तपाईंको खाता भल्टलाई अब उपकरण प्रमाणीकरण आवश्यक पर्नेछैन।';
+      'तपाईंको खुला फोन हातमा पर्ने जोसुकैले पहिचान प्रमाणित नगरी Tokn खोलेर तपाईंका खाता हेर्न सक्छ। अब भल्ट खोल्न फोनको लक चाहिँदैन।';
 
   @override
   String get disableScreenPrivacyIos =>
-      'एप-स्विचर पूर्वावलोकनमा तपाईंका प्रमाणीकरण कोड र खाता विवरण देखिन सक्छन्।';
+      'एप स्विचरमा तपाईंका कोड र खाताको विवरण देखिन सक्छ।';
 
   @override
   String get disableScreenPrivacyAndroid =>
-      'स्क्रिनसट, स्क्रिन रेकर्डिङ र एप-स्विचर पूर्वावलोकनमा तपाईंका कोड र खाता विवरण देखिन सक्छन्।';
+      'स्क्रिनसट, स्क्रिन रेकर्डिङ र एप स्विचरमा तपाईंका कोड र खाताको विवरण देखिन सक्छ।';
 
   @override
   String get showCodesBody =>
-      'तपाईंका हालका कोड मास्कको सट्टा देखिनेछन्। तपाईंको स्क्रिन हेर्ने व्यक्तिले कोड सकिनुअघि पढेर प्रयोग गर्न सक्छ।';
+      'अहिलेका कोड ढाकिनुको साटो खुलेरै देखिन्छन्। छेउबाट स्क्रिन हेर्ने कसैले कोडको समय सकिनुअघि पढेर चलाउन सक्छ।';
 
   @override
   String get showNextBody =>
-      'Tokn ले सक्रिय हुनुअघि आउने कोड पूर्वावलोकन गर्नेछ। तपाईंको स्क्रिन हेर्ने व्यक्तिले त्यसको पालो आउँदा पढेर प्रयोग गर्न सक्छ।';
+      'कोड चल्न सुरु हुनुअघि नै Tokn ले अर्को कोड देखाउँछ। छेउबाट स्क्रिन हेर्ने कसैले त्यो पढेर समय आउँदा चलाउन सक्छ।';
 
   @override
   String get needVerifyIdentity =>
-      'अगाडि बढ्न तपाईंले आफ्नो पहिचान प्रमाणित गर्नुपर्नेछ।';
+      'अगाडि बढ्न तपाईंले पहिचान प्रमाणित गर्नुपर्छ।';
 
   @override
-  String get keepProtection => 'सुरक्षा राख्नुहोस्';
+  String get keepProtection => 'सुरक्षा नै राख्नुहोस्';
 
   @override
-  String get msgCodeCopied => 'कोड प्रतिलिपि भयो';
+  String get msgCodeCopied => 'कोड कपी भयो';
 
   @override
   String get msgSetupPinFirst =>
-      'पहिले उपकरण PIN, फिङ्गरप्रिन्ट, वा Face ID सेट गर्नुहोस्।';
+      'पहिले फोनमा PIN, फिङ्गरप्रिन्ट वा Face ID सेट गर्नुहोस्।';
 
   @override
-  String get msgAuthEnableLock => 'एप लक सक्षम गर्न प्रमाणीकरण गर्नुहोस्।';
+  String get msgAuthEnableLock => 'एप लक चालु गर्न पहिचान प्रमाणित गर्नुहोस्।';
 
   @override
-  String get msgAuthDisableLock => 'एप लक असक्षम गर्न प्रमाणीकरण गर्नुहोस्।';
+  String get msgAuthDisableLock => 'एप लक बन्द गर्न पहिचान प्रमाणित गर्नुहोस्।';
 
   @override
-  String get msgAppLockEnabled => 'एप लक सक्षम भयो';
+  String get msgAppLockEnabled => 'एप लक चालु भयो';
 
   @override
-  String get msgAppLockDisabled => 'एप लक असक्षम भयो';
+  String get msgAppLockDisabled => 'एप लक बन्द भयो';
 
   @override
   String get msgAuthDisablePrivacy =>
-      'स्क्रिन गोपनीयता असक्षम गर्न प्रमाणीकरण गर्नुहोस्।';
+      'स्क्रिन गोप्य राख्ने सुविधा बन्द गर्न पहिचान प्रमाणित गर्नुहोस्।';
 
   @override
-  String get msgPrivacyEnabled => 'स्क्रिन गोपनीयता सक्षम भयो';
+  String get msgPrivacyEnabled => 'स्क्रिन गोप्य राख्ने सुविधा चालु भयो';
 
   @override
-  String get msgPrivacyDisabled => 'स्क्रिन गोपनीयता असक्षम भयो';
+  String get msgPrivacyDisabled => 'स्क्रिन गोप्य राख्ने सुविधा बन्द भयो';
 
   @override
-  String get msgAuthShowCodes => 'प्रमाणीकरण कोड देखाउन प्रमाणीकरण गर्नुहोस्।';
+  String get msgAuthShowCodes => 'कोड देखाउन पहिचान प्रमाणित गर्नुहोस्।';
 
   @override
-  String get msgCodesHidden => 'प्रमाणीकरण कोड लुकाइयो';
+  String get msgCodesHidden => 'कोड लुकाइयो';
 
   @override
-  String get msgCodesVisible => 'प्रमाणीकरण कोड देखाइयो';
+  String get msgCodesVisible => 'कोड देखाइयो';
 
   @override
-  String get msgAuthShowNext => 'अर्को कोड देखाउन प्रमाणीकरण गर्नुहोस्।';
+  String get msgAuthShowNext => 'अर्को कोड देखाउन पहिचान प्रमाणित गर्नुहोस्।';
 
   @override
-  String get msgNextEnabled => 'अर्को कोड पूर्वावलोकन सक्षम भयो';
+  String get msgNextEnabled => 'अर्को कोड देखाउने सुविधा चालु भयो';
 
   @override
-  String get msgNextDisabled => 'अर्को कोड पूर्वावलोकन असक्षम भयो';
+  String get msgNextDisabled => 'अर्को कोड देखाउने सुविधा बन्द भयो';
 
   @override
-  String get msgOnboardingComplete => 'सेटअप पूरा भयो';
+  String get msgOnboardingComplete => 'सेटअप सकियो';
 
   @override
-  String get msgSecurityUpdateFailed =>
-      'सुरक्षा सेटिङहरू अद्यावधिक गर्न सकिएन।';
+  String get msgSecurityUpdateFailed => 'सुरक्षा सेटिङ अपडेट गर्न सकिएन।';
 
   @override
   String codeGenerated(int counter) {
-    return 'काउन्टर $counter का लागि कोड उत्पन्न भयो।';
+    return 'काउन्टर $counter को कोड बन्यो।';
   }
 }
