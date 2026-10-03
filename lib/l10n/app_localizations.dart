@@ -794,6 +794,24 @@ abstract class AppLocalizations {
   /// **'Your codes, without the clutter'**
   String get welcomeTitle;
 
+  /// No description provided for @onboardingSampleAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample account'**
+  String get onboardingSampleAccount;
+
+  /// No description provided for @onboardingSampleCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo code · not for signing in'**
+  String get onboardingSampleCode;
+
+  /// No description provided for @onboardingSettingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change these anytime in Settings.'**
+  String get onboardingSettingsHint;
+
   /// No description provided for @welcomeDesc.
   ///
   /// In en, this message translates to:
@@ -881,7 +899,7 @@ abstract class AppLocalizations {
   /// No description provided for @setProtectionDesc.
   ///
   /// In en, this message translates to:
-  /// **'Choose how Tokn protects codes on this phone.'**
+  /// **'Choose how Tokn protects codes on this device.'**
   String get setProtectionDesc;
 
   /// No description provided for @requireDeviceAuthOnboardingSubtitle.
@@ -1057,6 +1075,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save account'**
   String get saveAccount;
+
+  /// No description provided for @editAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get editAccount;
+
+  /// No description provided for @qrCodeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'QR Code'**
+  String get qrCodeAction;
+
+  /// No description provided for @addTagAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Tag'**
+  String get addTagAction;
+
+  /// No description provided for @tagsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get tagsLabel;
+
+  /// No description provided for @addNewTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Add new'**
+  String get addNewTag;
+
+  /// No description provided for @tagName.
+  ///
+  /// In en, this message translates to:
+  /// **'Tag name'**
+  String get tagName;
+
+  /// No description provided for @tagSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save tags. Please try again.'**
+  String get tagSaveFailed;
+
+  /// No description provided for @tagsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load tags. Tap to retry.'**
+  String get tagsLoadFailed;
+
+  /// No description provided for @allTags.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allTags;
+
+  /// No description provided for @showGridView.
+  ///
+  /// In en, this message translates to:
+  /// **'Grid view'**
+  String get showGridView;
+
+  /// No description provided for @showListView.
+  ///
+  /// In en, this message translates to:
+  /// **'List view'**
+  String get showListView;
+
+  /// No description provided for @closeSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Close search'**
+  String get closeSearch;
+
+  /// No description provided for @noMatchingAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching accounts'**
+  String get noMatchingAccounts;
+
+  /// No description provided for @tagsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Work, Personal (separate with commas)'**
+  String get tagsHint;
+
+  /// No description provided for @notesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get notesLabel;
+
+  /// No description provided for @qrCodeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'This QR code contains your setup key. Scan it to add this account on another device.'**
+  String get qrCodeDescription;
+
+  /// No description provided for @qrAuthRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticate to show the setup QR code.'**
+  String get qrAuthRequired;
+
+  /// No description provided for @accountDetailsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open this account.'**
+  String get accountDetailsFailed;
 
   /// No description provided for @reviewService.
   ///

@@ -14,6 +14,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:auth_app/data/repositories/tag_repository.dart';
+import 'package:auth_app/presentation/tags/bloc/query/tag_query_bloc.dart';
+import 'package:auth_app/presentation/tags/bloc/query/tag_query_event.dart';
+import 'package:auth_app/presentation/tags/bloc/mutation/tag_mutation_bloc.dart';
+import 'package:auth_app/ui/core/account_tag_picker.dart';
 
 class _MockSecureStorage extends Mock implements FlutterSecureStorage {}
 
@@ -85,12 +90,19 @@ Future<_MockSecurityRepository> _pumpHome(
   bool showNextCode = false,
   bool tapToCopyEnabled = true,
   bool showAccountName = true,
+  bool gridViewEnabled = false,
+  Size size = const Size(800, 2400),
+  double textScale = 1,
 }) async {
   // Tall surface so every card is built (ListView lazily builds items).
-  tester.view.physicalSize = const Size(800, 2400);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   final security = _MockSecurityRepository();
+  var gridView = gridViewEnabled;
+  when(() => security.setGridViewEnabled(any())).thenAnswer((invocation) async {
+    gridView = invocation.positionalArguments.single as bool;
+  });
   when(security.loadSettings).thenAnswer(
     (_) async => SecuritySettings(
       appLockEnabled: false,
@@ -99,6 +111,7 @@ Future<_MockSecurityRepository> _pumpHome(
       showNextCode: showNextCode,
       tapToCopyEnabled: tapToCopyEnabled,
       showAccountName: showAccountName,
+      gridViewEnabled: gridView,
       themeMode: 'system',
       accentColor: 'emerald',
       deviceAccent: null,
@@ -113,26 +126,45 @@ Future<_MockSecurityRepository> _pumpHome(
   ).thenAnswer((_) async {});
   await tester.pumpWidget(
     MaterialApp(
-      home: MultiBlocProvider(
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(textScale)),
+        child: child!,
+      ),
+      home: MultiRepositoryProvider(
         providers: [
-          BlocProvider(
-            create: (_) =>
-                AuthenticatorQueryBloc(repository)
-                  ..add(const AuthenticatorQueryEvent.load()),
-          ),
-          BlocProvider(
-            create: (_) => AuthenticatorMutationBloc(repository),
-          ),
-          BlocProvider(
-            create: (_) =>
-                SecurityQueryBloc(security)
-                  ..add(const SecurityQueryEvent.load()),
-          ),
-          BlocProvider(
-            create: (_) => SecurityMutationBloc(security),
-          ),
+          RepositoryProvider<AuthenticatorRepository>.value(value: repository),
+          RepositoryProvider<SecurityRepository>.value(value: security),
         ],
-        child: const HomeScreen(),
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (_) =>
+                  TagQueryBloc(TagRepository(repository))
+                    ..add(const TagQueryEvent.load()),
+            ),
+            BlocProvider(
+              create: (_) => TagMutationBloc(TagRepository(repository)),
+            ),
+            BlocProvider(
+              create: (_) =>
+                  AuthenticatorQueryBloc(repository)
+                    ..add(const AuthenticatorQueryEvent.load()),
+            ),
+            BlocProvider(
+              create: (_) => AuthenticatorMutationBloc(repository),
+            ),
+            BlocProvider(
+              create: (_) =>
+                  SecurityQueryBloc(security)
+                    ..add(const SecurityQueryEvent.load()),
+            ),
+            BlocProvider(
+              create: (_) => SecurityMutationBloc(security),
+            ),
+          ],
+          child: const HomeScreen(),
+        ),
       ),
     ),
   );
@@ -144,6 +176,313 @@ Future<_MockSecurityRepository> _pumpHome(
 }
 
 void main() {
+  testWidgets('card orders service, account, tokens and tags with current left', (
+    tester,
+  ) async {
+    final repository = await _seedRepository({});
+    final account = (await repository.loadAccounts()).firstWhere(
+      (a) => a.issuer == 'GitHub',
+    );
+    await repository.updateDetails(id: account.id, tags: ['Work']);
+    await _pumpHome(tester, repository, showNextCode: true);
+    final code = tester
+        .element(find.byType(HomeScreen))
+        .read<AuthenticatorQueryBloc>()
+        .state
+        .codes
+        .firstWhere((c) => c.accountId == account.id);
+    String format(String value) =>
+        '${value.substring(0, value.length ~/ 2)} ${value.substring(value.length ~/ 2)}';
+    final current = find.text(format(code.code));
+    final next = find.text(format(code.nextCode!));
+    expect(
+      tester.getTopLeft(find.text('GitHub')).dy,
+      lessThan(tester.getTopLeft(find.text('dev@example.com')).dy),
+    );
+    expect(
+      tester.getTopLeft(find.text('dev@example.com')).dy,
+      lessThan(tester.getTopLeft(current).dy),
+    );
+    expect(tester.getTopLeft(current).dx, lessThan(tester.getTopLeft(next).dx));
+    expect(
+      tester.getBottomLeft(current).dy,
+      lessThan(tester.getTopLeft(find.text('#Work')).dy),
+    );
+    expect(
+      tester.widget<Text>(current).style!.fontSize,
+      greaterThan(tester.widget<Text>(next).style!.fontSize!),
+    );
+  });
+
+  testWidgets('grid toggle saves preference and switches back to list', (
+    tester,
+  ) async {
+    final repository = await _seedRepository({});
+    final security = await _pumpHome(tester, repository);
+    expect(find.byKey(const ValueKey('account-list')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('toggle-card-layout')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    verify(() => security.setGridViewEnabled(true)).called(1);
+    expect(find.byKey(const ValueKey('account-grid')), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('GitHub')).dy,
+      tester.getTopLeft(find.text('Bank')).dy,
+    );
+    await tester.tap(find.byKey(const ValueKey('toggle-card-layout')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    verify(() => security.setGridViewEnabled(false)).called(1);
+    expect(find.byKey(const ValueKey('account-list')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('failed grid preference leaves the current list usable', (
+    tester,
+  ) async {
+    final repository = await _seedRepository({});
+    final security = await _pumpHome(tester, repository);
+    when(() => security.setGridViewEnabled(true))
+        .thenThrow(StateError('failed'));
+    await tester.tap(find.byKey(const ValueKey('toggle-card-layout')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byKey(const ValueKey('account-list')), findsOneWidget);
+    expect(
+      tester
+          .widget<IconButton>(find.byKey(const ValueKey('toggle-card-layout')))
+          .onPressed,
+      isNotNull,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final config in [
+    (width: 360.0, scale: 1.0),
+    (width: 800.0, scale: 1.0),
+    (width: 1280.0, scale: 1.0),
+    (width: 360.0, scale: 1.5),
+  ]) {
+    testWidgets(
+      'saved grid fits ${config.width} at ${config.scale}x and retains filtering',
+      (tester) async {
+        final repository = await _seedRepository({});
+        final account = (await repository.loadAccounts()).firstWhere(
+          (a) => a.issuer == 'GitHub',
+        );
+        await repository.updateDetails(
+          id: account.id,
+          tags: ['Work', 'A longer personal account tag'],
+        );
+        await _pumpHome(
+          tester,
+          repository,
+          gridViewEnabled: true,
+          showNextCode: true,
+          size: Size(config.width, 2400),
+          textScale: config.scale,
+        );
+        expect(find.byKey(const ValueKey('account-grid')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await tester.ensureVisible(
+          find.byKey(const ValueKey('tag-filter-Work')),
+        );
+        await tester.tap(find.byKey(const ValueKey('tag-filter-Work')));
+        await tester.pump();
+        expect(find.text('GitHub'), findsOneWidget);
+        expect(find.text('Bank'), findsNothing);
+        expect(find.byKey(const ValueKey('account-grid')), findsOneWidget);
+        await tester.longPress(find.text('GitHub'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(find.text('Edit'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  testWidgets(
+    'tags replace search and filter exactly; search expands and closes',
+    (tester) async {
+      final repository = await _seedRepository({});
+      final accounts = await repository.loadAccounts();
+      final github = accounts.firstWhere((a) => a.issuer == 'GitHub');
+      final bank = accounts.firstWhere((a) => a.issuer == 'Bank');
+      await repository.updateDetails(id: github.id, tags: ['Work']);
+      await repository.updateDetails(id: bank.id, tags: ['Workplace']);
+      await TagRepository(repository).createTag('Unused');
+      await _pumpHome(tester, repository);
+      expect(find.byKey(const ValueKey('home-search')), findsNothing);
+      expect(find.text('Verification Codes'), findsNothing);
+      expect(find.text('Tap to copy'), findsNothing);
+      expect(
+        tester.getTopLeft(find.byKey(const ValueKey('all-tag-filter'))).dx,
+        16,
+      );
+      expect(find.byKey(const ValueKey('tag-filter-Work')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('tag-filter-Work')));
+      await tester.pump();
+      expect(find.text('GitHub'), findsOneWidget);
+      expect(find.text('Bank'), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('toggle-search')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(find.byKey(const ValueKey('home-search')), findsOneWidget);
+      await tester.enterText(find.byKey(const ValueKey('home-search')), 'Bank');
+      await tester.pump();
+      expect(find.byKey(ValueKey(bank.id)), findsOneWidget);
+      expect(find.text('GitHub'), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('toggle-search')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+      expect(find.byKey(const ValueKey('home-search')), findsNothing);
+      expect(find.text('GitHub'), findsOneWidget);
+      expect(find.text('Bank'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('all-tag-filter')));
+      await tester.pump();
+      expect(find.text('Bank'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('tag-filter-Unused')));
+      await tester.pump();
+      expect(find.text('No matching accounts'), findsOneWidget);
+      expect(find.text('Add account'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('edit saves names and notes without changing the token secret', (
+    tester,
+  ) async {
+    final repository = await _seedRepository({});
+    final before = (await repository.loadAccounts()).firstWhere(
+      (a) => a.issuer == 'GitHub',
+    );
+    await _pumpHome(tester, repository);
+    await tester.longPress(find.text('GitHub'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Edit'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'GitHub Work');
+    await tester.enterText(fields.at(1), 'work@example.com');
+    await tester.enterText(fields.at(2), 'Recovery contact: help desk');
+    await tester.tap(find.text('Save'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump();
+    final after = (await repository.loadAccounts()).firstWhere(
+      (a) => a.id == before.id,
+    );
+    expect(after.issuer, 'GitHub Work');
+    expect(after.label, 'work@example.com');
+    expect(after.notes, 'Recovery contact: help desk');
+    expect(after.secret, before.secret);
+    expect(find.text('GitHub Work'), findsOneWidget);
+  });
+
+  testWidgets('cancelled QR authentication does not reveal a setup code', (
+    tester,
+  ) async {
+    final repository = await _seedRepository({});
+    final security = await _pumpHome(tester, repository);
+    when(security.canAuthenticate).thenAnswer((_) async => true);
+    when(security.authenticate).thenAnswer((_) async => false);
+    await tester.longPress(find.text('GitHub'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('QR Code'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(
+      find.text('Authenticate to show the setup QR code.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'This QR code contains your setup key. Scan it to add this account on another device.',
+      ),
+      findsNothing,
+    );
+  });
+  testWidgets('long press replaces menu and adds persistent tags', (
+    tester,
+  ) async {
+    final repository = await _seedRepository({});
+    final security = await _pumpHome(tester, repository);
+    expect(find.byType(PopupMenuButton<void>), findsNothing);
+    await tester.longPress(find.text('GitHub'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    for (final label in ['Edit', 'QR Code', 'Add Tag', 'Trash']) {
+      expect(find.text(label), findsOneWidget);
+    }
+    verifyNever(() => security.copySensitiveCode(any()));
+    await tester.tap(find.text('Add Tag'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    for (final tag in ['Work', 'Personal']) {
+      await tester.tap(find.text('Add new'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), tag);
+      await tester.tap(find.widgetWithText(FilledButton, 'Add new'));
+      await tester.pumpAndSettle();
+    }
+    final workPill = find.descendant(
+      of: find.byType(AccountTagPicker),
+      matching: find.text('Work'),
+    );
+    await tester.tap(workPill);
+    await tester.pump();
+    expect(
+      find.descendant(
+        of: find.byType(AccountTagPicker),
+        matching: find.byIcon(Icons.check_rounded),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(workPill);
+    await tester.pump();
+    await tester.tap(find.text('Save'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump();
+    final account = (await repository.loadAccounts()).firstWhere(
+      (a) => a.issuer == 'GitHub',
+    );
+    expect(account.tags, unorderedEquals(['Work', 'Personal']));
+    expect(
+      await TagRepository(repository).loadTags(),
+      containsAll(['Work', 'Personal']),
+    );
+    expect(find.text('#Work'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'QR sheet requires authentication and renders using qr directly',
+    (tester) async {
+      final repository = await _seedRepository({});
+      final security = await _pumpHome(tester, repository);
+      when(security.canAuthenticate).thenAnswer((_) async => true);
+      when(security.authenticate).thenAnswer((_) async => true);
+      await tester.longPress(find.text('GitHub'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text('QR Code'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump();
+      verify(security.authenticate).called(1);
+      expect(
+        find.text(
+          'This QR code contains your setup key. Scan it to add this account on another device.',
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
   testWidgets('filter icon opens sort sheet and saves the selected order', (
     tester,
   ) async {
@@ -176,7 +515,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
   testWidgets(
-    'next preview copies next code and card background copies current',
+    'next preview is disabled while card background copies current',
     (tester) async {
       final repository = await _seedRepository({});
       final security = await _pumpHome(tester, repository, showNextCode: true);
@@ -190,7 +529,7 @@ void main() {
         find.text('${next.substring(0, middle)} ${next.substring(middle)}'),
       );
       await tester.pump();
-      verify(() => security.copySensitiveCode(next)).called(1);
+      verifyNever(() => security.copySensitiveCode(next));
       verifyNever(() => security.copySensitiveCode(item.code));
       await tester.tap(find.text('GitHub'));
       await tester.pump();
@@ -224,7 +563,7 @@ void main() {
       );
       expect(
         find.text('Tap a code to copy it'),
-        enabled ? findsOneWidget : findsNothing,
+        findsNothing,
       );
       final code = find.byWidgetPredicate(
         (widget) =>

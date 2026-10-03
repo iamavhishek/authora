@@ -69,8 +69,18 @@ sealed class AuthenticatorMutationEvent with _$AuthenticatorMutationEvent {
       AuthenticatorMutationRestore;
   const factory AuthenticatorMutationEvent.permanentlyDelete(String id) =
       AuthenticatorMutationPermanentlyDelete;
-  const factory AuthenticatorMutationEvent.previewEnrollment(String uri) =
-      AuthenticatorMutationPreviewEnrollment;
+  const factory AuthenticatorMutationEvent.updateDetails({
+    required String id,
+    String? issuer,
+    String? label,
+    List<String>? tags,
+    String? notes,
+  }) = AuthenticatorMutationUpdateDetails;
+  const factory AuthenticatorMutationEvent.previewEnrollment(
+    String uri, {
+    @Default([]) List<String> tags,
+    @Default('') String notes,
+  }) = AuthenticatorMutationPreviewEnrollment;
   const factory AuthenticatorMutationEvent.confirmPreview({
     @Default(false) bool confirmWeak,
   }) = AuthenticatorMutationConfirmPreview;

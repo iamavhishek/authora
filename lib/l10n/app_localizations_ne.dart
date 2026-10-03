@@ -381,6 +381,16 @@ class AppLocalizationsNe extends AppLocalizations {
   String get welcomeTitle => 'तपाईंका कोड, सजिलै र सफा';
 
   @override
+  String get onboardingSampleAccount => 'नमुना खाता';
+
+  @override
+  String get onboardingSampleCode => 'नमुना कोड · साइन इनका लागि होइन';
+
+  @override
+  String get onboardingSettingsHint =>
+      'यी विकल्पहरू सेटिङमा कुनै पनि बेला बदल्न सक्नुहुन्छ।';
+
+  @override
   String get welcomeDesc =>
       'तपाईंले चलाउने खाताहरूका लागि Tokn ले सुरक्षित भेरिफिकेसन कोड बनाउँछ।';
 
@@ -429,7 +439,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get setProtectionDesc =>
-      'यो फोनमा Tokn ले तपाईंका कोड कसरी जोगाओस् छान्नुहोस्।';
+      'यो उपकरणमा Tokn ले तपाईंका कोड कसरी जोगाओस् छान्नुहोस्।';
 
   @override
   String get requireDeviceAuthOnboardingSubtitle =>
@@ -524,6 +534,63 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get saveAccount => 'खाता सुरक्षित गर्नुहोस्';
+
+  @override
+  String get editAccount => 'सम्पादन';
+
+  @override
+  String get qrCodeAction => 'QR कोड';
+
+  @override
+  String get addTagAction => 'ट्याग थप्ने';
+
+  @override
+  String get tagsLabel => 'ट्यागहरू';
+
+  @override
+  String get addNewTag => 'नयाँ थप्नुहोस्';
+
+  @override
+  String get tagName => 'ट्यागको नाम';
+
+  @override
+  String get tagSaveFailed =>
+      'ट्यागहरू सुरक्षित गर्न सकिएन। फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get tagsLoadFailed =>
+      'ट्यागहरू लोड गर्न सकिएन। फेरि प्रयास गर्न थिच्नुहोस्।';
+
+  @override
+  String get allTags => 'सबै';
+
+  @override
+  String get showGridView => 'ग्रिड दृश्य';
+
+  @override
+  String get showListView => 'सूची दृश्य';
+
+  @override
+  String get closeSearch => 'खोज बन्द गर्नुहोस्';
+
+  @override
+  String get noMatchingAccounts => 'मिल्दो खाता भेटिएन';
+
+  @override
+  String get tagsHint => 'काम, व्यक्तिगत (अल्पविरामले छुट्याउनुहोस्)';
+
+  @override
+  String get notesLabel => 'नोटहरू';
+
+  @override
+  String get qrCodeDescription =>
+      'यस QR कोडमा तपाईंको सेटअप की छ। अर्को उपकरणमा खाता थप्न स्क्यान गर्नुहोस्।';
+
+  @override
+  String get qrAuthRequired => 'सेटअप QR कोड देखाउन प्रमाणीकरण गर्नुहोस्।';
+
+  @override
+  String get accountDetailsFailed => 'यो खाता खोल्न सकिएन।';
 
   @override
   String get reviewService => 'सेवा';

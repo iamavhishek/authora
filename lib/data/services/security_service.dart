@@ -42,6 +42,7 @@ class SecurityService {
   static const _tapToCopyKey = 'authly.tap_to_copy.enabled';
   static const _showAccountNameKey = 'authly.show_account_name.enabled';
   static const _accountSortKey = 'authly.account_sort';
+  static const _gridViewKey = 'authly.accounts.grid_view';
   static const _themeModeKey = 'authly.theme_mode';
   static const _accentColorKey = 'authly.accent_color';
   static const _localeKey = 'authly.locale';
@@ -111,6 +112,9 @@ class SecurityService {
 
   Future<String> accountSort() async =>
       await _storage.read(key: _accountSortKey) ?? 'oldest';
+
+  Future<bool> isGridViewEnabled() async =>
+      await _storage.read(key: _gridViewKey) == 'true';
 
   Future<String> themeMode() async =>
       await _storage.read(key: _themeModeKey) ?? 'system';
@@ -216,6 +220,9 @@ class SecurityService {
 
   Future<void> setAccountSort(String sort) =>
       _storage.write(key: _accountSortKey, value: sort);
+
+  Future<void> setGridViewEnabled(bool enabled) =>
+      _storage.write(key: _gridViewKey, value: enabled.toString());
 
   Future<void> setThemeMode(String mode) =>
       _storage.write(key: _themeModeKey, value: mode);

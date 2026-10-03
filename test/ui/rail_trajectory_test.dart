@@ -14,6 +14,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:auth_app/data/repositories/tag_repository.dart';
+import 'package:auth_app/presentation/tags/bloc/query/tag_query_bloc.dart';
+import 'package:auth_app/presentation/tags/bloc/query/tag_query_event.dart';
+import 'package:auth_app/presentation/tags/bloc/mutation/tag_mutation_bloc.dart';
 
 class _MockSecureStorage extends Mock implements FlutterSecureStorage {}
 
@@ -84,6 +88,14 @@ void main() {
       MaterialApp(
         home: MultiBlocProvider(
           providers: [
+            BlocProvider(
+              create: (_) =>
+                  TagQueryBloc(TagRepository(repository))
+                    ..add(const TagQueryEvent.load()),
+            ),
+            BlocProvider(
+              create: (_) => TagMutationBloc(TagRepository(repository)),
+            ),
             BlocProvider(
               create: (_) {
                 queryBloc = AuthenticatorQueryBloc(repository)

@@ -45,6 +45,21 @@ void main() {
     persistAcrossBackgrounding: true,
   );
 
+  test('grid view defaults to list and persists either layout', () async {
+    expect(await service.isGridViewEnabled(), isFalse);
+    when(() => settings.read(key: 'authly.accounts.grid_view'))
+        .thenAnswer((_) async => 'true');
+    expect(await service.isGridViewEnabled(), isTrue);
+    await service.setGridViewEnabled(false);
+    verify(
+      () => settings.write(key: 'authly.accounts.grid_view', value: 'false'),
+    ).called(1);
+    await service.setGridViewEnabled(true);
+    verify(
+      () => settings.write(key: 'authly.accounts.grid_view', value: 'true'),
+    ).called(1);
+  });
+
   test(
     'tap to copy is off by default and reads an explicit saved choice',
     () async {

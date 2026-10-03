@@ -18,6 +18,10 @@ class AuthenticatorQueryBloc
     on<AuthenticatorQueryClear>(_onClear);
     on<AuthenticatorQueryTick>(_onTick);
     on<AuthenticatorQuerySearch>(_onSearch);
+    on<AuthenticatorQueryFilterTag>((event, emit) {
+      emit(state.copyWith(selectedTag: event.tag));
+      _emitCodes(emit, DateTime.now());
+    });
     on<AuthenticatorQuerySetSort>((event, emit) {
       _sort = event.sort;
       if (state.status == AuthenticatorQueryStatus.loaded) {
@@ -182,14 +186,26 @@ class AuthenticatorQueryBloc
           : comparison;
     });
     for (final account in accounts) {
+      final tag = state.selectedTag?.toLowerCase();
+      if (tag != null &&
+          !account.tags.any((value) => value.toLowerCase() == tag)) {
+        continue;
+      }
       if (query.isNotEmpty &&
           !account.issuer.toLowerCase().contains(query) &&
-          !account.label.toLowerCase().contains(query)) {
+          !account.label.toLowerCase().contains(query) &&
+          !account.tags.any((tag) => tag.toLowerCase().contains(query))) {
         continue;
       }
       final revealed = _lastHotp[account.id];
       if (revealed != null && account.kind == 'hotp') {
-        codes.add(revealed);
+        codes.add(
+          revealed.copyWith(
+            issuer: account.issuer,
+            label: account.label,
+            tags: account.tags,
+          ),
+        );
         continue;
       }
       if (account.kind == 'hotp') {
@@ -200,6 +216,7 @@ class AuthenticatorQueryBloc
             label: account.label,
             kind: account.kind,
             code: '',
+            tags: account.tags,
           ),
         );
         continue;

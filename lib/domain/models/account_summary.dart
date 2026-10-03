@@ -8,6 +8,8 @@ class AccountSummary {
     required this.label,
     required this.kind,
     this.deletedAt,
+    this.tags = const [],
+    this.notes = '',
   });
 
   factory AccountSummary.fromAccount(AuthenticatorAccount account) =>
@@ -17,6 +19,8 @@ class AccountSummary {
         label: account.label,
         kind: account.kind,
         deletedAt: account.deletedAt,
+        tags: account.tags,
+        notes: account.notes,
       );
 
   final String id;
@@ -24,6 +28,8 @@ class AccountSummary {
   final String label;
   final String kind;
   final DateTime? deletedAt;
+  final List<String> tags;
+  final String notes;
 
   @override
   String toString() =>
@@ -37,8 +43,20 @@ class AccountSummary {
           other.issuer == issuer &&
           other.label == label &&
           other.kind == kind &&
+          other.notes == notes &&
+          other.tags.length == tags.length &&
+          Iterable<int>.generate(tags.length)
+              .every((i) => other.tags[i] == tags[i]) &&
           other.deletedAt == deletedAt);
 
   @override
-  int get hashCode => Object.hash(id, issuer, label, kind, deletedAt);
+  int get hashCode => Object.hash(
+    id,
+    issuer,
+    label,
+    kind,
+    deletedAt,
+    notes,
+    Object.hashAll(tags),
+  );
 }

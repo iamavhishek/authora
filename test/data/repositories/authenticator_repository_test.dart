@@ -56,6 +56,50 @@ const _hotpUri =
     'otpauth://hotp/Example:user?secret=JBSWY3DPEHPK3PXP&issuer=Example&counter=7';
 
 void main() {
+  test('metadata survives encrypted storage, trash and restore without changing credentials', () async {
+    final harness = makeHarness();
+    await harness.repository.addFromUri(_hotpUri, confirmWeak: true);
+    final original = (await harness.repository.loadAccounts()).single;
+    await harness.repository.updateDetails(
+      id: original.id,
+      issuer: 'Updated',
+      label: 'new@example.com',
+      tags: ['Work', 'work', ' Personal ', ''],
+      notes: 'Private note',
+    );
+    final updated = (await harness.repository.loadAccounts()).single;
+    expect(updated.tags, ['Work', 'Personal']);
+    expect(updated.notes, 'Private note');
+    expect(updated.secret, original.secret);
+    expect((updated.config as HotpConfig).counter, 7);
+    await harness.repository.remove(updated.id);
+    await harness.repository.restore(updated.id);
+    final restored = await harness.repository.accountDetails(updated.id);
+    expect(restored.tags, ['Work', 'Personal']);
+    expect(restored.notes, 'Private note');
+  });
+
+  test(
+    'QR enrollment URI preserves HOTP parameters and does not advance counter',
+    () async {
+      final harness = makeHarness();
+      await harness.repository.addFromUri(_hotpUri, confirmWeak: true);
+      final original = (await harness.repository.loadAccounts()).single;
+      final uri = await harness.repository.enrollmentUriFor(original.id);
+      final exported = harness.repository
+          .previewEnrollment(uri, confirmWeak: true)
+          .account;
+      expect(exported.secret, original.secret);
+      expect(exported.issuer, original.issuer);
+      expect(exported.label, original.label);
+      expect((exported.config as HotpConfig).counter, 7);
+      expect(
+        ((await harness.repository.loadAccounts()).single.config as HotpConfig)
+            .counter,
+        7,
+      );
+    },
+  );
   test('concurrent advances increment exactly once per operation', () async {
     final harness = makeHarness();
     await harness.repository.addFromUri(_hotpUri, confirmWeak: true);

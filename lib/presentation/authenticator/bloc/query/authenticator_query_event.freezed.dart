@@ -52,7 +52,7 @@ extension AuthenticatorQueryEventPatterns on AuthenticatorQueryEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AuthenticatorQueryLoad value)?  load,TResult Function( AuthenticatorQueryRefresh value)?  refresh,TResult Function( AuthenticatorQueryClear value)?  clear,TResult Function( AuthenticatorQueryTick value)?  tick,TResult Function( AuthenticatorQuerySearch value)?  search,TResult Function( AuthenticatorQuerySetSort value)?  setSort,TResult Function( AuthenticatorQuerySubmitPin value)?  submitPin,TResult Function( AuthenticatorQueryClearPin value)?  clearPin,TResult Function( AuthenticatorQueryHotpRevealed value)?  hotpRevealed,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AuthenticatorQueryLoad value)?  load,TResult Function( AuthenticatorQueryRefresh value)?  refresh,TResult Function( AuthenticatorQueryClear value)?  clear,TResult Function( AuthenticatorQueryTick value)?  tick,TResult Function( AuthenticatorQuerySearch value)?  search,TResult Function( AuthenticatorQuerySetSort value)?  setSort,TResult Function( AuthenticatorQueryFilterTag value)?  filterTag,TResult Function( AuthenticatorQuerySubmitPin value)?  submitPin,TResult Function( AuthenticatorQueryClearPin value)?  clearPin,TResult Function( AuthenticatorQueryHotpRevealed value)?  hotpRevealed,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case AuthenticatorQueryLoad() when load != null:
@@ -61,7 +61,8 @@ return refresh(_that);case AuthenticatorQueryClear() when clear != null:
 return clear(_that);case AuthenticatorQueryTick() when tick != null:
 return tick(_that);case AuthenticatorQuerySearch() when search != null:
 return search(_that);case AuthenticatorQuerySetSort() when setSort != null:
-return setSort(_that);case AuthenticatorQuerySubmitPin() when submitPin != null:
+return setSort(_that);case AuthenticatorQueryFilterTag() when filterTag != null:
+return filterTag(_that);case AuthenticatorQuerySubmitPin() when submitPin != null:
 return submitPin(_that);case AuthenticatorQueryClearPin() when clearPin != null:
 return clearPin(_that);case AuthenticatorQueryHotpRevealed() when hotpRevealed != null:
 return hotpRevealed(_that);case _:
@@ -82,7 +83,7 @@ return hotpRevealed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AuthenticatorQueryLoad value)  load,required TResult Function( AuthenticatorQueryRefresh value)  refresh,required TResult Function( AuthenticatorQueryClear value)  clear,required TResult Function( AuthenticatorQueryTick value)  tick,required TResult Function( AuthenticatorQuerySearch value)  search,required TResult Function( AuthenticatorQuerySetSort value)  setSort,required TResult Function( AuthenticatorQuerySubmitPin value)  submitPin,required TResult Function( AuthenticatorQueryClearPin value)  clearPin,required TResult Function( AuthenticatorQueryHotpRevealed value)  hotpRevealed,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AuthenticatorQueryLoad value)  load,required TResult Function( AuthenticatorQueryRefresh value)  refresh,required TResult Function( AuthenticatorQueryClear value)  clear,required TResult Function( AuthenticatorQueryTick value)  tick,required TResult Function( AuthenticatorQuerySearch value)  search,required TResult Function( AuthenticatorQuerySetSort value)  setSort,required TResult Function( AuthenticatorQueryFilterTag value)  filterTag,required TResult Function( AuthenticatorQuerySubmitPin value)  submitPin,required TResult Function( AuthenticatorQueryClearPin value)  clearPin,required TResult Function( AuthenticatorQueryHotpRevealed value)  hotpRevealed,}){
 final _that = this;
 switch (_that) {
 case AuthenticatorQueryLoad():
@@ -91,7 +92,8 @@ return refresh(_that);case AuthenticatorQueryClear():
 return clear(_that);case AuthenticatorQueryTick():
 return tick(_that);case AuthenticatorQuerySearch():
 return search(_that);case AuthenticatorQuerySetSort():
-return setSort(_that);case AuthenticatorQuerySubmitPin():
+return setSort(_that);case AuthenticatorQueryFilterTag():
+return filterTag(_that);case AuthenticatorQuerySubmitPin():
 return submitPin(_that);case AuthenticatorQueryClearPin():
 return clearPin(_that);case AuthenticatorQueryHotpRevealed():
 return hotpRevealed(_that);}
@@ -108,7 +110,7 @@ return hotpRevealed(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AuthenticatorQueryLoad value)?  load,TResult? Function( AuthenticatorQueryRefresh value)?  refresh,TResult? Function( AuthenticatorQueryClear value)?  clear,TResult? Function( AuthenticatorQueryTick value)?  tick,TResult? Function( AuthenticatorQuerySearch value)?  search,TResult? Function( AuthenticatorQuerySetSort value)?  setSort,TResult? Function( AuthenticatorQuerySubmitPin value)?  submitPin,TResult? Function( AuthenticatorQueryClearPin value)?  clearPin,TResult? Function( AuthenticatorQueryHotpRevealed value)?  hotpRevealed,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AuthenticatorQueryLoad value)?  load,TResult? Function( AuthenticatorQueryRefresh value)?  refresh,TResult? Function( AuthenticatorQueryClear value)?  clear,TResult? Function( AuthenticatorQueryTick value)?  tick,TResult? Function( AuthenticatorQuerySearch value)?  search,TResult? Function( AuthenticatorQuerySetSort value)?  setSort,TResult? Function( AuthenticatorQueryFilterTag value)?  filterTag,TResult? Function( AuthenticatorQuerySubmitPin value)?  submitPin,TResult? Function( AuthenticatorQueryClearPin value)?  clearPin,TResult? Function( AuthenticatorQueryHotpRevealed value)?  hotpRevealed,}){
 final _that = this;
 switch (_that) {
 case AuthenticatorQueryLoad() when load != null:
@@ -117,7 +119,8 @@ return refresh(_that);case AuthenticatorQueryClear() when clear != null:
 return clear(_that);case AuthenticatorQueryTick() when tick != null:
 return tick(_that);case AuthenticatorQuerySearch() when search != null:
 return search(_that);case AuthenticatorQuerySetSort() when setSort != null:
-return setSort(_that);case AuthenticatorQuerySubmitPin() when submitPin != null:
+return setSort(_that);case AuthenticatorQueryFilterTag() when filterTag != null:
+return filterTag(_that);case AuthenticatorQuerySubmitPin() when submitPin != null:
 return submitPin(_that);case AuthenticatorQueryClearPin() when clearPin != null:
 return clearPin(_that);case AuthenticatorQueryHotpRevealed() when hotpRevealed != null:
 return hotpRevealed(_that);case _:
@@ -137,7 +140,7 @@ return hotpRevealed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  load,TResult Function()?  refresh,TResult Function()?  clear,TResult Function( DateTime now)?  tick,TResult Function( String query)?  search,TResult Function( String sort)?  setSort,TResult Function( String accountId,  String pin)?  submitPin,TResult Function( String accountId)?  clearPin,TResult Function( GeneratedCode code)?  hotpRevealed,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  load,TResult Function()?  refresh,TResult Function()?  clear,TResult Function( DateTime now)?  tick,TResult Function( String query)?  search,TResult Function( String sort)?  setSort,TResult Function( String? tag)?  filterTag,TResult Function( String accountId,  String pin)?  submitPin,TResult Function( String accountId)?  clearPin,TResult Function( GeneratedCode code)?  hotpRevealed,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AuthenticatorQueryLoad() when load != null:
 return load();case AuthenticatorQueryRefresh() when refresh != null:
@@ -145,7 +148,8 @@ return refresh();case AuthenticatorQueryClear() when clear != null:
 return clear();case AuthenticatorQueryTick() when tick != null:
 return tick(_that.now);case AuthenticatorQuerySearch() when search != null:
 return search(_that.query);case AuthenticatorQuerySetSort() when setSort != null:
-return setSort(_that.sort);case AuthenticatorQuerySubmitPin() when submitPin != null:
+return setSort(_that.sort);case AuthenticatorQueryFilterTag() when filterTag != null:
+return filterTag(_that.tag);case AuthenticatorQuerySubmitPin() when submitPin != null:
 return submitPin(_that.accountId,_that.pin);case AuthenticatorQueryClearPin() when clearPin != null:
 return clearPin(_that.accountId);case AuthenticatorQueryHotpRevealed() when hotpRevealed != null:
 return hotpRevealed(_that.code);case _:
@@ -166,7 +170,7 @@ return hotpRevealed(_that.code);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  load,required TResult Function()  refresh,required TResult Function()  clear,required TResult Function( DateTime now)  tick,required TResult Function( String query)  search,required TResult Function( String sort)  setSort,required TResult Function( String accountId,  String pin)  submitPin,required TResult Function( String accountId)  clearPin,required TResult Function( GeneratedCode code)  hotpRevealed,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  load,required TResult Function()  refresh,required TResult Function()  clear,required TResult Function( DateTime now)  tick,required TResult Function( String query)  search,required TResult Function( String sort)  setSort,required TResult Function( String? tag)  filterTag,required TResult Function( String accountId,  String pin)  submitPin,required TResult Function( String accountId)  clearPin,required TResult Function( GeneratedCode code)  hotpRevealed,}) {final _that = this;
 switch (_that) {
 case AuthenticatorQueryLoad():
 return load();case AuthenticatorQueryRefresh():
@@ -174,7 +178,8 @@ return refresh();case AuthenticatorQueryClear():
 return clear();case AuthenticatorQueryTick():
 return tick(_that.now);case AuthenticatorQuerySearch():
 return search(_that.query);case AuthenticatorQuerySetSort():
-return setSort(_that.sort);case AuthenticatorQuerySubmitPin():
+return setSort(_that.sort);case AuthenticatorQueryFilterTag():
+return filterTag(_that.tag);case AuthenticatorQuerySubmitPin():
 return submitPin(_that.accountId,_that.pin);case AuthenticatorQueryClearPin():
 return clearPin(_that.accountId);case AuthenticatorQueryHotpRevealed():
 return hotpRevealed(_that.code);}
@@ -191,7 +196,7 @@ return hotpRevealed(_that.code);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  load,TResult? Function()?  refresh,TResult? Function()?  clear,TResult? Function( DateTime now)?  tick,TResult? Function( String query)?  search,TResult? Function( String sort)?  setSort,TResult? Function( String accountId,  String pin)?  submitPin,TResult? Function( String accountId)?  clearPin,TResult? Function( GeneratedCode code)?  hotpRevealed,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  load,TResult? Function()?  refresh,TResult? Function()?  clear,TResult? Function( DateTime now)?  tick,TResult? Function( String query)?  search,TResult? Function( String sort)?  setSort,TResult? Function( String? tag)?  filterTag,TResult? Function( String accountId,  String pin)?  submitPin,TResult? Function( String accountId)?  clearPin,TResult? Function( GeneratedCode code)?  hotpRevealed,}) {final _that = this;
 switch (_that) {
 case AuthenticatorQueryLoad() when load != null:
 return load();case AuthenticatorQueryRefresh() when refresh != null:
@@ -199,7 +204,8 @@ return refresh();case AuthenticatorQueryClear() when clear != null:
 return clear();case AuthenticatorQueryTick() when tick != null:
 return tick(_that.now);case AuthenticatorQuerySearch() when search != null:
 return search(_that.query);case AuthenticatorQuerySetSort() when setSort != null:
-return setSort(_that.sort);case AuthenticatorQuerySubmitPin() when submitPin != null:
+return setSort(_that.sort);case AuthenticatorQueryFilterTag() when filterTag != null:
+return filterTag(_that.tag);case AuthenticatorQuerySubmitPin() when submitPin != null:
 return submitPin(_that.accountId,_that.pin);case AuthenticatorQueryClearPin() when clearPin != null:
 return clearPin(_that.accountId);case AuthenticatorQueryHotpRevealed() when hotpRevealed != null:
 return hotpRevealed(_that.code);case _:
@@ -215,7 +221,7 @@ return hotpRevealed(_that.code);case _:
 
 class AuthenticatorQueryLoad implements AuthenticatorQueryEvent {
   const AuthenticatorQueryLoad();
-  
+
 
 
 
@@ -243,7 +249,7 @@ int get hashCode => runtimeType.hashCode;
 
 class AuthenticatorQueryRefresh implements AuthenticatorQueryEvent {
   const AuthenticatorQueryRefresh();
-  
+
 
 
 
@@ -271,7 +277,7 @@ int get hashCode => runtimeType.hashCode;
 
 class AuthenticatorQueryClear implements AuthenticatorQueryEvent {
   const AuthenticatorQueryClear();
-  
+
 
 
 
@@ -299,7 +305,7 @@ int get hashCode => runtimeType.hashCode;
 
 class AuthenticatorQueryTick implements AuthenticatorQueryEvent {
   const AuthenticatorQueryTick(this.now);
-  
+
 
  final  DateTime now;
 
@@ -363,7 +369,7 @@ as DateTime,
 
 class AuthenticatorQuerySearch implements AuthenticatorQueryEvent {
   const AuthenticatorQuerySearch(this.query);
-  
+
 
  final  String query;
 
@@ -489,9 +495,73 @@ as String,
 /// @nodoc
 
 
+class AuthenticatorQueryFilterTag implements AuthenticatorQueryEvent {
+  const AuthenticatorQueryFilterTag(this.tag);
+
+
+ final  String? tag;
+
+/// Create a copy of AuthenticatorQueryEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AuthenticatorQueryFilterTagCopyWith<AuthenticatorQueryFilterTag> get copyWith => _$AuthenticatorQueryFilterTagCopyWithImpl<AuthenticatorQueryFilterTag>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthenticatorQueryFilterTag&&(identical(other.tag, tag) || other.tag == tag));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,tag);
+}
+
+
+
+}
+
+/// @nodoc
+abstract mixin class $AuthenticatorQueryFilterTagCopyWith<$Res> implements $AuthenticatorQueryEventCopyWith<$Res> {
+  factory $AuthenticatorQueryFilterTagCopyWith(AuthenticatorQueryFilterTag value, $Res Function(AuthenticatorQueryFilterTag) _then) = _$AuthenticatorQueryFilterTagCopyWithImpl;
+@useResult
+$Res call({
+ String? tag
+});
+
+
+
+
+}
+/// @nodoc
+class _$AuthenticatorQueryFilterTagCopyWithImpl<$Res>
+    implements $AuthenticatorQueryFilterTagCopyWith<$Res> {
+  _$AuthenticatorQueryFilterTagCopyWithImpl(this._self, this._then);
+
+  final AuthenticatorQueryFilterTag _self;
+  final $Res Function(AuthenticatorQueryFilterTag) _then;
+
+/// Create a copy of AuthenticatorQueryEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? tag = freezed,}) {
+  return _then(AuthenticatorQueryFilterTag(
+freezed == tag ? _self.tag : tag // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
 class AuthenticatorQuerySubmitPin implements AuthenticatorQueryEvent {
   const AuthenticatorQuerySubmitPin({required this.accountId, required this.pin});
-  
+
 
  final  String accountId;
  final  String pin;
@@ -557,7 +627,7 @@ as String,
 
 class AuthenticatorQueryClearPin implements AuthenticatorQueryEvent {
   const AuthenticatorQueryClearPin(this.accountId);
-  
+
 
  final  String accountId;
 
@@ -621,7 +691,7 @@ as String,
 
 class AuthenticatorQueryHotpRevealed implements AuthenticatorQueryEvent {
   const AuthenticatorQueryHotpRevealed(this.code);
-  
+
 
  final  GeneratedCode code;
 

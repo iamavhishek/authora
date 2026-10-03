@@ -13,6 +13,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:reactive_forms/reactive_forms.dart';
+import 'package:auth_app/presentation/tags/bloc/query/tag_query_bloc.dart';
+import 'package:auth_app/presentation/tags/bloc/mutation/tag_mutation_bloc.dart';
+import 'package:auth_app/ui/core/account_tag_picker.dart';
 
 class AddAccountSheet extends StatefulWidget {
   const AddAccountSheet({super.key});
@@ -51,6 +54,8 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
       'period': FormControl<String>(value: '30'),
       'counter': FormControl<String>(value: '0'),
       'pin': FormControl<String>(),
+      'tags': FormControl<List<String>>(value: const []),
+      'notes': FormControl<String>(),
     });
   }
 
@@ -150,6 +155,8 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
           path: '$issuer:$label',
           queryParameters: parameters,
         ).toString(),
+        tags: (form.control('tags').value as List<String>?) ?? const [],
+        notes: (form.control('notes').value as String?) ?? '',
       ),
     );
   }
@@ -849,6 +856,26 @@ class _ManualAccountForm extends StatelessWidget {
               onToggleSecret: onToggleSecret,
             );
           },
+        ),
+        const SizedBox(height: 12),
+        ReactiveValueListenableBuilder<List<String>>(
+          formControlName: 'tags',
+          builder: (context, control, child) => AccountTagPicker(
+            value: control.value ?? const [],
+            onChanged: control.updateValue,
+            queryBloc: context.read<TagQueryBloc>(),
+            mutationBloc: context.read<TagMutationBloc>(),
+          ),
+        ),
+        const SizedBox(height: 12),
+        ReactiveTextField<String>(
+          formControlName: 'notes',
+          minLines: 2,
+          maxLines: 4,
+          decoration: InputDecoration(
+            labelText: l10n.notesLabel,
+            prefixIcon: const Icon(Icons.notes_rounded),
+          ),
         ),
       ],
     );

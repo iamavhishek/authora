@@ -95,6 +95,14 @@ class SecurityMutationBloc
       emit(state.copyWith(status: SecurityMutationStatus.inProgress));
       await _save(emit, () => _repository.setAccountSort(event.sort), null);
     });
+    on<SecurityMutationSetGridView>((event, emit) async {
+      emit(state.copyWith(status: SecurityMutationStatus.inProgress));
+      await _save(
+        emit,
+        () => _repository.setGridViewEnabled(event.enabled),
+        null,
+      );
+    });
     on<SecurityMutationSetAccentColor>(_onSetAccentColor);
     on<SecurityMutationSetLocaleCode>(_onSetLocaleCode);
     on<SecurityMutationCompleteOnboarding>(_onCompleteOnboarding);

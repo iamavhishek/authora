@@ -15,6 +15,7 @@ abstract class SecurityQueryState with _$SecurityQueryState {
     @Default(false) bool tapToCopyEnabled,
     @Default(true) bool showAccountName,
     @Default('oldest') String accountSort,
+    @Default(false) bool gridViewEnabled,
     @Default('system') String themeMode,
     @Default('emerald') String accentColor,
     @Default('system') String localeCode,

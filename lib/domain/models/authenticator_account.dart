@@ -15,6 +15,8 @@ class AuthenticatorAccount {
     this.createdAt,
     this.deletedAt,
     this.storedPin,
+    this.tags = const [],
+    this.notes = '',
   });
 
   static const int currentSchemaVersion = 2;
@@ -37,6 +39,8 @@ class AuthenticatorAccount {
   /// is sufficient to generate codes — callers must warn and authenticate
   /// before setting it. Never logged or exposed in UI state.
   final String? storedPin;
+  final List<String> tags;
+  final String notes;
 
   String get kind => config.type;
 
@@ -51,6 +55,8 @@ class AuthenticatorAccount {
     bool clearDeletedAt = false,
     String? storedPin,
     bool clearStoredPin = false,
+    List<String>? tags,
+    String? notes,
   }) => AuthenticatorAccount(
     id: id ?? this.id,
     issuer: issuer ?? this.issuer,
@@ -60,6 +66,8 @@ class AuthenticatorAccount {
     createdAt: createdAt ?? this.createdAt,
     deletedAt: clearDeletedAt ? null : (deletedAt ?? this.deletedAt),
     storedPin: clearStoredPin ? null : (storedPin ?? this.storedPin),
+    tags: List.unmodifiable(tags ?? this.tags),
+    notes: notes ?? this.notes,
   );
 
   Map<String, dynamic> toJson() => {
@@ -72,6 +80,8 @@ class AuthenticatorAccount {
     'createdAt': createdAt?.toIso8601String(),
     'deletedAt': deletedAt?.toIso8601String(),
     if (storedPin != null) 'storedPin': storedPin,
+    'tags': tags,
+    'notes': notes,
   };
 
   static AuthenticatorAccount fromJson(Map<String, dynamic> json) {
@@ -94,6 +104,13 @@ class AuthenticatorAccount {
     }
 
     final storedPin = json['storedPin'];
+    final tags = json['tags'] ?? <String>[];
+    final notes = json['notes'] ?? '';
+    if (tags is! List ||
+        tags.any((tag) => tag is! String) ||
+        notes is! String) {
+      throw const FormatException('Invalid account metadata.');
+    }
     if (storedPin != null && storedPin is! String) {
       throw const FormatException('Invalid authenticator account entry.');
     }
@@ -110,6 +127,8 @@ class AuthenticatorAccount {
       createdAt: parseDate(json['createdAt']),
       deletedAt: parseDate(json['deletedAt']),
       storedPin: storedPin as String?,
+      tags: List<String>.unmodifiable(tags.cast<String>()),
+      notes: notes,
     );
   }
 
@@ -125,6 +144,10 @@ class AuthenticatorAccount {
           other.createdAt == createdAt &&
           other.deletedAt == deletedAt &&
           other.storedPin == storedPin &&
+          other.notes == notes &&
+          other.tags.length == tags.length &&
+          Iterable<int>.generate(tags.length)
+              .every((i) => other.tags[i] == tags[i]) &&
           _configEquals(other.config, config));
 
   @override

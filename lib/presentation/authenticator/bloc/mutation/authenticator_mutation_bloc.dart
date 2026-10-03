@@ -3,6 +3,7 @@ import 'package:auth_app/data/services/enrollment_parser.dart';
 import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_event.dart';
 import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:auth_app/domain/models/tag_names.dart';
 
 class AuthenticatorMutationBloc
     extends Bloc<AuthenticatorMutationEvent, AuthenticatorMutationState> {
@@ -23,6 +24,18 @@ class AuthenticatorMutationBloc
     on<AuthenticatorMutationSetStoredPin>(_onSetStoredPin);
     on<AuthenticatorMutationClearStoredPin>(_onClearStoredPin);
     on<AuthenticatorMutationRemove>(_onRemove);
+    on<AuthenticatorMutationUpdateDetails>(
+      (event, emit) => _mutate(
+        emit,
+        () => _repository.updateDetails(
+          id: event.id,
+          issuer: event.issuer,
+          label: event.label,
+          tags: event.tags,
+          notes: event.notes,
+        ),
+      ),
+    );
     on<AuthenticatorMutationRestore>(_onRestore);
     on<AuthenticatorMutationPermanentlyDelete>(_onPermanentlyDelete);
     on<AuthenticatorMutationPreviewEnrollment>(_onPreviewEnrollment);
@@ -150,7 +163,15 @@ class AuthenticatorMutationBloc
     try {
       _pendingDraft = null;
       final (preview, draft) = _repository.preview(event.uri);
-      _pendingDraft = draft;
+      _pendingDraft = EnrollmentDraft(
+        account: draft.account.copyWith(
+          tags: TagNames.normalize(event.tags),
+          notes: event.notes.trim(),
+        ),
+        secretStrength: draft.secretStrength,
+        legacyMessage: draft.legacyMessage,
+        requiresWeakConfirmation: draft.requiresWeakConfirmation,
+      );
       emit(
         state.copyWith(
           status: AuthenticatorMutationStatus.idle,

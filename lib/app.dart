@@ -7,6 +7,11 @@ import 'package:auth_app/core/router/app_router.dart';
 import 'package:auth_app/core/security/native_interaction_tracker.dart';
 import 'package:auth_app/data/repositories/authenticator_repository.dart';
 import 'package:auth_app/data/repositories/security_repository.dart';
+import 'package:auth_app/data/repositories/tag_repository.dart';
+import 'package:auth_app/presentation/tags/bloc/query/tag_query_bloc.dart';
+import 'package:auth_app/presentation/tags/bloc/query/tag_query_event.dart';
+import 'package:auth_app/presentation/tags/bloc/mutation/tag_mutation_bloc.dart';
+import 'package:auth_app/presentation/tags/bloc/mutation/tag_mutation_event.dart';
 import 'package:auth_app/data/services/account_access_guard.dart';
 import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_bloc.dart';
 import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_event.dart';
@@ -39,10 +44,17 @@ class ToknApp extends StatelessWidget {
     providers: [
       RepositoryProvider.value(value: authenticatorRepository),
       RepositoryProvider.value(value: securityRepository),
+      RepositoryProvider(create: (_) => TagRepository(authenticatorRepository)),
       RepositoryProvider.value(value: nativeInteractionTracker),
     ],
     child: MultiBlocProvider(
       providers: [
+        BlocProvider(
+          create: (context) => TagQueryBloc(context.read<TagRepository>()),
+        ),
+        BlocProvider(
+          create: (context) => TagMutationBloc(context.read<TagRepository>()),
+        ),
         BlocProvider(
           create: (_) => AuthenticatorQueryBloc(authenticatorRepository),
         ),
@@ -68,6 +80,7 @@ class ToknApp extends StatelessWidget {
             accountAccessGuard.unlock();
           } else {
             accountAccessGuard.lock();
+            context.read<TagMutationBloc>().add(const TagMutationEvent.reset());
             if (state.isLocked) {
               context.read<AuthenticatorMutationBloc>().add(
                 const AuthenticatorMutationEvent.reset(),
@@ -78,6 +91,11 @@ class ToknApp extends StatelessWidget {
             state.secretsAccessible
                 ? const AuthenticatorQueryEvent.load()
                 : const AuthenticatorQueryEvent.clear(),
+          );
+          context.read<TagQueryBloc>().add(
+            state.secretsAccessible
+                ? const TagQueryEvent.load()
+                : const TagQueryEvent.clear(),
           );
         },
         child: BlocListener<SecurityQueryBloc, SecurityQueryState>(

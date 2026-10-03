@@ -20,6 +20,8 @@ sealed class SecurityMutationEvent with _$SecurityMutationEvent {
       SecurityMutationSetAccountNameShown;
   const factory SecurityMutationEvent.setAccountSort(String sort) =
       SecurityMutationSetAccountSort;
+  const factory SecurityMutationEvent.setGridView(bool enabled) =
+      SecurityMutationSetGridView;
   const factory SecurityMutationEvent.setThemeMode(String mode) =
       SecurityMutationSetThemeMode;
   const factory SecurityMutationEvent.setAccentColor(String color) =

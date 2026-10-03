@@ -11,6 +11,27 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:auth_app/data/repositories/tag_repository.dart';
+import 'package:auth_app/presentation/tags/bloc/query/tag_query_bloc.dart';
+import 'package:auth_app/presentation/tags/bloc/query/tag_query_event.dart';
+import 'package:auth_app/presentation/tags/bloc/mutation/tag_mutation_bloc.dart';
+
+class _MockTagRepository extends Mock implements TagRepository {}
+
+Widget _withTags(Widget child) {
+  final repository = _MockTagRepository();
+  when(repository.loadTags).thenAnswer((_) async => []);
+  return MultiBlocProvider(
+    providers: [
+      BlocProvider(
+        create: (_) =>
+            TagQueryBloc(repository)..add(const TagQueryEvent.load()),
+      ),
+      BlocProvider(create: (_) => TagMutationBloc(repository)),
+    ],
+    child: child,
+  );
+}
 
 class _MockAuthenticatorRepository extends Mock
     implements AuthenticatorRepository {}
@@ -20,9 +41,12 @@ Future<void> _pumpSheet(WidgetTester tester) async {
   await tester.pumpWidget(
     MaterialApp(
       home: Scaffold(
-        body: BlocProvider(
-          create: (_) => AuthenticatorMutationBloc(repository),
-          child: const AddAccountSheet(),
+        body: RepositoryProvider<AuthenticatorRepository>.value(
+          value: repository,
+          child: BlocProvider(
+            create: (_) => AuthenticatorMutationBloc(repository),
+            child: _withTags(const AddAccountSheet()),
+          ),
         ),
       ),
     ),
@@ -59,9 +83,12 @@ Future<AuthenticatorMutationBloc> _pumpSheetModal(
               context: context,
               isScrollControlled: true,
               useSafeArea: true,
-              builder: (_) => BlocProvider.value(
-                value: bloc,
-                child: const AddAccountSheet(),
+              builder: (_) => RepositoryProvider<AuthenticatorRepository>.value(
+                value: repository,
+                child: BlocProvider.value(
+                  value: bloc,
+                  child: _withTags(const AddAccountSheet()),
+                ),
               ),
             ),
             child: const Text('Open sheet'),
