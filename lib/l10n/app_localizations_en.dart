@@ -672,6 +672,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allTags => 'All';
 
   @override
+  String get accountLayout => 'Account layout';
+
+  @override
   String get showGridView => 'Grid view';
 
   @override

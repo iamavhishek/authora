@@ -673,6 +673,9 @@ class AppLocalizationsNe extends AppLocalizations {
   String get allTags => 'सबै';
 
   @override
+  String get accountLayout => 'खाताको दृश्य';
+
+  @override
   String get showGridView => 'ग्रिड दृश्य';
 
   @override

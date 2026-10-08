@@ -17,13 +17,16 @@ class TagPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final foreground = selected ? colors.onPrimary : colors.onSurface;
+    final foreground = selected ? colors.onPrimary : Colors.black87;
     return Semantics(
       button: true,
       selected: selected,
       child: Material(
-        color: selected ? colors.primary : colors.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(40),
+        color: selected ? colors.primary : Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(40),
+          side: BorderSide(color: colors.primary),
+        ),
         child: InkWell(
           borderRadius: BorderRadius.circular(40),
           onTap: onTap,
@@ -48,10 +51,6 @@ class TagPill extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (selected) ...[
-                  const SizedBox(width: 12),
-                  Icon(Icons.check_rounded, size: 20, color: foreground),
-                ],
               ],
             ),
           ),
