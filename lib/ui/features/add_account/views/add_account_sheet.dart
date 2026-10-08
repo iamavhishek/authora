@@ -1,3 +1,6 @@
+import 'package:auth_app/domain/models/authenticator_account.dart';
+import 'package:auth_app/domain/models/authenticator_config.dart';
+
 import 'dart:async';
 
 import 'package:auth_app/core/l10n/l10n_helpers.dart';
@@ -18,9 +21,27 @@ import 'package:auth_app/presentation/tags/bloc/mutation/tag_mutation_bloc.dart'
 import 'package:auth_app/ui/core/account_tag_picker.dart';
 
 class AddAccountSheet extends StatefulWidget {
-  const AddAccountSheet({super.key}) : _initialMode = _AddMode.choices;
-  const AddAccountSheet.scan({super.key}) : _initialMode = _AddMode.scan;
-  const AddAccountSheet.manual({super.key}) : _initialMode = _AddMode.manual;
+  const AddAccountSheet({super.key})
+    : _initialMode = _AddMode.choices,
+      _pickGallery = false,
+      account = null;
+  const AddAccountSheet.scan({super.key})
+    : _initialMode = _AddMode.scan,
+      _pickGallery = false,
+      account = null;
+  const AddAccountSheet.manual({super.key})
+    : _initialMode = _AddMode.manual,
+      _pickGallery = false,
+      account = null;
+  const AddAccountSheet.gallery({super.key})
+    : _initialMode = _AddMode.choices,
+      _pickGallery = true,
+      account = null;
+  const AddAccountSheet.edit({super.key, required this.account})
+    : _initialMode = _AddMode.manual,
+      _pickGallery = false;
+  final AuthenticatorAccount? account;
+  final bool _pickGallery;
 
   final _AddMode _initialMode;
   @override
@@ -62,6 +83,49 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
       'tags': FormControl<List<String>>(value: const []),
       'notes': FormControl<String>(),
     });
+    final account = widget.account;
+    if (account != null) {
+      form.patchValue({
+        'issuer': account.issuer,
+        'label': account.label,
+        'kind': _ManualKind.values.firstWhere(
+          (kind) => kind.name == account.kind,
+        ),
+        'secret': '••••••••',
+        'tags': account.tags,
+        'notes': account.notes,
+      });
+      final config = account.config;
+      if (config is TotpConfig) {
+        form.patchValue({
+          'algorithm': config.algorithm,
+          'digits': config.digits,
+          'period': '${config.periodSeconds}',
+        });
+      } else if (config is HotpConfig) {
+        form.patchValue({
+          'algorithm': config.algorithm,
+          'digits': config.digits,
+          'counter': '${config.counter}',
+        });
+      }
+      for (final name in [
+        'kind',
+        'secret',
+        'algorithm',
+        'digits',
+        'period',
+        'counter',
+        'pin',
+      ]) {
+        form.control(name).markAsDisabled();
+      }
+    }
+    if (widget._pickGallery) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _pickFromGallery();
+      });
+    }
   }
 
   @override
@@ -82,8 +146,13 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
   }
 
   Widget _surface({required PreferredSizeWidget appBar, required Widget body}) {
-    if (widget._initialMode == _AddMode.choices) {
-      return SafeArea(top: false, child: body);
+    if (widget._initialMode == _AddMode.choices && !widget._pickGallery) {
+      return Material(
+        color: Theme.of(context).bottomSheetTheme.backgroundColor,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        clipBehavior: Clip.antiAlias,
+        child: SafeArea(top: false, child: body),
+      );
     }
     if (_mode == _AddMode.scan) {
       return Scaffold(
@@ -116,7 +185,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                               state.status ==
                               AuthenticatorMutationStatus.inProgress;
                           return FilledButton(
-                            onPressed: busy ? null : () => _saveManual(),
+                            onPressed: busy ? null : () => _saveForm(),
                             child: busy
                                 ? const SizedBox(
                                     width: 20,
@@ -251,6 +320,25 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
     );
   }
 
+  void _saveForm() {
+    final account = widget.account;
+    if (account == null) {
+      _saveManual();
+      return;
+    }
+    form.markAllAsTouched();
+    if (!form.valid) return;
+    context.read<AuthenticatorMutationBloc>().add(
+      AuthenticatorMutationEvent.updateDetails(
+        id: account.id,
+        issuer: form.control('issuer').value as String,
+        label: form.control('label').value as String,
+        tags: form.control('tags').value as List<String>,
+        notes: form.control('notes').value as String,
+      ),
+    );
+  }
+
   Future<void> _showWeakDialog(String message, VoidCallback onImport) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -278,7 +366,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
   ) => BlocListener<AuthenticatorMutationBloc, AuthenticatorMutationState>(
     listener: (context, state) {
       if (ModalRoute.of(context)?.isCurrent == false) return;
-      if (state.preview != null) {
+      if (state.preview != null && widget.account == null) {
         setState(() {
           _mode = _AddMode.review;
           _captured = false;
@@ -314,7 +402,9 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
           _mode == _AddMode.scan
               ? context.l10n.scanQrCode
               : _mode == _AddMode.manual
-              ? context.l10n.enterSetupKey
+              ? (widget.account == null
+                    ? context.l10n.enterSetupKey
+                    : context.l10n.editAccount)
               : context.l10n.addAnAccount,
         ),
       ),
@@ -362,6 +452,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                   ),
                   _AddMode.manual => _ManualAccountForm(
                     key: const ValueKey('manual'),
+                    editing: widget.account != null,
                     showSecret: _showSecret,
                     onToggleSecret: () =>
                         setState(() => _showSecret = !_showSecret),
@@ -836,7 +927,9 @@ class _ManualAccountForm extends StatelessWidget {
     super.key,
     required this.showSecret,
     required this.onToggleSecret,
+    this.editing = false,
   });
+  final bool editing;
   final bool showSecret;
   final VoidCallback onToggleSecret;
 
@@ -916,6 +1009,7 @@ class _ManualAccountForm extends StatelessWidget {
           builder: (context, kindControl, _) {
             final kind = kindControl.value ?? _ManualKind.totp;
             return _KindFields(
+              editing: editing,
               kind: kind,
               showSecret: showSecret,
               onToggleSecret: onToggleSecret,
@@ -949,10 +1043,12 @@ class _ManualAccountForm extends StatelessWidget {
 
 class _KindFields extends StatelessWidget {
   const _KindFields({
+    this.editing = false,
     required this.kind,
     required this.showSecret,
     required this.onToggleSecret,
   });
+  final bool editing;
   final _ManualKind kind;
   final bool showSecret;
   final VoidCallback onToggleSecret;
@@ -986,15 +1082,17 @@ class _KindFields extends StatelessWidget {
               _ => l10n.base32Hint,
             },
             prefixIcon: const Icon(Icons.key_rounded),
-            suffixIcon: IconButton(
-              tooltip: showSecret ? l10n.hideSetupKey : l10n.showSetupKey,
-              onPressed: onToggleSecret,
-              icon: Icon(
-                showSecret
-                    ? Icons.visibility_off_outlined
-                    : Icons.visibility_outlined,
-              ),
-            ),
+            suffixIcon: editing
+                ? const Icon(Icons.lock_outline_rounded)
+                : IconButton(
+                    tooltip: showSecret ? l10n.hideSetupKey : l10n.showSetupKey,
+                    onPressed: onToggleSecret,
+                    icon: Icon(
+                      showSecret
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                    ),
+                  ),
           ),
         ),
         if (kind == _ManualKind.totp || kind == _ManualKind.hotp) ...[

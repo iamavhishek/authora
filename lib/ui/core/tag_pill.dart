@@ -33,13 +33,13 @@ class TagPill extends StatelessWidget {
           child: Padding(
             padding: EdgeInsets.symmetric(
               horizontal: compact ? 20 : 24,
-              vertical: compact ? 12 : 16,
+              vertical: 4,
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (icon != null) ...[
-                  Icon(icon, size: 20, color: foreground),
+                  Icon(icon, size: 16, color: foreground),
                   const SizedBox(width: 8),
                 ],
                 Flexible(

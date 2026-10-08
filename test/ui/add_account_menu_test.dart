@@ -1,0 +1,49 @@
+import 'package:auth_app/l10n/app_localizations.dart';
+import 'package:auth_app/ui/core/app_theme.dart';
+import 'package:auth_app/ui/features/add_account/views/add_account_menu.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets(
+    'floating actions fit a narrow screen and return the chosen method',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      AddAccountMethod? selected;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light('emerald'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () async {
+                  selected = await showDialog<AddAccountMethod>(
+                    context: context,
+                    builder: (_) => const AddAccountMenu(),
+                  );
+                },
+                child: const Text('Open'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      expect(find.byType(MenuItemButton), findsNothing);
+      expect(find.byIcon(Icons.photo_library_outlined), findsOneWidget);
+      expect(find.byIcon(Icons.keyboard_alt_outlined), findsOneWidget);
+      expect(find.byIcon(Icons.qr_code_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.close_rounded), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.byIcon(Icons.qr_code_rounded));
+      await tester.pumpAndSettle();
+      expect(selected, AddAccountMethod.scan);
+    },
+  );
+}

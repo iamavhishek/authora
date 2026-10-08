@@ -7,26 +7,27 @@ import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_
 import 'package:auth_app/presentation/authenticator/bloc/query/authenticator_query_bloc.dart';
 import 'package:auth_app/presentation/authenticator/bloc/query/authenticator_query_event.dart';
 import 'package:auth_app/presentation/authenticator/bloc/query/authenticator_query_state.dart';
-import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
 import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_bloc.dart';
 import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_event.dart';
 import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_state.dart';
+import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
 import 'package:auth_app/presentation/security/bloc/query/security_query_event.dart';
+import 'package:auth_app/presentation/tags/bloc/mutation/tag_mutation_bloc.dart';
+import 'package:auth_app/presentation/tags/bloc/mutation/tag_mutation_state.dart';
+import 'package:auth_app/presentation/tags/bloc/query/tag_query_bloc.dart';
+import 'package:auth_app/presentation/tags/bloc/query/tag_query_event.dart';
+import 'package:auth_app/presentation/tags/bloc/query/tag_query_state.dart';
+import 'package:auth_app/ui/core/account_service_icon.dart';
+import 'package:auth_app/ui/core/adaptive_card_collection.dart';
+import 'package:auth_app/ui/core/tag_pill.dart';
+import 'package:auth_app/ui/features/add_account/views/add_account_menu.dart';
 import 'package:auth_app/ui/features/add_account/views/add_account_sheet.dart';
 import 'package:auth_app/ui/features/home/views/account_details_sheet.dart';
+import 'package:auth_app/ui/features/home/views/account_token_pair.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:reactive_forms/reactive_forms.dart';
-import 'package:auth_app/presentation/tags/bloc/query/tag_query_bloc.dart';
-import 'package:auth_app/presentation/tags/bloc/query/tag_query_event.dart';
-import 'package:auth_app/presentation/tags/bloc/query/tag_query_state.dart';
-import 'package:auth_app/presentation/tags/bloc/mutation/tag_mutation_bloc.dart';
-import 'package:auth_app/presentation/tags/bloc/mutation/tag_mutation_state.dart';
-import 'package:auth_app/ui/core/tag_pill.dart';
-import 'package:auth_app/ui/core/account_service_icon.dart';
-import 'package:auth_app/ui/core/adaptive_card_collection.dart';
-import 'package:auth_app/ui/features/home/views/account_token_pair.dart';
 
 class _HomeTagFilters extends StatelessWidget {
   const _HomeTagFilters({super.key, required this.selected});
@@ -81,6 +82,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   bool _searchExpanded = false;
+  bool _addMenuOpen = false;
   final _searchController = TextEditingController();
   final _searchFocus = FocusNode();
   @override
@@ -291,7 +293,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                           ),
                                         )
                                       : _EmptyState(
-                                          onAdd: () => _showAdd(context),
+                                          onAdd: () => _showAddMenu(context),
                                         )
                                 : AdaptiveCardCollection(
                                     grid: gridView,
@@ -314,16 +316,13 @@ class _HomeScreenState extends State<HomeScreen> {
                         ],
                       ),
                     ),
-              floatingActionButton:
-                  state.codes.isEmpty &&
-                      state.selectedTag == null &&
-                      state.query.isEmpty
-                  ? null
-                  : FloatingActionButton.extended(
-                      onPressed: () => _showAdd(context),
-                      icon: const Icon(Icons.add_rounded),
-                      label: Text(l10n.addAccount),
-                    ),
+              floatingActionButton: FloatingActionButton.extended(
+                onPressed: () => _showAddMenu(context),
+                icon: Icon(
+                  _addMenuOpen ? Icons.close_rounded : Icons.add_rounded,
+                ),
+                label: Text(_addMenuOpen ? l10n.closeAction : l10n.addAccount),
+              ),
             );
           },
         ),
@@ -331,22 +330,40 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void _showAdd(BuildContext context) {
+  Future<void> _showAddMenu(BuildContext context) async {
+    if (_addMenuOpen) return;
+    setState(() => _addMenuOpen = true);
+    final action = await showDialog<AddAccountMethod>(
+      context: context,
+      barrierColor: Colors.black.withValues(alpha: .7),
+      builder: (_) => const AddAccountMenu(),
+    );
+    if (!mounted) return;
+    setState(() => _addMenuOpen = false);
+    if (action == null || !context.mounted) return;
+    _showAdd(context, switch (action) {
+      AddAccountMethod.gallery => const AddAccountSheet.gallery(),
+      AddAccountMethod.manual => const AddAccountSheet.manual(),
+      AddAccountMethod.scan => const AddAccountSheet.scan(),
+    });
+  }
+
+  void _showAdd(BuildContext context, AddAccountSheet page) {
     context.read<AuthenticatorMutationBloc>().add(
       const AuthenticatorMutationEvent.reset(),
     );
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      builder: (_) => MultiBlocProvider(
-        providers: [
-          BlocProvider.value(value: context.read<AuthenticatorMutationBloc>()),
-          BlocProvider.value(value: context.read<TagQueryBloc>()),
-          BlocProvider.value(value: context.read<TagMutationBloc>()),
-        ],
-        child: const AddAccountSheet(),
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => MultiBlocProvider(
+          providers: [
+            BlocProvider.value(
+              value: context.read<AuthenticatorMutationBloc>(),
+            ),
+            BlocProvider.value(value: context.read<TagQueryBloc>()),
+            BlocProvider.value(value: context.read<TagMutationBloc>()),
+          ],
+          child: page,
+        ),
       ),
     );
   }
@@ -475,6 +492,7 @@ class _CodeCard extends StatelessWidget {
       elevation: 2,
       shadowColor: scheme.primary.withValues(alpha: .12),
       child: Stack(
+        fit: StackFit.passthrough,
         children: [
           InkWell(
             onTap: tapToCopyEnabled ? () => _copyCode(context) : null,

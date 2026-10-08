@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 class AdaptiveCardCollection extends StatelessWidget {
   const AdaptiveCardCollection({
@@ -30,8 +31,7 @@ class AdaptiveCardCollection extends StatelessWidget {
         key: ValueKey(useGrid ? 'account-grid' : 'account-list'),
         itemCount: (itemCount / columns).ceil(),
         separatorBuilder: (_, _) => const SizedBox(height: 12),
-        itemBuilder: (context, row) => Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        itemBuilder: (context, row) => _EqualHeightRow(
           children: [
             for (var column = 0; column < columns; column++) ...[
               if (column > 0) const SizedBox(width: 12),
@@ -46,4 +46,34 @@ class AdaptiveCardCollection extends StatelessWidget {
       );
     },
   );
+}
+
+class _EqualHeightRow extends Row {
+  const _EqualHeightRow({required super.children});
+
+  @override
+  RenderFlex createRenderObject(BuildContext context) => _EqualHeightFlex(
+    textDirection: Directionality.of(context),
+  );
+}
+
+class _EqualHeightFlex extends RenderFlex {
+  _EqualHeightFlex({required super.textDirection});
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    // Measure natural heights first; then stretch each card without intrinsic
+    // queries, which are unsupported by the token's LayoutBuilder.
+    var child = firstChild;
+    while (child != null) {
+      child.layout(
+        BoxConstraints.tightFor(width: child.size.width, height: size.height),
+        parentUsesSize: true,
+      );
+      final data = child.parentData! as FlexParentData;
+      data.offset = Offset(data.offset.dx, 0);
+      child = data.nextSibling;
+    }
+  }
 }
