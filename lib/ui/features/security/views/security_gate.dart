@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:auth_app/ui/core/tokn_logo.dart';
 
 import 'dart:async';
 
@@ -104,7 +105,7 @@ class _SecurityGateState extends State<SecurityGate>
                     backgroundColor: Theme.of(context)
                         .colorScheme
                         .primaryContainer,
-                    child: const Icon(Icons.lock_rounded, size: 44),
+                    child: const ToknLogo(size: 56),
                   ),
                   const SizedBox(height: 24),
                   Text(

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" fill="none">
+  <title>Tokn monochrome</title>
+  <desc>A softly rounded shield with a bold T and a detached token dot. Transparent cutouts.</desc>
+  <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M120 22a22 22 0 0 1 16 0l74 28a22 22 0 0 1 14 21v59c0 44-29 79-85 105a26 26 0 0 1-22 0c-56-26-85-61-85-105V71a22 22 0 0 1 14-21l74-28Zm-32 55a10 10 0 0 0-10 10v8a10 10 0 0 0 10 10h25v39a10 10 0 0 0 10 10h10a10 10 0 0 0 10-10v-39h25a10 10 0 0 0 10-10v-8a10 10 0 0 0-10-10H88Zm52 102a12 12 0 1 1-24 0 12 12 0 0 1 24 0Z"/>
+</svg>

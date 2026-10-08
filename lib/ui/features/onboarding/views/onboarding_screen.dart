@@ -6,6 +6,7 @@ import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.da
 import 'package:auth_app/presentation/security/bloc/query/security_query_event.dart';
 import 'package:auth_app/presentation/security/bloc/query/security_query_state.dart';
 import 'package:auth_app/ui/core/app_theme.dart';
+import 'package:auth_app/ui/core/tokn_logo.dart';
 import 'package:flutter/material.dart';
 import 'package:auth_app/ui/features/security/views/security_protection_confirmation.dart';
 import 'package:auth_app/data/services/security_service.dart';
@@ -86,9 +87,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     padding: const EdgeInsets.fromLTRB(24, 20, 24, 8),
                     child: Row(
                       children: [
-                        _BrandMark(
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
+                        const ToknLogo(),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
@@ -593,25 +592,6 @@ class _FeatureTile extends StatelessWidget {
           ),
         ),
       ],
-    ),
-  );
-}
-
-class _BrandMark extends StatelessWidget {
-  const _BrandMark({required this.color});
-  final Color color;
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 36,
-    height: 36,
-    decoration: BoxDecoration(
-      color: color,
-      borderRadius: BorderRadius.circular(11),
-    ),
-    child: Icon(
-      Icons.shield_rounded,
-      size: 20,
-      color: Theme.of(context).colorScheme.onPrimary,
     ),
   );
 }
