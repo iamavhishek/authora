@@ -1,0 +1,299 @@
+import 'package:auth_app/core/l10n/l10n_helpers.dart';
+import 'package:auth_app/core/security/native_interaction_tracker.dart';
+import 'package:auth_app/domain/models/account_transfer.dart';
+import 'package:auth_app/l10n/app_localizations.dart';
+import 'package:auth_app/presentation/authenticator/bloc/query/authenticator_query_bloc.dart';
+import 'package:auth_app/presentation/authenticator/bloc/query/authenticator_query_event.dart';
+import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
+import 'package:auth_app/presentation/security/bloc/query/security_query_state.dart';
+import 'package:auth_app/presentation/tags/bloc/query/tag_query_bloc.dart';
+import 'package:auth_app/presentation/tags/bloc/query/tag_query_event.dart';
+import 'package:auth_app/presentation/transfer/bloc/account_transfer_bloc.dart';
+import 'package:auth_app/ui/features/transfer/views/transfer_format_tile.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+class AccountTransferScreen extends StatelessWidget {
+  const AccountTransferScreen({super.key});
+
+  Future<void> _export(BuildContext context, TransferFormat format) async {
+    final bloc = context.read<AccountTransferBloc>();
+    final l10n = context.l10n;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.transferExport),
+        content: Text(l10n.transferWarning),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.transferCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.transferSave),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && context.mounted && !bloc.isClosed) {
+      bloc.add(ExportAccounts(format));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<SecurityQueryBloc, SecurityQueryState>(
+          listener: (context, state) {
+            final tracker = context.read<NativeInteractionTracker>();
+            if (state.isLocked ||
+                (!state.secretsAccessible && !tracker.isActive)) {
+              context.read<AccountTransferBloc>().add(const CancelTransfer());
+            }
+          },
+        ),
+        BlocListener<AccountTransferBloc, AccountTransferState>(
+          listener: (context, state) {
+            if (state.message != null) {
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(SnackBar(content: Text(_message(l10n, state))));
+            }
+            if (state.didImport) {
+              context.read<AuthenticatorQueryBloc>().add(
+                const AuthenticatorQueryEvent.refresh(),
+              );
+              context.read<TagQueryBloc>().add(const TagQueryEvent.refresh());
+            }
+          },
+        ),
+      ],
+      child: Scaffold(
+        appBar: AppBar(title: Text(l10n.transferTitle)),
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 680),
+              child: BlocBuilder<AccountTransferBloc, AccountTransferState>(
+                builder: (context, state) {
+                  final bloc = context.read<AccountTransferBloc>();
+                  final busy = state.status == TransferStatus.busy;
+                  if (state.status == TransferStatus.preview) {
+                    return CustomScrollView(
+                      slivers: [
+                        SliverPadding(
+                          padding: const EdgeInsets.all(24),
+                          sliver: SliverToBoxAdapter(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  l10n.transferReview,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headlineSmall,
+                                ),
+                                const SizedBox(height: 12),
+                                Text(l10n.transferReviewHint),
+                                if (state.preview.isEmpty) ...[
+                                  const SizedBox(height: 16),
+                                  Text(l10n.transferEmpty),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ),
+                        SliverPadding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          sliver: SliverList.builder(
+                            itemCount: state.preview.length,
+                            itemBuilder: (context, index) {
+                              final account = state.preview[index];
+                              return Card(
+                                child: ListTile(
+                                  title: Text(account.issuer),
+                                  subtitle: Text(account.label),
+                                  trailing: Text(account.kind.toUpperCase()),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                        SliverPadding(
+                          padding: const EdgeInsets.all(24),
+                          sliver: SliverToBoxAdapter(
+                            child: Wrap(
+                              spacing: 12,
+                              runSpacing: 12,
+                              children: [
+                                FilledButton.icon(
+                                  onPressed: () =>
+                                      bloc.add(const ConfirmImport()),
+                                  icon: const Icon(Icons.download_done_rounded),
+                                  label: Text(l10n.transferConfirm),
+                                ),
+                                TextButton(
+                                  onPressed: () =>
+                                      bloc.add(const CancelTransfer()),
+                                  child: Text(l10n.transferCancel),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  }
+                  return ListView(
+                    padding: const EdgeInsets.all(20),
+                    children: [
+                      if (busy) ...[
+                        const LinearProgressIndicator(),
+                        const SizedBox(height: 12),
+                        Text(l10n.transferBusy),
+                        const SizedBox(height: 20),
+                      ],
+                      if (state.message != null) ...[
+                        Semantics(
+                          liveRegion: true,
+                          child: Card(
+                            child: Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: Text(
+                                _message(l10n, state),
+                                style: TextStyle(
+                                  color: state.status == TransferStatus.error
+                                      ? Theme.of(context).colorScheme.error
+                                      : null,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                      ],
+                      Text(
+                        l10n.transferExport,
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(l10n.transferWarning),
+                      const SizedBox(height: 16),
+                      Card(
+                        child: Column(
+                          children: [
+                            TransferFormatTile(
+                              icon: Icons.data_object_rounded,
+                              title: l10n.transferJson,
+                              subtitle: l10n.transferJsonHint,
+                              onTap: busy
+                                  ? null
+                                  : () => _export(context, TransferFormat.json),
+                            ),
+                            const Divider(height: 1, indent: 76),
+                            TransferFormatTile(
+                              icon: Icons.storage_rounded,
+                              title: l10n.transferSql,
+                              subtitle: l10n.transferSqlHint,
+                              onTap: busy
+                                  ? null
+                                  : () => _export(context, TransferFormat.sql),
+                            ),
+                            const Divider(height: 1, indent: 76),
+                            TransferFormatTile(
+                              icon: Icons.qr_code_rounded,
+                              title: l10n.transferHtml,
+                              subtitle: l10n.transferHtmlHint,
+                              onTap: busy
+                                  ? null
+                                  : () => _export(context, TransferFormat.html),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 28),
+                      Text(
+                        l10n.transferImport,
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(l10n.transferImportHint),
+                      const SizedBox(height: 16),
+                      FilledButton.icon(
+                        onPressed: busy
+                            ? null
+                            : () => bloc.add(const PreviewImport()),
+                        icon: const Icon(Icons.file_open_outlined),
+                        label: Text(l10n.transferChooseFile),
+                      ),
+                      const SizedBox(height: 28),
+                      Text(
+                        l10n.transferDemo,
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(l10n.transferDemoHint),
+                      const SizedBox(height: 16),
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 12,
+                        children: [
+                          OutlinedButton.icon(
+                            onPressed: busy
+                                ? null
+                                : () => bloc.add(
+                                    const ExportAccounts(
+                                      TransferFormat.json,
+                                      demo: true,
+                                    ),
+                                  ),
+                            icon: const Icon(Icons.download_outlined),
+                            label: Text(l10n.transferDemoJson),
+                          ),
+                          OutlinedButton.icon(
+                            onPressed: busy
+                                ? null
+                                : () => bloc.add(
+                                    const ExportAccounts(
+                                      TransferFormat.sql,
+                                      demo: true,
+                                    ),
+                                  ),
+                            icon: const Icon(Icons.download_outlined),
+                            label: Text(l10n.transferDemoSql),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 24),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _message(AppLocalizations l10n, AccountTransferState state) {
+    if (state.didImport) {
+      return l10n.transferImported(state.added, state.skipped);
+    }
+    return switch (state.message) {
+      'Export saved. Keep this file private.' => l10n.transferSaved,
+      'Demo saved. Replace the example data before importing.' =>
+        l10n.transferDemoSaved,
+      'Authentication is required. Try again to continue.' =>
+        l10n.transferAuthRequired,
+      'Use a valid Tokn JSON or SQL export (version 1).' =>
+        l10n.transferInvalid,
+      'Import files must be smaller than 5 MB.' => l10n.transferTooLarge,
+      'There are no accounts to export.' => l10n.transferNoAccounts,
+      _ => l10n.transferFailed,
+    };
+  }
+}

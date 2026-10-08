@@ -10,6 +10,114 @@ class AppLocalizationsNe extends AppLocalizations {
   AppLocalizationsNe([String locale = 'ne']) : super(locale);
 
   @override
+  String get transferTitle => 'निर्यात र आयात';
+
+  @override
+  String get transferSubtitle => 'खाताहरूको ब्याकअप वा Tokn मा आयात';
+
+  @override
+  String get transferWarning =>
+      'निर्यात गरिएका फाइलहरू इन्क्रिप्ट हुँदैनन्। तिनमा गोप्य कुञ्जी हुन्छन्, त्यसैले फाइल पाउनेले तपाईंको कोड बनाउन सक्छ। सुरक्षित राख्नुहोस्। सुरक्षित PIN र रद्दीटोकरीका खाताहरू निर्यात हुँदैनन्।';
+
+  @override
+  String get transferExport => 'खाताहरू निर्यात';
+
+  @override
+  String get transferJson => 'JSON ब्याकअप';
+
+  @override
+  String get transferJsonHint => 'खाता, ट्याग, नोट र कोड सेटिङ पुनर्स्थापना';
+
+  @override
+  String get transferSql => 'SQL ब्याकअप';
+
+  @override
+  String get transferSqlHint => 'नाम, खाता र पुनर्स्थापना डाटासहित Tokn तालिका';
+
+  @override
+  String get transferHtml => 'HTML कागजात';
+
+  @override
+  String get transferHtmlHint =>
+      'नाम, खाता र QR कोड छाप्न मिल्ने · निर्यात मात्र';
+
+  @override
+  String get transferImport => 'खाताहरू आयात';
+
+  @override
+  String get transferImportHint =>
+      'Tokn JSON र SQL संस्करण १ मात्र। पुराना खाताहरू सुरक्षित रहन्छन्; रद्दीटोकरीसहित दोहोरिएका कुञ्जीहरू छोडिन्छन्।';
+
+  @override
+  String get transferChooseFile => 'JSON वा SQL फाइल छान्नुहोस्';
+
+  @override
+  String get transferDemo => 'आयात नमुना';
+
+  @override
+  String get transferDemoHint =>
+      'हाम्रो संरचना डाउनलोड गरी नमुना डाटा बदल्नुहोस्। नमुना कुञ्जी सार्वजनिक छन्; वास्तविक खातामा प्रयोग नगर्नुहोस्।';
+
+  @override
+  String get transferDemoJson => 'नमुना JSON';
+
+  @override
+  String get transferDemoSql => 'नमुना SQL';
+
+  @override
+  String get transferReview => 'आयात समीक्षा';
+
+  @override
+  String get transferReviewHint =>
+      'यी खाता र ट्याग थप्न पुष्टि गर्नुहोस्। कुनै खाता बदलिँदैन। SQL आदेश चलाइँदैन।';
+
+  @override
+  String get transferConfirm => 'आयात पुष्टि';
+
+  @override
+  String get transferCancel => 'रद्द';
+
+  @override
+  String get transferSave => 'प्रमाणीकरण गरी सुरक्षित गर्नुहोस्';
+
+  @override
+  String get transferBusy => 'सुरक्षित रूपमा काम हुँदैछ…';
+
+  @override
+  String get transferEmpty =>
+      'यो फाइलमा खाता छैन। यसको ट्याग सूची आयात गर्न सकिन्छ।';
+
+  @override
+  String get transferSaved => 'निर्यात सुरक्षित भयो। यो फाइल गोप्य राख्नुहोस्।';
+
+  @override
+  String get transferDemoSaved =>
+      'नमुना सुरक्षित भयो। आयातअघि नमुना डाटा बदल्नुहोस्।';
+
+  @override
+  String get transferAuthRequired =>
+      'प्रमाणीकरण आवश्यक छ। फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get transferInvalid =>
+      'मान्य Tokn JSON वा SQL निर्यात (संस्करण १) प्रयोग गर्नुहोस्।';
+
+  @override
+  String get transferTooLarge => 'आयात फाइल ५ MB भन्दा सानो हुनुपर्छ।';
+
+  @override
+  String get transferNoAccounts => 'निर्यात गर्न खाता छैन।';
+
+  @override
+  String get transferFailed =>
+      'स्थानान्तरण असफल भयो। फाइल अनुमति जाँच्नुहोस्, Tokn अनलक गरी फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String transferImported(int added, int skipped) {
+    return '$added खाता आयात भयो। $skipped दोहोरिएका खाता छोडियो।';
+  }
+
+  @override
   String get appTitle => 'Tokn';
 
   @override

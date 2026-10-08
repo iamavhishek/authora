@@ -72,6 +72,10 @@ class AuthenticatorRepository {
   Future<String> enrollmentUriFor(String id) async {
     final account = (await loadAccounts()).where((a) => a.id == id).firstOrNull;
     if (account == null) throw const FormatException('Account not found.');
+    return enrollmentUriForAccount(account);
+  }
+
+  static String enrollmentUriForAccount(AuthenticatorAccount account) {
     final parameters = <String, String>{
       'issuer': account.issuer,
       'secret': account.secret,
@@ -210,6 +214,38 @@ class AuthenticatorRepository {
     }
     await saveAccounts([...accounts, account]);
   }
+
+  Future<({int added, int skipped})> importAccounts(
+    List<AuthenticatorAccount> imported, {
+    List<String> tags = const [],
+  }) => _serializeMutation(() async {
+    final epoch = store.accessEpoch;
+    for (final account in imported) {
+      SecureAccountStore.validateAccount(account);
+    }
+    final accounts = [...await store.read()];
+    _requireEpoch(epoch);
+    var added = 0;
+    for (final account in imported) {
+      // Never overwrite an existing credential or rewind its HOTP counter,
+      // even when the existing account is in Trash or has been renamed.
+      if (accounts.any(
+        (item) => item.kind == account.kind && item.secret == account.secret,
+      )) {
+        continue;
+      }
+      var id = account.id;
+      var suffix = 1;
+      while (accounts.any((item) => item.id == id)) {
+        id = '${account.id}-import-${suffix++}';
+      }
+      accounts.add(account.copyWith(id: id, clearDeletedAt: true));
+      added++;
+    }
+    await store.writeWithTags(accounts, tags);
+    _requireEpoch(epoch);
+    return (added: added, skipped: imported.length - added);
+  });
 
   Future<void> addManualTotp({
     required String issuer,

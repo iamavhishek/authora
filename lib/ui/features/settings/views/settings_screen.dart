@@ -313,6 +313,26 @@ class SettingsScreen extends StatelessWidget {
                     horizontal: 16,
                     vertical: 8,
                   ),
+                  leading: _SettingIcon(
+                    icon: Icons.import_export_rounded,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                  title: Text(
+                    l10n.transferTitle,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Text(l10n.transferSubtitle),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.pushNamed(RouteNames.transfer),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Card(
+                child: ListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   leading: const _SettingIcon(
                     icon: Icons.delete_outline_rounded,
                     color: Color(0xFFDC3F4D),

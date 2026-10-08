@@ -223,6 +223,16 @@ class SecureAccountStore {
   Future<void> write(List<AuthenticatorAccount> accounts) =>
       _serialize(() => _writeInternal(accounts));
 
+  Future<void> writeWithTags(
+    List<AuthenticatorAccount> accounts,
+    List<String> tags,
+  ) => _serialize(() async {
+    if (tags.any((tag) => tag.trim().isEmpty || tag.trim().length > 64)) {
+      throw const FormatException('Enter a tag name (up to 64 characters).');
+    }
+    await _writeInternal(accounts, tags: tags);
+  });
+
   Future<void> _writeInternal(
     List<AuthenticatorAccount> accounts, {
     List<String>? tags,

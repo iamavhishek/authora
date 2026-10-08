@@ -10,6 +10,116 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get transferTitle => 'Export & import';
+
+  @override
+  String get transferSubtitle => 'Back up accounts or bring them into Tokn';
+
+  @override
+  String get transferWarning =>
+      'Exports are not encrypted. They contain your enrollment keys, so anyone with the file can generate your codes. Keep them private. Stored PINs and accounts in Trash are not exported.';
+
+  @override
+  String get transferExport => 'Export accounts';
+
+  @override
+  String get transferJson => 'JSON backup';
+
+  @override
+  String get transferJsonHint =>
+      'Restore accounts, tags, notes and token settings';
+
+  @override
+  String get transferSql => 'SQL backup';
+
+  @override
+  String get transferSqlHint =>
+      'Tokn tables with names, accounts and complete restore data';
+
+  @override
+  String get transferHtml => 'HTML document';
+
+  @override
+  String get transferHtmlHint =>
+      'Printable names, account info and rendered QR codes · export only';
+
+  @override
+  String get transferImport => 'Import accounts';
+
+  @override
+  String get transferImportHint =>
+      'Only Tokn JSON and SQL version 1 files. Existing accounts are kept; duplicate keys are skipped, including those in Trash.';
+
+  @override
+  String get transferChooseFile => 'Choose JSON or SQL file';
+
+  @override
+  String get transferDemo => 'Import demos';
+
+  @override
+  String get transferDemoHint =>
+      'Download our exact structure, then replace the example data. Demo keys are public and must never be used for real accounts.';
+
+  @override
+  String get transferDemoJson => 'Demo JSON';
+
+  @override
+  String get transferDemoSql => 'Demo SQL';
+
+  @override
+  String get transferReview => 'Review import';
+
+  @override
+  String get transferReviewHint =>
+      'Confirm to add these accounts and their tags. Nothing is replaced. No SQL commands will be executed.';
+
+  @override
+  String get transferConfirm => 'Confirm import';
+
+  @override
+  String get transferCancel => 'Cancel';
+
+  @override
+  String get transferSave => 'Authenticate & save';
+
+  @override
+  String get transferBusy => 'Working securely…';
+
+  @override
+  String get transferEmpty =>
+      'This file has no accounts. Its tag catalog can still be imported.';
+
+  @override
+  String get transferSaved => 'Export saved. Keep this file private.';
+
+  @override
+  String get transferDemoSaved =>
+      'Demo saved. Replace the example data before importing.';
+
+  @override
+  String get transferAuthRequired =>
+      'Authentication is required. Try again to continue.';
+
+  @override
+  String get transferInvalid =>
+      'Use a valid Tokn JSON or SQL export (version 1).';
+
+  @override
+  String get transferTooLarge => 'Import files must be smaller than 5 MB.';
+
+  @override
+  String get transferNoAccounts => 'There are no accounts to export.';
+
+  @override
+  String get transferFailed =>
+      'Transfer failed. Check file permissions, unlock Tokn and try again.';
+
+  @override
+  String transferImported(int added, int skipped) {
+    return '$added accounts imported. $skipped duplicates skipped.';
+  }
+
+  @override
   String get appTitle => 'Tokn';
 
   @override
