@@ -1008,4 +1008,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noTagsBody => 'Create tags to organize your accounts.';
+
+  @override
+  String get accountIcon => 'Account icon';
+
+  @override
+  String get changeIcon => 'Change icon';
+
+  @override
+  String get searchIcons => 'Search icons';
+
+  @override
+  String get automaticIcon => 'Automatic icon';
+
+  @override
+  String get noIconsFound => 'No icons found';
 }

@@ -179,7 +179,7 @@ return reset();case _:
 
 class TagMutationCreate implements TagMutationEvent {
   const TagMutationCreate(this.name);
-
+  
 
  final  String name;
 
@@ -243,7 +243,7 @@ as String,
 
 class TagMutationAssign implements TagMutationEvent {
   const TagMutationAssign({required this.accountId, required  List<String> tags}): _tags = tags;
-
+  
 
  final  String accountId;
  final  List<String> _tags;
@@ -315,7 +315,7 @@ as List<String>,
 
 class TagMutationReset implements TagMutationEvent {
   const TagMutationReset();
-
+  
 
 
 

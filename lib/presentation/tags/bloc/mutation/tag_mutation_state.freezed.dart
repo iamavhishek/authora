@@ -215,7 +215,7 @@ return $default(_that.status,_that.createdTag,_that.accountId);case _:
 
 class _TagMutationState implements TagMutationState {
   const _TagMutationState({this.status = TagMutationStatus.initial, this.createdTag, this.accountId});
-
+  
 
 @override@JsonKey() final  TagMutationStatus status;
 @override final  String? createdTag;

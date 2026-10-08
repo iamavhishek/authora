@@ -52,6 +52,7 @@ class AuthenticatorRepository {
     String? label,
     List<String>? tags,
     String? notes,
+    String? iconSlug,
   }) => _serializeMutation(() async {
     final accounts = List<AuthenticatorAccount>.from(await store.read());
     final index = accounts.indexWhere((a) => a.id == id && a.deletedAt == null);
@@ -65,6 +66,7 @@ class AuthenticatorRepository {
       label: label?.trim(),
       tags: tags == null ? null : TagNames.normalize(tags),
       notes: notes?.trim(),
+      iconSlug: iconSlug,
     );
     await saveAccounts(accounts);
   });
@@ -116,7 +118,7 @@ class AuthenticatorRepository {
     account,
     now: now,
     pin: pin ?? account.storedPin,
-  ).copyWith(tags: account.tags);
+  ).copyWith(tags: account.tags, iconSlug: account.iconSlug);
 
   /// Parses [uri] without persisting. Throws [EnrollmentFailure] on invalid
   /// input; weak secrets surface as a failure with
@@ -533,5 +535,6 @@ extension on GeneratedCode {
     progress: progress,
     pinRequired: pinRequired,
     tags: tags,
+    iconSlug: iconSlug,
   );
 }

@@ -1,9 +1,34 @@
 import 'package:auth_app/ui/core/account_service_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:simple_icons/simple_icons.dart';
+import 'package:auth_app/ui/core/the_svg_icon_catalog.dart';
+
+Finder remoteIcon(String slug, [Brightness brightness = Brightness.light]) =>
+    find.byKey(
+      ValueKey(
+        'service-icon-${TheSvgIconCatalog.imageUrl(slug, slug, brightness)}',
+      ),
+    );
 
 void main() {
+  test('legacy slugs map to the new catalog', () {
+    expect(TheSvgIconCatalog.resolve('n1password'), '1password');
+    expect(
+      TheSvgIconCatalog.resolve('amazonwebservices'),
+      'amazon-web-services',
+    );
+  });
+  testWidgets('custom logo overrides automatic issuer matching', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: AccountServiceIcon(issuer: 'GitHub', iconSlug: 'google'),
+      ),
+    );
+    expect(remoteIcon('google'), findsOneWidget);
+    expect(remoteIcon('github'), findsNothing);
+  });
   testWidgets('matches numeric brands and normalized issuer names', (
     tester,
   ) async {
@@ -11,16 +36,16 @@ void main() {
       const MaterialApp(
         home: Column(
           children: [
-            AccountServiceIcon(issuer: '2FAS'),
+            AccountServiceIcon(issuer: '1Password'),
             AccountServiceIcon(issuer: ' Git Hub '),
             AccountServiceIcon(issuer: 'Gmail'),
           ],
         ),
       ),
     );
-    expect(find.byIcon(SimpleIcons.n2fas), findsOneWidget);
-    expect(find.byIcon(SimpleIcons.github), findsOneWidget);
-    expect(find.byIcon(SimpleIcons.google), findsOneWidget);
+    expect(remoteIcon('1password'), findsOneWidget);
+    expect(remoteIcon('github'), findsOneWidget);
+    expect(remoteIcon('google'), findsOneWidget);
   });
 
   testWidgets('unknown and empty issuers have safe placeholders', (
@@ -51,7 +76,6 @@ void main() {
         home: const AccountServiceIcon(issuer: 'GitHub'),
       ),
     );
-    final icon = tester.widget<Icon>(find.byIcon(SimpleIcons.github));
-    expect(icon.color, theme.colorScheme.onSurface);
+    expect(remoteIcon('github', Brightness.dark), findsOneWidget);
   });
 }

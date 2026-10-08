@@ -1011,4 +1011,19 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get noTagsBody => 'आफ्ना खाताहरू व्यवस्थित गर्न ट्याग बनाउनुहोस्।';
+
+  @override
+  String get accountIcon => 'खाताको आइकन';
+
+  @override
+  String get changeIcon => 'आइकन बदल्नुहोस्';
+
+  @override
+  String get searchIcons => 'आइकन खोज्नुहोस्';
+
+  @override
+  String get automaticIcon => 'स्वचालित आइकन';
+
+  @override
+  String get noIconsFound => 'कुनै आइकन भेटिएन';
 }

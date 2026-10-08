@@ -33,6 +33,7 @@ class AuthenticatorMutationBloc
           label: event.label,
           tags: event.tags,
           notes: event.notes,
+          iconSlug: event.iconSlug,
         ),
       ),
     );

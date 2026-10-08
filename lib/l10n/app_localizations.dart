@@ -1963,6 +1963,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create tags to organize your accounts.'**
   String get noTagsBody;
+
+  /// No description provided for @accountIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'Account icon'**
+  String get accountIcon;
+
+  /// No description provided for @changeIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'Change icon'**
+  String get changeIcon;
+
+  /// No description provided for @searchIcons.
+  ///
+  /// In en, this message translates to:
+  /// **'Search icons'**
+  String get searchIcons;
+
+  /// No description provided for @automaticIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic icon'**
+  String get automaticIcon;
+
+  /// No description provided for @noIconsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No icons found'**
+  String get noIconsFound;
 }
 
 class _AppLocalizationsDelegate

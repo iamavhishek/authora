@@ -1,3 +1,5 @@
+import 'package:auth_app/ui/core/account_icon_picker.dart';
+import 'package:auth_app/ui/core/account_service_icon.dart';
 import 'package:auth_app/domain/models/authenticator_account.dart';
 import 'package:auth_app/domain/models/authenticator_config.dart';
 
@@ -82,6 +84,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
       'pin': FormControl<String>(),
       'tags': FormControl<List<String>>(value: const []),
       'notes': FormControl<String>(),
+      'iconSlug': FormControl<String>(value: widget.account?.iconSlug ?? ''),
     });
     final account = widget.account;
     if (account != null) {
@@ -335,6 +338,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
         label: form.control('label').value as String,
         tags: form.control('tags').value as List<String>,
         notes: form.control('notes').value as String,
+        iconSlug: form.control('iconSlug').value as String,
       ),
     );
   }
@@ -939,6 +943,36 @@ class _ManualAccountForm extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (editing) ...[
+          ReactiveValueListenableBuilder<String>(
+            formControlName: 'iconSlug',
+            builder: (context, control, _) => ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: AccountServiceIcon(
+                issuer:
+                    (ReactiveForm.of(context) as FormGroup)
+                            .control('issuer')
+                            .value
+                        as String,
+                iconSlug: control.value ?? '',
+              ),
+              title: Text(l10n.accountIcon),
+              trailing: TextButton(
+                onPressed: () async {
+                  final selected = await showDialog<String>(
+                    context: context,
+                    builder: (_) => const AccountIconPicker(),
+                  );
+                  if (selected != null && context.mounted) {
+                    control.updateValue(selected);
+                  }
+                },
+                child: Text(l10n.changeIcon),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
         ReactiveDropdownField<_ManualKind>(
           formControlName: 'kind',
           onChanged: (control) {
