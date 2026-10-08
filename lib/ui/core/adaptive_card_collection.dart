@@ -17,7 +17,8 @@ class AdaptiveCardCollection extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
-      final columns = grid
+      final useGrid = grid && MediaQuery.sizeOf(context).width >= 600;
+      final columns = useGrid
           ? (constraints.maxWidth / (280 * math.max(1, scale))).floor().clamp(
               1,
               4,
@@ -26,7 +27,7 @@ class AdaptiveCardCollection extends StatelessWidget {
       // Lazy rows keep variable-height cards (tags, PIN inputs and HOTP actions)
       // intact without forcing them into a fixed-height grid tile.
       return ListView.separated(
-        key: ValueKey(grid ? 'account-grid' : 'account-list'),
+        key: ValueKey(useGrid ? 'account-grid' : 'account-list'),
         itemCount: (itemCount / columns).ceil(),
         separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, row) => Row(

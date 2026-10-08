@@ -24,6 +24,7 @@ import 'package:auth_app/presentation/tags/bloc/query/tag_query_state.dart';
 import 'package:auth_app/presentation/tags/bloc/mutation/tag_mutation_bloc.dart';
 import 'package:auth_app/presentation/tags/bloc/mutation/tag_mutation_state.dart';
 import 'package:auth_app/ui/core/tag_pill.dart';
+import 'package:auth_app/ui/core/account_service_icon.dart';
 import 'package:auth_app/ui/core/adaptive_card_collection.dart';
 import 'package:auth_app/ui/features/home/views/account_token_pair.dart';
 
@@ -80,7 +81,6 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   bool _searchExpanded = false;
-  bool _changingLayout = false;
   final _searchController = TextEditingController();
   final _searchFocus = FocusNode();
   @override
@@ -123,230 +123,209 @@ class _HomeScreenState extends State<HomeScreen> {
     final gridView = context.select(
       (SecurityQueryBloc bloc) => bloc.state.gridViewEnabled,
     );
-    return BlocListener<SecurityMutationBloc, SecurityMutationState>(
+    return BlocListener<TagMutationBloc, TagMutationState>(
       listener: (context, mutation) {
-        if (!_changingLayout) return;
-        if (mutation.status == SecurityMutationStatus.success) {
-          setState(() => _changingLayout = false);
-          context.read<SecurityQueryBloc>().add(
-            const SecurityQueryEvent.refresh(),
+        if (mutation.status == TagMutationStatus.success &&
+            mutation.accountId != null) {
+          context.read<AuthenticatorQueryBloc>().add(
+            const AuthenticatorQueryEvent.refresh(),
           );
-        } else if (mutation.status == SecurityMutationStatus.failure) {
-          setState(() => _changingLayout = false);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(localizeMessage(context.l10n, mutation.message)),
-            ),
-          );
+          context.read<TagQueryBloc>().add(const TagQueryEvent.refresh());
         }
       },
-      child: BlocListener<TagMutationBloc, TagMutationState>(
+      child: BlocListener<AuthenticatorMutationBloc, AuthenticatorMutationState>(
         listener: (context, mutation) {
-          if (mutation.status == TagMutationStatus.success &&
-              mutation.accountId != null) {
-            context.read<AuthenticatorQueryBloc>().add(
-              const AuthenticatorQueryEvent.refresh(),
-            );
+          final l10n = context.l10n;
+          if (mutation.status == AuthenticatorMutationStatus.success) {
             context.read<TagQueryBloc>().add(const TagQueryEvent.refresh());
-          }
-        },
-        child: BlocListener<AuthenticatorMutationBloc, AuthenticatorMutationState>(
-          listener: (context, mutation) {
-            final l10n = context.l10n;
-            if (mutation.status == AuthenticatorMutationStatus.success) {
-              context.read<TagQueryBloc>().add(const TagQueryEvent.refresh());
-              final hotpCode = mutation.hotpCode;
-              if (hotpCode != null) {
-                // Consume the one-shot HOTP result into display state.
-                context.read<AuthenticatorQueryBloc>().add(
-                  AuthenticatorQueryEvent.hotpRevealed(hotpCode),
-                );
-              } else {
-                context.read<AuthenticatorQueryBloc>().add(
-                  const AuthenticatorQueryEvent.refresh(),
-                );
-              }
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(localizeMessage(l10n, mutation.message)),
-                ),
+            final hotpCode = mutation.hotpCode;
+            if (hotpCode != null) {
+              // Consume the one-shot HOTP result into display state.
+              context.read<AuthenticatorQueryBloc>().add(
+                AuthenticatorQueryEvent.hotpRevealed(hotpCode),
               );
-            } else if (mutation.status == AuthenticatorMutationStatus.failure) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    mutation.message == null
-                        ? l10n.couldNotUpdateAccount
-                        : localizeMessage(l10n, mutation.message),
-                  ),
-                ),
+            } else {
+              context.read<AuthenticatorQueryBloc>().add(
+                const AuthenticatorQueryEvent.refresh(),
               );
             }
-          },
-          child: BlocBuilder<AuthenticatorQueryBloc, AuthenticatorQueryState>(
-            builder: (context, state) {
-              final l10n = context.l10n;
-              return Scaffold(
-                appBar: AppBar(
-                  title: Row(
-                    children: [
-                      Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.primary,
-                          borderRadius: BorderRadius.circular(11),
-                        ),
-                        child: Icon(
-                          Icons.shield_rounded,
-                          size: 20,
-                          color: Theme.of(context).colorScheme.onPrimary,
-                        ),
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(localizeMessage(l10n, mutation.message)),
+              ),
+            );
+          } else if (mutation.status == AuthenticatorMutationStatus.failure) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  mutation.message == null
+                      ? l10n.couldNotUpdateAccount
+                      : localizeMessage(l10n, mutation.message),
+                ),
+              ),
+            );
+          }
+        },
+        child: BlocBuilder<AuthenticatorQueryBloc, AuthenticatorQueryState>(
+          builder: (context, state) {
+            final l10n = context.l10n;
+            return Scaffold(
+              appBar: AppBar(
+                title: Row(
+                  children: [
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.primary,
+                        borderRadius: BorderRadius.circular(11),
                       ),
-                      const SizedBox(width: 10),
-                      Text(l10n.appTitle),
-                    ],
-                  ),
-                  actions: [
-                    IconButton(
-                      key: const ValueKey('toggle-card-layout'),
-                      tooltip: gridView ? l10n.showListView : l10n.showGridView,
-                      onPressed: _changingLayout
-                          ? null
-                          : () {
-                              setState(() => _changingLayout = true);
-                              context.read<SecurityMutationBloc>().add(
-                                SecurityMutationEvent.setGridView(!gridView),
-                              );
-                            },
-                      icon: Icon(
-                        gridView
-                            ? Icons.view_list_outlined
-                            : Icons.grid_view_rounded,
+                      child: Icon(
+                        Icons.shield_rounded,
+                        size: 20,
+                        color: Theme.of(context).colorScheme.onPrimary,
                       ),
                     ),
-                    IconButton(
-                      tooltip: l10n.sortAccounts,
-                      onPressed: () => _showSort(context),
-                      icon: const Icon(Icons.filter_list_rounded),
-                    ),
-                    IconButton(
-                      tooltip: l10n.settingsTooltip,
-                      onPressed: () => context.pushNamed(RouteNames.settings),
-                      icon: const Icon(Icons.settings_outlined),
-                    ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 10),
+                    Text(l10n.appTitle),
                   ],
                 ),
-                body:
-                    state.status == AuthenticatorQueryStatus.loading ||
-                        state.status == AuthenticatorQueryStatus.initial
-                    ? const Center(child: CircularProgressIndicator())
-                    : Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: AnimatedSwitcher(
-                                    duration: const Duration(milliseconds: 200),
-                                    layoutBuilder: (current, previous) => Stack(
-                                      alignment: Alignment.centerLeft,
-                                      children: [
-                                        ...previous,
-                                        ?current,
-                                      ],
-                                    ),
-                                    child: _searchExpanded
-                                        ? TextField(
-                                            key: const ValueKey('home-search'),
-                                            controller: _searchController,
-                                            focusNode: _searchFocus,
-                                            onChanged: (value) => context
-                                                .read<AuthenticatorQueryBloc>()
-                                                .add(
-                                                  AuthenticatorQueryEvent.search(
-                                                    value,
-                                                  ),
+                actions: [
+                  IconButton(
+                    tooltip: l10n.sortAccounts,
+                    onPressed: () => _showSort(context),
+                    icon: const Icon(Icons.filter_list_rounded),
+                  ),
+                  IconButton(
+                    tooltip: l10n.settingsTooltip,
+                    onPressed: () => context.pushNamed(RouteNames.settings),
+                    icon: const Icon(Icons.settings_outlined),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+              ),
+              body:
+                  state.status == AuthenticatorQueryStatus.loading ||
+                      state.status == AuthenticatorQueryStatus.initial
+                  ? const Center(child: CircularProgressIndicator())
+                  : Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: AnimatedSwitcher(
+                                  duration: const Duration(milliseconds: 200),
+                                  layoutBuilder: (current, previous) => Stack(
+                                    alignment: Alignment.centerLeft,
+                                    children: [
+                                      ...previous,
+                                      ?current,
+                                    ],
+                                  ),
+                                  child: _searchExpanded
+                                      ? TextField(
+                                          key: const ValueKey('home-search'),
+                                          controller: _searchController,
+                                          focusNode: _searchFocus,
+                                          onTapOutside: (_) {
+                                            _searchFocus.unfocus();
+                                            if (_searchExpanded &&
+                                                _searchController.text
+                                                    .trim()
+                                                    .isEmpty) {
+                                              _toggleSearch();
+                                            }
+                                          },
+                                          onChanged: (value) => context
+                                              .read<AuthenticatorQueryBloc>()
+                                              .add(
+                                                AuthenticatorQueryEvent.search(
+                                                  value,
                                                 ),
-                                            decoration: InputDecoration(
-                                              hintText: l10n.searchAccounts,
-                                              prefixIcon: const Icon(
-                                                Icons.search_rounded,
+                                              ),
+                                          decoration: InputDecoration(
+                                            hintText: l10n.searchAccounts,
+                                            prefixIcon: const Icon(
+                                              Icons.search_rounded,
+                                            ),
+                                            suffixIcon: IconButton(
+                                              key: const ValueKey(
+                                                'close-search',
+                                              ),
+                                              tooltip: l10n.closeSearch,
+                                              onPressed: _toggleSearch,
+                                              icon: const Icon(
+                                                Icons.close_rounded,
                                               ),
                                             ),
-                                          )
-                                        : _HomeTagFilters(
-                                            key: const ValueKey('home-tags'),
-                                            selected: state.selectedTag,
                                           ),
-                                  ),
+                                        )
+                                      : _HomeTagFilters(
+                                          key: const ValueKey('home-tags'),
+                                          selected: state.selectedTag,
+                                        ),
                                 ),
+                              ),
+                              if (!_searchExpanded) ...[
                                 const SizedBox(width: 8),
                                 IconButton(
                                   key: const ValueKey('toggle-search'),
-                                  tooltip: _searchExpanded
-                                      ? l10n.closeSearch
-                                      : l10n.searchAccounts,
+                                  tooltip: l10n.searchAccounts,
                                   onPressed: _toggleSearch,
-                                  icon: Icon(
-                                    _searchExpanded
-                                        ? Icons.close_rounded
-                                        : Icons.search_rounded,
-                                  ),
+                                  icon: const Icon(Icons.search_rounded),
                                 ),
                               ],
-                            ),
-                            const SizedBox(height: 16),
-                            Expanded(
-                              child: state.codes.isEmpty
-                                  ? state.selectedTag != null ||
-                                            state.query.isNotEmpty
-                                        ? Center(
-                                            child: Text(
-                                              l10n.noMatchingAccounts,
-                                            ),
-                                          )
-                                        : _EmptyState(
-                                            onAdd: () => _showAdd(context),
-                                          )
-                                  : AdaptiveCardCollection(
-                                      grid: gridView,
-                                      itemCount: state.codes.length,
-                                      itemBuilder: (context, index) =>
-                                          _CodeCard(
-                                            key: ValueKey(
-                                              state.codes[index].accountId,
-                                            ),
-                                            item: state.codes[index],
-                                            hideCode: hideCodes,
-                                            showNextCode: showNextCode,
-                                            tapToCopyEnabled: tapToCopyEnabled,
-                                            showAccountName: showAccountName,
-                                            onLongPress: () => _CardActions(
-                                              item: state.codes[index],
-                                            ).show(context),
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          Expanded(
+                            child: state.codes.isEmpty
+                                ? state.selectedTag != null ||
+                                          state.query.isNotEmpty
+                                      ? Center(
+                                          child: Text(
+                                            l10n.noMatchingAccounts,
                                           ),
+                                        )
+                                      : _EmptyState(
+                                          onAdd: () => _showAdd(context),
+                                        )
+                                : AdaptiveCardCollection(
+                                    grid: gridView,
+                                    itemCount: state.codes.length,
+                                    itemBuilder: (context, index) => _CodeCard(
+                                      key: ValueKey(
+                                        state.codes[index].accountId,
+                                      ),
+                                      item: state.codes[index],
+                                      hideCode: hideCodes,
+                                      showNextCode: showNextCode,
+                                      tapToCopyEnabled: tapToCopyEnabled,
+                                      showAccountName: showAccountName,
+                                      onLongPress: () => _CardActions(
+                                        item: state.codes[index],
+                                      ).show(context),
                                     ),
-                            ),
-                          ],
-                        ),
+                                  ),
+                          ),
+                        ],
                       ),
-                floatingActionButton:
-                    state.codes.isEmpty &&
-                        state.selectedTag == null &&
-                        state.query.isEmpty
-                    ? null
-                    : FloatingActionButton.extended(
-                        onPressed: () => _showAdd(context),
-                        icon: const Icon(Icons.add_rounded),
-                        label: Text(l10n.addAccount),
-                      ),
-              );
-            },
-          ),
+                    ),
+              floatingActionButton:
+                  state.codes.isEmpty &&
+                      state.selectedTag == null &&
+                      state.query.isEmpty
+                  ? null
+                  : FloatingActionButton.extended(
+                      onPressed: () => _showAdd(context),
+                      icon: const Icon(Icons.add_rounded),
+                      label: Text(l10n.addAccount),
+                    ),
+            );
+          },
         ),
       ),
     );
@@ -491,7 +470,6 @@ class _CodeCard extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
         side: BorderSide(color: scheme.primary.withValues(alpha: .12)),
       ),
       elevation: 2,
@@ -502,7 +480,7 @@ class _CodeCard extends StatelessWidget {
             onTap: tapToCopyEnabled ? () => _copyCode(context) : null,
             onLongPress: onLongPress,
             child: Padding(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -510,23 +488,7 @@ class _CodeCard extends StatelessWidget {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: scheme.primaryContainer,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          item.issuer.characters.first.toUpperCase(),
-                          style: TextStyle(
-                            color: scheme.onPrimaryContainer,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
+                      AccountServiceIcon(issuer: item.issuer),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -571,7 +533,7 @@ class _CodeCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 8),
                   if (item.pinRequired)
                     _PinPrompt(accountId: item.accountId, kind: item.kind)
                   else if (_isHotp && item.code.isEmpty)
@@ -584,6 +546,9 @@ class _CodeCard extends StatelessWidget {
                       hideCode: hideCode,
                       showNextCode: showNextCode && !_isHotp && !_isSteam,
                       nextLabel: context.l10n.nextLabel,
+                      onNextTap: tapToCopyEnabled && item.nextCode != null
+                          ? () => _copyCode(context, code: item.nextCode)
+                          : null,
                     ),
                   if (_isHotp) ...[
                     const SizedBox(height: 8),
@@ -594,7 +559,7 @@ class _CodeCard extends StatelessWidget {
                     _PinActions(accountId: item.accountId),
                   ],
                   if (item.tags.isNotEmpty) ...[
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
@@ -665,7 +630,7 @@ class _CodeCard extends StatelessWidget {
     );
   }
 
-  void _copyCode(BuildContext context) {
+  void _copyCode(BuildContext context, {String? code}) {
     final l10n = context.l10n;
     if (hideCode) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -675,7 +640,7 @@ class _CodeCard extends StatelessWidget {
       );
       return;
     }
-    final value = item.code;
+    final value = code ?? item.code;
     if (item.pinRequired || value.isEmpty) return;
     // Copy never advances an HOTP counter: only the visible code is copied.
     context.read<SecurityMutationBloc>().add(
@@ -936,6 +901,52 @@ class _PinPromptState extends State<_PinPrompt> {
   }
 }
 
+class _AccountActionTile extends StatelessWidget {
+  const _AccountActionTile({
+    required this.label,
+    required this.icon,
+    required this.color,
+    required this.onTap,
+  });
+  final String label;
+  final IconData icon;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final destructive = color == theme.colorScheme.error;
+    return OutlinedButton(
+      onPressed: onTap,
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(0, 38),
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        backgroundColor: theme.cardTheme.color,
+        foregroundColor: destructive ? color : theme.colorScheme.onSurface,
+        side: BorderSide(color: color.withValues(alpha: .25)),
+        textStyle: theme.textTheme.labelLarge,
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, color: color, size: 18),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _CardActions {
   const _CardActions({required this.item});
   final GeneratedCode item;
@@ -959,28 +970,46 @@ class _CardActions {
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
               ),
-              ListTile(
-                leading: const Icon(Icons.edit_outlined),
-                title: Text(l10n.editAccount),
-                onTap: () => Navigator.pop(sheetContext, 'edit'),
-              ),
-              ListTile(
-                leading: const Icon(Icons.qr_code_rounded),
-                title: Text(l10n.qrCodeAction),
-                onTap: () => Navigator.pop(sheetContext, 'qr'),
-              ),
-              ListTile(
-                leading: const Icon(Icons.sell_outlined),
-                title: Text(l10n.addTagAction),
-                onTap: () => Navigator.pop(sheetContext, 'tag'),
-              ),
-              ListTile(
-                leading: Icon(
-                  Icons.delete_outline_rounded,
-                  color: Theme.of(context).colorScheme.error,
-                ),
-                title: Text(l10n.trashTitle),
-                onTap: () => Navigator.pop(sheetContext, 'trash'),
+              GridView.count(
+                crossAxisCount: 2,
+                mainAxisExtent: 38,
+                padding: EdgeInsets.zero,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+                children: [
+                  for (final action in [
+                    (
+                      id: 'edit',
+                      label: l10n.editAccount,
+                      icon: Icons.edit_outlined,
+                    ),
+                    (
+                      id: 'qr',
+                      label: l10n.qrCodeAction,
+                      icon: Icons.qr_code_rounded,
+                    ),
+                    (
+                      id: 'tag',
+                      label: l10n.addTagAction,
+                      icon: Icons.sell_outlined,
+                    ),
+                    (
+                      id: 'trash',
+                      label: l10n.trashTitle,
+                      icon: Icons.delete_outline_rounded,
+                    ),
+                  ])
+                    _AccountActionTile(
+                      label: action.label,
+                      icon: action.icon,
+                      color: action.id == 'trash'
+                          ? Theme.of(sheetContext).colorScheme.error
+                          : Theme.of(sheetContext).colorScheme.primary,
+                      onTap: () => Navigator.pop(sheetContext, action.id),
+                    ),
+                ],
               ),
               if (item.kind == 'hotp')
                 ListTile(

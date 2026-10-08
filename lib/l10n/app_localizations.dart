@@ -1322,6 +1322,12 @@ abstract class AppLocalizations {
   /// **'All'**
   String get allTags;
 
+  /// No description provided for @accountLayout.
+  ///
+  /// In en, this message translates to:
+  /// **'Account layout'**
+  String get accountLayout;
+
   /// No description provided for @showGridView.
   ///
   /// In en, this message translates to:

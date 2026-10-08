@@ -1,10 +1,6 @@
-import 'package:flutter/material.dart';
-import 'package:auth_app/data/services/security_service.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
-
 import 'package:auth_app/core/l10n/l10n_helpers.dart';
 import 'package:auth_app/core/router/route_names.dart';
+import 'package:auth_app/data/services/security_service.dart';
 import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_bloc.dart';
 import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_event.dart';
 import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_state.dart';
@@ -13,6 +9,9 @@ import 'package:auth_app/presentation/security/bloc/query/security_query_event.d
 import 'package:auth_app/presentation/security/bloc/query/security_query_state.dart';
 import 'package:auth_app/ui/core/app_theme.dart';
 import 'package:auth_app/ui/features/security/views/security_protection_confirmation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -130,22 +129,50 @@ class SettingsScreen extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 12),
-                      SingleChildScrollView(
+                      _AccentColorRow(
                         key: const ValueKey('accent-color-row'),
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            for (final choice in _accentChoices(context, state))
-                              Padding(
-                                padding: const EdgeInsetsDirectional.only(
-                                  end: 12,
-                                ),
-                                child: choice,
-                              ),
-                          ],
-                        ),
+                        selectedIndex: state.accentColor == 'system'
+                            ? 0
+                            : AppTheme.accentColors.keys.toList().indexOf(
+                                    state.accentColor,
+                                  ) +
+                                  1,
+                        choices: _accentChoices(context, state),
                       ),
+                      if (MediaQuery.sizeOf(context).width >= 600) ...[
+                        const SizedBox(height: 24),
+                        Text(
+                          l10n.accountLayout,
+                          style: Theme.of(context).textTheme.labelLarge,
+                        ),
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          width: double.infinity,
+                          child: SegmentedButton<bool>(
+                            key: const ValueKey('account-layout-setting'),
+                            segments: [
+                              ButtonSegment(
+                                value: false,
+                                icon: const Icon(Icons.view_list_outlined),
+                                label: Text(l10n.showListView),
+                              ),
+                              ButtonSegment(
+                                value: true,
+                                icon: const Icon(Icons.grid_view_rounded),
+                                label: Text(l10n.showGridView),
+                              ),
+                            ],
+                            selected: {state.gridViewEnabled},
+                            showSelectedIcon: false,
+                            onSelectionChanged: (selection) =>
+                                context.read<SecurityMutationBloc>().add(
+                                  SecurityMutationEvent.setGridView(
+                                    selection.first,
+                                  ),
+                                ),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -518,7 +545,10 @@ class SettingsScreen extends StatelessWidget {
       showDialog<void>(
         context: context,
         builder: (dialogContext) => Dialog(
-          insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 24,
+          ),
           child: palette(dialogContext),
         ),
       );
@@ -533,6 +563,80 @@ class SettingsScreen extends StatelessWidget {
       );
     }
   }
+}
+
+class _AccentColorRow extends StatefulWidget {
+  const _AccentColorRow({
+    super.key,
+    required this.selectedIndex,
+    required this.choices,
+  });
+
+  final int selectedIndex;
+  final List<Widget> choices;
+
+  @override
+  State<_AccentColorRow> createState() => _AccentColorRowState();
+}
+
+class _AccentColorRowState extends State<_AccentColorRow> {
+  final _controller = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollToSelection(animate: false);
+  }
+
+  @override
+  void didUpdateWidget(covariant _AccentColorRow oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.selectedIndex != widget.selectedIndex) {
+      _scrollToSelection(animate: true);
+    }
+  }
+
+  void _scrollToSelection({required bool animate}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_controller.hasClients) return;
+      final position = _controller.position;
+      final offset =
+          (widget.selectedIndex * 84 + 36 - position.viewportDimension / 2)
+              .clamp(position.minScrollExtent, position.maxScrollExtent)
+              .toDouble();
+      if (animate) {
+        _controller.animateTo(
+          offset,
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+        );
+      } else {
+        _controller.jumpTo(offset);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    controller: _controller,
+    scrollDirection: Axis.horizontal,
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final choice in widget.choices)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: 12),
+            child: choice,
+          ),
+      ],
+    ),
+  );
 }
 
 class _SectionLabel extends StatelessWidget {

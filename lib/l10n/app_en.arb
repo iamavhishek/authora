@@ -243,6 +243,7 @@
   "tagSaveFailed": "Could not save tags. Please try again.",
   "tagsLoadFailed": "Could not load tags. Tap to retry.",
   "allTags": "All",
+  "accountLayout": "Account layout",
   "showGridView": "Grid view",
   "showListView": "List view",
   "closeSearch": "Close search",

@@ -13,6 +13,7 @@ class AccountTokenPair extends StatefulWidget {
     required this.hideCode,
     required this.showNextCode,
     this.nextLabel = 'NEXT',
+    this.onNextTap,
   });
   final String code;
   final String? nextCode;
@@ -20,6 +21,7 @@ class AccountTokenPair extends StatefulWidget {
   final bool hideCode;
   final bool showNextCode;
   final String nextLabel;
+  final VoidCallback? onNextTap;
   @override
   State<AccountTokenPair> createState() => _AccountTokenPairState();
 }
@@ -77,7 +79,7 @@ class _AccountTokenPairState extends State<AccountTokenPair>
     final next = widget.showNextCode && widget.nextCode != null;
     final currentStyle = TextStyle(
       fontFamily: 'monospace',
-      fontSize: 36,
+      fontSize: 32,
       fontWeight: FontWeight.w700,
       letterSpacing: 1.2,
       color: colors.onSurface,
@@ -85,8 +87,8 @@ class _AccountTokenPairState extends State<AccountTokenPair>
     return LayoutBuilder(
       builder: (context, constraints) {
         final height = math.max(
-          56.0,
-          MediaQuery.textScalerOf(context).scale(36) * 1.4,
+          48.0,
+          MediaQuery.textScalerOf(context).scale(32) * 1.4,
         );
         final nextWidth = next ? constraints.maxWidth * .35 : 0.0;
         final currentWidth = constraints.maxWidth - nextWidth - (next ? 12 : 0);
@@ -156,13 +158,15 @@ class _AccountTokenPairState extends State<AccountTokenPair>
                         height: height,
                         child: Semantics(
                           container: true,
-                          enabled: false,
+                          button: true,
+                          enabled: widget.onNextTap != null,
+                          onTap: widget.onNextTap,
                           child: GestureDetector(
-                            key: const ValueKey('disabled-next-token'),
+                            key: const ValueKey('next-token'),
                             behavior: HitTestBehavior.opaque,
                             excludeFromSemantics: true,
-                            // Consume taps here so the parent card cannot copy current.
-                            onTap: () {},
+                            // Consume disabled taps so the card cannot copy current.
+                            onTap: widget.onNextTap ?? () {},
                             child: Opacity(
                               opacity: .48 * movement,
                               child: Column(
