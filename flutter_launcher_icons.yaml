@@ -1,0 +1,19 @@
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/branding/tokn-launcher.png
+  adaptive_icon_background: "#F5F8F6"
+  adaptive_icon_foreground: assets/branding/tokn-foreground.png
+  adaptive_icon_foreground_inset: 0
+  adaptive_icon_monochrome: assets/branding/tokn-foreground.png
+  remove_alpha_ios: true
+  background_color_ios: "#F5F8F6"
+  web:
+    generate: true
+    background_color: "#F5F8F6"
+    theme_color: "#0B8F64"
+  windows:
+    generate: true
+    icon_size: 256
+  macos:
+    generate: true
