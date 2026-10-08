@@ -352,19 +352,25 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void _showAdd(BuildContext context) => showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    builder: (_) => MultiBlocProvider(
-      providers: [
-        BlocProvider.value(value: context.read<AuthenticatorMutationBloc>()),
-        BlocProvider.value(value: context.read<TagQueryBloc>()),
-        BlocProvider.value(value: context.read<TagMutationBloc>()),
-      ],
-      child: const AddAccountSheet(),
-    ),
-  );
+  void _showAdd(BuildContext context) {
+    context.read<AuthenticatorMutationBloc>().add(
+      const AuthenticatorMutationEvent.reset(),
+    );
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (_) => MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: context.read<AuthenticatorMutationBloc>()),
+          BlocProvider.value(value: context.read<TagQueryBloc>()),
+          BlocProvider.value(value: context.read<TagMutationBloc>()),
+        ],
+        child: const AddAccountSheet(),
+      ),
+    );
+  }
 
   void _showSort(BuildContext context) {
     String? pendingSort;
@@ -484,14 +490,19 @@ class _CodeCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Card(
       clipBehavior: Clip.antiAlias,
-      shape: const RoundedRectangleBorder(),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: BorderSide(color: scheme.primary.withValues(alpha: .12)),
+      ),
+      elevation: 2,
+      shadowColor: scheme.primary.withValues(alpha: .12),
       child: Stack(
         children: [
           InkWell(
             onTap: tapToCopyEnabled ? () => _copyCode(context) : null,
             onLongPress: onLongPress,
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(24),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,

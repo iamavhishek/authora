@@ -222,6 +222,7 @@ class SettingsScreen extends StatelessWidget {
               _SectionLabel(l10n.securityPrivacySection),
               const SizedBox(height: 8),
               Card(
+                clipBehavior: Clip.antiAlias,
                 child: Column(
                   children: [
                     _SettingToggle(
@@ -308,6 +309,25 @@ class SettingsScreen extends StatelessWidget {
               _SectionLabel(l10n.dataSection),
               const SizedBox(height: 8),
               Card(
+                clipBehavior: Clip.antiAlias,
+                child: ListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  leading: _SettingIcon(
+                    icon: Icons.sell_outlined,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                  title: Text(l10n.manageTags),
+                  subtitle: Text(l10n.manageTagsSubtitle),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => context.pushNamed(RouteNames.tags),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Card(
+                clipBehavior: Clip.antiAlias,
                 child: ListTile(
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 16,
@@ -328,6 +348,7 @@ class SettingsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Card(
+                clipBehavior: Clip.antiAlias,
                 child: ListTile(
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 16,
@@ -448,7 +469,7 @@ class SettingsScreen extends StatelessWidget {
               maxHeight: MediaQuery.sizeOf(overlayContext).height * .75,
             ),
             child: Padding(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -496,7 +517,10 @@ class SettingsScreen extends StatelessWidget {
     if (desktop || MediaQuery.sizeOf(context).width >= 600) {
       showDialog<void>(
         context: context,
-        builder: (dialogContext) => Dialog(child: palette(dialogContext)),
+        builder: (dialogContext) => Dialog(
+          insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+          child: palette(dialogContext),
+        ),
       );
     } else {
       showModalBottomSheet<void>(

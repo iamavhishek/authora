@@ -985,4 +985,27 @@ class AppLocalizationsNe extends AppLocalizations {
   String codeGenerated(int counter) {
     return 'काउन्टर $counter को कोड बन्यो।';
   }
+
+  @override
+  String get manageTags => 'ट्याग व्यवस्थापन';
+
+  @override
+  String get manageTagsSubtitle =>
+      'ट्याग बनाउनुहोस्, नाम बदल्नुहोस् र हटाउनुहोस्';
+
+  @override
+  String get renameTag => 'ट्यागको नाम बदल्नुहोस्';
+
+  @override
+  String get deleteTagTitle => 'ट्याग हटाउने?';
+
+  @override
+  String get deleteTagBody =>
+      'यो ट्याग सबै खाताबाट हटाइनेछ। खाताहरू भल्टमा रहनेछन्।';
+
+  @override
+  String get noTagsYet => 'अहिलेसम्म कुनै ट्याग छैन';
+
+  @override
+  String get noTagsBody => 'आफ्ना खाताहरू व्यवस्थित गर्न ट्याग बनाउनुहोस्।';
 }

@@ -68,6 +68,53 @@ void main() {
   late _MockSecureStorage storage;
   late SecureAccountStore store;
   late Map<String, String?> backing;
+  test('renaming merges tags and persists account assignments', () async {
+    accessGuard.unlock();
+    await store.write([
+      _totpAccount().copyWith(tags: ['Work', 'Personal']),
+    ]);
+    await store.createTag('Unused');
+    await store.renameTag('work', 'personal');
+    expect(await store.readTags(), ['Personal', 'Unused']);
+    final accounts = await store.read();
+    expect(accounts.single.tags, ['Personal']);
+    expect(accounts.single.secret, _totpAccount().secret);
+    await store.renameTag('Unused', 'Archive');
+    expect(await store.readTags(), ['Personal', 'Archive']);
+  });
+
+  test(
+    'deleting removes tags from active and trashed accounts and catalog',
+    () async {
+      accessGuard.unlock();
+      await store.write([
+        _totpAccount().copyWith(tags: ['Work', 'Personal']),
+        _totpAccount(id: 'trash')
+            .copyWith(tags: ['work'], deletedAt: DateTime.utc(2026)),
+      ]);
+      await store.deleteTag('WORK');
+      expect(await store.readTags(), ['Personal']);
+      final accounts = await store.read();
+      expect(accounts.length, 2);
+      expect(accounts.first.tags, ['Personal']);
+      expect(accounts.last.tags, isEmpty);
+      expect(accounts.last.deletedAt, isNotNull);
+      await store.createTag('Unused');
+      await store.deleteTag('Unused');
+      expect(await store.readTags(), ['Personal']);
+    },
+  );
+
+  test('invalid rename leaves catalog and account tags intact', () async {
+    accessGuard.unlock();
+    await store.write([
+      _totpAccount().copyWith(tags: ['Work']),
+    ]);
+    await expectLater(store.renameTag('Work', '  '), throwsFormatException);
+    expect(await store.readTags(), ['Work']);
+    expect((await store.read()).single.tags, ['Work']);
+  });
+
   test(
     'raw Yandex keys and expanded TOTP digits survive vault round trip',
     () async {

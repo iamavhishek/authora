@@ -983,4 +983,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String codeGenerated(int counter) {
     return 'Code generated for counter $counter.';
   }
+
+  @override
+  String get manageTags => 'Manage tags';
+
+  @override
+  String get manageTagsSubtitle => 'Create, rename and remove tags';
+
+  @override
+  String get renameTag => 'Rename tag';
+
+  @override
+  String get deleteTagTitle => 'Remove tag?';
+
+  @override
+  String get deleteTagBody =>
+      'This tag will be removed from all accounts. Your accounts will stay in your vault.';
+
+  @override
+  String get noTagsYet => 'No tags yet';
+
+  @override
+  String get noTagsBody => 'Create tags to organize your accounts.';
 }

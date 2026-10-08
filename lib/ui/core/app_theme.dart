@@ -35,7 +35,7 @@ class AppTheme {
       _theme(Brightness.dark, deviceAccent ?? accent(accentName));
   static ThemeData _theme(Brightness brightness, Color seed) {
     final dark = brightness == Brightness.dark;
-    final canvas = dark ? const Color(0xFF101214) : const Color(0xFFF7F8FA);
+    final canvas = dark ? const Color(0xFF0C1412) : const Color(0xFFF2F5F4);
     final panel = dark ? const Color(0xFF191C1F) : Colors.white;
     final ink = dark ? const Color(0xFFF2F4F6) : const Color(0xFF171B20);
     final muted = dark ? const Color(0xFFA0A7AF) : const Color(0xFF606A76);
@@ -157,7 +157,7 @@ class AppTheme {
             : const Color(0xFF191C1F),
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(24),
           side: BorderSide(color: scheme.outlineVariant.withValues(alpha: .55)),
         ),
       ),
