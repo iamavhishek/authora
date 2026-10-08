@@ -10,6 +10,20 @@ class AppLocalizationsNe extends AppLocalizations {
   AppLocalizationsNe([String locale = 'ne']) : super(locale);
 
   @override
+  String get launcherIconSync => 'एसेन्ट रङसँग एप आइकन मिलाउनुहोस्';
+
+  @override
+  String get dockIconSync => 'एसेन्ट रङसँग Dock आइकन मिलाउनुहोस्';
+
+  @override
+  String get dockIconSyncSubtitle =>
+      'Tokn चलिरहेको बेला Dock आइकनको रङ मिलाउनुहोस्। बन्द गर्दा एमराल्ड रङ फर्किन्छ।';
+
+  @override
+  String get launcherIconSyncSubtitle =>
+      'होम स्क्रिनको आइकन Tokn को रङसँग मिलाउनुहोस्। बन्द गर्दा एमराल्ड रङ फर्किन्छ।';
+
+  @override
   String get transferTitle => 'निर्यात र आयात';
 
   @override

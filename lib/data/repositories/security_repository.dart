@@ -15,6 +15,7 @@ class SecuritySettings {
     this.showAccountName = true,
     this.accountSort = 'oldest',
     this.gridViewEnabled = false,
+    this.launcherIconSyncEnabled = false,
   });
   final bool appLockEnabled;
   final bool screenPrivacyEnabled;
@@ -24,6 +25,7 @@ class SecuritySettings {
   final bool showAccountName;
   final String accountSort;
   final bool gridViewEnabled;
+  final bool launcherIconSyncEnabled;
   final String themeMode;
   final String accentColor;
   final int? deviceAccent;
@@ -35,21 +37,26 @@ class SecurityRepository {
   SecurityRepository(this._service);
   final SecurityService _service;
 
-  Future<SecuritySettings> loadSettings() async => SecuritySettings(
-    appLockEnabled: await _service.isAppLockEnabled(),
-    screenPrivacyEnabled: await _service.isScreenPrivacyEnabled(),
-    hideCodes: await _service.areCodesHidden(),
-    showNextCode: await _service.isNextCodeShown(),
-    tapToCopyEnabled: await _service.isTapToCopyEnabled(),
-    showAccountName: await _service.isAccountNameShown(),
-    accountSort: await _service.accountSort(),
-    gridViewEnabled: await _service.isGridViewEnabled(),
-    themeMode: await _service.themeMode(),
-    accentColor: await _service.accentColor(),
-    deviceAccent: await _service.deviceAccent(),
-    onboardingComplete: await _service.isOnboardingComplete(),
-    localeCode: await _service.localeCode(),
-  );
+  Future<SecuritySettings> loadSettings() async {
+    await _service.restoreLauncherIcon();
+    return SecuritySettings(
+      appLockEnabled: await _service.isAppLockEnabled(),
+      screenPrivacyEnabled: await _service.isScreenPrivacyEnabled(),
+      hideCodes: await _service.areCodesHidden(),
+      showNextCode: await _service.isNextCodeShown(),
+      tapToCopyEnabled: await _service.isTapToCopyEnabled(),
+      showAccountName: await _service.isAccountNameShown(),
+      accountSort: await _service.accountSort(),
+      gridViewEnabled: await _service.isGridViewEnabled(),
+      launcherIconSyncEnabled: await _service.isLauncherIconSyncEnabled(),
+      themeMode: await _service.themeMode(),
+      accentColor: await _service.accentColor(),
+      deviceAccent: await _service.deviceAccent(),
+      onboardingComplete: await _service.isOnboardingComplete(),
+      localeCode: await _service.localeCode(),
+    );
+  }
+
   Future<bool> canAuthenticate() => _service.canAuthenticate();
   Future<bool> authenticate() => _service.authenticate();
   Future<bool> authenticateAppLockChange(bool enabled) =>
@@ -74,6 +81,8 @@ class SecurityRepository {
       _service.setGridViewEnabled(enabled);
   Future<void> setThemeMode(String mode) => _service.setThemeMode(mode);
   Future<void> setAccentColor(String color) => _service.setAccentColor(color);
+  Future<void> setLauncherIconSyncEnabled(bool enabled) =>
+      _service.setLauncherIconSyncEnabled(enabled);
   Future<void> setLocaleCode(String code) => _service.setLocaleCode(code);
   Future<void> setOnboardingComplete() => _service.setOnboardingComplete();
 }

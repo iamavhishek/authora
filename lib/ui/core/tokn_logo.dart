@@ -3,9 +3,10 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 /// The Tokn brand mark, tinted to match the active app theme.
 class ToknLogo extends StatelessWidget {
-  const ToknLogo({super.key, this.size = 36});
+  const ToknLogo({super.key, this.size = 36, this.color});
 
   final double size;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => SvgPicture.asset(
@@ -13,7 +14,7 @@ class ToknLogo extends StatelessWidget {
     width: size,
     height: size,
     colorFilter: ColorFilter.mode(
-      Theme.of(context).colorScheme.primary,
+      color ?? Theme.of(context).colorScheme.primary,
       BlendMode.srcIn,
     ),
     excludeFromSemantics: true,

@@ -10,6 +10,20 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get launcherIconSync => 'Sync launcher icon with accent color';
+
+  @override
+  String get dockIconSync => 'Sync Dock icon with accent color';
+
+  @override
+  String get dockIconSyncSubtitle =>
+      'Match the Dock icon while Tokn is running. Turn off to restore emerald.';
+
+  @override
+  String get launcherIconSyncSubtitle =>
+      'Match your home screen icon to Tokn’s accent. Turn off to restore emerald.';
+
+  @override
   String get transferTitle => 'Export & import';
 
   @override
