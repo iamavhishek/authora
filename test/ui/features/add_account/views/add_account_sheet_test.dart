@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:reactive_forms/reactive_forms.dart';
 import 'package:auth_app/data/repositories/tag_repository.dart';
 import 'package:auth_app/presentation/tags/bloc/query/tag_query_bloc.dart';
 import 'package:auth_app/presentation/tags/bloc/query/tag_query_event.dart';
@@ -105,6 +106,56 @@ Future<AuthenticatorMutationBloc> _pumpSheetModal(
 }
 
 void main() {
+  testWidgets('edit reuses the add form with locked code settings', (
+    tester,
+  ) async {
+    final repository = _MockAuthenticatorRepository();
+    const account = AuthenticatorAccount(
+      id: 'existing',
+      issuer: 'GitHub',
+      label: 'user@example.com',
+      secret: 'JBSWY3DPEHPK3PXP',
+      config: TotpConfig(
+        algorithm: HashAlgorithm.sha256,
+        digits: 8,
+        periodSeconds: 60,
+      ),
+      notes: 'Existing notes',
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: BlocProvider(
+          create: (_) => AuthenticatorMutationBloc(repository),
+          child: _withTags(const AddAccountSheet.edit(account: account)),
+        ),
+      ),
+    );
+    await tester.pump();
+    final form = tester
+        .widget<ReactiveForm>(find.byType(ReactiveForm))
+        .formGroup;
+    expect(form.control('issuer').value, 'GitHub');
+    expect(form.control('label').value, 'user@example.com');
+    expect(form.control('notes').value, 'Existing notes');
+    expect(form.control('issuer').enabled, isTrue);
+    expect(form.control('algorithm').value, HashAlgorithm.sha256);
+    expect(form.control('digits').value, 8);
+    expect(form.control('period').value, '60');
+    for (final name in [
+      'kind',
+      'secret',
+      'algorithm',
+      'digits',
+      'period',
+      'counter',
+      'pin',
+    ]) {
+      expect(form.control(name).disabled, isTrue);
+    }
+    expect(form.control('secret').value, isNot(account.secret));
+    expect(find.text('Edit'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
   setUpAll(() {
     registerFallbackValue(
       const EnrollmentDraft(

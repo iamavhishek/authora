@@ -1,3 +1,4 @@
+import 'package:auth_app/ui/features/add_account/views/add_account_sheet.dart';
 import 'package:auth_app/core/l10n/l10n_helpers.dart';
 import 'package:auth_app/data/repositories/authenticator_repository.dart';
 import 'package:auth_app/data/repositories/security_repository.dart';
@@ -6,14 +7,14 @@ import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_
 import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_event.dart';
 import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_state.dart';
 import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:qr/qr.dart';
-import 'package:auth_app/ui/core/account_tag_picker.dart';
-import 'package:auth_app/presentation/tags/bloc/query/tag_query_bloc.dart';
 import 'package:auth_app/presentation/tags/bloc/mutation/tag_mutation_bloc.dart';
 import 'package:auth_app/presentation/tags/bloc/mutation/tag_mutation_event.dart';
 import 'package:auth_app/presentation/tags/bloc/mutation/tag_mutation_state.dart';
+import 'package:auth_app/presentation/tags/bloc/query/tag_query_bloc.dart';
+import 'package:auth_app/ui/core/account_tag_picker.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:qr/qr.dart';
 
 Future<void> showAccountEditor(
   BuildContext context,
@@ -37,6 +38,26 @@ Future<void> showAccountEditor(
     }
     final details = await repository.accountDetails(id);
     if (!context.mounted) return;
+    if (!tagsOnly) {
+      final account = (await repository.loadAccounts()).firstWhere(
+        (account) => account.id == id,
+      );
+      if (!context.mounted) return;
+      mutation.add(const AuthenticatorMutationEvent.reset());
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          builder: (_) => MultiBlocProvider(
+            providers: [
+              BlocProvider.value(value: mutation),
+              BlocProvider.value(value: tagQuery),
+              BlocProvider.value(value: tagMutation),
+            ],
+            child: AddAccountSheet.edit(account: account),
+          ),
+        ),
+      );
+      return;
+    }
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -246,10 +267,12 @@ class _AccountEditorState extends State<_AccountEditor> {
               top: false,
               child: SingleChildScrollView(
                 padding: EdgeInsets.fromLTRB(
-                  24,
-                  24,
-                  24,
-                  MediaQuery.viewInsetsOf(context).bottom + 24,
+                  16,
+                  12,
+                  16,
+                  widget.tagsOnly
+                      ? MediaQuery.viewInsetsOf(context).bottom + 24
+                      : 24,
                 ),
                 child: Form(
                   key: _form,
@@ -257,11 +280,13 @@ class _AccountEditorState extends State<_AccountEditor> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
-                        widget.tagsOnly ? l10n.addTagAction : l10n.editAccount,
-                        style: Theme.of(context).textTheme.titleLarge,
-                      ),
-                      const SizedBox(height: 20),
+                      if (widget.tagsOnly) ...[
+                        Text(
+                          l10n.addTagAction,
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
+                        const SizedBox(height: 20),
+                      ],
                       if (!widget.tagsOnly) ...[
                         TextFormField(
                           controller: _issuer,
