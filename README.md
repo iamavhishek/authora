@@ -3,6 +3,16 @@
 Tokn is a private, offline authenticator built with Flutter and BLoC.
 Android application ID and Apple bundle ID: `np.com.abhishekd.tokn`.
 
+## Launcher icon generation
+
+```sh
+dart run flutter_launcher_icons
+dart run tool/generate_launcher_variants.dart
+```
+
+The second command generates all Android and iOS accent variants and updates
+their launcher configuration using the shared app color palette.
+
 ## Offline by design
 
 Code generation, QR processing, storage, and device authentication run locally.

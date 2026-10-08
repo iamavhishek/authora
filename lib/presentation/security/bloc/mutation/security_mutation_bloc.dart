@@ -104,6 +104,14 @@ class SecurityMutationBloc
       );
     });
     on<SecurityMutationSetAccentColor>(_onSetAccentColor);
+    on<SecurityMutationSetLauncherIconSync>((event, emit) async {
+      emit(state.copyWith(status: SecurityMutationStatus.inProgress));
+      await _save(
+        emit,
+        () => _repository.setLauncherIconSyncEnabled(event.enabled),
+        null,
+      );
+    });
     on<SecurityMutationSetLocaleCode>(_onSetLocaleCode);
     on<SecurityMutationCompleteOnboarding>(_onCompleteOnboarding);
     on<SecurityMutationReset>(

@@ -98,6 +98,30 @@ abstract class AppLocalizations {
     Locale('ne'),
   ];
 
+  /// No description provided for @launcherIconSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync launcher icon with accent color'**
+  String get launcherIconSync;
+
+  /// No description provided for @dockIconSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync Dock icon with accent color'**
+  String get dockIconSync;
+
+  /// No description provided for @dockIconSyncSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Match the Dock icon while Tokn is running. Turn off to restore emerald.'**
+  String get dockIconSyncSubtitle;
+
+  /// No description provided for @launcherIconSyncSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Match your home screen icon to Tokn’s accent. Turn off to restore emerald.'**
+  String get launcherIconSyncSubtitle;
+
   /// No description provided for @transferTitle.
   ///
   /// In en, this message translates to:

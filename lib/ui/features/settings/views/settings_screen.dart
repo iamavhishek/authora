@@ -1,4 +1,5 @@
 import 'package:auth_app/core/l10n/l10n_helpers.dart';
+import 'package:auth_app/core/branding/launcher_icon_palette.dart';
 import 'package:auth_app/core/router/route_names.dart';
 import 'package:auth_app/data/services/security_service.dart';
 import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_bloc.dart';
@@ -8,6 +9,7 @@ import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.da
 import 'package:auth_app/presentation/security/bloc/query/security_query_event.dart';
 import 'package:auth_app/presentation/security/bloc/query/security_query_state.dart';
 import 'package:auth_app/ui/core/app_theme.dart';
+import 'package:auth_app/ui/core/tokn_logo.dart';
 import 'package:auth_app/ui/features/security/views/security_protection_confirmation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -45,6 +47,7 @@ class SettingsScreen extends StatelessWidget {
     child: BlocBuilder<SecurityQueryBloc, SecurityQueryState>(
       builder: (context, state) {
         final l10n = context.l10n;
+        final isMacOS = Theme.of(context).platform == TargetPlatform.macOS;
         return Scaffold(
           appBar: AppBar(title: Text(l10n.settingsTitle)),
           body: ListView(
@@ -139,6 +142,70 @@ class SettingsScreen extends StatelessWidget {
                                   1,
                         choices: _accentChoices(context, state),
                       ),
+                      if (SecurityService.supportsLauncherIconSync) ...[
+                        const SizedBox(height: 16),
+                        BlocBuilder<
+                          SecurityMutationBloc,
+                          SecurityMutationState
+                        >(
+                          builder: (context, mutation) => SwitchListTile.adaptive(
+                            key: const ValueKey('launcher-icon-sync'),
+                            contentPadding: EdgeInsets.zero,
+                            secondary: Container(
+                              width: 56,
+                              height: 56,
+                              padding: const EdgeInsets.all(6),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF5F8F6),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .outlineVariant,
+                                ),
+                              ),
+                              child: ToknLogo(
+                                color:
+                                    state.launcherIconSyncEnabled &&
+                                        isMacOS &&
+                                        state.accentColor == 'system' &&
+                                        state.deviceAccent != null
+                                    ? Color(state.deviceAccent!)
+                                    : AppTheme.accent(
+                                        state.launcherIconSyncEnabled
+                                            ? LauncherIconPalette.resolve(
+                                                state.accentColor,
+                                                state.deviceAccent,
+                                              )
+                                            : 'emerald',
+                                      ),
+                              ),
+                            ),
+                            title: Text(
+                              isMacOS
+                                  ? l10n.dockIconSync
+                                  : l10n.launcherIconSync,
+                            ),
+                            subtitle: Text(
+                              isMacOS
+                                  ? l10n.dockIconSyncSubtitle
+                                  : l10n.launcherIconSyncSubtitle,
+                            ),
+                            value: state.launcherIconSyncEnabled,
+                            onChanged:
+                                mutation.status ==
+                                    SecurityMutationStatus.inProgress
+                                ? null
+                                : (
+                                    enabled,
+                                  ) => context.read<SecurityMutationBloc>().add(
+                                    SecurityMutationEvent.setLauncherIconSync(
+                                      enabled,
+                                    ),
+                                  ),
+                          ),
+                        ),
+                      ],
                       if (MediaQuery.sizeOf(context).width >= 600) ...[
                         const SizedBox(height: 24),
                         Text(

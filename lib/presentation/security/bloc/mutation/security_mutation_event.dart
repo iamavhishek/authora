@@ -26,6 +26,8 @@ sealed class SecurityMutationEvent with _$SecurityMutationEvent {
       SecurityMutationSetThemeMode;
   const factory SecurityMutationEvent.setAccentColor(String color) =
       SecurityMutationSetAccentColor;
+  const factory SecurityMutationEvent.setLauncherIconSync(bool enabled) =
+      SecurityMutationSetLauncherIconSync;
   const factory SecurityMutationEvent.setLocaleCode(String code) =
       SecurityMutationSetLocaleCode;
   const factory SecurityMutationEvent.completeOnboarding() =

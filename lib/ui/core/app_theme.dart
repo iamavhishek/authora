@@ -1,30 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:auth_app/core/branding/launcher_icon_palette.dart';
 
 class AppTheme {
-  static const accentColors = <String, Color>{
-    'emerald': Color(0xFF0B8F64),
-    'mint': Color(0xFF16A394),
-    'cyan': Color(0xFF0891B2),
-    'ocean': Color(0xFF1479E8),
-    'indigo': Color(0xFF4F46E5),
-    'violet': Color(0xFF7557D3),
-    'purple': Color(0xFF9333EA),
-    'magenta': Color(0xFFC026D3),
-    'sunset': Color(0xFFE96832),
-    'amber': Color(0xFFD97706),
-    'rose': Color(0xFFD94B73),
-    'crimson': Color(0xFFDC3F4D),
-    'forest': Color(0xFF38734A),
-    'olive': Color(0xFF707B32),
-    'lime': Color(0xFF70A52B),
-    'turquoise': Color(0xFF008A87),
-    'sky': Color(0xFF2588C5),
-    'navy': Color(0xFF35558B),
-    'lavender': Color(0xFF8770B3),
-    'coral': Color(0xFFD65B50),
-    'copper': Color(0xFFA86B43),
-    'slate': Color(0xFF64748B),
-  };
+  static final accentColors = LauncherIconPalette.colors.map(
+    (name, color) => MapEntry(name, Color(color)),
+  );
 
   static Color accent(String name) =>
       accentColors[name] ?? accentColors['emerald']!;

@@ -52,6 +52,14 @@ class MainActivity : FlutterFragmentActivity() {
                         }
                     }, 31_000)
                     result.success(null)
+                } else if (call.method == "setLauncherIcon") {
+                    val name = call.argument<String>("name") ?: "default"
+                    try {
+                        LauncherIcons.setIcon(this, name)
+                        result.success(null)
+                    } catch (error: Exception) {
+                        result.error("launcher_icon_failed", error.message, null)
+                    }
                 } else if (call.method == "getDeviceAccent") {
                     val resourceId = resources.getIdentifier(
                         "system_accent1_500",

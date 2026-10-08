@@ -16,6 +16,7 @@ abstract class SecurityQueryState with _$SecurityQueryState {
     @Default(true) bool showAccountName,
     @Default('oldest') String accountSort,
     @Default(false) bool gridViewEnabled,
+    @Default(false) bool launcherIconSyncEnabled,
     @Default('system') String themeMode,
     @Default('emerald') String accentColor,
     @Default('system') String localeCode,

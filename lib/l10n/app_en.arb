@@ -1,5 +1,9 @@
 {
   "@@locale": "en",
+  "launcherIconSync": "Sync launcher icon with accent color",
+  "dockIconSync": "Sync Dock icon with accent color",
+  "dockIconSyncSubtitle": "Match the Dock icon while Tokn is running. Turn off to restore emerald.",
+  "launcherIconSyncSubtitle": "Match your home screen icon to Tokn’s accent. Turn off to restore emerald.",
   "transferTitle": "Export & import",
   "transferSubtitle": "Back up accounts or bring them into Tokn",
   "transferWarning": "Exports are not encrypted. They contain your enrollment keys, so anyone with the file can generate your codes. Keep them private. Stored PINs and accounts in Trash are not exported.",
