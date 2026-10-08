@@ -18,7 +18,11 @@ import 'package:auth_app/presentation/tags/bloc/mutation/tag_mutation_bloc.dart'
 import 'package:auth_app/ui/core/account_tag_picker.dart';
 
 class AddAccountSheet extends StatefulWidget {
-  const AddAccountSheet({super.key});
+  const AddAccountSheet({super.key}) : _initialMode = _AddMode.choices;
+  const AddAccountSheet.scan({super.key}) : _initialMode = _AddMode.scan;
+  const AddAccountSheet.manual({super.key}) : _initialMode = _AddMode.manual;
+
+  final _AddMode _initialMode;
   @override
   State<AddAccountSheet> createState() => _AddAccountSheetState();
 }
@@ -44,6 +48,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
   @override
   void initState() {
     super.initState();
+    _mode = widget._initialMode;
     form = FormGroup({
       'issuer': FormControl<String>(validators: [Validators.required]),
       'label': FormControl<String>(validators: [Validators.required]),
@@ -74,6 +79,91 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
       _mode = mode;
       _captured = false;
     });
+  }
+
+  Widget _surface({required PreferredSizeWidget appBar, required Widget body}) {
+    if (widget._initialMode == _AddMode.choices) {
+      return SafeArea(top: false, child: body);
+    }
+    if (_mode == _AddMode.scan) {
+      return Scaffold(
+        backgroundColor: Colors.black,
+        body: SizedBox.expand(
+          child: _Scanner(controller: _scannerController, onDetect: _scan),
+        ),
+      );
+    }
+    return Scaffold(
+      appBar: appBar,
+      body: body,
+      bottomNavigationBar: _mode == _AddMode.manual
+          ? Padding(
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.viewInsetsOf(context).bottom,
+              ),
+              child: Material(
+                color: Theme.of(context).colorScheme.surfaceContainerLow,
+                child: SafeArea(
+                  top: false,
+                  minimum: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                  child:
+                      BlocBuilder<
+                        AuthenticatorMutationBloc,
+                        AuthenticatorMutationState
+                      >(
+                        builder: (context, state) {
+                          final busy =
+                              state.status ==
+                              AuthenticatorMutationStatus.inProgress;
+                          return FilledButton(
+                            onPressed: busy ? null : () => _saveManual(),
+                            child: busy
+                                ? const SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : Text(context.l10n.saveAccount),
+                          );
+                        },
+                      ),
+                ),
+              ),
+            )
+          : null,
+    );
+  }
+
+  Future<void> _openPage(_AddMode mode) async {
+    context.read<AuthenticatorMutationBloc>().add(
+      const AuthenticatorMutationEvent.reset(),
+    );
+    final saved = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => MultiBlocProvider(
+          providers: [
+            BlocProvider.value(
+              value: context.read<AuthenticatorMutationBloc>(),
+            ),
+            BlocProvider.value(value: context.read<TagQueryBloc>()),
+            BlocProvider.value(value: context.read<TagMutationBloc>()),
+          ],
+          child: mode == _AddMode.scan
+              ? const AddAccountSheet.scan()
+              : const AddAccountSheet.manual(),
+        ),
+      ),
+    );
+    if (!mounted) return;
+    if (saved == true) {
+      Navigator.of(context).pop(true);
+    } else {
+      context.read<AuthenticatorMutationBloc>().add(
+        const AuthenticatorMutationEvent.reset(),
+      );
+    }
   }
 
   Future<void> _pickFromGallery() async {
@@ -187,14 +277,15 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
     BuildContext context,
   ) => BlocListener<AuthenticatorMutationBloc, AuthenticatorMutationState>(
     listener: (context, state) {
+      if (ModalRoute.of(context)?.isCurrent == false) return;
       if (state.preview != null) {
         setState(() {
           _mode = _AddMode.review;
           _captured = false;
         });
       } else if (state.status == AuthenticatorMutationStatus.success) {
-        // Dismiss the modal sheet (not app navigation, so no named route).
-        Navigator.of(context).pop();
+        // Close enrollment after the account is saved.
+        Navigator.of(context).pop(true);
       } else if (state.status == AuthenticatorMutationStatus.failure) {
         if (_mode == _AddMode.scan) {
           setState(() => _captured = false);
@@ -208,153 +299,103 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
         }
       }
     },
-    child: ReactiveForm(
-      formGroup: form,
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(
-          16,
-          12,
-          16,
-          MediaQuery.viewInsetsOf(context).bottom + 20,
+    child: _surface(
+      appBar: AppBar(
+        leading: BackButton(
+          onPressed: () {
+            if (_mode == _AddMode.review) {
+              _setMode(widget._initialMode);
+            } else {
+              Navigator.of(context).pop();
+            }
+          },
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 36,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.outlineVariant,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(13),
-                  ),
-                  child: Icon(
-                    Icons.add_moderator_outlined,
-                    color: Theme.of(context).colorScheme.onPrimaryContainer,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
+        title: Text(
+          _mode == _AddMode.scan
+              ? context.l10n.scanQrCode
+              : _mode == _AddMode.manual
+              ? context.l10n.enterSetupKey
+              : context.l10n.addAnAccount,
+        ),
+      ),
+      body: ReactiveForm(
+        formGroup: form,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(
+            16,
+            12,
+            16,
+            24,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (_mode == _AddMode.choices) ...[
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
                         context.l10n.addAnAccount,
-                        style: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w700,
-                        ),
+                        style: Theme.of(context).textTheme.headlineSmall,
                       ),
-                      const SizedBox(height: 2),
-                      Text(context.l10n.secretStaysEncrypted),
-                    ],
-                  ),
+                    ),
+                    IconButton(
+                      tooltip: context.l10n.closeAction,
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.close_rounded),
+                    ),
+                  ],
                 ),
-                IconButton(
-                  tooltip: context.l10n.closeAction,
-                  onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.close_rounded),
-                ),
+                Text(context.l10n.secretStaysEncrypted),
+                const SizedBox(height: 24),
               ],
-            ),
-            const SizedBox(height: 20),
-            if (_mode == _AddMode.manual || _mode == _AddMode.scan) ...[
-              SizedBox(
-                width: double.infinity,
-                child: SegmentedButton<_AddMode>(
-                  segments: [
-                    ButtonSegment(
-                      value: _AddMode.scan,
-                      icon: const Icon(Icons.qr_code_scanner_rounded),
-                      label: Text(context.l10n.scanQr),
-                    ),
-                    ButtonSegment(
-                      value: _AddMode.manual,
-                      icon: const Icon(Icons.keyboard_alt_outlined),
-                      label: Text(context.l10n.setupKey),
-                    ),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 220),
+                child: switch (_mode) {
+                  _AddMode.choices => _AddMethodChoices(
+                    key: const ValueKey('choices'),
+                    importing: _importing,
+                    onScan: () => _openPage(_AddMode.scan),
+                    onGallery: _pickFromGallery,
+                    onManual: () => _openPage(_AddMode.manual),
+                  ),
+                  _AddMode.manual => _ManualAccountForm(
+                    key: const ValueKey('manual'),
+                    showSecret: _showSecret,
+                    onToggleSecret: () =>
+                        setState(() => _showSecret = !_showSecret),
+                  ),
+                  _AddMode.scan => _Scanner(
+                    key: const ValueKey('scanner'),
+                    controller: _scannerController,
+                    onDetect: _scan,
+                  ),
+                  _AddMode.review => _ReviewScreen(
+                    key: const ValueKey('review'),
+                    onBack: () => _setMode(widget._initialMode),
+                  ),
+                },
+              ),
+              BlocBuilder<
+                AuthenticatorMutationBloc,
+                AuthenticatorMutationState
+              >(
+                builder: (context, state) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (state.status == AuthenticatorMutationStatus.failure &&
+                        state.message != null) ...[
+                      const SizedBox(height: 12),
+                      _ErrorBanner(
+                        message: localizeMessage(context.l10n, state.message),
+                      ),
+                    ],
                   ],
-                  selected: {_mode},
-                  showSelectedIcon: false,
-                  onSelectionChanged: (selection) => _setMode(selection.first),
                 ),
               ),
-              const SizedBox(height: 16),
             ],
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 220),
-              child: switch (_mode) {
-                _AddMode.choices => _AddMethodChoices(
-                  key: const ValueKey('choices'),
-                  importing: _importing,
-                  onScan: () => _setMode(_AddMode.scan),
-                  onGallery: _pickFromGallery,
-                  onManual: () => _setMode(_AddMode.manual),
-                ),
-                _AddMode.manual => _ManualAccountForm(
-                  key: const ValueKey('manual'),
-                  showSecret: _showSecret,
-                  onToggleSecret: () =>
-                      setState(() => _showSecret = !_showSecret),
-                ),
-                _AddMode.scan => _Scanner(
-                  key: const ValueKey('scanner'),
-                  controller: _scannerController,
-                  onDetect: _scan,
-                ),
-                _AddMode.review => _ReviewScreen(
-                  key: const ValueKey('review'),
-                  onBack: () => _setMode(_AddMode.scan),
-                ),
-              },
-            ),
-            BlocBuilder<AuthenticatorMutationBloc, AuthenticatorMutationState>(
-              builder: (context, state) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (state.status == AuthenticatorMutationStatus.failure &&
-                      state.message != null) ...[
-                    const SizedBox(height: 12),
-                    _ErrorBanner(
-                      message: localizeMessage(context.l10n, state.message),
-                    ),
-                  ],
-                  if (_mode == _AddMode.manual) ...[
-                    const SizedBox(height: 16),
-                    FilledButton(
-                      onPressed:
-                          state.status == AuthenticatorMutationStatus.inProgress
-                          ? null
-                          : () => _saveManual(),
-                      child:
-                          state.status == AuthenticatorMutationStatus.inProgress
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                              ),
-                            )
-                          : Text(context.l10n.saveAccount),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     ),
@@ -555,81 +596,104 @@ class _Scanner extends StatelessWidget {
   final ValueChanged<BarcodeCapture> onDetect;
 
   @override
-  Widget build(BuildContext context) => Column(
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
     children: [
-      ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: SizedBox(
-          height: 300,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              MobileScanner(controller: controller, onDetect: onDetect),
-              Center(
-                child: Container(
-                  width: 212,
-                  height: 212,
-                  decoration: BoxDecoration(
-                    border: Border.all(
-                      color: Theme.of(context).colorScheme.primary,
-                      width: 3,
+      MobileScanner(
+        controller: controller,
+        onDetect: onDetect,
+      ),
+      const IgnorePointer(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Colors.black54, Colors.transparent, Colors.black87],
+              stops: [0, .45, 1],
+            ),
+          ),
+        ),
+      ),
+      Center(
+        child: Container(
+          width: 248,
+          height: 248,
+          decoration: BoxDecoration(
+            border: Border.all(color: Colors.white, width: 3),
+            borderRadius: BorderRadius.circular(28),
+          ),
+        ),
+      ),
+      SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  IconButton.filledTonal(
+                    style: IconButton.styleFrom(
+                      backgroundColor: Colors.black54,
+                      foregroundColor: Colors.white,
                     ),
-                    borderRadius: BorderRadius.circular(20),
+                    tooltip: MaterialLocalizations.of(context)
+                        .backButtonTooltip,
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.arrow_back_rounded),
                   ),
-                ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Text(
+                      context.l10n.scanQrCode,
+                      style: Theme.of(context).textTheme.titleLarge
+                          ?.copyWith(color: Colors.white),
+                    ),
+                  ),
+                ],
               ),
-              Positioned(
-                left: 12,
-                right: 12,
-                bottom: 12,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 10,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: .68),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child:
-                      BlocBuilder<
-                        AuthenticatorMutationBloc,
-                        AuthenticatorMutationState
-                      >(
-                        builder: (context, state) => Text(
+            ),
+            const Spacer(),
+            Padding(
+              padding: const EdgeInsets.all(24),
+              child:
+                  BlocBuilder<
+                    AuthenticatorMutationBloc,
+                    AuthenticatorMutationState
+                  >(
+                    builder: (context, state) => Column(
+                      children: [
+                        Text(
                           state.status == AuthenticatorMutationStatus.inProgress
                               ? context.l10n.readingCode
                               : context.l10n.placeQrInside,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(color: Colors.white),
                         ),
-                      ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-      const SizedBox(height: 12),
-      Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.lock_outline_rounded,
-            size: 16,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-          const SizedBox(width: 6),
-          Text(
-            context.l10n.scanningOnlyDevice,
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        const SizedBox(height: 12),
+                        Text(
+                          context.l10n.scanningOnlyDevice,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Colors.white70),
+                        ),
+                        if (state.status ==
+                                AuthenticatorMutationStatus.failure &&
+                            state.message != null) ...[
+                          const SizedBox(height: 16),
+                          _ErrorBanner(
+                            message: localizeMessage(
+                              context.l10n,
+                              state.message,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     ],
   );
@@ -710,7 +774,7 @@ class _MethodTile extends StatelessWidget {
           ? scheme.primaryContainer.withValues(alpha: .6)
           : scheme.surfaceContainerLow,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(24),
         side: BorderSide(
           color: emphasized
               ? scheme.primary.withValues(alpha: .25)
@@ -719,9 +783,9 @@ class _MethodTile extends StatelessWidget {
       ),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(24),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(24),
           child: Row(
             children: [
               Container(
@@ -780,6 +844,7 @@ class _ManualAccountForm extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ReactiveDropdownField<_ManualKind>(
           formControlName: 'kind',

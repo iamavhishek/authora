@@ -1915,6 +1915,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Code generated for counter {counter}.'**
   String codeGenerated(int counter);
+
+  /// No description provided for @manageTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage tags'**
+  String get manageTags;
+
+  /// No description provided for @manageTagsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create, rename and remove tags'**
+  String get manageTagsSubtitle;
+
+  /// No description provided for @renameTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename tag'**
+  String get renameTag;
+
+  /// No description provided for @deleteTagTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove tag?'**
+  String get deleteTagTitle;
+
+  /// No description provided for @deleteTagBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This tag will be removed from all accounts. Your accounts will stay in your vault.'**
+  String get deleteTagBody;
+
+  /// No description provided for @noTagsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No tags yet'**
+  String get noTagsYet;
+
+  /// No description provided for @noTagsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Create tags to organize your accounts.'**
+  String get noTagsBody;
 }
 
 class _AppLocalizationsDelegate

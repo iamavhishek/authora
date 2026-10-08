@@ -347,5 +347,12 @@
     "placeholders": {
       "counter": { "type": "int", "example": "8" }
     }
-  }
+  },
+  "manageTags": "Manage tags",
+  "manageTagsSubtitle": "Create, rename and remove tags",
+  "renameTag": "Rename tag",
+  "deleteTagTitle": "Remove tag?",
+  "deleteTagBody": "This tag will be removed from all accounts. Your accounts will stay in your vault.",
+  "noTagsYet": "No tags yet",
+  "noTagsBody": "Create tags to organize your accounts."
 }

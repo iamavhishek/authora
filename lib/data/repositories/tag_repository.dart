@@ -6,6 +6,9 @@ class TagRepository {
 
   Future<List<String>> loadTags() => _accounts.store.readTags();
   Future<String> createTag(String name) => _accounts.store.createTag(name);
+  Future<void> renameTag(String name, String replacement) =>
+      _accounts.store.renameTag(name, replacement);
+  Future<void> deleteTag(String name) => _accounts.store.deleteTag(name);
   Future<void> assignTags(String accountId, List<String> tags) =>
       _accounts.updateDetails(id: accountId, tags: tags);
 }

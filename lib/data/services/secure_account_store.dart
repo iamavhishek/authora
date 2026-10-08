@@ -82,6 +82,59 @@ class SecureAccountStore {
     return tag;
   });
 
+  Future<void> renameTag(
+    String name,
+    String replacement,
+  ) => _serialize(() async {
+    final epoch = _accessGuard.epoch;
+    final trimmed = replacement.trim();
+    if (trimmed.isEmpty || trimmed.length > 64) {
+      throw const FormatException('Enter a tag name (up to 64 characters).');
+    }
+    final accounts = await _readInternal();
+    _requireSession(epoch);
+    final catalog = TagNames.normalize([
+      ..._tagCatalog,
+      ...accounts.expand((account) => account.tags),
+    ]);
+    final target =
+        catalog
+            .where(
+              (tag) =>
+                  tag.toLowerCase() == trimmed.toLowerCase() &&
+                  tag.toLowerCase() != name.toLowerCase(),
+            )
+            .firstOrNull ??
+        trimmed;
+    List<String> rename(List<String> tags) => TagNames.normalize(
+      tags.map((tag) => tag.toLowerCase() == name.toLowerCase() ? target : tag),
+    );
+    await _writeInternal(
+      accounts
+          .map((account) => account.copyWith(tags: rename(account.tags)))
+          .toList(),
+      tags: rename(catalog),
+      replaceTagCatalog: true,
+    );
+    _requireSession(epoch);
+  });
+
+  Future<void> deleteTag(String name) => _serialize(() async {
+    final epoch = _accessGuard.epoch;
+    final accounts = await _readInternal();
+    _requireSession(epoch);
+    List<String> remove(List<String> tags) =>
+        tags.where((tag) => tag.toLowerCase() != name.toLowerCase()).toList();
+    await _writeInternal(
+      accounts
+          .map((account) => account.copyWith(tags: remove(account.tags)))
+          .toList(),
+      tags: remove(_tagCatalog),
+      replaceTagCatalog: true,
+    );
+    _requireSession(epoch);
+  });
+
   Future<T> _serialize<T>(Future<T> Function() operation) {
     final completion = Completer<T>();
     _writes = _writes.then((_) async {
@@ -236,6 +289,7 @@ class SecureAccountStore {
   Future<void> _writeInternal(
     List<AuthenticatorAccount> accounts, {
     List<String>? tags,
+    bool replaceTagCatalog = false,
   }) async {
     _accessGuard.requireUnlocked();
     for (final account in accounts) {
@@ -247,7 +301,7 @@ class SecureAccountStore {
     _requireSession(epoch);
     final catalog = TagNames.normalize([
       ...?tags,
-      ..._tagCatalog,
+      if (!replaceTagCatalog) ..._tagCatalog,
       ...accounts.expand((account) => account.tags),
     ]);
     var encoded = _encodeEnvelope(accounts, tags: catalog);

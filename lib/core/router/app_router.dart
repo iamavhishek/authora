@@ -1,3 +1,4 @@
+import 'package:auth_app/ui/features/tags/views/tags_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:auth_app/core/security/native_interaction_tracker.dart';
 import 'package:auth_app/data/repositories/account_transfer_repository.dart';
@@ -29,6 +30,11 @@ final GoRouter appRouter = GoRouter(
       name: RouteNames.settings,
       path: RoutePaths.settings,
       builder: (context, state) => const SettingsScreen(),
+    ),
+    GoRoute(
+      name: RouteNames.tags,
+      path: RoutePaths.tags,
+      builder: (context, state) => const TagsScreen(),
     ),
     GoRoute(
       name: RouteNames.transfer,
