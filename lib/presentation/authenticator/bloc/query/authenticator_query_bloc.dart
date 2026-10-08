@@ -204,6 +204,7 @@ class AuthenticatorQueryBloc
             issuer: account.issuer,
             label: account.label,
             tags: account.tags,
+            iconSlug: account.iconSlug,
           ),
         );
         continue;
@@ -217,6 +218,7 @@ class AuthenticatorQueryBloc
             kind: account.kind,
             code: '',
             tags: account.tags,
+            iconSlug: account.iconSlug,
           ),
         );
         continue;

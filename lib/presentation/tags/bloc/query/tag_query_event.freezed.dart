@@ -179,7 +179,7 @@ return clear();case _:
 
 class TagQueryLoad implements TagQueryEvent {
   const TagQueryLoad();
-
+  
 
 
 
@@ -207,7 +207,7 @@ int get hashCode => runtimeType.hashCode;
 
 class TagQueryRefresh implements TagQueryEvent {
   const TagQueryRefresh();
-
+  
 
 
 
@@ -235,7 +235,7 @@ int get hashCode => runtimeType.hashCode;
 
 class TagQueryClear implements TagQueryEvent {
   const TagQueryClear();
-
+  
 
 
 

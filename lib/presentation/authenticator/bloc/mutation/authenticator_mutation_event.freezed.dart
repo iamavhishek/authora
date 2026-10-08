@@ -167,7 +167,7 @@ return reset(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String uri,  bool confirmWeak)?  addFromUri,TResult Function( String issuer,  String label,  String secret,  HashAlgorithm algorithm,  int digits,  int periodSeconds,  bool confirmWeak)?  addManualTotp,TResult Function( String issuer,  String label,  String secret)?  addManual,TResult Function( String issuer,  String label,  String secret,  int counter,  HashAlgorithm algorithm,  int digits,  bool confirmWeak)?  addManualHotp,TResult Function( String issuer,  String label,  String sharedSecret)?  addManualSteam,TResult Function( String issuer,  String label,  String initSecret,  String? pin)?  addManualMotp,TResult Function( String id)?  advanceHotp,TResult Function( String id,  int counter,  bool allowBackward)?  updateHotpCounter,TResult Function( String id,  String? secret,  AuthenticatorConfig? config)?  replaceCredential,TResult Function( String id,  String pin)?  setStoredPin,TResult Function( String id)?  clearStoredPin,TResult Function( String id)?  remove,TResult Function( String id)?  restore,TResult Function( String id)?  permanentlyDelete,TResult Function( String id,  String? issuer,  String? label,  List<String>? tags,  String? notes)?  updateDetails,TResult Function( String uri,  List<String> tags,  String notes)?  previewEnrollment,TResult Function( bool confirmWeak)?  confirmPreview,TResult Function()?  dismissPreview,TResult Function()?  reset,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String uri,  bool confirmWeak)?  addFromUri,TResult Function( String issuer,  String label,  String secret,  HashAlgorithm algorithm,  int digits,  int periodSeconds,  bool confirmWeak)?  addManualTotp,TResult Function( String issuer,  String label,  String secret)?  addManual,TResult Function( String issuer,  String label,  String secret,  int counter,  HashAlgorithm algorithm,  int digits,  bool confirmWeak)?  addManualHotp,TResult Function( String issuer,  String label,  String sharedSecret)?  addManualSteam,TResult Function( String issuer,  String label,  String initSecret,  String? pin)?  addManualMotp,TResult Function( String id)?  advanceHotp,TResult Function( String id,  int counter,  bool allowBackward)?  updateHotpCounter,TResult Function( String id,  String? secret,  AuthenticatorConfig? config)?  replaceCredential,TResult Function( String id,  String pin)?  setStoredPin,TResult Function( String id)?  clearStoredPin,TResult Function( String id)?  remove,TResult Function( String id)?  restore,TResult Function( String id)?  permanentlyDelete,TResult Function( String id,  String? issuer,  String? label,  List<String>? tags,  String? notes,  String? iconSlug)?  updateDetails,TResult Function( String uri,  List<String> tags,  String notes)?  previewEnrollment,TResult Function( bool confirmWeak)?  confirmPreview,TResult Function()?  dismissPreview,TResult Function()?  reset,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AuthenticatorMutationAddFromUri() when addFromUri != null:
 return addFromUri(_that.uri,_that.confirmWeak);case AuthenticatorMutationAddManualTotp() when addManualTotp != null:
@@ -184,7 +184,7 @@ return clearStoredPin(_that.id);case AuthenticatorMutationRemove() when remove !
 return remove(_that.id);case AuthenticatorMutationRestore() when restore != null:
 return restore(_that.id);case AuthenticatorMutationPermanentlyDelete() when permanentlyDelete != null:
 return permanentlyDelete(_that.id);case AuthenticatorMutationUpdateDetails() when updateDetails != null:
-return updateDetails(_that.id,_that.issuer,_that.label,_that.tags,_that.notes);case AuthenticatorMutationPreviewEnrollment() when previewEnrollment != null:
+return updateDetails(_that.id,_that.issuer,_that.label,_that.tags,_that.notes,_that.iconSlug);case AuthenticatorMutationPreviewEnrollment() when previewEnrollment != null:
 return previewEnrollment(_that.uri,_that.tags,_that.notes);case AuthenticatorMutationConfirmPreview() when confirmPreview != null:
 return confirmPreview(_that.confirmWeak);case AuthenticatorMutationDismissPreview() when dismissPreview != null:
 return dismissPreview();case AuthenticatorMutationReset() when reset != null:
@@ -206,7 +206,7 @@ return reset();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String uri,  bool confirmWeak)  addFromUri,required TResult Function( String issuer,  String label,  String secret,  HashAlgorithm algorithm,  int digits,  int periodSeconds,  bool confirmWeak)  addManualTotp,required TResult Function( String issuer,  String label,  String secret)  addManual,required TResult Function( String issuer,  String label,  String secret,  int counter,  HashAlgorithm algorithm,  int digits,  bool confirmWeak)  addManualHotp,required TResult Function( String issuer,  String label,  String sharedSecret)  addManualSteam,required TResult Function( String issuer,  String label,  String initSecret,  String? pin)  addManualMotp,required TResult Function( String id)  advanceHotp,required TResult Function( String id,  int counter,  bool allowBackward)  updateHotpCounter,required TResult Function( String id,  String? secret,  AuthenticatorConfig? config)  replaceCredential,required TResult Function( String id,  String pin)  setStoredPin,required TResult Function( String id)  clearStoredPin,required TResult Function( String id)  remove,required TResult Function( String id)  restore,required TResult Function( String id)  permanentlyDelete,required TResult Function( String id,  String? issuer,  String? label,  List<String>? tags,  String? notes)  updateDetails,required TResult Function( String uri,  List<String> tags,  String notes)  previewEnrollment,required TResult Function( bool confirmWeak)  confirmPreview,required TResult Function()  dismissPreview,required TResult Function()  reset,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String uri,  bool confirmWeak)  addFromUri,required TResult Function( String issuer,  String label,  String secret,  HashAlgorithm algorithm,  int digits,  int periodSeconds,  bool confirmWeak)  addManualTotp,required TResult Function( String issuer,  String label,  String secret)  addManual,required TResult Function( String issuer,  String label,  String secret,  int counter,  HashAlgorithm algorithm,  int digits,  bool confirmWeak)  addManualHotp,required TResult Function( String issuer,  String label,  String sharedSecret)  addManualSteam,required TResult Function( String issuer,  String label,  String initSecret,  String? pin)  addManualMotp,required TResult Function( String id)  advanceHotp,required TResult Function( String id,  int counter,  bool allowBackward)  updateHotpCounter,required TResult Function( String id,  String? secret,  AuthenticatorConfig? config)  replaceCredential,required TResult Function( String id,  String pin)  setStoredPin,required TResult Function( String id)  clearStoredPin,required TResult Function( String id)  remove,required TResult Function( String id)  restore,required TResult Function( String id)  permanentlyDelete,required TResult Function( String id,  String? issuer,  String? label,  List<String>? tags,  String? notes,  String? iconSlug)  updateDetails,required TResult Function( String uri,  List<String> tags,  String notes)  previewEnrollment,required TResult Function( bool confirmWeak)  confirmPreview,required TResult Function()  dismissPreview,required TResult Function()  reset,}) {final _that = this;
 switch (_that) {
 case AuthenticatorMutationAddFromUri():
 return addFromUri(_that.uri,_that.confirmWeak);case AuthenticatorMutationAddManualTotp():
@@ -223,7 +223,7 @@ return clearStoredPin(_that.id);case AuthenticatorMutationRemove():
 return remove(_that.id);case AuthenticatorMutationRestore():
 return restore(_that.id);case AuthenticatorMutationPermanentlyDelete():
 return permanentlyDelete(_that.id);case AuthenticatorMutationUpdateDetails():
-return updateDetails(_that.id,_that.issuer,_that.label,_that.tags,_that.notes);case AuthenticatorMutationPreviewEnrollment():
+return updateDetails(_that.id,_that.issuer,_that.label,_that.tags,_that.notes,_that.iconSlug);case AuthenticatorMutationPreviewEnrollment():
 return previewEnrollment(_that.uri,_that.tags,_that.notes);case AuthenticatorMutationConfirmPreview():
 return confirmPreview(_that.confirmWeak);case AuthenticatorMutationDismissPreview():
 return dismissPreview();case AuthenticatorMutationReset():
@@ -241,7 +241,7 @@ return reset();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String uri,  bool confirmWeak)?  addFromUri,TResult? Function( String issuer,  String label,  String secret,  HashAlgorithm algorithm,  int digits,  int periodSeconds,  bool confirmWeak)?  addManualTotp,TResult? Function( String issuer,  String label,  String secret)?  addManual,TResult? Function( String issuer,  String label,  String secret,  int counter,  HashAlgorithm algorithm,  int digits,  bool confirmWeak)?  addManualHotp,TResult? Function( String issuer,  String label,  String sharedSecret)?  addManualSteam,TResult? Function( String issuer,  String label,  String initSecret,  String? pin)?  addManualMotp,TResult? Function( String id)?  advanceHotp,TResult? Function( String id,  int counter,  bool allowBackward)?  updateHotpCounter,TResult? Function( String id,  String? secret,  AuthenticatorConfig? config)?  replaceCredential,TResult? Function( String id,  String pin)?  setStoredPin,TResult? Function( String id)?  clearStoredPin,TResult? Function( String id)?  remove,TResult? Function( String id)?  restore,TResult? Function( String id)?  permanentlyDelete,TResult? Function( String id,  String? issuer,  String? label,  List<String>? tags,  String? notes)?  updateDetails,TResult? Function( String uri,  List<String> tags,  String notes)?  previewEnrollment,TResult? Function( bool confirmWeak)?  confirmPreview,TResult? Function()?  dismissPreview,TResult? Function()?  reset,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String uri,  bool confirmWeak)?  addFromUri,TResult? Function( String issuer,  String label,  String secret,  HashAlgorithm algorithm,  int digits,  int periodSeconds,  bool confirmWeak)?  addManualTotp,TResult? Function( String issuer,  String label,  String secret)?  addManual,TResult? Function( String issuer,  String label,  String secret,  int counter,  HashAlgorithm algorithm,  int digits,  bool confirmWeak)?  addManualHotp,TResult? Function( String issuer,  String label,  String sharedSecret)?  addManualSteam,TResult? Function( String issuer,  String label,  String initSecret,  String? pin)?  addManualMotp,TResult? Function( String id)?  advanceHotp,TResult? Function( String id,  int counter,  bool allowBackward)?  updateHotpCounter,TResult? Function( String id,  String? secret,  AuthenticatorConfig? config)?  replaceCredential,TResult? Function( String id,  String pin)?  setStoredPin,TResult? Function( String id)?  clearStoredPin,TResult? Function( String id)?  remove,TResult? Function( String id)?  restore,TResult? Function( String id)?  permanentlyDelete,TResult? Function( String id,  String? issuer,  String? label,  List<String>? tags,  String? notes,  String? iconSlug)?  updateDetails,TResult? Function( String uri,  List<String> tags,  String notes)?  previewEnrollment,TResult? Function( bool confirmWeak)?  confirmPreview,TResult? Function()?  dismissPreview,TResult? Function()?  reset,}) {final _that = this;
 switch (_that) {
 case AuthenticatorMutationAddFromUri() when addFromUri != null:
 return addFromUri(_that.uri,_that.confirmWeak);case AuthenticatorMutationAddManualTotp() when addManualTotp != null:
@@ -258,7 +258,7 @@ return clearStoredPin(_that.id);case AuthenticatorMutationRemove() when remove !
 return remove(_that.id);case AuthenticatorMutationRestore() when restore != null:
 return restore(_that.id);case AuthenticatorMutationPermanentlyDelete() when permanentlyDelete != null:
 return permanentlyDelete(_that.id);case AuthenticatorMutationUpdateDetails() when updateDetails != null:
-return updateDetails(_that.id,_that.issuer,_that.label,_that.tags,_that.notes);case AuthenticatorMutationPreviewEnrollment() when previewEnrollment != null:
+return updateDetails(_that.id,_that.issuer,_that.label,_that.tags,_that.notes,_that.iconSlug);case AuthenticatorMutationPreviewEnrollment() when previewEnrollment != null:
 return previewEnrollment(_that.uri,_that.tags,_that.notes);case AuthenticatorMutationConfirmPreview() when confirmPreview != null:
 return confirmPreview(_that.confirmWeak);case AuthenticatorMutationDismissPreview() when dismissPreview != null:
 return dismissPreview();case AuthenticatorMutationReset() when reset != null:
@@ -275,7 +275,7 @@ return reset();case _:
 
 class AuthenticatorMutationAddFromUri implements AuthenticatorMutationEvent {
   const AuthenticatorMutationAddFromUri(this.uri, {this.confirmWeak = false});
-
+  
 
  final  String uri;
 @JsonKey() final  bool confirmWeak;
@@ -341,7 +341,7 @@ as bool,
 
 class AuthenticatorMutationAddManualTotp implements AuthenticatorMutationEvent {
   const AuthenticatorMutationAddManualTotp({required this.issuer, required this.label, required this.secret, this.algorithm = HashAlgorithm.sha1, this.digits = 6, this.periodSeconds = 30, this.confirmWeak = false});
-
+  
 
  final  String issuer;
  final  String label;
@@ -417,7 +417,7 @@ as bool,
 
 class AuthenticatorMutationAddManual implements AuthenticatorMutationEvent {
   const AuthenticatorMutationAddManual({required this.issuer, required this.label, required this.secret});
-
+  
 
  final  String issuer;
  final  String label;
@@ -485,7 +485,7 @@ as String,
 
 class AuthenticatorMutationAddManualHotp implements AuthenticatorMutationEvent {
   const AuthenticatorMutationAddManualHotp({required this.issuer, required this.label, required this.secret, required this.counter, this.algorithm = HashAlgorithm.sha1, this.digits = 6, this.confirmWeak = false});
-
+  
 
  final  String issuer;
  final  String label;
@@ -561,7 +561,7 @@ as bool,
 
 class AuthenticatorMutationAddManualSteam implements AuthenticatorMutationEvent {
   const AuthenticatorMutationAddManualSteam({required this.issuer, required this.label, required this.sharedSecret});
-
+  
 
  final  String issuer;
  final  String label;
@@ -629,7 +629,7 @@ as String,
 
 class AuthenticatorMutationAddManualMotp implements AuthenticatorMutationEvent {
   const AuthenticatorMutationAddManualMotp({required this.issuer, required this.label, required this.initSecret, this.pin});
-
+  
 
  final  String issuer;
  final  String label;
@@ -699,7 +699,7 @@ as String?,
 
 class AuthenticatorMutationAdvanceHotp implements AuthenticatorMutationEvent {
   const AuthenticatorMutationAdvanceHotp(this.id);
-
+  
 
  final  String id;
 
@@ -763,7 +763,7 @@ as String,
 
 class AuthenticatorMutationUpdateHotpCounter implements AuthenticatorMutationEvent {
   const AuthenticatorMutationUpdateHotpCounter({required this.id, required this.counter, this.allowBackward = false});
-
+  
 
  final  String id;
  final  int counter;
@@ -831,7 +831,7 @@ as bool,
 
 class AuthenticatorMutationReplaceCredential implements AuthenticatorMutationEvent {
   const AuthenticatorMutationReplaceCredential({required this.id, this.secret, this.config});
-
+  
 
  final  String id;
  final  String? secret;
@@ -899,7 +899,7 @@ as AuthenticatorConfig?,
 
 class AuthenticatorMutationSetStoredPin implements AuthenticatorMutationEvent {
   const AuthenticatorMutationSetStoredPin({required this.id, required this.pin});
-
+  
 
  final  String id;
  final  String pin;
@@ -965,7 +965,7 @@ as String,
 
 class AuthenticatorMutationClearStoredPin implements AuthenticatorMutationEvent {
   const AuthenticatorMutationClearStoredPin(this.id);
-
+  
 
  final  String id;
 
@@ -1029,7 +1029,7 @@ as String,
 
 class AuthenticatorMutationRemove implements AuthenticatorMutationEvent {
   const AuthenticatorMutationRemove(this.id);
-
+  
 
  final  String id;
 
@@ -1093,7 +1093,7 @@ as String,
 
 class AuthenticatorMutationRestore implements AuthenticatorMutationEvent {
   const AuthenticatorMutationRestore(this.id);
-
+  
 
  final  String id;
 
@@ -1157,7 +1157,7 @@ as String,
 
 class AuthenticatorMutationPermanentlyDelete implements AuthenticatorMutationEvent {
   const AuthenticatorMutationPermanentlyDelete(this.id);
-
+  
 
  final  String id;
 
@@ -1220,8 +1220,8 @@ as String,
 
 
 class AuthenticatorMutationUpdateDetails implements AuthenticatorMutationEvent {
-  const AuthenticatorMutationUpdateDetails({required this.id, this.issuer, this.label,  List<String>? tags, this.notes}): _tags = tags;
-
+  const AuthenticatorMutationUpdateDetails({required this.id, this.issuer, this.label,  List<String>? tags, this.notes, this.iconSlug}): _tags = tags;
+  
 
  final  String id;
  final  String? issuer;
@@ -1236,6 +1236,7 @@ class AuthenticatorMutationUpdateDetails implements AuthenticatorMutationEvent {
 }
 
  final  String? notes;
+ final  String? iconSlug;
 
 /// Create a copy of AuthenticatorMutationEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -1247,13 +1248,13 @@ $AuthenticatorMutationUpdateDetailsCopyWith<AuthenticatorMutationUpdateDetails> 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthenticatorMutationUpdateDetails&&(identical(other.id, id) || other.id == id)&&(identical(other.issuer, issuer) || other.issuer == issuer)&&(identical(other.label, label) || other.label == label)&&const DeepCollectionEquality().equals(other.tags, _tags)&&(identical(other.notes, notes) || other.notes == notes));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthenticatorMutationUpdateDetails&&(identical(other.id, id) || other.id == id)&&(identical(other.issuer, issuer) || other.issuer == issuer)&&(identical(other.label, label) || other.label == label)&&const DeepCollectionEquality().equals(other.tags, _tags)&&(identical(other.notes, notes) || other.notes == notes)&&(identical(other.iconSlug, iconSlug) || other.iconSlug == iconSlug));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,issuer,label,const DeepCollectionEquality().hash(_tags),notes);
+    return Object.hash(runtimeType,id,issuer,label,const DeepCollectionEquality().hash(_tags),notes,iconSlug);
 }
 
 
@@ -1265,7 +1266,7 @@ abstract mixin class $AuthenticatorMutationUpdateDetailsCopyWith<$Res> implement
   factory $AuthenticatorMutationUpdateDetailsCopyWith(AuthenticatorMutationUpdateDetails value, $Res Function(AuthenticatorMutationUpdateDetails) _then) = _$AuthenticatorMutationUpdateDetailsCopyWithImpl;
 @useResult
 $Res call({
- String id, String? issuer, String? label, List<String>? tags, String? notes
+ String id, String? issuer, String? label, List<String>? tags, String? notes, String? iconSlug
 });
 
 
@@ -1282,13 +1283,14 @@ class _$AuthenticatorMutationUpdateDetailsCopyWithImpl<$Res>
 
 /// Create a copy of AuthenticatorMutationEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? id = null,Object? issuer = freezed,Object? label = freezed,Object? tags = freezed,Object? notes = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? id = null,Object? issuer = freezed,Object? label = freezed,Object? tags = freezed,Object? notes = freezed,Object? iconSlug = freezed,}) {
   return _then(AuthenticatorMutationUpdateDetails(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,issuer: freezed == issuer ? _self.issuer : issuer // ignore: cast_nullable_to_non_nullable
 as String?,label: freezed == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
 as String?,tags: freezed == tags ? _self._tags : tags // ignore: cast_nullable_to_non_nullable
 as List<String>?,notes: freezed == notes ? _self.notes : notes // ignore: cast_nullable_to_non_nullable
+as String?,iconSlug: freezed == iconSlug ? _self.iconSlug : iconSlug // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -1301,7 +1303,7 @@ as String?,
 
 class AuthenticatorMutationPreviewEnrollment implements AuthenticatorMutationEvent {
   const AuthenticatorMutationPreviewEnrollment(this.uri, { List<String> tags = const [], this.notes = ''}): _tags = tags;
-
+  
 
  final  String uri;
  final  List<String> _tags;
@@ -1375,7 +1377,7 @@ as String,
 
 class AuthenticatorMutationConfirmPreview implements AuthenticatorMutationEvent {
   const AuthenticatorMutationConfirmPreview({this.confirmWeak = false});
-
+  
 
 @JsonKey() final  bool confirmWeak;
 
@@ -1439,7 +1441,7 @@ as bool,
 
 class AuthenticatorMutationDismissPreview implements AuthenticatorMutationEvent {
   const AuthenticatorMutationDismissPreview();
-
+  
 
 
 
@@ -1467,7 +1469,7 @@ int get hashCode => runtimeType.hashCode;
 
 class AuthenticatorMutationReset implements AuthenticatorMutationEvent {
   const AuthenticatorMutationReset();
-
+  
 
 
 

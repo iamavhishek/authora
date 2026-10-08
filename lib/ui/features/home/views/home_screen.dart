@@ -506,7 +506,10 @@ class _CodeCard extends StatelessWidget {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      AccountServiceIcon(issuer: item.issuer),
+                      AccountServiceIcon(
+                        issuer: item.issuer,
+                        iconSlug: item.iconSlug,
+                      ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(

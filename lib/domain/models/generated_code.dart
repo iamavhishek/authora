@@ -12,6 +12,7 @@ class GeneratedCode {
     this.progress,
     this.pinRequired = false,
     this.tags = const [],
+    this.iconSlug = '',
   });
 
   final String accountId;
@@ -25,21 +26,27 @@ class GeneratedCode {
   final double? progress;
   final bool pinRequired;
   final List<String> tags;
+  final String iconSlug;
 
-  GeneratedCode copyWith({String? issuer, String? label, List<String>? tags}) =>
-      GeneratedCode(
-        accountId: accountId,
-        issuer: issuer ?? this.issuer,
-        label: label ?? this.label,
-        kind: kind,
-        code: code,
-        nextCode: nextCode,
-        counter: counter,
-        secondsRemaining: secondsRemaining,
-        progress: progress,
-        pinRequired: pinRequired,
-        tags: tags ?? this.tags,
-      );
+  GeneratedCode copyWith({
+    String? issuer,
+    String? label,
+    List<String>? tags,
+    String? iconSlug,
+  }) => GeneratedCode(
+    accountId: accountId,
+    issuer: issuer ?? this.issuer,
+    label: label ?? this.label,
+    kind: kind,
+    code: code,
+    nextCode: nextCode,
+    counter: counter,
+    secondsRemaining: secondsRemaining,
+    progress: progress,
+    pinRequired: pinRequired,
+    tags: tags ?? this.tags,
+    iconSlug: iconSlug ?? this.iconSlug,
+  );
 
   @override
   String toString() =>
@@ -56,6 +63,7 @@ class GeneratedCode {
           other.accountId == accountId &&
           other.issuer == issuer &&
           other.label == label &&
+          other.iconSlug == iconSlug &&
           other.tags.length == tags.length &&
           Iterable<int>.generate(tags.length)
               .every((i) => other.tags[i] == tags[i]) &&
@@ -71,6 +79,7 @@ class GeneratedCode {
     issuer,
     label,
     Object.hashAll(tags),
+    iconSlug,
     code,
     nextCode,
     counter,

@@ -214,7 +214,7 @@ return $default(_that.status,_that.tags);case _:
 
 class _TagQueryState implements TagQueryState {
   const _TagQueryState({this.status = TagQueryStatus.initial,  List<String> tags = const []}): _tags = tags;
-
+  
 
 @override@JsonKey() final  TagQueryStatus status;
  final  List<String> _tags;

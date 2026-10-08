@@ -17,6 +17,7 @@ class AuthenticatorAccount {
     this.storedPin,
     this.tags = const [],
     this.notes = '',
+    this.iconSlug = '',
   });
 
   static const int currentSchemaVersion = 2;
@@ -41,6 +42,7 @@ class AuthenticatorAccount {
   final String? storedPin;
   final List<String> tags;
   final String notes;
+  final String iconSlug;
 
   String get kind => config.type;
 
@@ -57,6 +59,7 @@ class AuthenticatorAccount {
     bool clearStoredPin = false,
     List<String>? tags,
     String? notes,
+    String? iconSlug,
   }) => AuthenticatorAccount(
     id: id ?? this.id,
     issuer: issuer ?? this.issuer,
@@ -68,6 +71,7 @@ class AuthenticatorAccount {
     storedPin: clearStoredPin ? null : (storedPin ?? this.storedPin),
     tags: List.unmodifiable(tags ?? this.tags),
     notes: notes ?? this.notes,
+    iconSlug: iconSlug ?? this.iconSlug,
   );
 
   Map<String, dynamic> toJson() => {
@@ -82,6 +86,7 @@ class AuthenticatorAccount {
     if (storedPin != null) 'storedPin': storedPin,
     'tags': tags,
     'notes': notes,
+    'iconSlug': iconSlug,
   };
 
   static AuthenticatorAccount fromJson(Map<String, dynamic> json) {
@@ -106,6 +111,10 @@ class AuthenticatorAccount {
     final storedPin = json['storedPin'];
     final tags = json['tags'] ?? <String>[];
     final notes = json['notes'] ?? '';
+    final iconSlug = json['iconSlug'] ?? '';
+    if (iconSlug is! String) {
+      throw const FormatException('Invalid account icon.');
+    }
     if (tags is! List ||
         tags.any((tag) => tag is! String) ||
         notes is! String) {
@@ -129,6 +138,7 @@ class AuthenticatorAccount {
       storedPin: storedPin as String?,
       tags: List<String>.unmodifiable(tags.cast<String>()),
       notes: notes,
+      iconSlug: iconSlug,
     );
   }
 
@@ -145,6 +155,7 @@ class AuthenticatorAccount {
           other.deletedAt == deletedAt &&
           other.storedPin == storedPin &&
           other.notes == notes &&
+          other.iconSlug == iconSlug &&
           other.tags.length == tags.length &&
           Iterable<int>.generate(tags.length)
               .every((i) => other.tags[i] == tags[i]) &&

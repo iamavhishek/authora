@@ -245,7 +245,7 @@ return reset();case _:
 
 class SecurityMutationCopySensitiveCode implements SecurityMutationEvent {
   const SecurityMutationCopySensitiveCode(this.code);
-
+  
 
  final  String code;
 
@@ -309,7 +309,7 @@ as String,
 
 class SecurityMutationSetAppLock implements SecurityMutationEvent {
   const SecurityMutationSetAppLock(this.enabled);
-
+  
 
  final  bool enabled;
 
@@ -373,7 +373,7 @@ as bool,
 
 class SecurityMutationSetScreenPrivacy implements SecurityMutationEvent {
   const SecurityMutationSetScreenPrivacy(this.enabled);
-
+  
 
  final  bool enabled;
 
@@ -437,7 +437,7 @@ as bool,
 
 class SecurityMutationSetCodesHidden implements SecurityMutationEvent {
   const SecurityMutationSetCodesHidden(this.hidden);
-
+  
 
  final  bool hidden;
 
@@ -501,7 +501,7 @@ as bool,
 
 class SecurityMutationSetNextCodeShown implements SecurityMutationEvent {
   const SecurityMutationSetNextCodeShown(this.shown);
-
+  
 
  final  bool shown;
 
@@ -565,7 +565,7 @@ as bool,
 
 class SecurityMutationSetTapToCopy implements SecurityMutationEvent {
   const SecurityMutationSetTapToCopy(this.enabled);
-
+  
 
  final  bool enabled;
 
@@ -629,7 +629,7 @@ as bool,
 
 class SecurityMutationSetAccountNameShown implements SecurityMutationEvent {
   const SecurityMutationSetAccountNameShown(this.shown);
-
+  
 
  final  bool shown;
 
@@ -693,7 +693,7 @@ as bool,
 
 class SecurityMutationSetAccountSort implements SecurityMutationEvent {
   const SecurityMutationSetAccountSort(this.sort);
-
+  
 
  final  String sort;
 
@@ -757,7 +757,7 @@ as String,
 
 class SecurityMutationSetGridView implements SecurityMutationEvent {
   const SecurityMutationSetGridView(this.enabled);
-
+  
 
  final  bool enabled;
 
@@ -821,7 +821,7 @@ as bool,
 
 class SecurityMutationSetThemeMode implements SecurityMutationEvent {
   const SecurityMutationSetThemeMode(this.mode);
-
+  
 
  final  String mode;
 
@@ -885,7 +885,7 @@ as String,
 
 class SecurityMutationSetAccentColor implements SecurityMutationEvent {
   const SecurityMutationSetAccentColor(this.color);
-
+  
 
  final  String color;
 
@@ -949,7 +949,7 @@ as String,
 
 class SecurityMutationSetLocaleCode implements SecurityMutationEvent {
   const SecurityMutationSetLocaleCode(this.code);
-
+  
 
  final  String code;
 
@@ -1013,7 +1013,7 @@ as String,
 
 class SecurityMutationCompleteOnboarding implements SecurityMutationEvent {
   const SecurityMutationCompleteOnboarding();
-
+  
 
 
 
@@ -1041,7 +1041,7 @@ int get hashCode => runtimeType.hashCode;
 
 class SecurityMutationReset implements SecurityMutationEvent {
   const SecurityMutationReset();
-
+  
 
 
 

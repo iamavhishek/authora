@@ -221,7 +221,7 @@ return hotpRevealed(_that.code);case _:
 
 class AuthenticatorQueryLoad implements AuthenticatorQueryEvent {
   const AuthenticatorQueryLoad();
-
+  
 
 
 
@@ -249,7 +249,7 @@ int get hashCode => runtimeType.hashCode;
 
 class AuthenticatorQueryRefresh implements AuthenticatorQueryEvent {
   const AuthenticatorQueryRefresh();
-
+  
 
 
 
@@ -277,7 +277,7 @@ int get hashCode => runtimeType.hashCode;
 
 class AuthenticatorQueryClear implements AuthenticatorQueryEvent {
   const AuthenticatorQueryClear();
-
+  
 
 
 
@@ -305,7 +305,7 @@ int get hashCode => runtimeType.hashCode;
 
 class AuthenticatorQueryTick implements AuthenticatorQueryEvent {
   const AuthenticatorQueryTick(this.now);
-
+  
 
  final  DateTime now;
 
@@ -369,7 +369,7 @@ as DateTime,
 
 class AuthenticatorQuerySearch implements AuthenticatorQueryEvent {
   const AuthenticatorQuerySearch(this.query);
-
+  
 
  final  String query;
 
@@ -433,7 +433,7 @@ as String,
 
 class AuthenticatorQuerySetSort implements AuthenticatorQueryEvent {
   const AuthenticatorQuerySetSort(this.sort);
-
+  
 
  final  String sort;
 
@@ -497,7 +497,7 @@ as String,
 
 class AuthenticatorQueryFilterTag implements AuthenticatorQueryEvent {
   const AuthenticatorQueryFilterTag(this.tag);
-
+  
 
  final  String? tag;
 
@@ -561,7 +561,7 @@ as String?,
 
 class AuthenticatorQuerySubmitPin implements AuthenticatorQueryEvent {
   const AuthenticatorQuerySubmitPin({required this.accountId, required this.pin});
-
+  
 
  final  String accountId;
  final  String pin;
@@ -627,7 +627,7 @@ as String,
 
 class AuthenticatorQueryClearPin implements AuthenticatorQueryEvent {
   const AuthenticatorQueryClearPin(this.accountId);
-
+  
 
  final  String accountId;
 
@@ -691,7 +691,7 @@ as String,
 
 class AuthenticatorQueryHotpRevealed implements AuthenticatorQueryEvent {
   const AuthenticatorQueryHotpRevealed(this.code);
-
+  
 
  final  GeneratedCode code;
 

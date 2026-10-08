@@ -75,6 +75,7 @@ sealed class AuthenticatorMutationEvent with _$AuthenticatorMutationEvent {
     String? label,
     List<String>? tags,
     String? notes,
+    String? iconSlug,
   }) = AuthenticatorMutationUpdateDetails;
   const factory AuthenticatorMutationEvent.previewEnrollment(
     String uri, {

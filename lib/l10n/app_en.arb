@@ -355,5 +355,10 @@
   "deleteTagTitle": "Remove tag?",
   "deleteTagBody": "This tag will be removed from all accounts. Your accounts will stay in your vault.",
   "noTagsYet": "No tags yet",
-  "noTagsBody": "Create tags to organize your accounts."
+  "noTagsBody": "Create tags to organize your accounts.",
+  "accountIcon": "Account icon",
+  "changeIcon": "Change icon",
+  "searchIcons": "Search icons",
+  "automaticIcon": "Automatic icon",
+  "noIconsFound": "No icons found"
 }
