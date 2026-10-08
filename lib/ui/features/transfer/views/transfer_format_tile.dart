@@ -1,0 +1,70 @@
+import 'package:auth_app/ui/core/app_theme.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/widget_previews.dart';
+
+class TransferFormatTile extends StatelessWidget {
+  const TransferFormatTile({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    this.onTap,
+  });
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+    leading: Container(
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.primary.withValues(alpha: .1),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Icon(icon, color: Theme.of(context).colorScheme.primary),
+    ),
+    title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+    subtitle: Text(subtitle),
+    trailing: const Icon(Icons.chevron_right_rounded),
+    onTap: onTap,
+    enabled: onTap != null,
+  );
+}
+
+@Preview(name: 'Export format · light', group: 'Transfer', size: Size(360, 180))
+Widget transferFormatLightPreview() => MaterialApp(
+  theme: AppTheme.light('emerald'),
+  home: Scaffold(
+    body: Center(
+      child: Card(
+        child: TransferFormatTile(
+          icon: Icons.qr_code_rounded,
+          title: 'HTML document',
+          subtitle: 'Printable names, account info and rendered QR codes',
+          onTap: () {},
+        ),
+      ),
+    ),
+  ),
+);
+
+@Preview(name: 'Export format · dark', group: 'Transfer', size: Size(360, 180))
+Widget transferFormatDarkPreview() => MaterialApp(
+  theme: AppTheme.dark('violet'),
+  home: Scaffold(
+    body: Center(
+      child: Card(
+        child: TransferFormatTile(
+          icon: Icons.data_object_rounded,
+          title: 'JSON backup',
+          subtitle: 'Restore accounts, tags, notes and token settings',
+          onTap: () {},
+        ),
+      ),
+    ),
+  ),
+);

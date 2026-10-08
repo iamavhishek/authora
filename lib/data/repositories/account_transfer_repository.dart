@@ -1,0 +1,77 @@
+import 'package:auth_app/data/repositories/authenticator_repository.dart';
+import 'package:auth_app/data/repositories/security_repository.dart';
+import 'package:auth_app/data/services/account_transfer_codec.dart';
+import 'package:auth_app/data/services/transfer_file_service.dart';
+import 'package:auth_app/domain/models/account_transfer.dart';
+
+class AccountTransferRepository {
+  AccountTransferRepository({
+    required this.accounts,
+    required this.security,
+    required this.files,
+    required this.waitForAccess,
+    this.codec = const AccountTransferCodec(),
+  });
+
+  final AuthenticatorRepository accounts;
+  final SecurityRepository security;
+  final TransferFileService files;
+  final Future<void> Function() waitForAccess;
+  final AccountTransferCodec codec;
+
+  Future<void> _authenticate() async {
+    if (!await security.canAuthenticate() || !await security.authenticate()) {
+      throw const FormatException(
+        'Authentication is required. Try again to continue.',
+      );
+    }
+    await waitForAccess();
+  }
+
+  Future<bool> export(
+    TransferFormat format, {
+    bool demo = false,
+    required bool Function() isActive,
+  }) async {
+    AccountTransfer backup;
+    if (demo) {
+      if (format == TransferFormat.html) {
+        throw const FormatException('Choose JSON or SQL for a demo.');
+      }
+      backup = codec.demo();
+    } else {
+      await _authenticate();
+      if (!isActive()) return false;
+      final epoch = accounts.store.accessEpoch;
+      final records = await accounts.loadAccounts();
+      final tags = await accounts.store.readTags();
+      if (accounts.store.accessEpoch != epoch || !isActive()) return false;
+      if (records.isEmpty) {
+        throw const FormatException('There are no accounts to export.');
+      }
+      backup = AccountTransfer(records, tags);
+    }
+    final content = codec.encode(backup, format);
+    if (format != TransferFormat.html) codec.decode(content, format);
+    if (!isActive()) return false;
+    return files.save(content, format, demo: demo);
+  }
+
+  Future<AccountTransfer?> preview({required bool Function() isActive}) async {
+    final selected = await files.pick();
+    if (selected == null || !isActive()) return null;
+    final backup = codec.decode(selected.content, selected.format);
+    await _authenticate();
+    if (!isActive()) return null;
+    return backup;
+  }
+
+  Future<({int added, int skipped})?> import(
+    AccountTransfer backup, {
+    required bool Function() isActive,
+  }) async {
+    await _authenticate();
+    if (!isActive()) return null;
+    return accounts.importAccounts(backup.accounts, tags: backup.tags);
+  }
+}

@@ -98,6 +98,198 @@ abstract class AppLocalizations {
     Locale('ne'),
   ];
 
+  /// No description provided for @transferTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Export & import'**
+  String get transferTitle;
+
+  /// No description provided for @transferSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up accounts or bring them into Tokn'**
+  String get transferSubtitle;
+
+  /// No description provided for @transferWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Exports are not encrypted. They contain your enrollment keys, so anyone with the file can generate your codes. Keep them private. Stored PINs and accounts in Trash are not exported.'**
+  String get transferWarning;
+
+  /// No description provided for @transferExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export accounts'**
+  String get transferExport;
+
+  /// No description provided for @transferJson.
+  ///
+  /// In en, this message translates to:
+  /// **'JSON backup'**
+  String get transferJson;
+
+  /// No description provided for @transferJsonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore accounts, tags, notes and token settings'**
+  String get transferJsonHint;
+
+  /// No description provided for @transferSql.
+  ///
+  /// In en, this message translates to:
+  /// **'SQL backup'**
+  String get transferSql;
+
+  /// No description provided for @transferSqlHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tokn tables with names, accounts and complete restore data'**
+  String get transferSqlHint;
+
+  /// No description provided for @transferHtml.
+  ///
+  /// In en, this message translates to:
+  /// **'HTML document'**
+  String get transferHtml;
+
+  /// No description provided for @transferHtmlHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Printable names, account info and rendered QR codes · export only'**
+  String get transferHtmlHint;
+
+  /// No description provided for @transferImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import accounts'**
+  String get transferImport;
+
+  /// No description provided for @transferImportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only Tokn JSON and SQL version 1 files. Existing accounts are kept; duplicate keys are skipped, including those in Trash.'**
+  String get transferImportHint;
+
+  /// No description provided for @transferChooseFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose JSON or SQL file'**
+  String get transferChooseFile;
+
+  /// No description provided for @transferDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Import demos'**
+  String get transferDemo;
+
+  /// No description provided for @transferDemoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Download our exact structure, then replace the example data. Demo keys are public and must never be used for real accounts.'**
+  String get transferDemoHint;
+
+  /// No description provided for @transferDemoJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo JSON'**
+  String get transferDemoJson;
+
+  /// No description provided for @transferDemoSql.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo SQL'**
+  String get transferDemoSql;
+
+  /// No description provided for @transferReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review import'**
+  String get transferReview;
+
+  /// No description provided for @transferReviewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm to add these accounts and their tags. Nothing is replaced. No SQL commands will be executed.'**
+  String get transferReviewHint;
+
+  /// No description provided for @transferConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm import'**
+  String get transferConfirm;
+
+  /// No description provided for @transferCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get transferCancel;
+
+  /// No description provided for @transferSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticate & save'**
+  String get transferSave;
+
+  /// No description provided for @transferBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Working securely…'**
+  String get transferBusy;
+
+  /// No description provided for @transferEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'This file has no accounts. Its tag catalog can still be imported.'**
+  String get transferEmpty;
+
+  /// No description provided for @transferSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Export saved. Keep this file private.'**
+  String get transferSaved;
+
+  /// No description provided for @transferDemoSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo saved. Replace the example data before importing.'**
+  String get transferDemoSaved;
+
+  /// No description provided for @transferAuthRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication is required. Try again to continue.'**
+  String get transferAuthRequired;
+
+  /// No description provided for @transferInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a valid Tokn JSON or SQL export (version 1).'**
+  String get transferInvalid;
+
+  /// No description provided for @transferTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Import files must be smaller than 5 MB.'**
+  String get transferTooLarge;
+
+  /// No description provided for @transferNoAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no accounts to export.'**
+  String get transferNoAccounts;
+
+  /// No description provided for @transferFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer failed. Check file permissions, unlock Tokn and try again.'**
+  String get transferFailed;
+
+  /// No description provided for @transferImported.
+  ///
+  /// In en, this message translates to:
+  /// **'{added} accounts imported. {skipped} duplicates skipped.'**
+  String transferImported(int added, int skipped);
+
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
