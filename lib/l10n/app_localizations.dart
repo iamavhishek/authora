@@ -1993,6 +1993,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No icons found'**
   String get noIconsFound;
+
+  /// No description provided for @moveToTrashTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to Trash?'**
+  String get moveToTrashTitle;
+
+  /// No description provided for @moveToTrashBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Move {issuer} to Trash? You can restore it later.'**
+  String moveToTrashBody(String issuer);
+
+  /// No description provided for @moveToTrashAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to Trash'**
+  String get moveToTrashAction;
 }
 
 class _AppLocalizationsDelegate

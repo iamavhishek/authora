@@ -1,0 +1,29 @@
+import 'package:auth_app/core/l10n/l10n_helpers.dart';
+import 'package:flutter/material.dart';
+
+Future<bool> confirmMoveToTrash(BuildContext context, String issuer) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        final l10n = dialogContext.l10n;
+        return AlertDialog(
+          title: Text(l10n.moveToTrashTitle),
+          content: Text(l10n.moveToTrashBody(issuer)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: Theme.of(dialogContext).colorScheme.error,
+                foregroundColor: Theme.of(dialogContext).colorScheme.onError,
+              ),
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(l10n.moveToTrashAction),
+            ),
+          ],
+        );
+      },
+    ) ??
+    false;

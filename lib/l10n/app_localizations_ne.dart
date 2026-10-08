@@ -1026,4 +1026,15 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get noIconsFound => 'कुनै आइकन भेटिएन';
+
+  @override
+  String get moveToTrashTitle => 'रद्दीटोकरीमा सार्ने?';
+
+  @override
+  String moveToTrashBody(String issuer) {
+    return '$issuer लाई रद्दीटोकरीमा सार्ने? तपाईं पछि पुनर्स्थापना गर्न सक्नुहुन्छ।';
+  }
+
+  @override
+  String get moveToTrashAction => 'रद्दीटोकरीमा सार्नुहोस्';
 }

@@ -1023,4 +1023,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noIconsFound => 'No icons found';
+
+  @override
+  String get moveToTrashTitle => 'Move to Trash?';
+
+  @override
+  String moveToTrashBody(String issuer) {
+    return 'Move $issuer to Trash? You can restore it later.';
+  }
+
+  @override
+  String get moveToTrashAction => 'Move to Trash';
 }

@@ -360,5 +360,9 @@
   "changeIcon": "आइकन बदल्नुहोस्",
   "searchIcons": "आइकन खोज्नुहोस्",
   "automaticIcon": "स्वचालित आइकन",
-  "noIconsFound": "कुनै आइकन भेटिएन"
+  "noIconsFound": "कुनै आइकन भेटिएन",
+  "moveToTrashTitle": "रद्दीटोकरीमा सार्ने?",
+  "moveToTrashBody": "{issuer} लाई रद्दीटोकरीमा सार्ने? तपाईं पछि पुनर्स्थापना गर्न सक्नुहुन्छ।",
+  "@moveToTrashBody": {"placeholders": {"issuer": {"type": "String"}}},
+  "moveToTrashAction": "रद्दीटोकरीमा सार्नुहोस्"
 }
