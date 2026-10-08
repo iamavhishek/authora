@@ -1,3 +1,4 @@
+import 'package:auth_app/presentation/authenticator/bloc/query/account_details_query_bloc.dart';
 import 'package:auth_app/core/l10n/l10n_helpers.dart';
 import 'package:auth_app/data/repositories/authenticator_repository.dart';
 import 'package:auth_app/data/repositories/security_repository.dart';
@@ -37,39 +38,59 @@ Future<void> showAccountEditor(
             .timeout(const Duration(seconds: 5));
       }
     }
-    final details = await repository.accountDetails(id);
     if (!context.mounted) return;
-    if (!tagsOnly) {
-      final account = (await repository.loadAccounts()).firstWhere(
-        (account) => account.id == id,
-      );
-      if (!context.mounted) return;
-      mutation.add(const AuthenticatorMutationEvent.reset());
-      await Navigator.of(context).push<void>(
-        MaterialPageRoute(
-          builder: (_) => MultiBlocProvider(
-            providers: [
-              BlocProvider.value(value: mutation),
-              BlocProvider.value(value: tagQuery),
-              BlocProvider.value(value: tagMutation),
-            ],
-            child: AddAccountSheet.edit(account: account),
-          ),
-        ),
-      );
-      return;
-    }
-    await showAdaptivePopup<void>(
-      context: context,
-      contentPadding: EdgeInsets.zero,
-      builder: (_) => _AccountEditor(
-        details: details,
-        tagsOnly: tagsOnly,
-        mutation: mutation,
-        tagQuery: tagQuery,
-        tagMutation: tagMutation,
+    mutation.add(const AuthenticatorMutationEvent.reset());
+    Widget editor(BuildContext overlayContext) => BlocProvider(
+      create: (_) =>
+          AccountDetailsQueryBloc(repository)..add(AccountDetailsRequested(id)),
+      child: BlocBuilder<AccountDetailsQueryBloc, AccountDetailsQueryState>(
+        builder: (context, state) {
+          if (state.details case final details?) {
+            if (tagsOnly) {
+              return _AccountEditor(
+                details: details.summary,
+                tagsOnly: true,
+                mutation: mutation,
+                tagQuery: tagQuery,
+                tagMutation: tagMutation,
+              );
+            }
+            return MultiBlocProvider(
+              providers: [
+                BlocProvider.value(value: mutation),
+                BlocProvider.value(value: tagQuery),
+                BlocProvider.value(value: tagMutation),
+              ],
+              child: AddAccountSheet.edit(account: details),
+            );
+          }
+          final body = SizedBox(
+            height: tagsOnly ? 120 : null,
+            child: Center(
+              child: state.status == AccountDetailsStatus.failure
+                  ? Text(context.l10n.accountDetailsFailed)
+                  : const CircularProgressIndicator(),
+            ),
+          );
+          return tagsOnly
+              ? body
+              : Scaffold(
+                  appBar: AppBar(title: Text(context.l10n.editAccount)),
+                  body: body,
+                );
+        },
       ),
     );
+    if (tagsOnly) {
+      await showAdaptivePopup<void>(
+        context: context,
+        contentPadding: EdgeInsets.zero,
+        builder: editor,
+      );
+    } else {
+      await Navigator.of(context)
+          .push<void>(MaterialPageRoute(builder: editor));
+    }
   } catch (_) {
     if (context.mounted) {
       ScaffoldMessenger.of(context)
