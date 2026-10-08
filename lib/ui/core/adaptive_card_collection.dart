@@ -68,7 +68,11 @@ class _EqualHeightFlex extends RenderFlex {
     var child = firstChild;
     while (child != null) {
       child.layout(
-        BoxConstraints.tightFor(width: child.size.width, height: size.height),
+        BoxConstraints(
+          minWidth: child.size.width,
+          maxWidth: child.size.width,
+          minHeight: size.height,
+        ),
         parentUsesSize: true,
       );
       final data = child.parentData! as FlexParentData;

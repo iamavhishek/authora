@@ -1,4 +1,3 @@
-import 'package:auth_app/ui/features/add_account/views/add_account_sheet.dart';
 import 'package:auth_app/core/l10n/l10n_helpers.dart';
 import 'package:auth_app/data/repositories/authenticator_repository.dart';
 import 'package:auth_app/data/repositories/security_repository.dart';
@@ -12,6 +11,8 @@ import 'package:auth_app/presentation/tags/bloc/mutation/tag_mutation_event.dart
 import 'package:auth_app/presentation/tags/bloc/mutation/tag_mutation_state.dart';
 import 'package:auth_app/presentation/tags/bloc/query/tag_query_bloc.dart';
 import 'package:auth_app/ui/core/account_tag_picker.dart';
+import 'package:auth_app/ui/core/adaptive_popup.dart';
+import 'package:auth_app/ui/features/add_account/views/add_account_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:qr/qr.dart';
@@ -58,10 +59,9 @@ Future<void> showAccountEditor(
       );
       return;
     }
-    await showModalBottomSheet<void>(
+    await showAdaptivePopup<void>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
+      contentPadding: EdgeInsets.zero,
       builder: (_) => _AccountEditor(
         details: details,
         tagsOnly: tagsOnly,
@@ -99,10 +99,9 @@ Future<void> showAccountQr(BuildContext context, String id) async {
     final uri = await repository.enrollmentUriFor(id);
     final image = QrImage(QrCode(payload: QrPayload.fromString(uri)));
     if (!context.mounted) return;
-    await showModalBottomSheet<void>(
+    await showAdaptivePopup<void>(
       context: context,
-      useSafeArea: true,
-      isScrollControlled: true,
+      contentPadding: EdgeInsets.zero,
       builder: (sheetContext) => SafeArea(
         top: false,
         child: SingleChildScrollView(
@@ -266,13 +265,11 @@ class _AccountEditorState extends State<_AccountEditor> {
             child: SafeArea(
               top: false,
               child: SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(
+                padding: const EdgeInsets.fromLTRB(
                   16,
                   12,
                   16,
-                  widget.tagsOnly
-                      ? MediaQuery.viewInsetsOf(context).bottom + 24
-                      : 24,
+                  24,
                 ),
                 child: Form(
                   key: _form,

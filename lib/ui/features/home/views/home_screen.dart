@@ -1,3 +1,5 @@
+import 'package:auth_app/ui/core/adaptive_popup.dart';
+import 'package:auth_app/ui/features/home/views/trash_confirmation.dart';
 import 'package:auth_app/core/l10n/l10n_helpers.dart';
 import 'package:auth_app/core/router/route_names.dart';
 import 'package:auth_app/domain/models/generated_code.dart';
@@ -974,72 +976,66 @@ class _CardActions {
 
   Future<void> show(BuildContext context) async {
     final l10n = context.l10n;
-    final action = await showModalBottomSheet<String>(
+    final action = await showAdaptivePopup<String>(
       context: context,
-      useSafeArea: true,
-      showDragHandle: true,
-      builder: (sheetContext) => SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
+      builder: (sheetContext) => SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              title: Text(
+                item.issuer,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+            ),
+            GridView.count(
+              crossAxisCount: 2,
+              mainAxisExtent: 38,
+              padding: EdgeInsets.zero,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+              children: [
+                for (final action in [
+                  (
+                    id: 'edit',
+                    label: l10n.editAccount,
+                    icon: Icons.edit_outlined,
+                  ),
+                  (
+                    id: 'qr',
+                    label: l10n.qrCodeAction,
+                    icon: Icons.qr_code_rounded,
+                  ),
+                  (
+                    id: 'tag',
+                    label: l10n.addTagAction,
+                    icon: Icons.sell_outlined,
+                  ),
+                  (
+                    id: 'trash',
+                    label: l10n.trashTitle,
+                    icon: Icons.delete_outline_rounded,
+                  ),
+                ])
+                  _AccountActionTile(
+                    label: action.label,
+                    icon: action.icon,
+                    color: action.id == 'trash'
+                        ? Theme.of(sheetContext).colorScheme.error
+                        : Theme.of(sheetContext).colorScheme.primary,
+                    onTap: () => Navigator.pop(sheetContext, action.id),
+                  ),
+              ],
+            ),
+            if (item.kind == 'hotp')
               ListTile(
-                title: Text(
-                  item.issuer,
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
+                leading: const Icon(Icons.sync_rounded),
+                title: Text(l10n.resyncCounterAction),
+                onTap: () => Navigator.pop(sheetContext, 'resync'),
               ),
-              GridView.count(
-                crossAxisCount: 2,
-                mainAxisExtent: 38,
-                padding: EdgeInsets.zero,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
-                children: [
-                  for (final action in [
-                    (
-                      id: 'edit',
-                      label: l10n.editAccount,
-                      icon: Icons.edit_outlined,
-                    ),
-                    (
-                      id: 'qr',
-                      label: l10n.qrCodeAction,
-                      icon: Icons.qr_code_rounded,
-                    ),
-                    (
-                      id: 'tag',
-                      label: l10n.addTagAction,
-                      icon: Icons.sell_outlined,
-                    ),
-                    (
-                      id: 'trash',
-                      label: l10n.trashTitle,
-                      icon: Icons.delete_outline_rounded,
-                    ),
-                  ])
-                    _AccountActionTile(
-                      label: action.label,
-                      icon: action.icon,
-                      color: action.id == 'trash'
-                          ? Theme.of(sheetContext).colorScheme.error
-                          : Theme.of(sheetContext).colorScheme.primary,
-                      onTap: () => Navigator.pop(sheetContext, action.id),
-                    ),
-                ],
-              ),
-              if (item.kind == 'hotp')
-                ListTile(
-                  leading: const Icon(Icons.sync_rounded),
-                  title: Text(l10n.resyncCounterAction),
-                  onTap: () => Navigator.pop(sheetContext, 'resync'),
-                ),
-            ],
-          ),
+          ],
         ),
       ),
     );
@@ -1052,6 +1048,8 @@ class _CardActions {
       case 'tag':
         await showAccountEditor(context, item.accountId, tagsOnly: true);
       case 'trash':
+        final confirmed = await confirmMoveToTrash(context, item.issuer);
+        if (!confirmed || !context.mounted) return;
         context.read<AuthenticatorMutationBloc>().add(
           AuthenticatorMutationEvent.remove(item.accountId),
         );
