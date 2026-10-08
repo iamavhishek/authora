@@ -1,3 +1,4 @@
+import 'package:auth_app/domain/models/account_editor_details.dart';
 import 'package:auth_app/data/repositories/authenticator_repository.dart';
 import 'package:auth_app/data/services/enrollment_parser.dart';
 import 'package:auth_app/domain/models/authenticator_account.dart';
@@ -126,7 +127,11 @@ void main() {
       MaterialApp(
         home: BlocProvider(
           create: (_) => AuthenticatorMutationBloc(repository),
-          child: _withTags(const AddAccountSheet.edit(account: account)),
+          child: _withTags(
+            AddAccountSheet.edit(
+              account: AccountEditorDetails.fromAccount(account),
+            ),
+          ),
         ),
       ),
     );

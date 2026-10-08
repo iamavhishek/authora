@@ -1,6 +1,6 @@
 import 'package:auth_app/ui/core/account_icon_picker.dart';
 import 'package:auth_app/ui/core/account_service_icon.dart';
-import 'package:auth_app/domain/models/authenticator_account.dart';
+import 'package:auth_app/domain/models/account_editor_details.dart';
 import 'package:auth_app/domain/models/authenticator_config.dart';
 
 import 'dart:async';
@@ -42,7 +42,7 @@ class AddAccountSheet extends StatefulWidget {
   const AddAccountSheet.edit({super.key, required this.account})
     : _initialMode = _AddMode.manual,
       _pickGallery = false;
-  final AuthenticatorAccount? account;
+  final AccountEditorDetails? account;
   final bool _pickGallery;
 
   final _AddMode _initialMode;
