@@ -85,7 +85,7 @@
   "languageSection": "LANGUAGE",
   "appLanguage": "App language",
   "appLanguageSubtitle": "Choose your preferred language",
-  "languageSystem": "System default",
+  "languageSystem": "System",
   "languageEnglish": "English",
   "languageNepali": "Nepali",
   "couldNotSaveSettings": "Could not save settings.",
