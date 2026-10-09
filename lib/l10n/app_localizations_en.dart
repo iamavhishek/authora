@@ -498,8 +498,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'You can change these anytime in Settings.';
 
   @override
-  String get welcomeDesc =>
-      'Tokn creates secure verification codes for the accounts you already use.';
+  String get welcomeDesc => 'Secure verification codes for all your accounts.';
 
   @override
   String get addInSeconds => 'Add in seconds';
@@ -520,7 +519,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privateByDesignDesc =>
-      'Your account secrets stay encrypted on this device. Tokn does not need an account or cloud connection.';
+      'Your account keys stay encrypted on this device. No account or cloud required.';
 
   @override
   String get worksOffline => 'Works offline';
@@ -541,18 +540,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get makeItYoursDesc =>
-      'Choose a display mode and accent. You can change these later in Settings.';
+      'A few preferences to make Tokn feel like yours.';
 
   @override
-  String get setProtection => 'Set your protection';
+  String get setProtection => 'Protect your accounts';
 
   @override
-  String get setProtectionDesc =>
-      'Choose how Tokn protects codes on this device.';
+  String get setProtectionDesc => 'Keep your codes behind your device lock.';
 
   @override
   String get requireDeviceAuthOnboardingSubtitle =>
-      'Use biometrics, PIN, or device password';
+      'Unlock with your fingerprint, face, or device PIN.';
 
   @override
   String get toknLocked => 'Tokn is locked';

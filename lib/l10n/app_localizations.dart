@@ -1007,7 +1007,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeDesc.
   ///
   /// In en, this message translates to:
-  /// **'Tokn creates secure verification codes for the accounts you already use.'**
+  /// **'Secure verification codes for all your accounts.'**
   String get welcomeDesc;
 
   /// No description provided for @addInSeconds.
@@ -1043,7 +1043,7 @@ abstract class AppLocalizations {
   /// No description provided for @privateByDesignDesc.
   ///
   /// In en, this message translates to:
-  /// **'Your account secrets stay encrypted on this device. Tokn does not need an account or cloud connection.'**
+  /// **'Your account keys stay encrypted on this device. No account or cloud required.'**
   String get privateByDesignDesc;
 
   /// No description provided for @worksOffline.
@@ -1079,25 +1079,25 @@ abstract class AppLocalizations {
   /// No description provided for @makeItYoursDesc.
   ///
   /// In en, this message translates to:
-  /// **'Choose a display mode and accent. You can change these later in Settings.'**
+  /// **'A few preferences to make Tokn feel like yours.'**
   String get makeItYoursDesc;
 
   /// No description provided for @setProtection.
   ///
   /// In en, this message translates to:
-  /// **'Set your protection'**
+  /// **'Protect your accounts'**
   String get setProtection;
 
   /// No description provided for @setProtectionDesc.
   ///
   /// In en, this message translates to:
-  /// **'Choose how Tokn protects codes on this device.'**
+  /// **'Keep your codes behind your device lock.'**
   String get setProtectionDesc;
 
   /// No description provided for @requireDeviceAuthOnboardingSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Use biometrics, PIN, or device password'**
+  /// **'Unlock with your fingerprint, face, or device PIN.'**
   String get requireDeviceAuthOnboardingSubtitle;
 
   /// No description provided for @toknLocked.

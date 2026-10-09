@@ -499,8 +499,7 @@ class AppLocalizationsNe extends AppLocalizations {
       'यी विकल्पहरू सेटिङमा कुनै पनि बेला बदल्न सक्नुहुन्छ।';
 
   @override
-  String get welcomeDesc =>
-      'तपाईंले चलाउने खाताहरूका लागि Tokn ले सुरक्षित भेरिफिकेसन कोड बनाउँछ।';
+  String get welcomeDesc => 'तपाईंका सबै खाताका लागि सुरक्षित भेरिफिकेसन कोड।';
 
   @override
   String get addInSeconds => 'केही सेकेन्डमै थप्नुहोस्';
@@ -520,7 +519,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get privateByDesignDesc =>
-      'तपाईंका खाताका गोप्य कुञ्जी यही फोनमा इन्क्रिप्ट भएर रहन्छन्। Tokn मा खाता खोल्नु वा इन्टरनेट जोड्नु पर्दैन।';
+      'तपाईंका गोप्य कुञ्जी यही उपकरणमा इन्क्रिप्ट भएर रहन्छन्। खाता वा क्लाउड चाहिँदैन।';
 
   @override
   String get worksOffline => 'इन्टरनेट बिना पनि चल्छ';
@@ -539,19 +538,18 @@ class AppLocalizationsNe extends AppLocalizations {
   String get makeItYours => 'आफ्नो मनपर्ने बनाउनुहोस्';
 
   @override
-  String get makeItYoursDesc =>
-      'उज्यालो/अँध्यारो मोड र रङ छान्नुहोस्। पछि सेटिङमा गएर फेर्न सकिन्छ।';
+  String get makeItYoursDesc => 'Tokn लाई आफ्नो रुचिअनुसार मिलाउनुहोस्।';
 
   @override
-  String get setProtection => 'सुरक्षा छान्नुहोस्';
+  String get setProtection => 'आफ्ना खाताहरू सुरक्षित राख्नुहोस्';
 
   @override
   String get setProtectionDesc =>
-      'यो उपकरणमा Tokn ले तपाईंका कोड कसरी जोगाओस् छान्नुहोस्।';
+      'आफ्ना कोडलाई उपकरणको लकले सुरक्षित राख्नुहोस्।';
 
   @override
   String get requireDeviceAuthOnboardingSubtitle =>
-      'फिङ्गरप्रिन्ट, फेस, PIN वा पासवर्ड प्रयोग गर्नुहोस्';
+      'फिङ्गरप्रिन्ट, फेस वा उपकरणको PIN बाट अनलक गर्नुहोस्।';
 
   @override
   String get toknLocked => 'Tokn लक छ';
