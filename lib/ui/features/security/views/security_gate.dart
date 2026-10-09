@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:auth_app/ui/core/tokn_logo.dart';
+import 'package:auth_app/ui/features/splash/views/splash_screen.dart';
 
 import 'dart:async';
 
@@ -20,6 +21,7 @@ class SecurityGate extends StatefulWidget {
 
 class _SecurityGateState extends State<SecurityGate>
     with WidgetsBindingObserver {
+  bool _splashComplete = false;
   NativeInteractionTracker? _tracker;
   AppLifecycleState? _lifecycle;
   Timer? _nativeCompletionCheck;
@@ -85,9 +87,14 @@ class _SecurityGateState extends State<SecurityGate>
     BuildContext context,
   ) => BlocBuilder<SecurityQueryBloc, SecurityQueryState>(
     builder: (context, state) {
-      if (state.status == SecurityQueryStatus.initial ||
+      if (!_splashComplete ||
+          state.status == SecurityQueryStatus.initial ||
           state.status == SecurityQueryStatus.loading) {
-        return const Scaffold(body: Center(child: CircularProgressIndicator()));
+        return SplashScreen(
+          onComplete: () {
+            if (mounted) setState(() => _splashComplete = true);
+          },
+        );
       } else if (!state.isLocked) {
         return widget.child;
       }
