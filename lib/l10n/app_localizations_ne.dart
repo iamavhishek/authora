@@ -1103,4 +1103,25 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get decryptTransferTitle => '.tokn फाइल डिक्रिप्ट गर्नुहोस्';
+
+  @override
+  String get passwordChecklistLength => '८–६४ अक्षर';
+
+  @override
+  String get passwordChecklistUppercase => 'एउटा ठूलो अक्षर (A–Z)';
+
+  @override
+  String get passwordChecklistLowercase => 'एउटा सानो अक्षर (a–z)';
+
+  @override
+  String get passwordChecklistNumber => 'एउटा अंक (0–9)';
+
+  @override
+  String get passwordChecklistSpecial => 'एउटा विशेष चिन्ह (जस्तै !@#)';
+
+  @override
+  String get passwordChecklistMatch => 'पासवर्डहरू मिल्छन्';
+
+  @override
+  String get passwordRequirementsNotMet => 'पासवर्डका सबै सर्त पूरा गर्नुहोस्।';
 }

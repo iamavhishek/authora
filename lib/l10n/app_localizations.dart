@@ -2131,6 +2131,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Decrypt .tokn file'**
   String get decryptTransferTitle;
+
+  /// No description provided for @passwordChecklistLength.
+  ///
+  /// In en, this message translates to:
+  /// **'8–64 characters'**
+  String get passwordChecklistLength;
+
+  /// No description provided for @passwordChecklistUppercase.
+  ///
+  /// In en, this message translates to:
+  /// **'An uppercase letter (A–Z)'**
+  String get passwordChecklistUppercase;
+
+  /// No description provided for @passwordChecklistLowercase.
+  ///
+  /// In en, this message translates to:
+  /// **'A lowercase letter (a–z)'**
+  String get passwordChecklistLowercase;
+
+  /// No description provided for @passwordChecklistNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'A number (0–9)'**
+  String get passwordChecklistNumber;
+
+  /// No description provided for @passwordChecklistSpecial.
+  ///
+  /// In en, this message translates to:
+  /// **'A special character (e.g. !@#)'**
+  String get passwordChecklistSpecial;
+
+  /// No description provided for @passwordChecklistMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords match'**
+  String get passwordChecklistMatch;
+
+  /// No description provided for @passwordRequirementsNotMet.
+  ///
+  /// In en, this message translates to:
+  /// **'Meet all password requirements.'**
+  String get passwordRequirementsNotMet;
 }
 
 class _AppLocalizationsDelegate

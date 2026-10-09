@@ -1,0 +1,93 @@
+import 'package:auth_app/l10n/app_localizations.dart';
+import 'package:auth_app/ui/features/transfer/views/transfer_password_dialog.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:reactive_forms/reactive_forms.dart';
+
+bool checked(WidgetTester tester, String id) => tester
+    .widget<Semantics>(
+      find.byKey(ValueKey('password-requirement-$id')),
+    )
+    .properties
+    .checked!;
+
+void main() {
+  testWidgets(
+    'checklist updates immediately while typing and rejects invalid passwords',
+    (tester) async {
+      String? result;
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () async {
+                  result = await showDialog<String>(
+                    context: context,
+                    builder: (_) => const TransferPasswordDialog(
+                      creating: true,
+                      vault: true,
+                    ),
+                  );
+                },
+                child: const Text('Setup'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Setup'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ReactiveFormBuilder), findsOneWidget);
+      for (final id in [
+        'length',
+        'uppercase',
+        'lowercase',
+        'number',
+        'special',
+        'match',
+      ]) {
+        expect(checked(tester, id), isFalse);
+      }
+      final password = find.byType(TextField).at(0);
+      final confirmation = find.byType(TextField).at(1);
+      await tester.enterText(password, 'a');
+      await tester.pump();
+      expect(checked(tester, 'lowercase'), isTrue);
+      expect(checked(tester, 'uppercase'), isFalse);
+      await tester.enterText(password, 'Aa1!');
+      await tester.pump();
+      for (final id in ['uppercase', 'lowercase', 'number', 'special']) {
+        expect(checked(tester, id), isTrue);
+      }
+      expect(checked(tester, 'length'), isFalse);
+      await tester.enterText(password, 'Aa1!aaaa');
+      await tester.pump();
+      expect(checked(tester, 'length'), isTrue);
+      await tester.enterText(confirmation, 'Aa1!aaaa');
+      await tester.pump();
+      expect(checked(tester, 'match'), isTrue);
+      await tester.enterText(password, 'Aa1!${'a' * 61}');
+      await tester.pump();
+      expect(checked(tester, 'length'), isFalse);
+      expect(checked(tester, 'match'), isFalse);
+      final submit = find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(FilledButton),
+      );
+      await tester.tap(submit);
+      await tester.pump();
+      expect(result, isNull);
+      expect(find.byType(AlertDialog), findsOneWidget);
+      await tester.enterText(password, 'Aa1!aaaa');
+      await tester.pump();
+      expect(checked(tester, 'match'), isTrue);
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+      expect(result, 'Aa1!aaaa');
+      expect(tester.takeException(), isNull);
+    },
+  );
+}

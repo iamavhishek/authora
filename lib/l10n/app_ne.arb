@@ -426,5 +426,12 @@
   "importPasswordHint": "यो निर्यात इन्क्रिप्ट गर्दा प्रयोग गरेको पासवर्ड हाल्नुहोस्।",
   "encryptedTransferTitle": "इन्क्रिप्ट गरिएको .tokn",
   "encryptedTransferHint": "भल्ट पासवर्ड प्रयोग गर्छ; अर्को उपकरणमा आयात गर्न यही पासवर्ड हाल्नुहोस्",
-  "decryptTransferTitle": ".tokn फाइल डिक्रिप्ट गर्नुहोस्"
+  "decryptTransferTitle": ".tokn फाइल डिक्रिप्ट गर्नुहोस्",
+  "passwordChecklistLength": "८–६४ अक्षर",
+  "passwordChecklistUppercase": "एउटा ठूलो अक्षर (A–Z)",
+  "passwordChecklistLowercase": "एउटा सानो अक्षर (a–z)",
+  "passwordChecklistNumber": "एउटा अंक (0–9)",
+  "passwordChecklistSpecial": "एउटा विशेष चिन्ह (जस्तै !@#)",
+  "passwordChecklistMatch": "पासवर्डहरू मिल्छन्",
+  "passwordRequirementsNotMet": "पासवर्डका सबै सर्त पूरा गर्नुहोस्।"
 }

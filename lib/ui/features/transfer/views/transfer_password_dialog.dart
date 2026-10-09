@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:reactive_forms/reactive_forms.dart';
 import 'package:auth_app/core/l10n/l10n_helpers.dart';
 import 'package:auth_app/data/services/transfer_password_cipher.dart';
 
@@ -15,97 +16,240 @@ class TransferPasswordDialog extends StatefulWidget {
 }
 
 class _TransferPasswordDialogState extends State<TransferPasswordDialog> {
-  final _password = TextEditingController();
-  final _confirmation = TextEditingController();
-  final _form = GlobalKey<FormState>();
+  late final FormGroup _form;
+
   @override
-  void dispose() {
-    _password.clear();
-    _confirmation.clear();
-    _password.dispose();
-    _confirmation.dispose();
-    super.dispose();
+  void initState() {
+    super.initState();
+    _form = FormGroup(
+      {
+        'password': FormControl<String>(
+          value: '',
+          validators: [
+            Validators.required,
+            if (widget.creating)
+              Validators.delegate(
+                (control) =>
+                    TransferPasswordCipher.validate(
+                          control.value as String? ?? '',
+                        ) ==
+                        null
+                    ? null
+                    : {'passwordRules': true},
+              ),
+          ],
+        ),
+        if (widget.creating)
+          'confirmation': FormControl<String>(
+            value: '',
+            validators: [Validators.required],
+          ),
+      },
+      validators: [
+        if (widget.creating) Validators.mustMatch('password', 'confirmation'),
+      ],
+    );
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    title: Text(
-      widget.vault
-          ? (widget.creating
-                ? context.l10n.vaultPasswordTitle
-                : context.l10n.unlock)
-          : (widget.creating
-                ? context.l10n.protectExportTitle
-                : context.l10n.decryptTransferTitle),
-    ),
-    content: Form(
-      key: _form,
-      child: SingleChildScrollView(
+  void dispose() {
+    _form.reset(
+      value: {'password': '', if (widget.creating) 'confirmation': ''},
+      emitEvent: false,
+    );
+    _form.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    _form.markAllAsTouched();
+    if (_form.valid)
+      Navigator.pop(context, _form.control('password').value as String);
+  }
+
+  @override
+  Widget build(BuildContext context) => ReactiveFormBuilder(
+    form: () => _form,
+    builder: (context, form, _) => AlertDialog(
+      title: Text(
+        widget.vault
+            ? (widget.creating
+                  ? context.l10n.vaultPasswordTitle
+                  : context.l10n.unlock)
+            : (widget.creating
+                  ? context.l10n.protectExportTitle
+                  : context.l10n.decryptTransferTitle),
+      ),
+      content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               widget.creating
-                  ? '${context.l10n.vaultPasswordRules}\n${widget.vault ? context.l10n.vaultPasswordSetupHint : context.l10n.exportPasswordHint}'
+                  ? (widget.vault
+                        ? context.l10n.vaultPasswordSetupHint
+                        : context.l10n.exportPasswordHint)
                   : (widget.vault
                         ? context.l10n.vaultPasswordUnlockHint
                         : context.l10n.importPasswordHint),
             ),
             const SizedBox(height: 16),
-            TextFormField(
-              controller: _password,
+            ReactiveTextField<String>(
+              formControlName: 'password',
               obscureText: true,
               enableSuggestions: false,
               autocorrect: false,
+              textInputAction: widget.creating
+                  ? TextInputAction.next
+                  : TextInputAction.done,
+              onSubmitted: widget.creating ? null : (_) => _submit(),
               decoration: InputDecoration(
                 labelText: context.l10n.passwordLabel,
               ),
-              validator: (value) => widget.creating
-                  ? (TransferPasswordCipher.validate(value ?? '') == null
-                        ? null
-                        : context.l10n.vaultPasswordRules)
-                  : ((value ?? '').isEmpty
-                        ? context.l10n.passwordRequired
-                        : null),
+              validationMessages: {
+                ValidationMessage.required: (_) =>
+                    context.l10n.passwordRequired,
+                'passwordRules': (_) => context.l10n.passwordRequirementsNotMet,
+              },
             ),
-            if (widget.creating)
-              TextFormField(
-                controller: _confirmation,
+            if (widget.creating) ...[
+              const SizedBox(height: 16),
+              ReactiveTextField<String>(
+                formControlName: 'confirmation',
                 obscureText: true,
                 enableSuggestions: false,
                 autocorrect: false,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _submit(),
                 decoration: InputDecoration(
                   labelText: context.l10n.confirmPasswordLabel,
                 ),
-                validator: (value) => value == _password.text
-                    ? null
-                    : context.l10n.passwordMismatch,
+                validationMessages: {
+                  ValidationMessage.required: (_) =>
+                      context.l10n.passwordRequired,
+                  ValidationMessage.mustMatch: (_) =>
+                      context.l10n.passwordMismatch,
+                },
               ),
+              const SizedBox(height: 20),
+              ReactiveValueListenableBuilder<String>(
+                formControlName: 'password',
+                builder: (context, password, _) =>
+                    ReactiveValueListenableBuilder<String>(
+                      formControlName: 'confirmation',
+                      builder: (context, confirmation, _) {
+                        final value = password.value ?? '';
+                        final checks = TransferPasswordCipher.requirements(
+                          value,
+                        );
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _Requirement(
+                              label: context.l10n.passwordChecklistLength,
+                              met: checks.length,
+                              id: 'length',
+                            ),
+                            _Requirement(
+                              label: context.l10n.passwordChecklistUppercase,
+                              met: checks.uppercase,
+                              id: 'uppercase',
+                            ),
+                            _Requirement(
+                              label: context.l10n.passwordChecklistLowercase,
+                              met: checks.lowercase,
+                              id: 'lowercase',
+                            ),
+                            _Requirement(
+                              label: context.l10n.passwordChecklistNumber,
+                              met: checks.number,
+                              id: 'number',
+                            ),
+                            _Requirement(
+                              label: context.l10n.passwordChecklistSpecial,
+                              met: checks.special,
+                              id: 'special',
+                            ),
+                            _Requirement(
+                              label: context.l10n.passwordChecklistMatch,
+                              met:
+                                  value.isNotEmpty &&
+                                  value == confirmation.value,
+                              id: 'match',
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+              ),
+            ],
           ],
         ),
       ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(context.l10n.transferCancel),
+        ),
+        FilledButton(
+          onPressed: _submit,
+          child: Text(
+            widget.vault
+                ? (widget.creating
+                      ? context.l10n.createPasswordAction
+                      : context.l10n.unlock)
+                : (widget.creating
+                      ? context.l10n.encryptExportAction
+                      : context.l10n.decryptAction),
+          ),
+        ),
+      ],
     ),
-    actions: [
-      TextButton(
-        onPressed: () => Navigator.pop(context),
-        child: Text(context.l10n.transferCancel),
-      ),
-      FilledButton(
-        onPressed: () {
-          if (_form.currentState!.validate()) {
-            Navigator.pop(context, _password.text);
-          }
-        },
-        child: Text(
-          widget.vault
-              ? (widget.creating
-                    ? context.l10n.createPasswordAction
-                    : context.l10n.unlock)
-              : (widget.creating
-                    ? context.l10n.encryptExportAction
-                    : context.l10n.decryptAction),
+  );
+}
+
+class _Requirement extends StatelessWidget {
+  const _Requirement({
+    required this.label,
+    required this.met,
+    required this.id,
+  });
+  final String label;
+  final bool met;
+  final String id;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Semantics(
+      key: ValueKey('password-requirement-$id'),
+      label: label,
+      checked: met,
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          children: [
+            Icon(
+              met
+                  ? Icons.check_circle_rounded
+                  : Icons.radio_button_unchecked_rounded,
+              size: 20,
+              color: met ? colors.primary : colors.onSurfaceVariant,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                label,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: met ? colors.onSurface : colors.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
-    ],
-  );
+    );
+  }
 }

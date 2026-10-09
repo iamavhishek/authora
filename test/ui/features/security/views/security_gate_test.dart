@@ -75,7 +75,7 @@ void main() {
     await tester.tap(find.text(l10n.unlock));
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(AlertDialog), findsOneWidget);
-    await tester.enterText(find.byType(TextFormField), 'Vault123!');
+    await tester.enterText(find.byType(TextField), 'Vault123!');
     await tester.tap(
       find.descendant(
         of: find.byType(AlertDialog),

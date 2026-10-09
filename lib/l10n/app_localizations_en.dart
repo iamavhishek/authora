@@ -1100,4 +1100,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get decryptTransferTitle => 'Decrypt .tokn file';
+
+  @override
+  String get passwordChecklistLength => '8–64 characters';
+
+  @override
+  String get passwordChecklistUppercase => 'An uppercase letter (A–Z)';
+
+  @override
+  String get passwordChecklistLowercase => 'A lowercase letter (a–z)';
+
+  @override
+  String get passwordChecklistNumber => 'A number (0–9)';
+
+  @override
+  String get passwordChecklistSpecial => 'A special character (e.g. !@#)';
+
+  @override
+  String get passwordChecklistMatch => 'Passwords match';
+
+  @override
+  String get passwordRequirementsNotMet => 'Meet all password requirements.';
 }
