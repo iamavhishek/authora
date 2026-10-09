@@ -5,16 +5,30 @@ import 'package:cryptography/cryptography.dart';
 class TransferPasswordCipher {
   static const rules =
       'Use 8–64 characters with an uppercase letter, a lowercase letter, a number, and a special character.';
+  static ({
+    bool length,
+    bool uppercase,
+    bool lowercase,
+    bool number,
+    bool special,
+  })
+  requirements(String password) => (
+    length: password.runes.length >= 8 && password.runes.length <= 64,
+    uppercase: RegExp(r'[A-Z]').hasMatch(password),
+    lowercase: RegExp(r'[a-z]').hasMatch(password),
+    number: RegExp(r'[0-9]').hasMatch(password),
+    special: RegExp(r'[^A-Za-z0-9\s]').hasMatch(password),
+  );
+
   static String? validate(String password) {
-    if (password.runes.length < 8 ||
-        password.runes.length > 64 ||
-        !RegExp(r'[A-Z]').hasMatch(password) ||
-        !RegExp(r'[a-z]').hasMatch(password) ||
-        !RegExp(r'[0-9]').hasMatch(password) ||
-        !RegExp(r'[^A-Za-z0-9\s]').hasMatch(password)) {
-      return rules;
-    }
-    return null;
+    final checks = requirements(password);
+    return checks.length &&
+            checks.uppercase &&
+            checks.lowercase &&
+            checks.number &&
+            checks.special
+        ? null
+        : rules;
   }
 
   final _cipher = AesGcm.with256bits();

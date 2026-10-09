@@ -212,6 +212,7 @@ class SecurityService {
 
   Future<bool> authenticateAppLockChange(bool enabled) async {
     // Android authenticates the protected key write; Apple authenticates its
+
     // verification read. Save the preference only after migration succeeds.
     if (enabled && supportsScreenPrivacy && _accountStore != null) {
       return true;
