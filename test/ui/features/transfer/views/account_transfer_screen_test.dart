@@ -7,13 +7,17 @@ import 'package:auth_app/domain/models/account_transfer.dart';
 import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
 import 'package:auth_app/presentation/security/bloc/query/security_query_event.dart';
 import 'package:auth_app/presentation/security/bloc/query/security_query_state.dart';
-import 'package:auth_app/presentation/transfer/bloc/account_transfer_bloc.dart';
+import 'package:auth_app/presentation/transfer/bloc/mutation/transfer_mutation_bloc.dart';
+import 'package:auth_app/presentation/transfer/bloc/mutation/transfer_mutation_state.dart';
+import 'package:auth_app/presentation/transfer/bloc/query/transfer_query_bloc.dart';
+import 'package:auth_app/presentation/transfer/bloc/query/transfer_query_state.dart';
 import 'package:auth_app/ui/core/app_theme.dart';
 import 'package:auth_app/ui/features/transfer/views/account_transfer_screen.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _Repository extends Mock implements AccountTransferRepository {}
@@ -25,14 +29,18 @@ void main() {
   final demo = const AccountTransferCodec().demo();
   setUpAll(() {
     registerFallbackValue(TransferFormat.json);
+    registerFallbackValue(demo);
     registerFallbackValue(() => true);
   });
 
-  Future<({AccountTransferBloc bloc, _Repository repository})> pump(
-    WidgetTester tester, {
-    double width = 390,
-    double scale = 1,
-  }) async {
+  Future<
+    ({
+      TransferQueryBloc query,
+      TransferMutationBloc mutation,
+      _Repository repository,
+    })
+  >
+  pump(WidgetTester tester, {double width = 390, double scale = 1}) async {
     await tester.binding.setSurfaceSize(Size(width, 800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final repository = _Repository();
@@ -43,8 +51,10 @@ void main() {
       initialState: const SecurityQueryState(secretsAccessible: true),
     );
     final tracker = NativeInteractionTracker();
-    final bloc = AccountTransferBloc(repository);
-    addTearDown(bloc.close);
+    final query = TransferQueryBloc(repository);
+    final mutation = TransferMutationBloc(repository);
+    addTearDown(query.close);
+    addTearDown(mutation.close);
     addTearDown(tracker.dispose);
     await tester.pumpWidget(
       RepositoryProvider.value(
@@ -52,21 +62,32 @@ void main() {
         child: MultiBlocProvider(
           providers: [
             BlocProvider<SecurityQueryBloc>.value(value: security),
-            BlocProvider.value(value: bloc),
+            BlocProvider<TransferQueryBloc>.value(value: query),
+            BlocProvider<TransferMutationBloc>.value(value: mutation),
           ],
-          child: MaterialApp(
+          // MaterialApp.router so dialog dismissal uses go_router,
+          // as in production.
+          child: MaterialApp.router(
             theme: AppTheme.dark('violet'),
+            routerConfig: GoRouter(
+              routes: [
+                GoRoute(
+                  path: '/',
+                  builder: (context, state) =>
+                      const AccountTransferScreen(),
+                ),
+              ],
+            ),
             builder: (context, child) => MediaQuery(
               data: MediaQuery.of(context)
                   .copyWith(textScaler: TextScaler.linear(scale)),
               child: child!,
             ),
-            home: const AccountTransferScreen(),
           ),
         ),
       ),
     );
-    return (bloc: bloc, repository: repository);
+    return (query: query, mutation: mutation, repository: repository);
   }
 
   for (final width in [320.0, 800.0, 1440.0]) {
@@ -139,7 +160,8 @@ void main() {
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(find.text('Review import'), findsNothing);
-    expect(h.bloc.state.status, TransferStatus.idle);
+    expect(h.query.state.status, TransferQueryStatus.initial);
+    expect(h.mutation.state.status, TransferMutationStatus.idle);
   });
 
   testWidgets('native operation disables repeated actions', (tester) async {

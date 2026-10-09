@@ -1,5 +1,6 @@
 import 'package:auth_app/presentation/authenticator/bloc/query/account_details_query_bloc.dart';
 import 'package:auth_app/core/l10n/l10n_helpers.dart';
+import 'package:auth_app/core/router/route_names.dart';
 import 'package:auth_app/data/repositories/authenticator_repository.dart';
 import 'package:auth_app/data/repositories/security_repository.dart';
 import 'package:auth_app/domain/models/account_summary.dart';
@@ -13,9 +14,9 @@ import 'package:auth_app/presentation/tags/bloc/mutation/tag_mutation_state.dart
 import 'package:auth_app/presentation/tags/bloc/query/tag_query_bloc.dart';
 import 'package:auth_app/ui/core/account_tag_picker.dart';
 import 'package:auth_app/ui/core/adaptive_popup.dart';
-import 'package:auth_app/ui/features/add_account/views/add_account_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:qr/qr.dart';
 
 Future<void> showAccountEditor(
@@ -24,7 +25,6 @@ Future<void> showAccountEditor(
   bool tagsOnly = false,
 }) async {
   final l10n = context.l10n;
-  final repository = context.read<AuthenticatorRepository>();
   final mutation = context.read<AuthenticatorMutationBloc>();
   final query = context.read<SecurityQueryBloc>();
   final tagQuery = context.read<TagQueryBloc>();
@@ -40,57 +40,46 @@ Future<void> showAccountEditor(
     }
     if (!context.mounted) return;
     mutation.add(const AuthenticatorMutationEvent.reset());
-    Widget editor(BuildContext overlayContext) => BlocProvider(
-      create: (_) =>
-          AccountDetailsQueryBloc(repository)..add(AccountDetailsRequested(id)),
-      child: BlocBuilder<AccountDetailsQueryBloc, AccountDetailsQueryState>(
-        builder: (context, state) {
-          if (state.details case final details?) {
-            if (tagsOnly) {
-              return _AccountEditor(
-                details: details.summary,
-                tagsOnly: true,
-                mutation: mutation,
-                tagQuery: tagQuery,
-                tagMutation: tagMutation,
-              );
-            }
-            return MultiBlocProvider(
-              providers: [
-                BlocProvider.value(value: mutation),
-                BlocProvider.value(value: tagQuery),
-                BlocProvider.value(value: tagMutation),
-              ],
-              child: AddAccountSheet.edit(account: details),
-            );
-          }
-          final body = SizedBox(
-            height: tagsOnly ? 120 : null,
-            child: Center(
-              child: state.status == AccountDetailsStatus.failure
-                  ? Text(context.l10n.accountDetailsFailed)
-                  : const CircularProgressIndicator(),
-            ),
-          );
-          return tagsOnly
-              ? body
-              : Scaffold(
-                  appBar: AppBar(title: Text(context.l10n.editAccount)),
-                  body: body,
-                );
-        },
-      ),
-    );
     if (tagsOnly) {
+      final repository = context.read<AuthenticatorRepository>();
       await showAdaptivePopup<void>(
         context: context,
         contentPadding: EdgeInsets.zero,
-        builder: editor,
+        builder: (_) => BlocProvider(
+          create: (_) =>
+              AccountDetailsQueryBloc(repository)
+                ..add(AccountDetailsRequested(id)),
+          child: BlocBuilder<AccountDetailsQueryBloc, AccountDetailsQueryState>(
+            builder: (context, state) {
+              final details = state.details;
+              if (details != null) {
+                return _AccountEditor(
+                  details: details.summary,
+                  tagsOnly: true,
+                  mutation: mutation,
+                  tagQuery: tagQuery,
+                  tagMutation: tagMutation,
+                );
+              }
+              return SizedBox(
+                height: 120,
+                child: Center(
+                  child: state.status == AccountDetailsStatus.failure
+                      ? Text(context.l10n.accountDetailsFailed)
+                      : const CircularProgressIndicator(),
+                ),
+              );
+            },
+          ),
+        ),
       );
-    } else {
-      await Navigator.of(context)
-          .push<void>(MaterialPageRoute(builder: editor));
+      return;
     }
+    if (!context.mounted) return;
+    await context.pushNamed(
+      RouteNames.editAccount,
+      pathParameters: {'id': id},
+    );
   } catch (_) {
     if (context.mounted) {
       ScaffoldMessenger.of(context)
@@ -139,7 +128,7 @@ Future<void> showAccountQr(BuildContext context, String id) async {
                     ),
                   ),
                   IconButton(
-                    onPressed: () => Navigator.pop(sheetContext),
+                    onPressed: () => sheetContext.pop(),
                     icon: const Icon(Icons.close_rounded),
                   ),
                 ],
@@ -260,7 +249,7 @@ class _AccountEditorState extends State<_AccountEditor> {
         if (!_saving || !widget.tagsOnly) return;
         if (state.status == TagMutationStatus.success &&
             state.accountId == widget.details.id) {
-          Navigator.pop(context);
+          context.pop();
         } else if (state.status == TagMutationStatus.failure) {
           setState(() {
             _saving = false;
@@ -274,7 +263,7 @@ class _AccountEditorState extends State<_AccountEditor> {
             listener: (context, state) {
               if (!_saving || widget.tagsOnly) return;
               if (state.status == AuthenticatorMutationStatus.success) {
-                Navigator.pop(context);
+                context.pop();
               }
               if (state.status == AuthenticatorMutationStatus.failure) {
                 setState(() {

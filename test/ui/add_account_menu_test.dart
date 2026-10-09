@@ -3,6 +3,7 @@ import 'package:auth_app/ui/core/app_theme.dart';
 import 'package:auth_app/ui/features/add_account/views/add_account_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 void main() {
   testWidgets(
@@ -14,22 +15,29 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       AddAccountMethod? selected;
       await tester.pumpWidget(
-        MaterialApp(
+        MaterialApp.router(
           theme: AppTheme.light('emerald'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Builder(
-            builder: (context) => Scaffold(
-              body: TextButton(
-                onPressed: () async {
-                  selected = await showDialog<AddAccountMethod>(
-                    context: context,
-                    builder: (_) => const AddAccountMenu(),
-                  );
-                },
-                child: const Text('Open'),
+          routerConfig: GoRouter(
+            routes: [
+              GoRoute(
+                path: '/',
+                builder: (context, state) => Builder(
+                  builder: (context) => Scaffold(
+                    body: TextButton(
+                      onPressed: () async {
+                        selected = await showDialog<AddAccountMethod>(
+                          context: context,
+                          builder: (_) => const AddAccountMenu(),
+                        );
+                      },
+                      child: const Text('Open'),
+                    ),
+                  ),
+                ),
               ),
-            ),
+            ],
           ),
         ),
       );

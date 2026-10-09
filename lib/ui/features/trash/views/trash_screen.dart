@@ -11,6 +11,7 @@ import 'package:auth_app/presentation/trash/bloc/query/trash_query_state.dart';
 import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
 import 'package:auth_app/presentation/security/bloc/query/security_query_state.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class TrashScreen extends StatelessWidget {
@@ -161,11 +162,11 @@ class _TrashCard extends StatelessWidget {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
+            onPressed: () => dialogContext.pop(false),
             child: Text(dialogContext.l10n.cancel),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
+            onPressed: () => dialogContext.pop(true),
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(context).colorScheme.error,
             ),

@@ -5,6 +5,7 @@ import 'package:auth_app/ui/features/tags/views/tags_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _Tags extends Mock implements TagRepository {}
@@ -37,7 +38,16 @@ void main() {
               BlocProvider(create: (_) => TagQueryBloc(repository)),
               BlocProvider<AuthenticatorQueryBloc>.value(value: _Accounts()),
             ],
-            child: const MaterialApp(home: TagsScreen()),
+            child: MaterialApp.router(
+              routerConfig: GoRouter(
+                routes: [
+                  GoRoute(
+                    path: '/',
+                    builder: (context, state) => const TagsScreen(),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       );

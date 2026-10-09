@@ -4,7 +4,11 @@ import 'package:auth_app/core/security/native_interaction_tracker.dart';
 import 'package:auth_app/data/repositories/account_transfer_repository.dart';
 import 'package:auth_app/data/repositories/security_repository.dart';
 import 'package:auth_app/data/services/transfer_file_service.dart';
-import 'package:auth_app/presentation/transfer/bloc/account_transfer_bloc.dart';
+import 'package:auth_app/presentation/authenticator/bloc/query/account_details_query_bloc.dart';
+import 'package:auth_app/presentation/transfer/bloc/mutation/transfer_mutation_bloc.dart';
+import 'package:auth_app/presentation/transfer/bloc/query/transfer_query_bloc.dart';
+import 'package:auth_app/ui/features/add_account/views/edit_account_page.dart';
+import 'package:auth_app/ui/features/add_account/views/add_account_sheet.dart';
 import 'package:auth_app/ui/features/transfer/views/account_transfer_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:auth_app/data/repositories/authenticator_repository.dart';
@@ -41,23 +45,25 @@ final GoRouter appRouter = GoRouter(
       path: RoutePaths.transfer,
       builder: (context, state) {
         final query = context.read<SecurityQueryBloc>();
-        return BlocProvider(
-          create: (_) => AccountTransferBloc(
-            AccountTransferRepository(
-              accounts: context.read<AuthenticatorRepository>(),
-              security: context.read<SecurityRepository>(),
-              files: TransferFileService(
-                context.read<NativeInteractionTracker>(),
-              ),
-              waitForAccess: () async {
-                if (!query.state.secretsAccessible) {
-                  await query.stream
-                      .firstWhere((state) => state.secretsAccessible)
-                      .timeout(const Duration(seconds: 5));
-                }
-              },
-            ),
+        final repository = AccountTransferRepository(
+          accounts: context.read<AuthenticatorRepository>(),
+          security: context.read<SecurityRepository>(),
+          files: TransferFileService(
+            context.read<NativeInteractionTracker>(),
           ),
+          waitForAccess: () async {
+            if (!query.state.secretsAccessible) {
+              await query.stream
+                  .firstWhere((state) => state.secretsAccessible)
+                  .timeout(const Duration(seconds: 5));
+            }
+          },
+        );
+        return MultiBlocProvider(
+          providers: [
+            BlocProvider(create: (_) => TransferQueryBloc(repository)),
+            BlocProvider(create: (_) => TransferMutationBloc(repository)),
+          ],
           child: const AccountTransferScreen(),
         );
       },
@@ -76,6 +82,28 @@ final GoRouter appRouter = GoRouter(
         return BlocProvider(
           create: (_) => trashBloc,
           child: const TrashScreen(),
+        );
+      },
+    ),
+    GoRoute(
+      name: RouteNames.addAccount,
+      path: RoutePaths.addAccount,
+      builder: (context, state) => switch (state.uri.queryParameters['mode']) {
+        'scan' => const AddAccountSheet.scan(),
+        'manual' => const AddAccountSheet.manual(),
+        _ => const AddAccountSheet.gallery(),
+      },
+    ),
+    GoRoute(
+      name: RouteNames.editAccount,
+      path: RoutePaths.editAccount,
+      builder: (context, state) {
+        final accountId = state.pathParameters['id']!;
+        return BlocProvider(
+          create: (_) =>
+              AccountDetailsQueryBloc(context.read<AuthenticatorRepository>())
+                ..add(AccountDetailsRequested(accountId)),
+          child: EditAccountPage(accountId: accountId),
         );
       },
     ),

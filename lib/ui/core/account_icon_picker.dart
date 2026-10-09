@@ -2,6 +2,7 @@ import 'package:auth_app/core/l10n/l10n_helpers.dart';
 import 'package:auth_app/ui/core/account_service_icon.dart';
 import 'package:auth_app/ui/core/the_svg_icon_catalog.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 class AccountIconPicker extends StatefulWidget {
   const AccountIconPicker({super.key});
@@ -42,7 +43,7 @@ class _AccountIconPickerState extends State<AccountIconPicker> {
                     ),
                   ),
                   IconButton(
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: () => context.pop(),
                     tooltip: l10n.closeAction,
                     icon: const Icon(Icons.close_rounded),
                   ),
@@ -59,7 +60,7 @@ class _AccountIconPickerState extends State<AccountIconPicker> {
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: TextButton(
-                  onPressed: () => Navigator.pop(context, ''),
+                  onPressed: () => context.pop(''),
                   child: Text(l10n.automaticIcon),
                 ),
               ),
@@ -79,7 +80,7 @@ class _AccountIconPickerState extends State<AccountIconPicker> {
                           final name = names[index];
                           return InkWell(
                             key: ValueKey('icon-choice-$name'),
-                            onTap: () => Navigator.pop(context, name),
+                            onTap: () => context.pop(name),
                             borderRadius: BorderRadius.circular(12),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,

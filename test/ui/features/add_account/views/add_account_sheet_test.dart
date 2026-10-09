@@ -1,3 +1,4 @@
+import 'package:auth_app/core/router/route_names.dart';
 import 'package:auth_app/domain/models/account_editor_details.dart';
 import 'package:auth_app/data/repositories/authenticator_repository.dart';
 import 'package:auth_app/data/services/enrollment_parser.dart';
@@ -11,6 +12,7 @@ import 'package:auth_app/ui/features/add_account/views/add_account_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:reactive_forms/reactive_forms.dart';
 import 'package:auth_app/data/repositories/tag_repository.dart';
@@ -41,13 +43,35 @@ class _MockAuthenticatorRepository extends Mock
 Future<void> _pumpSheet(WidgetTester tester) async {
   final repository = _MockAuthenticatorRepository();
   await tester.pumpWidget(
-    MaterialApp(
-      home: Scaffold(
-        body: RepositoryProvider<AuthenticatorRepository>.value(
-          value: repository,
-          child: BlocProvider(
-            create: (_) => AuthenticatorMutationBloc(repository),
-            child: _withTags(const AddAccountSheet()),
+    RepositoryProvider<AuthenticatorRepository>.value(
+      value: repository,
+      child: BlocProvider(
+        create: (_) => AuthenticatorMutationBloc(repository),
+        // Test router mirroring the production routes so the choices
+        // screen navigates via pushNamed exactly as in the app.
+        child: _withTags(
+          MaterialApp.router(
+            routerConfig: GoRouter(
+              routes: [
+                GoRoute(
+                  path: '/',
+                  builder: (context, state) =>
+                      const Scaffold(body: AddAccountSheet()),
+                ),
+                GoRoute(
+                  name: RouteNames.addAccount,
+                  path: '/add',
+                  builder: (context, state) =>
+                      switch (state.uri.queryParameters['mode']) {
+                        'scan' => const Scaffold(body: AddAccountSheet.scan()),
+                        'manual' => const Scaffold(
+                          body: AddAccountSheet.manual(),
+                        ),
+                        _ => const Scaffold(body: AddAccountSheet.gallery()),
+                      },
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -77,25 +101,34 @@ Future<AuthenticatorMutationBloc> _pumpSheetModal(
 ) async {
   final bloc = AuthenticatorMutationBloc(repository);
   await tester.pumpWidget(
-    MaterialApp(
-      home: Scaffold(
-        body: Builder(
-          builder: (context) => TextButton(
-            onPressed: () => showModalBottomSheet<void>(
-              context: context,
-              isScrollControlled: true,
-              useSafeArea: true,
-              builder: (_) => RepositoryProvider<AuthenticatorRepository>.value(
-                value: repository,
-                child: BlocProvider.value(
-                  value: bloc,
-                  child: _withTags(const AddAccountSheet()),
+    // MaterialApp.router so the success pop uses go_router, as in production.
+    MaterialApp.router(
+      routerConfig: GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (context, state) => Scaffold(
+              body: Builder(
+                builder: (context) => TextButton(
+                  onPressed: () => showModalBottomSheet<void>(
+                    context: context,
+                    isScrollControlled: true,
+                    useSafeArea: true,
+                    builder: (_) =>
+                        RepositoryProvider<AuthenticatorRepository>.value(
+                          value: repository,
+                          child: BlocProvider.value(
+                            value: bloc,
+                            child: _withTags(const AddAccountSheet()),
+                          ),
+                        ),
+                  ),
+                  child: const Text('Open sheet'),
                 ),
               ),
             ),
-            child: const Text('Open sheet'),
           ),
-        ),
+        ],
       ),
     ),
   );

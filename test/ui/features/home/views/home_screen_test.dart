@@ -1,3 +1,4 @@
+import 'package:auth_app/core/router/route_names.dart';
 import 'package:auth_app/data/repositories/authenticator_repository.dart';
 import 'package:auth_app/data/repositories/security_repository.dart';
 import 'package:auth_app/data/services/account_access_guard.dart';
@@ -8,11 +9,15 @@ import 'package:auth_app/presentation/authenticator/bloc/query/authenticator_que
 import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_bloc.dart';
 import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
 import 'package:auth_app/presentation/security/bloc/query/security_query_event.dart';
+import 'package:auth_app/presentation/authenticator/bloc/query/account_details_query_bloc.dart';
+import 'package:auth_app/ui/features/add_account/views/edit_account_page.dart';
 import 'package:auth_app/ui/features/home/views/home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:reactive_forms/reactive_forms.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:auth_app/data/repositories/tag_repository.dart';
 import 'package:auth_app/presentation/tags/bloc/query/tag_query_bloc.dart';
@@ -125,45 +130,67 @@ Future<_MockSecurityRepository> _pumpHome(
     () => security.copySensitiveCode(any()),
   ).thenAnswer((_) async {});
   await tester.pumpWidget(
-    MaterialApp(
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context)
-            .copyWith(textScaler: TextScaler.linear(textScale)),
-        child: child!,
-      ),
-      home: MultiRepositoryProvider(
+    MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider<AuthenticatorRepository>.value(value: repository),
+        RepositoryProvider<SecurityRepository>.value(value: security),
+      ],
+      child: MultiBlocProvider(
         providers: [
-          RepositoryProvider<AuthenticatorRepository>.value(value: repository),
-          RepositoryProvider<SecurityRepository>.value(value: security),
+          BlocProvider(
+            create: (_) =>
+                TagQueryBloc(TagRepository(repository))
+                  ..add(const TagQueryEvent.load()),
+          ),
+          BlocProvider(
+            create: (_) => TagMutationBloc(TagRepository(repository)),
+          ),
+          BlocProvider(
+            create: (_) =>
+                AuthenticatorQueryBloc(repository)
+                  ..add(const AuthenticatorQueryEvent.load()),
+          ),
+          BlocProvider(
+            create: (_) => AuthenticatorMutationBloc(repository),
+          ),
+          BlocProvider(
+            create: (_) =>
+                SecurityQueryBloc(security)
+                  ..add(const SecurityQueryEvent.load()),
+          ),
+          BlocProvider(
+            create: (_) => SecurityMutationBloc(security),
+          ),
         ],
-        child: MultiBlocProvider(
-          providers: [
-            BlocProvider(
-              create: (_) =>
-                  TagQueryBloc(TagRepository(repository))
-                    ..add(const TagQueryEvent.load()),
-            ),
-            BlocProvider(
-              create: (_) => TagMutationBloc(TagRepository(repository)),
-            ),
-            BlocProvider(
-              create: (_) =>
-                  AuthenticatorQueryBloc(repository)
-                    ..add(const AuthenticatorQueryEvent.load()),
-            ),
-            BlocProvider(
-              create: (_) => AuthenticatorMutationBloc(repository),
-            ),
-            BlocProvider(
-              create: (_) =>
-                  SecurityQueryBloc(security)
-                    ..add(const SecurityQueryEvent.load()),
-            ),
-            BlocProvider(
-              create: (_) => SecurityMutationBloc(security),
-            ),
-          ],
-          child: const HomeScreen(),
+        // MaterialApp.router so editor navigation uses the real named
+        // routes (/edit/:id), exactly as in production.
+        child: MaterialApp.router(
+          routerConfig: GoRouter(
+            routes: [
+              GoRoute(
+                path: '/',
+                builder: (context, state) => const HomeScreen(),
+              ),
+              GoRoute(
+                path: '/edit/:id',
+                name: RouteNames.editAccount,
+                builder: (context, state) {
+                  final accountId = state.pathParameters['id']!;
+                  return BlocProvider(
+                    create: (_) =>
+                        AccountDetailsQueryBloc(repository)
+                          ..add(AccountDetailsRequested(accountId)),
+                    child: EditAccountPage(accountId: accountId),
+                  );
+                },
+              ),
+            ],
+          ),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(textScale)),
+            child: child!,
+          ),
         ),
       ),
     ),
@@ -176,6 +203,9 @@ Future<_MockSecurityRepository> _pumpHome(
 }
 
 void main() {
+
+
+
   testWidgets('card orders service, account, tokens and tags with current left', (
     tester,
   ) async {
@@ -363,11 +393,16 @@ void main() {
     await tester.tap(find.text('Edit'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    final fields = find.byType(TextFormField);
-    await tester.enterText(fields.at(0), 'GitHub Work');
-    await tester.enterText(fields.at(1), 'work@example.com');
-    await tester.enterText(fields.at(2), 'Recovery contact: help desk');
-    await tester.tap(find.text('Save'));
+    await tester.pump();
+    Finder field(String name) => find.byWidgetPredicate(
+      (widget) =>
+          widget is ReactiveTextField<String> &&
+          widget.formControlName == name,
+    );
+    await tester.enterText(field('issuer'), 'GitHub Work');
+    await tester.enterText(field('label'), 'work@example.com');
+    await tester.enterText(field('notes'), 'Recovery contact: help desk');
+    await tester.tap(find.text('Save account'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump();
@@ -727,3 +762,4 @@ void main() {
     },
   );
 }
+

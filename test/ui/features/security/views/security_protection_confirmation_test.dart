@@ -6,6 +6,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _MutationBloc
@@ -24,21 +25,29 @@ void main() {
   }) async {
     final bloc = _MutationBloc();
     await tester.pumpWidget(
-      MaterialApp(
-        home: BlocProvider<SecurityMutationBloc>.value(
-          value: bloc,
-          child: Builder(
-            builder: (context) => Scaffold(
-              body: TextButton(
-                onPressed: () => changeSecurityProtection(
-                  context,
-                  protection: protection,
-                  enabled: enabled,
-                ),
-                child: const Text('Toggle'),
-              ),
+      MaterialApp.router(
+        routerConfig: GoRouter(
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (context, state) =>
+                  BlocProvider<SecurityMutationBloc>.value(
+                    value: bloc,
+                    child: Builder(
+                      builder: (context) => Scaffold(
+                        body: TextButton(
+                          onPressed: () => changeSecurityProtection(
+                            context,
+                            protection: protection,
+                            enabled: enabled,
+                          ),
+                          child: const Text('Toggle'),
+                        ),
+                      ),
+                    ),
+                  ),
             ),
-          ),
+          ],
         ),
       ),
     );
