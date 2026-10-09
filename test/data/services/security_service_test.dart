@@ -38,6 +38,12 @@ void main() {
         value: any(named: 'value'),
       ),
     ).thenAnswer((_) async {});
+    when(
+      () => auth.authenticate(
+        localizedReason: 'Unlock Tokn to view your verification codes',
+        persistAcrossBackgrounding: true,
+      ),
+    ).thenAnswer((_) async => true);
   });
 
   Future<bool> challenge() => auth.authenticate(
@@ -133,6 +139,28 @@ void main() {
       verifyNever(challenge);
     },
   );
+
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    test(
+      '$platform protected unlock uses only the vault authentication',
+      () async {
+        debugDefaultTargetPlatformOverride = platform;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        expect(await service.unlockAccounts(), isTrue);
+        verify(store.prepareUnlock).called(1);
+        verifyNever(challenge);
+      },
+    );
+    test('$platform cancelled vault authentication stays locked', () async {
+      debugDefaultTargetPlatformOverride = platform;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      when(store.prepareUnlock)
+          .thenThrow(StateError('Authentication cancelled'));
+      expect(await service.unlockAccounts(), isFalse);
+      verify(store.prepareUnlock).called(1);
+      verifyNever(challenge);
+    });
+  }
 
   test('native authentication errors keep the vault closed', () async {
     when(store.requiresAuthentication).thenAnswer((_) async => false);
