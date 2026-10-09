@@ -17,7 +17,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transferWarning =>
-      'Exports are not encrypted. They contain your enrollment keys, so anyone with the file can generate your codes. Keep them private. Stored PINs and accounts in Trash are not exported.';
+      'JSON, SQL and HTML exports are not encrypted. Choose .tokn for password-encrypted exports. They contain your enrollment keys, so anyone with the file can generate your codes. Keep them private. Stored PINs and accounts in Trash are not exported.';
 
   @override
   String get transferExport => 'Export accounts';
@@ -102,7 +102,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transferInvalid =>
-      'Use a valid Tokn JSON or SQL export (version 1).';
+      'Use a valid Tokn .tokn, JSON or SQL export (version 1).';
 
   @override
   String get transferTooLarge => 'Import files must be smaller than 5 MB.';
@@ -1035,4 +1035,69 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get brandIconsCredit => 'Brand icons';
+
+  @override
+  String get vaultPasswordTitle => 'Create your vault password';
+
+  @override
+  String get vaultPasswordRules =>
+      'Use 8–64 characters with an uppercase letter, a lowercase letter, a number, and a special character.';
+
+  @override
+  String get vaultPasswordSetupHint =>
+      'This password protects all your account keys and encrypted exports. Keep it safe: it cannot be recovered.';
+
+  @override
+  String get vaultPasswordUnlockHint =>
+      'Enter the vault password you created during setup.';
+
+  @override
+  String get vaultPasswordOnboardingHint =>
+      'Create a vault password when you finish setup. It protects every account key and your .tokn exports.';
+
+  @override
+  String get vaultPasswordUnlockSubtitle =>
+      'Enter your vault password to unlock your account keys.';
+
+  @override
+  String get passwordLabel => 'Password';
+
+  @override
+  String get confirmPasswordLabel => 'Confirm password';
+
+  @override
+  String get passwordRequired => 'Enter your password.';
+
+  @override
+  String get passwordMismatch => 'Passwords do not match.';
+
+  @override
+  String get createPasswordAction => 'Create password';
+
+  @override
+  String get decryptAction => 'Decrypt';
+
+  @override
+  String get protectExportTitle => 'Protect your export';
+
+  @override
+  String get encryptExportAction => 'Encrypt and export';
+
+  @override
+  String get exportPasswordHint =>
+      'Keep this password: it is required to import this file on another device.';
+
+  @override
+  String get importPasswordHint =>
+      'Enter the password used to encrypt this export.';
+
+  @override
+  String get encryptedTransferTitle => 'Encrypted .tokn';
+
+  @override
+  String get encryptedTransferHint =>
+      'Uses your vault password; enter it to import on another device';
+
+  @override
+  String get decryptTransferTitle => 'Decrypt .tokn file';
 }

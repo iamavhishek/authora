@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:auth_app/ui/features/transfer/views/transfer_password_dialog.dart';
 import 'package:auth_app/ui/core/tokn_logo.dart';
 import 'package:auth_app/ui/features/splash/views/splash_screen.dart';
 
@@ -99,68 +100,98 @@ class _SecurityGateState extends State<SecurityGate>
         return widget.child;
       }
       final l10n = context.l10n;
-      return Scaffold(
-        body: SafeArea(
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 32),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  CircleAvatar(
-                    radius: 44,
-                    backgroundColor: Theme.of(context)
-                        .colorScheme
-                        .primaryContainer,
-                    child: const ToknLogo(size: 56),
-                  ),
-                  const SizedBox(height: 24),
-                  Text(
-                    l10n.toknLocked,
-                    style: const TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    l10n.verifyIdentity,
-                    textAlign: TextAlign.center,
-                  ),
-                  if (state.errorMessage != null) ...[
-                    const SizedBox(height: 16),
-                    Text(
-                      localizeMessage(l10n, state.errorMessage),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
+      return Navigator(
+        pages: [
+          MaterialPage<void>(
+            child: Builder(
+              builder: (context) => Scaffold(
+                body: SafeArea(
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 32,
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          CircleAvatar(
+                            radius: 44,
+                            backgroundColor: Theme.of(context)
+                                .colorScheme
+                                .primaryContainer,
+                            child: const ToknLogo(size: 56),
+                          ),
+                          const SizedBox(height: 24),
+                          Text(
+                            l10n.toknLocked,
+                            style: const TextStyle(
+                              fontSize: 26,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            state.vaultPasswordEnabled
+                                ? l10n.vaultPasswordUnlockSubtitle
+                                : l10n.verifyIdentity,
+                            textAlign: TextAlign.center,
+                          ),
+                          if (state.errorMessage != null) ...[
+                            const SizedBox(height: 16),
+                            Text(
+                              localizeMessage(l10n, state.errorMessage),
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.error,
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 24),
+                          FilledButton.icon(
+                            onPressed:
+                                state.status ==
+                                    SecurityQueryStatus.authenticating
+                                ? null
+                                : () => context.read<SecurityQueryBloc>().add(
+                                    state.status == SecurityQueryStatus.error
+                                        ? const SecurityQueryEvent.load()
+                                        : SecurityQueryEvent.unlock(
+                                            requestPassword:
+                                                state.vaultPasswordEnabled
+                                                ? () async {
+                                                    if (!mounted) return null;
+                                                    return showDialog<String>(
+                                                      context: context,
+                                                      builder: (_) =>
+                                                          const TransferPasswordDialog(
+                                                            creating: false,
+                                                            vault: true,
+                                                          ),
+                                                    );
+                                                  }
+                                                : null,
+                                          ),
+                                  ),
+                            icon: const Icon(Icons.fingerprint_rounded),
+                            label: Text(
+                              state.status == SecurityQueryStatus.authenticating
+                                  ? l10n.authenticating
+                                  : state.status == SecurityQueryStatus.error
+                                  ? l10n.retry
+                                  : l10n.unlock,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                  const SizedBox(height: 24),
-                  FilledButton.icon(
-                    onPressed:
-                        state.status == SecurityQueryStatus.authenticating
-                        ? null
-                        : () => context.read<SecurityQueryBloc>().add(
-                            state.status == SecurityQueryStatus.error
-                                ? const SecurityQueryEvent.load()
-                                : const SecurityQueryEvent.unlock(),
-                          ),
-                    icon: const Icon(Icons.fingerprint_rounded),
-                    label: Text(
-                      state.status == SecurityQueryStatus.authenticating
-                          ? l10n.authenticating
-                          : state.status == SecurityQueryStatus.error
-                          ? l10n.retry
-                          : l10n.unlock,
-                    ),
                   ),
-                ],
+                ),
               ),
             ),
           ),
-        ),
+        ],
+        onDidRemovePage: (_) {},
       );
     },
   );

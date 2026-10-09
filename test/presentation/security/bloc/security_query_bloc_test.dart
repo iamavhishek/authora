@@ -57,6 +57,46 @@ void main() {
     ],
   );
 
+  test(
+    'vault password requires an explicit unlock and relocks on background',
+    () async {
+      when(repository.loadSettings).thenAnswer(
+        (_) async => const SecuritySettings(
+          appLockEnabled: false,
+          vaultPasswordEnabled: true,
+          screenPrivacyEnabled: true,
+          hideCodes: false,
+          showNextCode: false,
+          themeMode: 'system',
+          accentColor: 'emerald',
+          deviceAccent: null,
+          onboardingComplete: true,
+        ),
+      );
+      when(() => repository.unlockWithPassword(any()))
+          .thenAnswer((_) async => true);
+      final bloc = SecurityQueryBloc(repository);
+      addTearDown(bloc.close);
+      bloc.add(const SecurityQueryEvent.load());
+      await bloc.stream.firstWhere(
+        (s) => s.status == SecurityQueryStatus.loaded,
+      );
+      expect(bloc.state.isLocked, isTrue);
+      expect(bloc.state.secretsAccessible, isFalse);
+      verifyNever(repository.unlockAccounts);
+      bloc.add(
+        SecurityQueryEvent.unlock(requestPassword: () async => 'Vault123!'),
+      );
+      await bloc.stream.firstWhere((s) => s.secretsAccessible);
+      bloc.add(const SecurityQueryEvent.lock());
+      await bloc.stream.firstWhere((s) => s.isLocked);
+      bloc.add(const SecurityQueryEvent.resume());
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      expect(bloc.state.isLocked, isTrue);
+      expect(bloc.state.secretsAccessible, isFalse);
+    },
+  );
+
   const lockedSettings = SecuritySettings(
     appLockEnabled: true,
     screenPrivacyEnabled: true,

@@ -9,6 +9,7 @@ abstract class SecurityQueryState with _$SecurityQueryState {
   const factory SecurityQueryState({
     @Default(SecurityQueryStatus.initial) SecurityQueryStatus status,
     @Default(false) bool appLockEnabled,
+    @Default(false) bool vaultPasswordEnabled,
     @Default(true) bool screenPrivacyEnabled,
     @Default(false) bool hideCodes,
     @Default(false) bool showNextCode,

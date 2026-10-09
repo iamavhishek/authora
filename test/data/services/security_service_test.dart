@@ -27,6 +27,7 @@ void main() {
       localAuthentication: auth,
       accountStore: store,
     );
+    when(store.requiresPassword).thenAnswer((_) async => false);
     when(store.requiresAuthentication).thenAnswer((_) async => true);
     when(store.prepareUnlock).thenAnswer((_) async {});
     when(
@@ -49,6 +50,49 @@ void main() {
   Future<bool> challenge() => auth.authenticate(
     localizedReason: 'Unlock Tokn to view your verification codes',
     persistAcrossBackgrounding: true,
+  );
+
+  test(
+    'device authentication alone cannot unlock a password protected vault',
+    () async {
+      when(store.requiresPassword).thenAnswer((_) async => true);
+      expect(await service.unlockAccounts(), isFalse);
+      verifyNever(store.prepareUnlock);
+    },
+  );
+
+  test(
+    'onboarding cannot complete until the vault password is configured',
+    () async {
+      await expectLater(service.setOnboardingComplete(), throwsStateError);
+      verifyNever(
+        () => settings.write(key: 'authly.onboarding.complete', value: 'true'),
+      );
+      when(store.requiresPassword).thenAnswer((_) async => true);
+      await service.setOnboardingComplete();
+      verify(
+        () => settings.write(key: 'authly.onboarding.complete', value: 'true'),
+      ).called(1);
+    },
+  );
+
+  test(
+    'password-only vault unlock does not require device authentication',
+    () async {
+      when(store.requiresPassword).thenAnswer((_) async => true);
+      when(store.requiresAuthentication).thenAnswer((_) async => false);
+      when(() => store.accessEpoch).thenReturn(1);
+      when(() => store.prepareUnlock(password: 'Vault123!'))
+          .thenAnswer((_) async {});
+      expect(await service.unlockWithPassword(() async => 'Vault123!'), isTrue);
+      verify(() => store.prepareUnlock(password: 'Vault123!')).called(1);
+      verifyNever(
+        () => auth.authenticate(
+          localizedReason: any(named: 'localizedReason'),
+          persistAcrossBackgrounding: any(named: 'persistAcrossBackgrounding'),
+        ),
+      );
+    },
   );
 
   test('grid view defaults to list and persists either layout', () async {

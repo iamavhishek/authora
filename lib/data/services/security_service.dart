@@ -56,9 +56,51 @@ class SecurityService {
       await _storage.read(key: _appLockKey) == 'true' ||
       await _accountStore?.requiresAuthentication() == true;
 
+  Future<bool> hasVaultPassword() async =>
+      await _accountStore?.requiresPassword() == true;
+
+  Future<bool> setupVaultPassword(
+    Future<String?> Function() requestPassword,
+  ) async {
+    if (_accountStore == null) {
+      throw StateError('Account storage is unavailable.');
+    }
+    if (await hasVaultPassword()) return true;
+    final epoch = _accountStore.accessEpoch;
+    final password = await requestPassword();
+    if (password == null) return false;
+    if (epoch != _accountStore.accessEpoch) {
+      throw StateError('Account key access expired.');
+    }
+    await _accountStore.setVaultPassword(password);
+    return true;
+  }
+
+  Future<bool> unlockWithPassword(
+    Future<String?> Function() requestPassword,
+  ) async {
+    try {
+      _accountStore?.clearVaultKey();
+      if (!await hasVaultPassword()) return await unlockAccounts();
+      final epoch = _accountStore!.accessEpoch;
+      final password = await requestPassword();
+      if (password == null || epoch != _accountStore.accessEpoch) return false;
+      if (await _accountStore.requiresAuthentication() &&
+          !(supportsScreenPrivacy)) {
+        if (!await authenticate()) return false;
+      }
+      await _accountStore.prepareUnlock(password: password);
+      return true;
+    } catch (_) {
+      _accountStore?.clearVaultKey();
+      return false;
+    }
+  }
+
   Future<bool> unlockAccounts() async {
     try {
       _accountStore?.clearVaultKey();
+      if (await hasVaultPassword()) return false;
       final protectedVault =
           await _accountStore?.requiresAuthentication() == true;
       final keyReadAuthenticates =
@@ -234,6 +276,10 @@ class SecurityService {
   Future<void> setLocaleCode(String code) =>
       _storage.write(key: _localeKey, value: code);
 
-  Future<void> setOnboardingComplete() =>
-      _storage.write(key: _onboardingCompleteKey, value: 'true');
+  Future<void> setOnboardingComplete() async {
+    if (_accountStore != null && !await hasVaultPassword()) {
+      throw StateError('Set up your vault password first.');
+    }
+    await _storage.write(key: _onboardingCompleteKey, value: 'true');
+  }
 }

@@ -1,7 +1,5 @@
-import 'dart:convert';
 import 'dart:async';
-
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'dart:convert';
 
 import 'package:auth_app/data/services/account_access_guard.dart';
 import 'package:auth_app/data/services/account_vault_cipher.dart';
@@ -9,11 +7,13 @@ import 'package:auth_app/data/services/otp/base32_codec.dart';
 import 'package:auth_app/data/services/otp/motp_engine.dart';
 import 'package:auth_app/data/services/otp/steam_engine.dart';
 import 'package:auth_app/data/services/otp/yaotp_engine.dart';
+import 'package:auth_app/data/services/transfer_password_cipher.dart';
 import 'package:auth_app/domain/models/auth_account.dart';
 import 'package:auth_app/domain/models/authenticator_account.dart';
 import 'package:auth_app/domain/models/authenticator_config.dart';
 import 'package:auth_app/domain/models/hash_algorithm.dart';
 import 'package:auth_app/domain/models/tag_names.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class SecureAccountStore {
   SecureAccountStore(
@@ -152,9 +152,52 @@ class SecureAccountStore {
         'true';
   }
 
-  Future<void> prepareUnlock() async {
+  Future<bool> requiresPassword() async {
+    final pending = await _storage.read(key: _pendingKey) == 'true';
+    final payload = await _storage.read(
+      key: pending ? _stagingKey : _accountsKey,
+    );
+    return payload != null &&
+        payload.startsWith(AccountVaultCipher.prefix) &&
+        _vaultCipher?.envelope(payload)['passwordProtected'] == true;
+  }
+
+  Future<void> setVaultPassword(String password) => _serialize(() async {
+    final error = TransferPasswordCipher.validate(password);
+    if (error != null) throw FormatException(error);
+    if (_vaultCipher == null) {
+      throw StateError('Account cipher is unavailable.');
+    }
+    if (await requiresPassword()) {
+      throw StateError('A vault password is already configured.');
+    }
+    final epoch = accessEpoch;
+    await _readInternal();
+    _requireSession(epoch);
+    _vaultCipher.usePassword(password);
+    try {
+      await _changeAuthenticationRequired(await requiresAuthentication());
+    } catch (_) {
+      _vaultCipher.clear();
+      rethrow;
+    }
+  });
+
+  Future<String> encryptExport(String plaintext) => _serialize(() async {
+    _accessGuard.requireUnlocked();
+    if (_vaultCipher == null || !await requiresPassword()) {
+      throw StateError('Set up your vault password first.');
+    }
+    final epoch = accessEpoch;
+    final encrypted = await _vaultCipher.encryptExport(plaintext);
+    _requireSession(epoch);
+    return encrypted;
+  });
+
+  Future<void> prepareUnlock({String? password}) async {
     // An unlock must unwrap the OS-protected key, never reuse a cached key.
     _vaultCipher?.clear();
+    if (password != null) _vaultCipher?.usePassword(password);
     final pending = await _storage.read(key: _pendingKey) == 'true';
     final payload = await _storage.read(
       key: pending ? _stagingKey : _accountsKey,
@@ -162,7 +205,8 @@ class SecureAccountStore {
     if (payload == null ||
         !payload.startsWith(AccountVaultCipher.prefix) ||
         _vaultCipher == null ||
-        _vaultCipher.envelope(payload)['authenticated'] != true) {
+        (_vaultCipher.envelope(payload)['authenticated'] != true &&
+            _vaultCipher.envelope(payload)['passwordProtected'] != true)) {
       throw StateError('The authenticated vault is unavailable.');
     }
     await _vaultCipher.prepare(payload);

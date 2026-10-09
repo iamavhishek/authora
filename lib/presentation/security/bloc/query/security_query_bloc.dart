@@ -48,6 +48,7 @@ class SecurityQueryBloc extends Bloc<SecurityQueryEvent, SecurityQueryState> {
         state.copyWith(
           status: SecurityQueryStatus.loaded,
           appLockEnabled: settings.appLockEnabled,
+          vaultPasswordEnabled: settings.vaultPasswordEnabled,
           screenPrivacyEnabled: settings.screenPrivacyEnabled,
           hideCodes: settings.hideCodes,
           showNextCode: settings.showNextCode,
@@ -61,18 +62,21 @@ class SecurityQueryBloc extends Bloc<SecurityQueryEvent, SecurityQueryState> {
           onboardingComplete: settings.onboardingComplete,
           localeCode: settings.localeCode,
           isLocked:
-              settings.appLockEnabled &&
+              (settings.appLockEnabled || settings.vaultPasswordEnabled) &&
               (unlockAfterLoad ||
                   state.isLocked ||
                   (!_foreground && !_nativeSuspended)),
           secretsAccessible:
               _foreground &&
-              (!settings.appLockEnabled ||
+              (!(settings.appLockEnabled || settings.vaultPasswordEnabled) ||
                   (!unlockAfterLoad && state.secretsAccessible)),
           errorMessage: null,
         ),
       );
-      if (_foreground && settings.appLockEnabled && unlockAfterLoad) {
+      if (_foreground &&
+          settings.appLockEnabled &&
+          !settings.vaultPasswordEnabled &&
+          unlockAfterLoad) {
         add(const SecurityQueryEvent.unlock());
       }
     } catch (_) {
@@ -102,7 +106,7 @@ class SecurityQueryBloc extends Bloc<SecurityQueryEvent, SecurityQueryState> {
     _session++;
     emit(
       state.copyWith(
-        isLocked: state.appLockEnabled,
+        isLocked: state.appLockEnabled || state.vaultPasswordEnabled,
         secretsAccessible: false,
         status: state.status == SecurityQueryStatus.authenticating
             ? SecurityQueryStatus.loaded
@@ -124,7 +128,11 @@ class SecurityQueryBloc extends Bloc<SecurityQueryEvent, SecurityQueryState> {
       emit(state.copyWith(secretsAccessible: !state.isLocked));
       return;
     }
-    if (state.appLockEnabled || state.secretsAccessible) return;
+    if (state.appLockEnabled ||
+        state.vaultPasswordEnabled ||
+        state.secretsAccessible) {
+      return;
+    }
     emit(state.copyWith(secretsAccessible: true));
   }
 
@@ -148,7 +156,9 @@ class SecurityQueryBloc extends Bloc<SecurityQueryEvent, SecurityQueryState> {
     _authenticationActive = true;
     bool authenticated;
     try {
-      authenticated = await _repository.unlockAccounts();
+      authenticated = event.requestPassword == null
+          ? (!state.vaultPasswordEnabled && await _repository.unlockAccounts())
+          : await _repository.unlockWithPassword(event.requestPassword!);
     } catch (_) {
       authenticated = false;
     } finally {

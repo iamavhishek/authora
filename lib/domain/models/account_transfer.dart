@@ -1,6 +1,7 @@
 import 'package:auth_app/domain/models/authenticator_account.dart';
 
 enum TransferFormat {
+  tokn('tokn', 'application/octet-stream'),
   json('json', 'application/json'),
   sql('sql', 'application/sql'),
   html('html', 'text/html');

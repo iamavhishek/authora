@@ -17,7 +17,10 @@ class OnboardingGate extends StatelessWidget {
         builder: (context, state) {
           if (state.status == SecurityQueryStatus.loaded &&
               !state.onboardingComplete) {
-            return const OnboardingScreen();
+            return Navigator(
+              pages: const [MaterialPage<void>(child: OnboardingScreen())],
+              onDidRemovePage: (_) {},
+            );
           }
           return child;
         },

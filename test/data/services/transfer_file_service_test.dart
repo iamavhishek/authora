@@ -52,7 +52,7 @@ class _Picker extends FilePickerPlatform {
     WebOptions webOptions = const WebOptions(),
   }) async {
     expect(tracker.isActive, isTrue);
-    expect(allowedExtensions, ['json', 'sql']);
+    expect(allowedExtensions, ['tokn', 'json', 'sql']);
     return file;
   }
 

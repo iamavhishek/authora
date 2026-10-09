@@ -23,10 +23,11 @@ class TransferFileService {
     final file = await FilePicker.pickFile(
       dialogTitle: 'Import Tokn accounts',
       type: FileType.custom,
-      allowedExtensions: ['json', 'sql'],
+      allowedExtensions: ['tokn', 'json', 'sql'],
     );
     if (file == null) return null;
     final format = switch (file.extension?.toLowerCase()) {
+      'tokn' => TransferFormat.tokn,
       'json' => TransferFormat.json,
       'sql' => TransferFormat.sql,
       _ => throw const FormatException(AccountTransferCodec.invalidFile),

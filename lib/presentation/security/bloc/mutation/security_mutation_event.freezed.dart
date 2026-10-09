@@ -152,7 +152,7 @@ return reset(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String code)?  copySensitiveCode,TResult Function( bool enabled)?  setAppLock,TResult Function( bool enabled)?  setScreenPrivacy,TResult Function( bool hidden)?  setCodesHidden,TResult Function( bool shown)?  setNextCodeShown,TResult Function( bool enabled)?  setTapToCopy,TResult Function( bool shown)?  setAccountNameShown,TResult Function( String sort)?  setAccountSort,TResult Function( bool enabled)?  setGridView,TResult Function( String mode)?  setThemeMode,TResult Function( String color)?  setAccentColor,TResult Function( String code)?  setLocaleCode,TResult Function()?  completeOnboarding,TResult Function()?  reset,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String code)?  copySensitiveCode,TResult Function( bool enabled)?  setAppLock,TResult Function( bool enabled)?  setScreenPrivacy,TResult Function( bool hidden)?  setCodesHidden,TResult Function( bool shown)?  setNextCodeShown,TResult Function( bool enabled)?  setTapToCopy,TResult Function( bool shown)?  setAccountNameShown,TResult Function( String sort)?  setAccountSort,TResult Function( bool enabled)?  setGridView,TResult Function( String mode)?  setThemeMode,TResult Function( String color)?  setAccentColor,TResult Function( String code)?  setLocaleCode,TResult Function( Future<String?> Function()? requestPassword)?  completeOnboarding,TResult Function()?  reset,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case SecurityMutationCopySensitiveCode() when copySensitiveCode != null:
 return copySensitiveCode(_that.code);case SecurityMutationSetAppLock() when setAppLock != null:
@@ -167,7 +167,7 @@ return setGridView(_that.enabled);case SecurityMutationSetThemeMode() when setTh
 return setThemeMode(_that.mode);case SecurityMutationSetAccentColor() when setAccentColor != null:
 return setAccentColor(_that.color);case SecurityMutationSetLocaleCode() when setLocaleCode != null:
 return setLocaleCode(_that.code);case SecurityMutationCompleteOnboarding() when completeOnboarding != null:
-return completeOnboarding();case SecurityMutationReset() when reset != null:
+return completeOnboarding(_that.requestPassword);case SecurityMutationReset() when reset != null:
 return reset();case _:
   return orElse();
 
@@ -186,7 +186,7 @@ return reset();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String code)  copySensitiveCode,required TResult Function( bool enabled)  setAppLock,required TResult Function( bool enabled)  setScreenPrivacy,required TResult Function( bool hidden)  setCodesHidden,required TResult Function( bool shown)  setNextCodeShown,required TResult Function( bool enabled)  setTapToCopy,required TResult Function( bool shown)  setAccountNameShown,required TResult Function( String sort)  setAccountSort,required TResult Function( bool enabled)  setGridView,required TResult Function( String mode)  setThemeMode,required TResult Function( String color)  setAccentColor,required TResult Function( String code)  setLocaleCode,required TResult Function()  completeOnboarding,required TResult Function()  reset,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String code)  copySensitiveCode,required TResult Function( bool enabled)  setAppLock,required TResult Function( bool enabled)  setScreenPrivacy,required TResult Function( bool hidden)  setCodesHidden,required TResult Function( bool shown)  setNextCodeShown,required TResult Function( bool enabled)  setTapToCopy,required TResult Function( bool shown)  setAccountNameShown,required TResult Function( String sort)  setAccountSort,required TResult Function( bool enabled)  setGridView,required TResult Function( String mode)  setThemeMode,required TResult Function( String color)  setAccentColor,required TResult Function( String code)  setLocaleCode,required TResult Function( Future<String?> Function()? requestPassword)  completeOnboarding,required TResult Function()  reset,}) {final _that = this;
 switch (_that) {
 case SecurityMutationCopySensitiveCode():
 return copySensitiveCode(_that.code);case SecurityMutationSetAppLock():
@@ -201,7 +201,7 @@ return setGridView(_that.enabled);case SecurityMutationSetThemeMode():
 return setThemeMode(_that.mode);case SecurityMutationSetAccentColor():
 return setAccentColor(_that.color);case SecurityMutationSetLocaleCode():
 return setLocaleCode(_that.code);case SecurityMutationCompleteOnboarding():
-return completeOnboarding();case SecurityMutationReset():
+return completeOnboarding(_that.requestPassword);case SecurityMutationReset():
 return reset();}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -216,7 +216,7 @@ return reset();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String code)?  copySensitiveCode,TResult? Function( bool enabled)?  setAppLock,TResult? Function( bool enabled)?  setScreenPrivacy,TResult? Function( bool hidden)?  setCodesHidden,TResult? Function( bool shown)?  setNextCodeShown,TResult? Function( bool enabled)?  setTapToCopy,TResult? Function( bool shown)?  setAccountNameShown,TResult? Function( String sort)?  setAccountSort,TResult? Function( bool enabled)?  setGridView,TResult? Function( String mode)?  setThemeMode,TResult? Function( String color)?  setAccentColor,TResult? Function( String code)?  setLocaleCode,TResult? Function()?  completeOnboarding,TResult? Function()?  reset,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String code)?  copySensitiveCode,TResult? Function( bool enabled)?  setAppLock,TResult? Function( bool enabled)?  setScreenPrivacy,TResult? Function( bool hidden)?  setCodesHidden,TResult? Function( bool shown)?  setNextCodeShown,TResult? Function( bool enabled)?  setTapToCopy,TResult? Function( bool shown)?  setAccountNameShown,TResult? Function( String sort)?  setAccountSort,TResult? Function( bool enabled)?  setGridView,TResult? Function( String mode)?  setThemeMode,TResult? Function( String color)?  setAccentColor,TResult? Function( String code)?  setLocaleCode,TResult? Function( Future<String?> Function()? requestPassword)?  completeOnboarding,TResult? Function()?  reset,}) {final _that = this;
 switch (_that) {
 case SecurityMutationCopySensitiveCode() when copySensitiveCode != null:
 return copySensitiveCode(_that.code);case SecurityMutationSetAppLock() when setAppLock != null:
@@ -231,7 +231,7 @@ return setGridView(_that.enabled);case SecurityMutationSetThemeMode() when setTh
 return setThemeMode(_that.mode);case SecurityMutationSetAccentColor() when setAccentColor != null:
 return setAccentColor(_that.color);case SecurityMutationSetLocaleCode() when setLocaleCode != null:
 return setLocaleCode(_that.code);case SecurityMutationCompleteOnboarding() when completeOnboarding != null:
-return completeOnboarding();case SecurityMutationReset() when reset != null:
+return completeOnboarding(_that.requestPassword);case SecurityMutationReset() when reset != null:
 return reset();case _:
   return null;
 
@@ -1012,29 +1012,65 @@ as String,
 
 
 class SecurityMutationCompleteOnboarding implements SecurityMutationEvent {
-  const SecurityMutationCompleteOnboarding();
+  const SecurityMutationCompleteOnboarding({this.requestPassword});
 
 
+ final  Future<String?> Function()? requestPassword;
 
-
+/// Create a copy of SecurityMutationEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SecurityMutationCompleteOnboardingCopyWith<SecurityMutationCompleteOnboarding> get copyWith => _$SecurityMutationCompleteOnboardingCopyWithImpl<SecurityMutationCompleteOnboarding>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is SecurityMutationCompleteOnboarding);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SecurityMutationCompleteOnboarding&&(identical(other.requestPassword, requestPassword) || other.requestPassword == requestPassword));
 }
 
 
 @override
-int get hashCode => runtimeType.hashCode;
+int get hashCode {
+    return Object.hash(runtimeType,requestPassword);
+}
 
 
 
 }
 
+/// @nodoc
+abstract mixin class $SecurityMutationCompleteOnboardingCopyWith<$Res> implements $SecurityMutationEventCopyWith<$Res> {
+  factory $SecurityMutationCompleteOnboardingCopyWith(SecurityMutationCompleteOnboarding value, $Res Function(SecurityMutationCompleteOnboarding) _then) = _$SecurityMutationCompleteOnboardingCopyWithImpl;
+@useResult
+$Res call({
+ Future<String?> Function()? requestPassword
+});
 
 
+
+
+}
+/// @nodoc
+class _$SecurityMutationCompleteOnboardingCopyWithImpl<$Res>
+    implements $SecurityMutationCompleteOnboardingCopyWith<$Res> {
+  _$SecurityMutationCompleteOnboardingCopyWithImpl(this._self, this._then);
+
+  final SecurityMutationCompleteOnboarding _self;
+  final $Res Function(SecurityMutationCompleteOnboarding) _then;
+
+/// Create a copy of SecurityMutationEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? requestPassword = freezed,}) {
+  return _then(SecurityMutationCompleteOnboarding(
+requestPassword: freezed == requestPassword ? _self.requestPassword : requestPassword // ignore: cast_nullable_to_non_nullable
+as Future<String?> Function()?,
+  ));
+}
+
+
+}
 
 /// @nodoc
 

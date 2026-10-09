@@ -73,8 +73,7 @@ void main() {
               routes: [
                 GoRoute(
                   path: '/',
-                  builder: (context, state) =>
-                      const AccountTransferScreen(),
+                  builder: (context, state) => const AccountTransferScreen(),
                 ),
               ],
             ),
@@ -148,8 +147,12 @@ void main() {
     tester,
   ) async {
     final h = await pump(tester);
-    when(() => h.repository.preview(isActive: any(named: 'isActive')))
-        .thenAnswer((_) async => demo);
+    when(
+      () => h.repository.preview(
+        isActive: any(named: 'isActive'),
+        requestPassword: any(named: 'requestPassword'),
+      ),
+    ).thenAnswer((_) async => demo);
     await tester.scrollUntilVisible(find.text('Choose JSON or SQL file'), 200);
     await tester.tap(find.text('Choose JSON or SQL file'));
     await tester.pumpAndSettle();
@@ -167,15 +170,23 @@ void main() {
   testWidgets('native operation disables repeated actions', (tester) async {
     final h = await pump(tester);
     final completer = Completer<AccountTransfer?>();
-    when(() => h.repository.preview(isActive: any(named: 'isActive')))
-        .thenAnswer((_) => completer.future);
+    when(
+      () => h.repository.preview(
+        isActive: any(named: 'isActive'),
+        requestPassword: any(named: 'requestPassword'),
+      ),
+    ).thenAnswer((_) => completer.future);
     await tester.scrollUntilVisible(find.text('Choose JSON or SQL file'), 200);
     await tester.tap(find.text('Choose JSON or SQL file'));
     await tester.pump();
     await tester.tap(find.text('Choose JSON or SQL file'));
     await tester.pump();
-    verify(() => h.repository.preview(isActive: any(named: 'isActive')))
-        .called(1);
+    verify(
+      () => h.repository.preview(
+        isActive: any(named: 'isActive'),
+        requestPassword: any(named: 'requestPassword'),
+      ),
+    ).called(1);
     completer.complete(null);
     await tester.pumpAndSettle();
   });
