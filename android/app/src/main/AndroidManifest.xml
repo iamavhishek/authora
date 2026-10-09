@@ -27,6 +27,11 @@
               android:resource="@style/NormalTheme"
               />
         </activity>
+        <activity
+            android:name=".IconRelaunchActivity"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@style/LaunchTheme" />
         <!-- BEGIN TOKN LAUNCHER ALIASES -->
         <activity-alias android:name=".LauncherDefault"
             android:targetActivity=".MainActivity" android:exported="true"

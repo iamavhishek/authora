@@ -2035,6 +2035,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Move to Trash'**
   String get moveToTrashAction;
+
+  /// No description provided for @accentRestartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change accent color?'**
+  String get accentRestartTitle;
+
+  /// No description provided for @accentRestartBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Launcher icon sync is enabled. Changing the accent color will update your app icon and restart Tokn.'**
+  String get accentRestartBody;
+
+  /// No description provided for @changeAccentColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Change color'**
+  String get changeAccentColor;
 }
 
 class _AppLocalizationsDelegate

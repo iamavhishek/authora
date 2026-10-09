@@ -368,5 +368,8 @@
   "moveToTrashTitle": "रद्दीटोकरीमा सार्ने?",
   "moveToTrashBody": "{issuer} लाई रद्दीटोकरीमा सार्ने? तपाईं पछि पुनर्स्थापना गर्न सक्नुहुन्छ।",
   "@moveToTrashBody": {"placeholders": {"issuer": {"type": "String"}}},
-  "moveToTrashAction": "रद्दीटोकरीमा सार्नुहोस्"
+  "moveToTrashAction": "रद्दीटोकरीमा सार्नुहोस्",
+  "accentRestartTitle": "एक्सेन्ट रङ बदल्ने?",
+  "accentRestartBody": "लन्चर आइकन सिंक सक्षम छ। एक्सेन्ट रङ बदल्दा एपको आइकन अपडेट हुन्छ र Tokn पुनः सुरु हुन्छ।",
+  "changeAccentColor": "रङ बदल्नुहोस्"
 }

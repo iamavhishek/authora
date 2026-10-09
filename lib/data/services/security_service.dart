@@ -133,8 +133,8 @@ class SecurityService {
   Future<bool> isLauncherIconSyncEnabled() async =>
       await _storage.read(key: _launcherIconSyncKey) == 'true';
 
-  Future<void> _setLauncherIcon(String accent, bool enabled) async {
-    if (!supportsLauncherIconSync) return;
+  Future<bool> _setLauncherIcon(String accent, bool enabled) async {
+    if (!supportsLauncherIconSync) return false;
     final deviceColor = enabled && accent == 'system'
         ? await deviceAccent()
         : null;
@@ -150,9 +150,15 @@ class SecurityService {
       );
       arguments['color'] = deviceColor ?? LauncherIconPalette.colors[name]!;
     }
-    await _nativeInteractionTracker.run(
-      () => _securityChannel.invokeMethod<void>('setLauncherIcon', arguments),
+    final changed = await _nativeInteractionTracker.run(
+      () => _securityChannel.invokeMethod<bool>('setLauncherIcon', arguments),
     );
+    return changed == true;
+  }
+
+  Future<void> _reopenAfterIconChange(bool changed) async {
+    if (!changed || defaultTargetPlatform != TargetPlatform.android) return;
+    await _securityChannel.invokeMethod<void>('reopenAfterIconChange');
   }
 
   Future<void> restoreLauncherIcon() async {
@@ -184,7 +190,7 @@ class SecurityService {
         }
         final oldEnabled = await isLauncherIconSyncEnabled();
         final accent = await accentColor();
-        await _setLauncherIcon(accent, enabled);
+        final changed = await _setLauncherIcon(accent, enabled);
         try {
           await _storage.write(
             key: _launcherIconSyncKey,
@@ -194,6 +200,7 @@ class SecurityService {
           await _setLauncherIcon(accent, oldEnabled);
           rethrow;
         }
+        await _reopenAfterIconChange(changed);
       });
 
   /// Stored app locale: 'system' (default), 'en', or 'ne'.
@@ -304,13 +311,14 @@ class SecurityService {
   Future<void> setAccentColor(String color) => _queueIconUpdate(() async {
     final sync = supportsLauncherIconSync && await isLauncherIconSyncEnabled();
     final previous = await accentColor();
-    if (sync) await _setLauncherIcon(color, true);
+    final changed = sync && await _setLauncherIcon(color, true);
     try {
       await _storage.write(key: _accentColorKey, value: color);
     } catch (_) {
       if (sync) await _setLauncherIcon(previous, true);
       rethrow;
     }
+    await _reopenAfterIconChange(changed);
   });
 
   Future<void> setLocaleCode(String code) =>
