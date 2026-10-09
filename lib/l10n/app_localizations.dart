@@ -2011,6 +2011,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Move to Trash'**
   String get moveToTrashAction;
+
+  /// No description provided for @brandIconsCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand icons'**
+  String get brandIconsCredit;
 }
 
 class _AppLocalizationsDelegate
