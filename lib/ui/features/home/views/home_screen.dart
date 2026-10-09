@@ -283,9 +283,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                             l10n.noMatchingAccounts,
                                           ),
                                         )
-                                      : _EmptyState(
-                                          onAdd: () => _showAddMenu(context),
-                                        )
+                                      : const _EmptyState()
                                 : AdaptiveCardCollection(
                                     grid: gridView,
                                     itemCount: state.codes.length,
@@ -1196,8 +1194,7 @@ class _CounterResyncDialogState extends State<_CounterResyncDialog> {
 }
 
 class _EmptyState extends StatelessWidget {
-  const _EmptyState({required this.onAdd});
-  final VoidCallback onAdd;
+  const _EmptyState();
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -1219,12 +1216,6 @@ class _EmptyState extends StatelessWidget {
             Text(
               l10n.noAccountsBody,
               textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 24),
-            FilledButton.icon(
-              onPressed: onAdd,
-              icon: const Icon(Icons.qr_code_scanner),
-              label: Text(l10n.addFirstAccount),
             ),
           ],
         ),
