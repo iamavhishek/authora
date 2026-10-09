@@ -1,12 +1,11 @@
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter/foundation.dart';
-import 'package:local_auth/local_auth.dart';
-
 import 'package:auth_app/core/security/native_interaction_tracker.dart';
 import 'package:auth_app/data/services/secure_account_store.dart';
 import 'package:auth_app/l10n/app_localizations_en.dart';
 import 'package:auth_app/l10n/app_localizations_ne.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:local_auth/local_auth.dart';
 
 class SecurityService {
   static bool get supportsScreenPrivacy =>
@@ -60,20 +59,22 @@ class SecurityService {
   Future<bool> unlockAccounts() async {
     try {
       _accountStore?.clearVaultKey();
-      if (await _accountStore?.requiresAuthentication() == true) {
-        // On mobile the OS gates the vault-key read itself (biometric
-        // keychain protection). macOS keys carry no access control — that
-        // would require the Keychain Sharing entitlement — so challenge
-        // explicitly before unwrapping them.
-        if (!kIsWeb &&
-            defaultTargetPlatform == TargetPlatform.macOS &&
-            !await authenticate()) {
-          return false;
-        }
+      final protectedVault =
+          await _accountStore?.requiresAuthentication() == true;
+      final keyReadAuthenticates =
+          !kIsWeb &&
+          (defaultTargetPlatform == TargetPlatform.android ||
+              defaultTargetPlatform == TargetPlatform.iOS);
+      if (protectedVault && keyReadAuthenticates) {
+        // Mobile vault reads are OS-authenticated operations. Android uses
+        // requireBiometricsPerOperation, and prepareUnlock clears cached keys.
+        // A separate local_auth challenge would prompt a second time.
         await _accountStore!.prepareUnlock();
         return true;
       }
-      return await authenticate();
+      if (!await authenticate()) return false;
+      if (protectedVault) await _accountStore!.prepareUnlock();
+      return true;
     } catch (_) {
       _accountStore?.clearVaultKey();
       return false;
