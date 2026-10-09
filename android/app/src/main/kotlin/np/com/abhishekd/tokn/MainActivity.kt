@@ -3,7 +3,6 @@ package np.com.abhishekd.tokn
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.content.Intent
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -53,26 +52,6 @@ class MainActivity : FlutterFragmentActivity() {
                         }
                     }, 31_000)
                     result.success(null)
-                } else if (call.method == "setLauncherIcon") {
-                    val name = call.argument<String>("name") ?: "default"
-                    try {
-                        val changed = LauncherIcons.setIcon(this, name)
-                        result.success(changed)
-                    } catch (error: Exception) {
-                        result.error("launcher_icon_failed", error.message, null)
-                    }
-                } else if (call.method == "reopenAfterIconChange") {
-                    result.success(null)
-                    // Flutter requests this only after saving the selected color.
-                    // The bridge prevents singleTop from reusing the old task.
-                    Handler(Looper.getMainLooper()).post {
-                        startActivity(
-                            Intent(this, IconRelaunchActivity::class.java)
-                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or
-                                    Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
-                        )
-                        finishAndRemoveTask()
-                    }
                 } else if (call.method == "getDeviceAccent") {
                     val resourceId = resources.getIdentifier(
                         "system_accent1_500",

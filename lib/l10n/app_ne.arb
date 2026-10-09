@@ -1,9 +1,5 @@
 {
   "@@locale": "ne",
-  "launcherIconSync": "एसेन्ट रङसँग एप आइकन मिलाउनुहोस्",
-  "dockIconSync": "एसेन्ट रङसँग Dock आइकन मिलाउनुहोस्",
-  "dockIconSyncSubtitle": "Tokn चलिरहेको बेला Dock आइकनको रङ मिलाउनुहोस्। बन्द गर्दा एमराल्ड रङ फर्किन्छ।",
-  "launcherIconSyncSubtitle": "होम स्क्रिनको आइकन Tokn को रङसँग मिलाउनुहोस्। बन्द गर्दा एमराल्ड रङ फर्किन्छ।",
   "transferTitle": "निर्यात र आयात",
   "transferSubtitle": "खाताहरूको ब्याकअप वा Tokn मा आयात",
   "transferWarning": "निर्यात गरिएका फाइलहरू इन्क्रिप्ट हुँदैनन्। तिनमा गोप्य कुञ्जी हुन्छन्, त्यसैले फाइल पाउनेले तपाईंको कोड बनाउन सक्छ। सुरक्षित राख्नुहोस्। सुरक्षित PIN र रद्दीटोकरीका खाताहरू निर्यात हुँदैनन्।",
@@ -36,7 +32,16 @@
   "transferNoAccounts": "निर्यात गर्न खाता छैन।",
   "transferFailed": "स्थानान्तरण असफल भयो। फाइल अनुमति जाँच्नुहोस्, Tokn अनलक गरी फेरि प्रयास गर्नुहोस्।",
   "transferImported": "{added} खाता आयात भयो। {skipped} दोहोरिएका खाता छोडियो।",
-  "@transferImported": { "placeholders": { "added": { "type": "int" }, "skipped": { "type": "int" } } },
+  "@transferImported": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
   "appTitle": "Tokn",
   "settingsTitle": "सेटिङ",
   "appearanceSection": "रूप र रङ",
@@ -117,7 +122,10 @@
   "@codeCopied": {
     "description": "Snackbar confirming a code was copied",
     "placeholders": {
-      "issuer": { "type": "String", "example": "GitHub" }
+      "issuer": {
+        "type": "String",
+        "example": "GitHub"
+      }
     }
   },
   "generateToReveal": "कोड हेर्न नयाँ कोड बनाउनुहोस्",
@@ -125,7 +133,10 @@
   "@counterLabel": {
     "description": "HOTP counter label",
     "placeholders": {
-      "counter": { "type": "int", "example": "7" }
+      "counter": {
+        "type": "int",
+        "example": "7"
+      }
     }
   },
   "generateNextCode": "अर्को कोड बनाउनुहोस्",
@@ -154,7 +165,10 @@
   "@currentCounterEnterHigher": {
     "description": "Resync hint with current counter",
     "placeholders": {
-      "counter": { "type": "int", "example": "7" }
+      "counter": {
+        "type": "int",
+        "example": "7"
+      }
     }
   },
   "counterField": "काउन्टर",
@@ -173,8 +187,14 @@
   "@pageOf": {
     "description": "Onboarding page indicator",
     "placeholders": {
-      "current": { "type": "int", "example": "1" },
-      "total": { "type": "int", "example": "4" }
+      "current": {
+        "type": "int",
+        "example": "1"
+      },
+      "total": {
+        "type": "int",
+        "example": "4"
+      }
     }
   },
   "welcomeTitle": "तपाईंका कोड, सजिलै र सफा",
@@ -216,8 +236,14 @@
   "@deletePermanentlyBody": {
     "description": "Permanent delete confirmation",
     "placeholders": {
-      "issuer": { "type": "String", "example": "GitHub" },
-      "label": { "type": "String", "example": "dev@example.com" }
+      "issuer": {
+        "type": "String",
+        "example": "GitHub"
+      },
+      "label": {
+        "type": "String",
+        "example": "dev@example.com"
+      }
     }
   },
   "trashEmpty": "ट्र्यास खाली छ",
@@ -228,7 +254,10 @@
   "@importAnyway": {
     "description": "Weak key confirmation prompt",
     "placeholders": {
-      "message": { "type": "String", "example": "Only 40 bits." }
+      "message": {
+        "type": "String",
+        "example": "Only 40 bits."
+      }
     }
   },
   "importWeakKey": "कमजोर कुञ्जी थप्नुहोस्",
@@ -350,7 +379,10 @@
   "@codeGenerated": {
     "description": "HOTP code generated confirmation",
     "placeholders": {
-      "counter": { "type": "int", "example": "8" }
+      "counter": {
+        "type": "int",
+        "example": "8"
+      }
     }
   },
   "manageTags": "ट्याग व्यवस्थापन",
@@ -367,9 +399,12 @@
   "noIconsFound": "कुनै आइकन भेटिएन",
   "moveToTrashTitle": "रद्दीटोकरीमा सार्ने?",
   "moveToTrashBody": "{issuer} लाई रद्दीटोकरीमा सार्ने? तपाईं पछि पुनर्स्थापना गर्न सक्नुहुन्छ।",
-  "@moveToTrashBody": {"placeholders": {"issuer": {"type": "String"}}},
-  "moveToTrashAction": "रद्दीटोकरीमा सार्नुहोस्",
-  "accentRestartTitle": "एक्सेन्ट रङ बदल्ने?",
-  "accentRestartBody": "लन्चर आइकन सिंक सक्षम छ। एक्सेन्ट रङ बदल्दा एपको आइकन अपडेट हुन्छ र Tokn पुनः सुरु हुन्छ।",
-  "changeAccentColor": "रङ बदल्नुहोस्"
+  "@moveToTrashBody": {
+    "placeholders": {
+      "issuer": {
+        "type": "String"
+      }
+    }
+  },
+  "moveToTrashAction": "रद्दीटोकरीमा सार्नुहोस्"
 }

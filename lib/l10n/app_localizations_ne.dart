@@ -10,20 +10,6 @@ class AppLocalizationsNe extends AppLocalizations {
   AppLocalizationsNe([String locale = 'ne']) : super(locale);
 
   @override
-  String get launcherIconSync => 'एसेन्ट रङसँग एप आइकन मिलाउनुहोस्';
-
-  @override
-  String get dockIconSync => 'एसेन्ट रङसँग Dock आइकन मिलाउनुहोस्';
-
-  @override
-  String get dockIconSyncSubtitle =>
-      'Tokn चलिरहेको बेला Dock आइकनको रङ मिलाउनुहोस्। बन्द गर्दा एमराल्ड रङ फर्किन्छ।';
-
-  @override
-  String get launcherIconSyncSubtitle =>
-      'होम स्क्रिनको आइकन Tokn को रङसँग मिलाउनुहोस्। बन्द गर्दा एमराल्ड रङ फर्किन्छ।';
-
-  @override
   String get transferTitle => 'निर्यात र आयात';
 
   @override
@@ -1051,14 +1037,4 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get moveToTrashAction => 'रद्दीटोकरीमा सार्नुहोस्';
-
-  @override
-  String get accentRestartTitle => 'एक्सेन्ट रङ बदल्ने?';
-
-  @override
-  String get accentRestartBody =>
-      'लन्चर आइकन सिंक सक्षम छ। एक्सेन्ट रङ बदल्दा एपको आइकन अपडेट हुन्छ र Tokn पुनः सुरु हुन्छ।';
-
-  @override
-  String get changeAccentColor => 'रङ बदल्नुहोस्';
 }

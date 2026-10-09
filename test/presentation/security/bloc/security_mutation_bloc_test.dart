@@ -12,30 +12,6 @@ void main() {
   late _MockSecurityRepository repository;
   setUp(() => repository = _MockSecurityRepository());
 
-  for (final fails in [false, true]) {
-    blocTest<SecurityMutationBloc, SecurityMutationState>(
-      'launcher icon sync reports ${fails ? 'failure' : 'success'}',
-      setUp: () {
-        when(() => repository.setLauncherIconSyncEnabled(true))
-            .thenAnswer((_) async {
-              if (fails) throw StateError('Native icon change failed');
-            });
-      },
-      build: () => SecurityMutationBloc(repository),
-      act: (bloc) =>
-          bloc.add(const SecurityMutationEvent.setLauncherIconSync(true)),
-      expect: () => [
-        const SecurityMutationState(status: SecurityMutationStatus.inProgress),
-        SecurityMutationState(
-          status: fails
-              ? SecurityMutationStatus.failure
-              : SecurityMutationStatus.success,
-          message: fails ? 'Security settings could not be updated.' : null,
-        ),
-      ],
-    );
-  }
-
   blocTest<SecurityMutationBloc, SecurityMutationState>(
     'persists grid preference without authentication',
     setUp: () =>

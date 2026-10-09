@@ -7,11 +7,9 @@ Android application ID and Apple bundle ID: `np.com.abhishekd.tokn`.
 
 ```sh
 dart run flutter_launcher_icons
-dart run tool/generate_launcher_variants.dart
 ```
 
-The second command generates all Android and iOS accent variants and updates
-their launcher configuration using the shared app color palette.
+This generates the fixed Tokn icon for each supported platform.
 
 ## Offline by design
 

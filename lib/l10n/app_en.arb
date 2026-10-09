@@ -1,9 +1,5 @@
 {
   "@@locale": "en",
-  "launcherIconSync": "Sync launcher icon with accent color",
-  "dockIconSync": "Sync Dock icon with accent color",
-  "dockIconSyncSubtitle": "Match the Dock icon while Tokn is running. Turn off to restore emerald.",
-  "launcherIconSyncSubtitle": "Match your home screen icon to Tokn’s accent. Turn off to restore emerald.",
   "transferTitle": "Export & import",
   "transferSubtitle": "Back up accounts or bring them into Tokn",
   "transferWarning": "Exports are not encrypted. They contain your enrollment keys, so anyone with the file can generate your codes. Keep them private. Stored PINs and accounts in Trash are not exported.",
@@ -36,7 +32,16 @@
   "transferNoAccounts": "There are no accounts to export.",
   "transferFailed": "Transfer failed. Check file permissions, unlock Tokn and try again.",
   "transferImported": "{added} accounts imported. {skipped} duplicates skipped.",
-  "@transferImported": { "placeholders": { "added": { "type": "int" }, "skipped": { "type": "int" } } },
+  "@transferImported": {
+    "placeholders": {
+      "added": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
   "appTitle": "Tokn",
   "settingsTitle": "Settings",
   "appearanceSection": "APPEARANCE",
@@ -117,7 +122,10 @@
   "@codeCopied": {
     "description": "Snackbar confirming a code was copied",
     "placeholders": {
-      "issuer": { "type": "String", "example": "GitHub" }
+      "issuer": {
+        "type": "String",
+        "example": "GitHub"
+      }
     }
   },
   "generateToReveal": "Generate a code to reveal it",
@@ -125,7 +133,10 @@
   "@counterLabel": {
     "description": "HOTP counter label",
     "placeholders": {
-      "counter": { "type": "int", "example": "7" }
+      "counter": {
+        "type": "int",
+        "example": "7"
+      }
     }
   },
   "generateNextCode": "Generate next code",
@@ -154,7 +165,10 @@
   "@currentCounterEnterHigher": {
     "description": "Resync hint with current counter",
     "placeholders": {
-      "counter": { "type": "int", "example": "7" }
+      "counter": {
+        "type": "int",
+        "example": "7"
+      }
     }
   },
   "counterField": "Counter",
@@ -173,8 +187,14 @@
   "@pageOf": {
     "description": "Onboarding page indicator",
     "placeholders": {
-      "current": { "type": "int", "example": "1" },
-      "total": { "type": "int", "example": "4" }
+      "current": {
+        "type": "int",
+        "example": "1"
+      },
+      "total": {
+        "type": "int",
+        "example": "4"
+      }
     }
   },
   "welcomeTitle": "Your codes, without the clutter",
@@ -216,8 +236,14 @@
   "@deletePermanentlyBody": {
     "description": "Permanent delete confirmation",
     "placeholders": {
-      "issuer": { "type": "String", "example": "GitHub" },
-      "label": { "type": "String", "example": "dev@example.com" }
+      "issuer": {
+        "type": "String",
+        "example": "GitHub"
+      },
+      "label": {
+        "type": "String",
+        "example": "dev@example.com"
+      }
     }
   },
   "trashEmpty": "Trash is empty",
@@ -228,7 +254,10 @@
   "@importAnyway": {
     "description": "Weak key confirmation prompt",
     "placeholders": {
-      "message": { "type": "String", "example": "Only 40 bits." }
+      "message": {
+        "type": "String",
+        "example": "Only 40 bits."
+      }
     }
   },
   "importWeakKey": "Import weak key",
@@ -350,7 +379,10 @@
   "@codeGenerated": {
     "description": "HOTP code generated confirmation",
     "placeholders": {
-      "counter": { "type": "int", "example": "8" }
+      "counter": {
+        "type": "int",
+        "example": "8"
+      }
     }
   },
   "manageTags": "Manage tags",
@@ -367,9 +399,12 @@
   "noIconsFound": "No icons found",
   "moveToTrashTitle": "Move to Trash?",
   "moveToTrashBody": "Move {issuer} to Trash? You can restore it later.",
-  "@moveToTrashBody": {"placeholders": {"issuer": {"type": "String"}}},
-  "moveToTrashAction": "Move to Trash",
-  "accentRestartTitle": "Change accent color?",
-  "accentRestartBody": "Launcher icon sync is enabled. Changing the accent color will update your app icon and restart Tokn.",
-  "changeAccentColor": "Change color"
+  "@moveToTrashBody": {
+    "placeholders": {
+      "issuer": {
+        "type": "String"
+      }
+    }
+  },
+  "moveToTrashAction": "Move to Trash"
 }

@@ -55,7 +55,6 @@ class SecurityQueryBloc extends Bloc<SecurityQueryEvent, SecurityQueryState> {
           showAccountName: settings.showAccountName,
           accountSort: settings.accountSort,
           gridViewEnabled: settings.gridViewEnabled,
-          launcherIconSyncEnabled: settings.launcherIconSyncEnabled,
           themeMode: settings.themeMode,
           accentColor: settings.accentColor,
           deviceAccent: settings.deviceAccent,

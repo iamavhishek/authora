@@ -15,7 +15,6 @@ class SecuritySettings {
     this.showAccountName = true,
     this.accountSort = 'oldest',
     this.gridViewEnabled = false,
-    this.launcherIconSyncEnabled = false,
   });
   final bool appLockEnabled;
   final bool screenPrivacyEnabled;
@@ -25,7 +24,6 @@ class SecuritySettings {
   final bool showAccountName;
   final String accountSort;
   final bool gridViewEnabled;
-  final bool launcherIconSyncEnabled;
   final String themeMode;
   final String accentColor;
   final int? deviceAccent;
@@ -38,7 +36,6 @@ class SecurityRepository {
   final SecurityService _service;
 
   Future<SecuritySettings> loadSettings() async {
-    await _service.restoreLauncherIcon();
     return SecuritySettings(
       appLockEnabled: await _service.isAppLockEnabled(),
       screenPrivacyEnabled: await _service.isScreenPrivacyEnabled(),
@@ -48,7 +45,6 @@ class SecurityRepository {
       showAccountName: await _service.isAccountNameShown(),
       accountSort: await _service.accountSort(),
       gridViewEnabled: await _service.isGridViewEnabled(),
-      launcherIconSyncEnabled: await _service.isLauncherIconSyncEnabled(),
       themeMode: await _service.themeMode(),
       accentColor: await _service.accentColor(),
       deviceAccent: await _service.deviceAccent(),
@@ -81,8 +77,6 @@ class SecurityRepository {
       _service.setGridViewEnabled(enabled);
   Future<void> setThemeMode(String mode) => _service.setThemeMode(mode);
   Future<void> setAccentColor(String color) => _service.setAccentColor(color);
-  Future<void> setLauncherIconSyncEnabled(bool enabled) =>
-      _service.setLauncherIconSyncEnabled(enabled);
   Future<void> setLocaleCode(String code) => _service.setLocaleCode(code);
   Future<void> setOnboardingComplete() => _service.setOnboardingComplete();
 }
