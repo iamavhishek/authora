@@ -518,7 +518,7 @@ class SettingsScreen extends StatelessWidget {
   }
 
   void _showAllAccents(BuildContext context) {
-    Widget palette(BuildContext overlayContext) =>
+    Widget palette(BuildContext overlayContext, {bool bottomSheet = false}) =>
         BlocBuilder<SecurityQueryBloc, SecurityQueryState>(
           bloc: context.read<SecurityQueryBloc>(),
           builder: (_, state) => ConstrainedBox(
@@ -527,7 +527,7 @@ class SettingsScreen extends StatelessWidget {
               maxHeight: MediaQuery.sizeOf(overlayContext).height * .75,
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+              padding: EdgeInsets.fromLTRB(16, bottomSheet ? 0 : 24, 16, 16),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -589,8 +589,10 @@ class SettingsScreen extends StatelessWidget {
         isScrollControlled: true,
         useSafeArea: true,
         showDragHandle: true,
-        builder: (sheetContext) =>
-            SafeArea(top: false, child: palette(sheetContext)),
+        builder: (sheetContext) => SafeArea(
+          top: false,
+          child: palette(sheetContext, bottomSheet: true),
+        ),
       );
     }
   }
