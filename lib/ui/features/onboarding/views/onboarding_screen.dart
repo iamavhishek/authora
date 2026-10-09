@@ -6,12 +6,11 @@ import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.da
 import 'package:auth_app/presentation/security/bloc/query/security_query_event.dart';
 import 'package:auth_app/presentation/security/bloc/query/security_query_state.dart';
 import 'package:auth_app/ui/core/app_theme.dart';
-import 'package:flutter/material.dart';
-import 'package:auth_app/ui/features/security/views/security_protection_confirmation.dart';
-import 'package:auth_app/data/services/security_service.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:auth_app/ui/core/tag_pill.dart';
 import 'package:auth_app/ui/features/onboarding/views/onboarding_token_card.dart';
+import 'package:auth_app/ui/features/security/views/security_protection_confirmation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -113,27 +112,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           const SizedBox(height: 12),
                         ],
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: List.generate(
-                            _pageCount,
-                            (index) => AnimatedContainer(
-                              duration: const Duration(milliseconds: 220),
-                              width: index == _page ? 24 : 7,
-                              height: 7,
-                              margin: const EdgeInsets.symmetric(horizontal: 3),
-                              decoration: BoxDecoration(
-                                color: index == _page
-                                    ? Theme.of(context).colorScheme.primary
-                                    : Theme.of(context)
-                                          .colorScheme
-                                          .outlineVariant,
-                                borderRadius: BorderRadius.circular(7),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-                        Row(
                           children: [
                             if (_page > 0)
                               TextButton(
@@ -216,21 +194,7 @@ class _WelcomeStep extends StatelessWidget {
         title: l10n.onboardingSampleAccount,
         caption: l10n.onboardingSampleCode,
       ),
-      child: Column(
-        children: [
-          _FeatureTile(
-            icon: Icons.qr_code_scanner_rounded,
-            title: l10n.addInSeconds,
-            subtitle: l10n.addInSecondsSubtitle,
-          ),
-          const SizedBox(height: 10),
-          _FeatureTile(
-            icon: Icons.timer_outlined,
-            title: l10n.alwaysReady,
-            subtitle: l10n.alwaysReadySubtitle,
-          ),
-        ],
-      ),
+      child: const SizedBox.shrink(),
     );
   }
 }
@@ -250,13 +214,11 @@ class _PrivacyStep extends StatelessWidget {
           _FeatureTile(
             icon: Icons.cloud_off_outlined,
             title: l10n.worksOffline,
-            subtitle: l10n.worksOfflineSubtitle,
           ),
           const SizedBox(height: 10),
           _FeatureTile(
             icon: Icons.phonelink_lock_outlined,
             title: l10n.deviceProtected,
-            subtitle: l10n.deviceProtectedSubtitle,
           ),
         ],
       ),
@@ -307,7 +269,7 @@ class _AppearanceStep extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             SizedBox(
-              height: 48,
+              height: 40,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: AppTheme.accentColors.length,
@@ -326,7 +288,7 @@ class _AppearanceStep extends StatelessWidget {
                       ),
                       borderRadius: BorderRadius.circular(24),
                       child: Container(
-                        width: 48,
+                        width: 40,
                         decoration: BoxDecoration(
                           color: entry.value,
                           shape: BoxShape.circle,
@@ -334,7 +296,7 @@ class _AppearanceStep extends StatelessWidget {
                             color: selected
                                 ? Theme.of(context).colorScheme.onSurface
                                 : Colors.transparent,
-                            width: 3,
+                            width: 2,
                           ),
                         ),
                         child: selected
@@ -374,11 +336,6 @@ class _AppearanceStep extends StatelessWidget {
                   ),
               ],
             ),
-            const SizedBox(height: 24),
-            OnboardingTokenCard(
-              title: l10n.onboardingSampleAccount,
-              caption: l10n.onboardingSampleCode,
-            ),
           ],
         ),
       );
@@ -400,34 +357,24 @@ class _SecurityStep extends StatelessWidget {
             description: l10n.setProtectionDesc,
             settingsHint: true,
             child: Card(
-              child: Column(
-                children: [
-                  SwitchListTile.adaptive(
-                    title: Text(l10n.requireDeviceAuth),
-                    subtitle: Text(
-                      l10n.requireDeviceAuthOnboardingSubtitle,
-                    ),
-                    value: state.appLockEnabled,
-                    onChanged: (value) => changeSecurityProtection(
-                      context,
-                      protection: SecurityProtection.deviceAuthentication,
-                      enabled: value,
-                    ),
-                  ),
-                  const Divider(height: 1),
-                  SwitchListTile.adaptive(
-                    title: Text(l10n.screenPrivacy),
-                    subtitle: Text(localizedScreenPrivacyDescription(l10n)),
-                    value: state.screenPrivacyEnabled,
-                    onChanged: !SecurityService.supportsScreenPrivacy
-                        ? null
-                        : (value) => changeSecurityProtection(
-                            context,
-                            protection: SecurityProtection.screenPrivacy,
-                            enabled: value,
-                          ),
-                  ),
-                ],
+              child: SwitchListTile.adaptive(
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 12,
+                ),
+                title: Text(
+                  l10n.requireDeviceAuth,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                subtitle: Text(
+                  l10n.requireDeviceAuthOnboardingSubtitle,
+                ),
+                value: state.appLockEnabled,
+                onChanged: (value) => changeSecurityProtection(
+                  context,
+                  protection: SecurityProtection.deviceAuthentication,
+                  enabled: value,
+                ),
               ),
             ),
           );
@@ -476,20 +423,10 @@ class _StepShell extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             Flexible(
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceContainerHigh,
-                  borderRadius: BorderRadius.circular(24),
-                ),
-                child: Text(
-                  context.l10n.pageOf(page, _OnboardingScreenState._pageCount),
-                  style: TextStyle(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+              child: Text(
+                context.l10n.pageOf(page, _OnboardingScreenState._pageCount),
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
@@ -515,7 +452,7 @@ class _StepShell extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 24),
-        if (visual != null) ...[visual!, const SizedBox(height: 24)],
+        ?visual,
         child,
         if (settingsHint) ...[
           const SizedBox(height: 24),
@@ -535,48 +472,19 @@ class _FeatureTile extends StatelessWidget {
   const _FeatureTile({
     required this.icon,
     required this.title,
-    required this.subtitle,
   });
   final IconData icon;
   final String title;
-  final String subtitle;
+
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 12),
     child: Row(
       children: [
-        Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.surfaceContainerHigh,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Icon(
-            icon,
-            size: 20,
-            color: Theme.of(context).colorScheme.primary,
-          ),
-        ),
+        Icon(icon, size: 24, color: Theme.of(context).colorScheme.primary),
         const SizedBox(width: 16),
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                subtitle,
-                style: TextStyle(
-                  height: 1.4,
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
+          child: Text(title, style: Theme.of(context).textTheme.bodyLarge),
         ),
       ],
     ),
