@@ -13,7 +13,7 @@ object LauncherIcons {
         "copper", "slate"
     )
 
-    fun setIcon(context: Context, name: String) {
+    fun setIcon(context: Context, name: String): Boolean {
         require(name in names) { "Unknown launcher icon" }
         val manager = context.packageManager
         val components = names.associateWith {
@@ -28,7 +28,7 @@ object LauncherIcons {
                 else -> component == components.getValue("default")
             }
         val changes = components.values.filter { enabled(it) != (it == desired) }
-        if (changes.isEmpty()) return
+        if (changes.isEmpty()) return false
         if (Build.VERSION.SDK_INT >= 33) {
             manager.setComponentEnabledSettings(changes.map {
                 PackageManager.ComponentEnabledSetting(it,
@@ -45,5 +45,6 @@ object LauncherIcons {
                     PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
             }
         }
+        return true
     }
 }

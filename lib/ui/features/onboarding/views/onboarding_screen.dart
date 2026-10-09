@@ -6,7 +6,6 @@ import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.da
 import 'package:auth_app/presentation/security/bloc/query/security_query_event.dart';
 import 'package:auth_app/presentation/security/bloc/query/security_query_state.dart';
 import 'package:auth_app/ui/core/app_theme.dart';
-import 'package:auth_app/ui/core/tokn_logo.dart';
 import 'package:flutter/material.dart';
 import 'package:auth_app/ui/features/security/views/security_protection_confirmation.dart';
 import 'package:auth_app/data/services/security_service.dart';
@@ -83,48 +82,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               constraints: const BoxConstraints(maxWidth: 560),
               child: Column(
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 20, 24, 8),
-                    child: Row(
-                      children: [
-                        const ToknLogo(),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            context.l10n.appTitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 21,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Container(
-                          constraints: const BoxConstraints(maxWidth: 140),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .surfaceContainerHigh,
-                            borderRadius: BorderRadius.circular(24),
-                          ),
-                          child: Text(
-                            context.l10n.pageOf(_page + 1, _pageCount),
-                            style: TextStyle(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurfaceVariant,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
                   Expanded(
                     child: PageView(
                       controller: _controller,
@@ -251,6 +208,7 @@ class _WelcomeStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return _StepShell(
+      page: 1,
       icon: Icons.password_rounded,
       title: l10n.welcomeTitle,
       description: l10n.welcomeDesc,
@@ -283,6 +241,7 @@ class _PrivacyStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return _StepShell(
+      page: 2,
       icon: Icons.shield_outlined,
       title: l10n.privateByDesign,
       description: l10n.privateByDesignDesc,
@@ -314,6 +273,7 @@ class _AppearanceStep extends StatelessWidget {
     builder: (context, state) {
       final l10n = context.l10n;
       return _StepShell(
+        page: 3,
         icon: Icons.palette_outlined,
         title: l10n.makeItYours,
         description: l10n.makeItYoursDesc,
@@ -434,6 +394,7 @@ class _SecurityStep extends StatelessWidget {
         builder: (context, state) {
           final l10n = context.l10n;
           return _StepShell(
+            page: 4,
             icon: Icons.security_rounded,
             title: l10n.setProtection,
             description: l10n.setProtectionDesc,
@@ -476,6 +437,7 @@ class _SecurityStep extends StatelessWidget {
 
 class _StepShell extends StatelessWidget {
   const _StepShell({
+    required this.page,
     required this.icon,
     required this.title,
     required this.description,
@@ -483,6 +445,7 @@ class _StepShell extends StatelessWidget {
     this.visual,
     this.settingsHint = false,
   });
+  final int page;
   final IconData icon;
   final String title;
   final String description;
@@ -495,18 +458,42 @@ class _StepShell extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: 48,
-          height: 48,
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.primaryContainer,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Icon(
-            icon,
-            size: 24,
-            color: Theme.of(context).colorScheme.primary,
-          ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.primaryContainer,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Icon(
+                icon,
+                size: 24,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Flexible(
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surfaceContainerHigh,
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: Text(
+                  context.l10n.pageOf(page, _OnboardingScreenState._pageCount),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 24),
         Text(

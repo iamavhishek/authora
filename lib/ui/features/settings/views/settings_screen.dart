@@ -12,6 +12,7 @@ import 'package:auth_app/ui/core/app_theme.dart';
 import 'package:auth_app/ui/core/tokn_logo.dart';
 import 'package:auth_app/ui/features/security/views/security_protection_confirmation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -490,9 +491,36 @@ class SettingsScreen extends StatelessWidget {
     ),
   );
 
-  void _setAccent(BuildContext context, String color) => context
-      .read<SecurityMutationBloc>()
-      .add(SecurityMutationEvent.setAccentColor(color));
+  Future<void> _setAccent(BuildContext context, String color) async {
+    final state = context.read<SecurityQueryBloc>().state;
+    if (state.accentColor == color) return;
+    if (defaultTargetPlatform == TargetPlatform.android &&
+        state.launcherIconSyncEnabled) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          icon: const Icon(Icons.restart_alt_rounded),
+          title: Text(dialogContext.l10n.accentRestartTitle),
+          content: Text(dialogContext.l10n.accentRestartBody),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(dialogContext.l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(dialogContext.l10n.changeAccentColor),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true || !context.mounted) return;
+    }
+    if (!context.mounted) return;
+    context.read<SecurityMutationBloc>().add(
+      SecurityMutationEvent.setAccentColor(color),
+    );
+  }
 
   String _accentLabel(BuildContext context, String value) {
     final l10n = context.l10n;
@@ -529,8 +557,8 @@ class SettingsScreen extends StatelessWidget {
     VoidCallback? onSelected,
   }) {
     void choose(String value) {
-      _setAccent(context, value);
       onSelected?.call();
+      _setAccent(context, value);
     }
 
     return [

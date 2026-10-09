@@ -1051,4 +1051,14 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get moveToTrashAction => 'रद्दीटोकरीमा सार्नुहोस्';
+
+  @override
+  String get accentRestartTitle => 'एक्सेन्ट रङ बदल्ने?';
+
+  @override
+  String get accentRestartBody =>
+      'लन्चर आइकन सिंक सक्षम छ। एक्सेन्ट रङ बदल्दा एपको आइकन अपडेट हुन्छ र Tokn पुनः सुरु हुन्छ।';
+
+  @override
+  String get changeAccentColor => 'रङ बदल्नुहोस्';
 }

@@ -1048,4 +1048,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moveToTrashAction => 'Move to Trash';
+
+  @override
+  String get accentRestartTitle => 'Change accent color?';
+
+  @override
+  String get accentRestartBody =>
+      'Launcher icon sync is enabled. Changing the accent color will update your app icon and restart Tokn.';
+
+  @override
+  String get changeAccentColor => 'Change color';
 }

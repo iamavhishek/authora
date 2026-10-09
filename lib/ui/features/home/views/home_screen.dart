@@ -1194,7 +1194,11 @@ class _EmptyState extends StatelessWidget {
             CircleAvatar(
               radius: 44,
               backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-              child: const Icon(Icons.password_rounded, size: 40),
+              child: Icon(
+                Icons.password_rounded,
+                size: 40,
+                color: Theme.of(context).colorScheme.primary,
+              ),
             ),
             const SizedBox(height: 24),
             Text(

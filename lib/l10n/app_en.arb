@@ -368,5 +368,8 @@
   "moveToTrashTitle": "Move to Trash?",
   "moveToTrashBody": "Move {issuer} to Trash? You can restore it later.",
   "@moveToTrashBody": {"placeholders": {"issuer": {"type": "String"}}},
-  "moveToTrashAction": "Move to Trash"
+  "moveToTrashAction": "Move to Trash",
+  "accentRestartTitle": "Change accent color?",
+  "accentRestartBody": "Launcher icon sync is enabled. Changing the accent color will update your app icon and restart Tokn.",
+  "changeAccentColor": "Change color"
 }
