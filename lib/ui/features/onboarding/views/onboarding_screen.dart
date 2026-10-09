@@ -357,23 +357,34 @@ class _SecurityStep extends StatelessWidget {
             description: l10n.setProtectionDesc,
             settingsHint: true,
             child: Card(
-              child: SwitchListTile.adaptive(
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 12,
-                ),
-                title: Text(
-                  l10n.requireDeviceAuth,
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-                subtitle: Text(
-                  l10n.requireDeviceAuthOnboardingSubtitle,
-                ),
-                value: state.appLockEnabled,
-                onChanged: (value) => changeSecurityProtection(
-                  context,
-                  protection: SecurityProtection.deviceAuthentication,
-                  enabled: value,
+              child: Theme(
+                data:
+                    ThemeData.from(
+                      colorScheme: Theme.of(context).colorScheme,
+                      textTheme: Theme.of(context).textTheme,
+                      useMaterial3: true,
+                    ).copyWith(
+                      switchTheme: Theme.of(context).switchTheme,
+                      listTileTheme: Theme.of(context).listTileTheme,
+                    ),
+                child: SwitchListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 12,
+                  ),
+                  title: Text(
+                    l10n.requireDeviceAuth,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Text(
+                    l10n.requireDeviceAuthOnboardingSubtitle,
+                  ),
+                  value: state.appLockEnabled,
+                  onChanged: (value) => changeSecurityProtection(
+                    context,
+                    protection: SecurityProtection.deviceAuthentication,
+                    enabled: value,
+                  ),
                 ),
               ),
             ),

@@ -702,16 +702,27 @@ class _SettingToggle extends StatelessWidget {
   final bool value;
   final ValueChanged<bool>? onChanged;
   @override
-  Widget build(BuildContext context) => SwitchListTile.adaptive(
-    contentPadding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
-    secondary: _SettingIcon(icon: icon, color: color),
-    title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-    subtitle: Padding(
-      padding: const EdgeInsets.only(top: 4),
-      child: Text(subtitle),
+  Widget build(BuildContext context) => Theme(
+    data:
+        ThemeData.from(
+          colorScheme: Theme.of(context).colorScheme,
+          textTheme: Theme.of(context).textTheme,
+          useMaterial3: true,
+        ).copyWith(
+          switchTheme: Theme.of(context).switchTheme,
+          listTileTheme: Theme.of(context).listTileTheme,
+        ),
+    child: SwitchListTile(
+      contentPadding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
+      secondary: _SettingIcon(icon: icon, color: color),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+      subtitle: Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Text(subtitle),
+      ),
+      value: value,
+      onChanged: onChanged,
     ),
-    value: value,
-    onChanged: onChanged,
   );
 }
 
