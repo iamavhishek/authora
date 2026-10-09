@@ -406,5 +406,6 @@
       }
     }
   },
-  "moveToTrashAction": "Move to Trash"
+  "moveToTrashAction": "Move to Trash",
+  "brandIconsCredit": "Brand icons"
 }

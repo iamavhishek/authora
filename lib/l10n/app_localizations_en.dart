@@ -1034,4 +1034,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moveToTrashAction => 'Move to Trash';
+
+  @override
+  String get brandIconsCredit => 'Brand icons';
 }

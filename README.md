@@ -141,3 +141,7 @@ The real properties file and keystores are excluded from Git.
 ```sh
 flutter build apk --release
 ```
+
+## Attribution
+
+Brand SVG icons are provided by [The SVG](https://thesvg.org/).

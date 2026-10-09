@@ -408,6 +408,24 @@ class SettingsScreen extends StatelessWidget {
                       subtitle: l10n.localEncryptedStorageSubtitle,
                     ),
                     const Divider(height: 1, indent: 72),
+                    ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      leading: _SettingIcon(
+                        icon: Icons.draw_outlined,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      title: Text(
+                        l10n.brandIconsCredit,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      subtitle: const SelectableText(
+                        'The SVG · https://thesvg.org/',
+                      ),
+                    ),
+                    const Divider(height: 1, indent: 72),
                     _InfoTile(
                       icon: Icons.info_outline_rounded,
                       title: l10n.appTitle,
