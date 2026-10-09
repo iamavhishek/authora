@@ -53,127 +53,137 @@ class SettingsScreen extends StatelessWidget {
               _SectionLabel(l10n.appearanceSection),
               const SizedBox(height: 8),
               Card(
+                clipBehavior: Clip.antiAlias,
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.symmetric(vertical: 16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          _SettingIcon(
-                            icon: Icons.palette_outlined,
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  l10n.appTheme,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(l10n.appThemeSubtitle),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      SizedBox(
-                        width: double.infinity,
-                        child: SegmentedButton<String>(
-                          segments: [
-                            ButtonSegment(
-                              value: 'system',
-                              icon: const Icon(Icons.brightness_auto_rounded),
-                              label: Text(l10n.themeSystem),
-                            ),
-                            ButtonSegment(
-                              value: 'light',
-                              icon: const Icon(Icons.light_mode_outlined),
-                              label: Text(l10n.themeLight),
-                            ),
-                            ButtonSegment(
-                              value: 'dark',
-                              icon: const Icon(Icons.dark_mode_outlined),
-                              label: Text(l10n.themeDark),
-                            ),
-                          ],
-                          selected: {state.themeMode},
-                          showSelectedIcon: false,
-                          onSelectionChanged: (selection) =>
-                              context.read<SecurityMutationBloc>().add(
-                                SecurityMutationEvent.setThemeMode(
-                                  selection.first,
-                                ),
+                    children:
+                        [
+                          Row(
+                            children: [
+                              _SettingIcon(
+                                icon: Icons.palette_outlined,
+                                color: Theme.of(context).colorScheme.primary,
                               ),
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              l10n.accentColor,
-                              style: Theme.of(context).textTheme.labelLarge,
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: () => _showAllAccents(context),
-                            child: Text(l10n.showAllColors),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      _AccentColorRow(
-                        key: const ValueKey('accent-color-row'),
-                        selectedIndex: state.accentColor == 'system'
-                            ? 0
-                            : AppTheme.accentColors.keys.toList().indexOf(
-                                    state.accentColor,
-                                  ) +
-                                  1,
-                        choices: _accentChoices(context, state),
-                      ),
-                      if (MediaQuery.sizeOf(context).width >= 600) ...[
-                        const SizedBox(height: 24),
-                        Text(
-                          l10n.accountLayout,
-                          style: Theme.of(context).textTheme.labelLarge,
-                        ),
-                        const SizedBox(height: 12),
-                        SizedBox(
-                          width: double.infinity,
-                          child: SegmentedButton<bool>(
-                            key: const ValueKey('account-layout-setting'),
-                            segments: [
-                              ButtonSegment(
-                                value: false,
-                                icon: const Icon(Icons.view_list_outlined),
-                                label: Text(l10n.showListView),
-                              ),
-                              ButtonSegment(
-                                value: true,
-                                icon: const Icon(Icons.grid_view_rounded),
-                                label: Text(l10n.showGridView),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      l10n.appTheme,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(l10n.appThemeSubtitle),
+                                  ],
+                                ),
                               ),
                             ],
-                            selected: {state.gridViewEnabled},
-                            showSelectedIcon: false,
-                            onSelectionChanged: (selection) =>
-                                context.read<SecurityMutationBloc>().add(
-                                  SecurityMutationEvent.setGridView(
-                                    selection.first,
-                                  ),
-                                ),
                           ),
-                        ),
-                      ],
-                    ],
+                          const SizedBox(height: 16),
+                          SizedBox(
+                            width: double.infinity,
+                            child: SegmentedButton<String>(
+                              segments: [
+                                ButtonSegment(
+                                  value: 'system',
+                                  icon: const Icon(
+                                    Icons.brightness_auto_rounded,
+                                  ),
+                                  label: Text(l10n.themeSystem),
+                                ),
+                                ButtonSegment(
+                                  value: 'light',
+                                  icon: const Icon(Icons.light_mode_outlined),
+                                  label: Text(l10n.themeLight),
+                                ),
+                                ButtonSegment(
+                                  value: 'dark',
+                                  icon: const Icon(Icons.dark_mode_outlined),
+                                  label: Text(l10n.themeDark),
+                                ),
+                              ],
+                              selected: {state.themeMode},
+                              showSelectedIcon: false,
+                              onSelectionChanged: (selection) =>
+                                  context.read<SecurityMutationBloc>().add(
+                                    SecurityMutationEvent.setThemeMode(
+                                      selection.first,
+                                    ),
+                                  ),
+                            ),
+                          ),
+                          const SizedBox(height: 20),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  l10n.accentColor,
+                                  style: Theme.of(context).textTheme.labelLarge,
+                                ),
+                              ),
+                              TextButton(
+                                onPressed: () => _showAllAccents(context),
+                                child: Text(l10n.showAllColors),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          _AccentColorRow(
+                            key: const ValueKey('accent-color-row'),
+                            selectedIndex: state.accentColor == 'system'
+                                ? 0
+                                : AppTheme.accentColors.keys.toList().indexOf(
+                                        state.accentColor,
+                                      ) +
+                                      1,
+                            choices: _accentChoices(context, state),
+                          ),
+                          if (MediaQuery.sizeOf(context).width >= 600) ...[
+                            const SizedBox(height: 24),
+                            Text(
+                              l10n.accountLayout,
+                              style: Theme.of(context).textTheme.labelLarge,
+                            ),
+                            const SizedBox(height: 12),
+                            SizedBox(
+                              width: double.infinity,
+                              child: SegmentedButton<bool>(
+                                key: const ValueKey('account-layout-setting'),
+                                segments: [
+                                  ButtonSegment(
+                                    value: false,
+                                    icon: const Icon(Icons.view_list_outlined),
+                                    label: Text(l10n.showListView),
+                                  ),
+                                  ButtonSegment(
+                                    value: true,
+                                    icon: const Icon(Icons.grid_view_rounded),
+                                    label: Text(l10n.showGridView),
+                                  ),
+                                ],
+                                selected: {state.gridViewEnabled},
+                                showSelectedIcon: false,
+                                onSelectionChanged: (selection) =>
+                                    context.read<SecurityMutationBloc>().add(
+                                      SecurityMutationEvent.setGridView(
+                                        selection.first,
+                                      ),
+                                    ),
+                              ),
+                            ),
+                          ],
+                        ].map((child) {
+                          if (child is _AccentColorRow) return child;
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: child,
+                          );
+                        }).toList(),
                   ),
                 ),
               ),
@@ -622,7 +632,7 @@ class _AccentColorRowState extends State<_AccentColorRow> {
       if (!mounted || !_controller.hasClients) return;
       final position = _controller.position;
       final offset =
-          (widget.selectedIndex * 84 + 36 - position.viewportDimension / 2)
+          (16 + widget.selectedIndex * 88 + 36 - position.viewportDimension / 2)
               .clamp(position.minScrollExtent, position.maxScrollExtent)
               .toDouble();
       if (animate) {
@@ -644,18 +654,15 @@ class _AccentColorRowState extends State<_AccentColorRow> {
   }
 
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    controller: _controller,
-    scrollDirection: Axis.horizontal,
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (final choice in widget.choices)
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: 12),
-            child: choice,
-          ),
-      ],
+  Widget build(BuildContext context) => SizedBox(
+    height: 64 + MediaQuery.textScalerOf(context).scale(11) * 3,
+    child: ListView.separated(
+      controller: _controller,
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      itemCount: widget.choices.length,
+      separatorBuilder: (_, _) => const SizedBox(width: 16),
+      itemBuilder: (_, index) => widget.choices[index],
     ),
   );
 }
