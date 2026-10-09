@@ -6,6 +6,7 @@ import 'package:auth_app/presentation/tags/bloc/query/tag_query_bloc.dart';
 import 'package:auth_app/presentation/tags/bloc/query/tag_query_event.dart';
 import 'package:auth_app/presentation/tags/bloc/query/tag_query_state.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class TagsScreen extends StatefulWidget {
@@ -68,20 +69,20 @@ class _TagsScreenState extends State<TagsScreen> {
                 : null,
             onFieldSubmitted: (_) {
               if (formKey.currentState!.validate()) {
-                Navigator.pop(context, name.trim());
+                context.pop(name.trim());
               }
             },
           ),
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => context.pop(),
             child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () {
               if (formKey.currentState!.validate()) {
-                Navigator.pop(context, name.trim());
+                context.pop(name.trim());
               }
             },
             child: Text(context.l10n.save),
@@ -107,11 +108,11 @@ class _TagsScreenState extends State<TagsScreen> {
         content: Text(context.l10n.deleteTagBody),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context, false),
+            onPressed: () => context.pop(false),
             child: Text(context.l10n.cancel),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(context, true),
+            onPressed: () => context.pop(true),
             child: Text(context.l10n.remove),
           ),
         ],

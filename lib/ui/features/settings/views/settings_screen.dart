@@ -578,7 +578,7 @@ class SettingsScreen extends StatelessWidget {
                       IconButton(
                         tooltip: MaterialLocalizations.of(overlayContext)
                             .closeButtonTooltip,
-                        onPressed: () => Navigator.of(overlayContext).pop(),
+                        onPressed: () => overlayContext.pop(),
                         icon: const Icon(Icons.close_rounded),
                       ),
                     ],
@@ -592,7 +592,7 @@ class SettingsScreen extends StatelessWidget {
                         children: _accentChoices(
                           context,
                           state,
-                          onSelected: () => Navigator.of(overlayContext).pop(),
+                          onSelected: () => overlayContext.pop(),
                         ),
                       ),
                     ),

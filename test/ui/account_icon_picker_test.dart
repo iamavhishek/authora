@@ -6,6 +6,7 @@ import 'package:auth_app/ui/core/account_icon_picker.dart';
 import 'package:auth_app/ui/core/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 void main() {
   test('custom icon persists and old accounts default to automatic', () {
@@ -31,22 +32,29 @@ void main() {
   testWidgets('search and selection return a custom icon', (tester) async {
     String? selection;
     await tester.pumpWidget(
-      MaterialApp(
+      MaterialApp.router(
         theme: AppTheme.dark('emerald'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: Builder(
-          builder: (context) => Scaffold(
-            body: TextButton(
-              onPressed: () async {
-                selection = await showDialog<String>(
-                  context: context,
-                  builder: (_) => const AccountIconPicker(),
-                );
-              },
-              child: const Text('Choose'),
+        routerConfig: GoRouter(
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (context, state) => Builder(
+                builder: (context) => Scaffold(
+                  body: TextButton(
+                    onPressed: () async {
+                      selection = await showDialog<String>(
+                        context: context,
+                        builder: (_) => const AccountIconPicker(),
+                      );
+                    },
+                    child: const Text('Choose'),
+                  ),
+                ),
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );

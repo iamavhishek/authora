@@ -8,6 +8,7 @@ import 'package:auth_app/presentation/tags/bloc/mutation/tag_mutation_event.dart
 import 'package:auth_app/presentation/tags/bloc/mutation/tag_mutation_state.dart';
 import 'package:auth_app/ui/core/tag_pill.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AccountTagPicker extends StatelessWidget {
@@ -38,7 +39,7 @@ class AccountTagPicker extends StatelessWidget {
           if (submitted &&
               state.status == TagMutationStatus.success &&
               state.createdTag != null) {
-            Navigator.pop(context, state.createdTag);
+            context.pop(state.createdTag);
           }
         },
         builder: (context, state) {
@@ -79,7 +80,7 @@ class AccountTagPicker extends StatelessWidget {
             ),
             actions: [
               TextButton(
-                onPressed: busy ? null : () => Navigator.pop(context),
+                onPressed: busy ? null : () => context.pop(),
                 child: Text(l10n.cancel),
               ),
               FilledButton(

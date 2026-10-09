@@ -1,5 +1,6 @@
 import 'package:auth_app/core/l10n/l10n_helpers.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 enum AddAccountMethod { gallery, manual, scan }
 
@@ -57,8 +58,7 @@ class AddAccountMenu extends StatelessWidget {
                               clipBehavior: Clip.antiAlias,
                               child: IconButton(
                                 tooltip: action.label,
-                                onPressed: () =>
-                                    Navigator.pop(context, action.method),
+                                onPressed: () => context.pop(action.method),
                                 color: foreground,
                                 icon: Icon(action.icon, size: 24),
                               ),
@@ -67,8 +67,7 @@ class AddAccountMenu extends StatelessWidget {
                           const SizedBox(width: 10),
                           Flexible(
                             child: TextButton(
-                              onPressed: () =>
-                                  Navigator.pop(context, action.method),
+                              onPressed: () => context.pop(action.method),
                               style: TextButton.styleFrom(
                                 backgroundColor: background,
                                 foregroundColor: foreground,
@@ -93,7 +92,7 @@ class AddAccountMenu extends StatelessWidget {
                     ),
                   FloatingActionButton.extended(
                     heroTag: null,
-                    onPressed: () => Navigator.pop(context),
+                    onPressed: () => context.pop(),
                     icon: const Icon(Icons.close_rounded),
                     label: Text(l10n.closeAction),
                   ),

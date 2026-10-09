@@ -24,7 +24,6 @@ import 'package:auth_app/ui/core/adaptive_card_collection.dart';
 import 'package:auth_app/ui/core/tag_pill.dart';
 import 'package:auth_app/ui/core/tokn_logo.dart';
 import 'package:auth_app/ui/features/add_account/views/add_account_menu.dart';
-import 'package:auth_app/ui/features/add_account/views/add_account_sheet.dart';
 import 'package:auth_app/ui/features/home/views/account_details_sheet.dart';
 import 'package:auth_app/ui/features/home/views/account_token_pair.dart';
 import 'package:flutter/material.dart';
@@ -331,29 +330,19 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() => _addMenuOpen = false);
     if (action == null || !context.mounted) return;
     _showAdd(context, switch (action) {
-      AddAccountMethod.gallery => const AddAccountSheet.gallery(),
-      AddAccountMethod.manual => const AddAccountSheet.manual(),
-      AddAccountMethod.scan => const AddAccountSheet.scan(),
+      AddAccountMethod.gallery => 'gallery',
+      AddAccountMethod.manual => 'manual',
+      AddAccountMethod.scan => 'scan',
     });
   }
 
-  void _showAdd(BuildContext context, AddAccountSheet page) {
+  void _showAdd(BuildContext context, String mode) {
     context.read<AuthenticatorMutationBloc>().add(
       const AuthenticatorMutationEvent.reset(),
     );
-    Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) => MultiBlocProvider(
-          providers: [
-            BlocProvider.value(
-              value: context.read<AuthenticatorMutationBloc>(),
-            ),
-            BlocProvider.value(value: context.read<TagQueryBloc>()),
-            BlocProvider.value(value: context.read<TagMutationBloc>()),
-          ],
-          child: page,
-        ),
-      ),
+    context.pushNamed(
+      RouteNames.addAccount,
+      queryParameters: {'mode': mode},
     );
   }
 
@@ -376,7 +365,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 context.read<SecurityQueryBloc>().add(
                   const SecurityQueryEvent.refresh(),
                 );
-                Navigator.of(sheetContext).pop();
+                sheetContext.pop();
               } else if (state.status == SecurityMutationStatus.failure) {
                 pendingSort = null;
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -759,11 +748,11 @@ class _PinActions extends StatelessWidget {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
+            onPressed: () => dialogContext.pop(false),
             child: Text(dialogContext.l10n.cancel),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
+            onPressed: () => dialogContext.pop(true),
             child: Text(dialogContext.l10n.remove),
           ),
         ],
@@ -890,11 +879,11 @@ class _PinPromptState extends State<_PinPrompt> {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
+            onPressed: () => dialogContext.pop(false),
             child: Text(dialogContext.l10n.cancel),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
+            onPressed: () => dialogContext.pop(true),
             child: Text(dialogContext.l10n.savePin),
           ),
         ],
@@ -1012,7 +1001,7 @@ class _CardActions {
                     color: action.id == 'trash'
                         ? Theme.of(sheetContext).colorScheme.error
                         : Theme.of(sheetContext).colorScheme.primary,
-                    onTap: () => Navigator.pop(sheetContext, action.id),
+                    onTap: () => sheetContext.pop(action.id),
                   ),
               ],
             ),
@@ -1020,7 +1009,7 @@ class _CardActions {
               ListTile(
                 leading: const Icon(Icons.sync_rounded),
                 title: Text(l10n.resyncCounterAction),
-                onTap: () => Navigator.pop(sheetContext, 'resync'),
+                onTap: () => sheetContext.pop('resync'),
               ),
           ],
         ),
@@ -1103,7 +1092,7 @@ class _CounterResyncDialogState extends State<_CounterResyncDialog> {
   ) => BlocListener<AuthenticatorMutationBloc, AuthenticatorMutationState>(
     listener: (context, state) {
       if (state.status == AuthenticatorMutationStatus.success) {
-        Navigator.pop(context);
+        context.pop();
         context.read<AuthenticatorQueryBloc>().add(
           const AuthenticatorQueryEvent.refresh(),
         );
@@ -1153,7 +1142,7 @@ class _CounterResyncDialogState extends State<_CounterResyncDialog> {
       ),
       actions: [
         TextButton(
-          onPressed: () => Navigator.pop(context),
+          onPressed: () => context.pop(),
           child: Text(context.l10n.cancel),
         ),
         ReactiveForm(

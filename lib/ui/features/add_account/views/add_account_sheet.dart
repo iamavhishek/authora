@@ -6,6 +6,7 @@ import 'package:auth_app/domain/models/authenticator_config.dart';
 import 'dart:async';
 
 import 'package:auth_app/core/l10n/l10n_helpers.dart';
+import 'package:auth_app/core/router/route_names.dart';
 import 'package:auth_app/data/services/temporary_file_cleanup.dart';
 import 'package:auth_app/core/security/native_interaction_tracker.dart';
 import 'package:auth_app/domain/models/enrollment_preview.dart';
@@ -15,6 +16,7 @@ import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_
 import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:reactive_forms/reactive_forms.dart';
@@ -212,25 +214,13 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
     context.read<AuthenticatorMutationBloc>().add(
       const AuthenticatorMutationEvent.reset(),
     );
-    final saved = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => MultiBlocProvider(
-          providers: [
-            BlocProvider.value(
-              value: context.read<AuthenticatorMutationBloc>(),
-            ),
-            BlocProvider.value(value: context.read<TagQueryBloc>()),
-            BlocProvider.value(value: context.read<TagMutationBloc>()),
-          ],
-          child: mode == _AddMode.scan
-              ? const AddAccountSheet.scan()
-              : const AddAccountSheet.manual(),
-        ),
-      ),
+    final saved = await context.pushNamed<bool>(
+      RouteNames.addAccount,
+      queryParameters: {'mode': mode == _AddMode.scan ? 'scan' : 'manual'},
     );
     if (!mounted) return;
     if (saved == true) {
-      Navigator.of(context).pop(true);
+      context.pop(true);
     } else {
       context.read<AuthenticatorMutationBloc>().add(
         const AuthenticatorMutationEvent.reset(),
@@ -351,11 +341,11 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
         content: Text(dialogContext.l10n.importAnyway(message)),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
+            onPressed: () => dialogContext.pop(false),
             child: Text(dialogContext.l10n.cancel),
           ),
           FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
+            onPressed: () => dialogContext.pop(true),
             child: Text(dialogContext.l10n.importWeakKey),
           ),
         ],
@@ -377,7 +367,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
         });
       } else if (state.status == AuthenticatorMutationStatus.success) {
         // Close enrollment after the account is saved.
-        Navigator.of(context).pop(true);
+        context.pop(true);
       } else if (state.status == AuthenticatorMutationStatus.failure) {
         if (_mode == _AddMode.scan) {
           setState(() => _captured = false);
@@ -398,7 +388,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
             if (_mode == _AddMode.review) {
               _setMode(widget._initialMode);
             } else {
-              Navigator.of(context).pop();
+              context.pop();
             }
           },
         ),
@@ -436,7 +426,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                     ),
                     IconButton(
                       tooltip: context.l10n.closeAction,
-                      onPressed: () => Navigator.of(context).pop(),
+                      onPressed: () => context.pop(),
                       icon: const Icon(Icons.close_rounded),
                     ),
                   ],
@@ -734,7 +724,7 @@ class _Scanner extends StatelessWidget {
                     ),
                     tooltip: MaterialLocalizations.of(context)
                         .backButtonTooltip,
-                    onPressed: () => Navigator.of(context).pop(),
+                    onPressed: () => context.pop(),
                     icon: const Icon(Icons.arrow_back_rounded),
                   ),
                   const SizedBox(width: 16),

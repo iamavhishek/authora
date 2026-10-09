@@ -19,6 +19,22 @@ class AccountTransferRepository {
   final Future<void> Function() waitForAccess;
   final AccountTransferCodec codec;
 
+  /// In-memory staged import draft, shared by the transfer query bloc
+  /// (which previews + stages) and the transfer mutation bloc (which
+  /// confirms + consumes). Never persisted; holds secrets until consumed
+  /// or cleared, so blocs never pass credential bytes through UI events.
+  AccountTransfer? _staged;
+
+  void stageBackup(AccountTransfer? backup) => _staged = backup;
+
+  AccountTransfer? takeStagedBackup() {
+    final backup = _staged;
+    _staged = null;
+    return backup;
+  }
+
+  void clearStagedBackup() => _staged = null;
+
   Future<void> _authenticate() async {
     if (!await security.canAuthenticate() || !await security.authenticate()) {
       throw const FormatException(

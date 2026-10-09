@@ -4,4 +4,6 @@ abstract final class RouteNames {
   static const trash = 'trash';
   static const tags = 'tags';
   static const transfer = 'transfer';
+  static const addAccount = 'addAccount';
+  static const editAccount = 'editAccount';
 }

@@ -1,5 +1,6 @@
 import 'package:auth_app/core/l10n/l10n_helpers.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 Future<bool> confirmMoveToTrash(BuildContext context, String issuer) async =>
     await showDialog<bool>(
@@ -11,7 +12,7 @@ Future<bool> confirmMoveToTrash(BuildContext context, String issuer) async =>
           content: Text(l10n.moveToTrashBody(issuer)),
           actions: [
             TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
+              onPressed: () => dialogContext.pop(false),
               child: Text(l10n.cancel),
             ),
             FilledButton(
@@ -19,7 +20,7 @@ Future<bool> confirmMoveToTrash(BuildContext context, String issuer) async =>
                 backgroundColor: Theme.of(dialogContext).colorScheme.error,
                 foregroundColor: Theme.of(dialogContext).colorScheme.onError,
               ),
-              onPressed: () => Navigator.pop(dialogContext, true),
+              onPressed: () => dialogContext.pop(true),
               child: Text(l10n.moveToTrashAction),
             ),
           ],

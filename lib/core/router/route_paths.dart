@@ -4,4 +4,6 @@ abstract final class RoutePaths {
   static const trash = '/settings/trash';
   static const tags = '/settings/tags';
   static const transfer = '/settings/transfer';
+  static const addAccount = '/add';
+  static const editAccount = '/edit/:id';
 }
