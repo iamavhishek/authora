@@ -4,17 +4,11 @@ import 'package:flutter/foundation.dart';
 import 'package:local_auth/local_auth.dart';
 
 import 'package:auth_app/core/security/native_interaction_tracker.dart';
-import 'package:auth_app/core/branding/launcher_icon_palette.dart';
 import 'package:auth_app/data/services/secure_account_store.dart';
 import 'package:auth_app/l10n/app_localizations_en.dart';
 import 'package:auth_app/l10n/app_localizations_ne.dart';
 
 class SecurityService {
-  static bool get supportsLauncherIconSync =>
-      !kIsWeb &&
-      (defaultTargetPlatform == TargetPlatform.android ||
-          defaultTargetPlatform == TargetPlatform.iOS ||
-          defaultTargetPlatform == TargetPlatform.macOS);
   static bool get supportsScreenPrivacy =>
       !kIsWeb &&
       (defaultTargetPlatform == TargetPlatform.android ||
@@ -51,7 +45,6 @@ class SecurityService {
   static const _gridViewKey = 'authly.accounts.grid_view';
   static const _themeModeKey = 'authly.theme_mode';
   static const _accentColorKey = 'authly.accent_color';
-  static const _launcherIconSyncKey = 'authly.launcher_icon.sync';
   static const _localeKey = 'authly.locale';
   static const _onboardingCompleteKey = 'authly.onboarding.complete';
   static const _securityChannel = MethodChannel('authly/security');
@@ -59,7 +52,6 @@ class SecurityService {
   final LocalAuthentication _localAuthentication;
   final NativeInteractionTracker _nativeInteractionTracker;
   final SecureAccountStore? _accountStore;
-  Future<void> _iconUpdates = Future<void>.value();
 
   Future<bool> isAppLockEnabled() async =>
       await _storage.read(key: _appLockKey) == 'true' ||
@@ -129,79 +121,6 @@ class SecurityService {
 
   Future<String> accentColor() async =>
       await _storage.read(key: _accentColorKey) ?? 'emerald';
-
-  Future<bool> isLauncherIconSyncEnabled() async =>
-      await _storage.read(key: _launcherIconSyncKey) == 'true';
-
-  Future<bool> _setLauncherIcon(String accent, bool enabled) async {
-    if (!supportsLauncherIconSync) return false;
-    final deviceColor = enabled && accent == 'system'
-        ? await deviceAccent()
-        : null;
-    final name = enabled
-        ? LauncherIconPalette.resolve(accent, deviceColor)
-        : 'default';
-    final arguments = <String, Object>{'name': name};
-    if (defaultTargetPlatform == TargetPlatform.macOS && enabled) {
-      final logo = await rootBundle.load('assets/branding/tokn-foreground.png');
-      arguments['image'] = logo.buffer.asUint8List(
-        logo.offsetInBytes,
-        logo.lengthInBytes,
-      );
-      arguments['color'] = deviceColor ?? LauncherIconPalette.colors[name]!;
-    }
-    final changed = await _nativeInteractionTracker.run(
-      () => _securityChannel.invokeMethod<bool>('setLauncherIcon', arguments),
-    );
-    return changed == true;
-  }
-
-  Future<void> _reopenAfterIconChange(bool changed) async {
-    if (!changed || defaultTargetPlatform != TargetPlatform.android) return;
-    await _securityChannel.invokeMethod<void>('reopenAfterIconChange');
-  }
-
-  Future<void> restoreLauncherIcon() async {
-    if (kIsWeb || defaultTargetPlatform != TargetPlatform.macOS) return;
-    try {
-      await _queueIconUpdate(() async {
-        await _setLauncherIcon(
-          await accentColor(),
-          await isLauncherIconSyncEnabled(),
-        );
-      });
-    } catch (error) {
-      // A Dock customization failure must not prevent loading the vault.
-      debugPrint('Could not restore the Dock icon: $error');
-    }
-  }
-
-  // Accent changes and the sync switch must reach native code in order.
-  Future<void> _queueIconUpdate(Future<void> Function() action) {
-    final update = _iconUpdates.then((_) => action());
-    _iconUpdates = update.then<void>((_) {}, onError: (Object error) {});
-    return update;
-  }
-
-  Future<void> setLauncherIconSyncEnabled(bool enabled) =>
-      _queueIconUpdate(() async {
-        if (!supportsLauncherIconSync) {
-          throw UnsupportedError('Launcher icon switching is unavailable.');
-        }
-        final oldEnabled = await isLauncherIconSyncEnabled();
-        final accent = await accentColor();
-        final changed = await _setLauncherIcon(accent, enabled);
-        try {
-          await _storage.write(
-            key: _launcherIconSyncKey,
-            value: enabled.toString(),
-          );
-        } catch (_) {
-          await _setLauncherIcon(accent, oldEnabled);
-          rethrow;
-        }
-        await _reopenAfterIconChange(changed);
-      });
 
   /// Stored app locale: 'system' (default), 'en', or 'ne'.
   Future<String> localeCode() async =>
@@ -308,18 +227,8 @@ class SecurityService {
   Future<void> setThemeMode(String mode) =>
       _storage.write(key: _themeModeKey, value: mode);
 
-  Future<void> setAccentColor(String color) => _queueIconUpdate(() async {
-    final sync = supportsLauncherIconSync && await isLauncherIconSyncEnabled();
-    final previous = await accentColor();
-    final changed = sync && await _setLauncherIcon(color, true);
-    try {
-      await _storage.write(key: _accentColorKey, value: color);
-    } catch (_) {
-      if (sync) await _setLauncherIcon(previous, true);
-      rethrow;
-    }
-    await _reopenAfterIconChange(changed);
-  });
+  Future<void> setAccentColor(String color) =>
+      _storage.write(key: _accentColorKey, value: color);
 
   Future<void> setLocaleCode(String code) =>
       _storage.write(key: _localeKey, value: code);

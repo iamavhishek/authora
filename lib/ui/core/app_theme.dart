@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:auth_app/core/branding/launcher_icon_palette.dart';
+import 'package:auth_app/core/branding/accent_palette.dart';
 
 class AppTheme {
-  static final accentColors = LauncherIconPalette.colors.map(
+  static final accentColors = AccentPalette.colors.map(
     (name, color) => MapEntry(name, Color(color)),
   );
 

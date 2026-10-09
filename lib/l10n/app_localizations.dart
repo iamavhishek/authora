@@ -98,30 +98,6 @@ abstract class AppLocalizations {
     Locale('ne'),
   ];
 
-  /// No description provided for @launcherIconSync.
-  ///
-  /// In en, this message translates to:
-  /// **'Sync launcher icon with accent color'**
-  String get launcherIconSync;
-
-  /// No description provided for @dockIconSync.
-  ///
-  /// In en, this message translates to:
-  /// **'Sync Dock icon with accent color'**
-  String get dockIconSync;
-
-  /// No description provided for @dockIconSyncSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Match the Dock icon while Tokn is running. Turn off to restore emerald.'**
-  String get dockIconSyncSubtitle;
-
-  /// No description provided for @launcherIconSyncSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Match your home screen icon to Tokn’s accent. Turn off to restore emerald.'**
-  String get launcherIconSyncSubtitle;
-
   /// No description provided for @transferTitle.
   ///
   /// In en, this message translates to:
@@ -2035,24 +2011,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Move to Trash'**
   String get moveToTrashAction;
-
-  /// No description provided for @accentRestartTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Change accent color?'**
-  String get accentRestartTitle;
-
-  /// No description provided for @accentRestartBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Launcher icon sync is enabled. Changing the accent color will update your app icon and restart Tokn.'**
-  String get accentRestartBody;
-
-  /// No description provided for @changeAccentColor.
-  ///
-  /// In en, this message translates to:
-  /// **'Change color'**
-  String get changeAccentColor;
 }
 
 class _AppLocalizationsDelegate
