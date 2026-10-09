@@ -116,10 +116,10 @@ return clear(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  preview,TResult Function()?  clear,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( Future<String?> Function()? requestPassword)?  preview,TResult Function()?  clear,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case TransferQueryPreview() when preview != null:
-return preview();case TransferQueryClear() when clear != null:
+return preview(_that.requestPassword);case TransferQueryClear() when clear != null:
 return clear();case _:
   return orElse();
 
@@ -138,10 +138,10 @@ return clear();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  preview,required TResult Function()  clear,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( Future<String?> Function()? requestPassword)  preview,required TResult Function()  clear,}) {final _that = this;
 switch (_that) {
 case TransferQueryPreview():
-return preview();case TransferQueryClear():
+return preview(_that.requestPassword);case TransferQueryClear():
 return clear();}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -156,10 +156,10 @@ return clear();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  preview,TResult? Function()?  clear,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( Future<String?> Function()? requestPassword)?  preview,TResult? Function()?  clear,}) {final _that = this;
 switch (_that) {
 case TransferQueryPreview() when preview != null:
-return preview();case TransferQueryClear() when clear != null:
+return preview(_that.requestPassword);case TransferQueryClear() when clear != null:
 return clear();case _:
   return null;
 
@@ -172,29 +172,65 @@ return clear();case _:
 
 
 class TransferQueryPreview implements TransferQueryEvent {
-  const TransferQueryPreview();
+  const TransferQueryPreview({this.requestPassword});
   
 
+ final  Future<String?> Function()? requestPassword;
 
-
+/// Create a copy of TransferQueryEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$TransferQueryPreviewCopyWith<TransferQueryPreview> get copyWith => _$TransferQueryPreviewCopyWithImpl<TransferQueryPreview>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is TransferQueryPreview);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is TransferQueryPreview&&(identical(other.requestPassword, requestPassword) || other.requestPassword == requestPassword));
 }
 
 
 @override
-int get hashCode => runtimeType.hashCode;
+int get hashCode {
+    return Object.hash(runtimeType,requestPassword);
+}
 
 
 
 }
 
+/// @nodoc
+abstract mixin class $TransferQueryPreviewCopyWith<$Res> implements $TransferQueryEventCopyWith<$Res> {
+  factory $TransferQueryPreviewCopyWith(TransferQueryPreview value, $Res Function(TransferQueryPreview) _then) = _$TransferQueryPreviewCopyWithImpl;
+@useResult
+$Res call({
+ Future<String?> Function()? requestPassword
+});
 
 
+
+
+}
+/// @nodoc
+class _$TransferQueryPreviewCopyWithImpl<$Res>
+    implements $TransferQueryPreviewCopyWith<$Res> {
+  _$TransferQueryPreviewCopyWithImpl(this._self, this._then);
+
+  final TransferQueryPreview _self;
+  final $Res Function(TransferQueryPreview) _then;
+
+/// Create a copy of TransferQueryEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? requestPassword = freezed,}) {
+  return _then(TransferQueryPreview(
+requestPassword: freezed == requestPassword ? _self.requestPassword : requestPassword // ignore: cast_nullable_to_non_nullable
+as Future<String?> Function()?,
+  ));
+}
+
+
+}
 
 /// @nodoc
 

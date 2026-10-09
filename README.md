@@ -30,7 +30,8 @@ rely on the phone's clock being correct.
 - Light/dark/system appearance, selectable colors, and supported device accents.
 - Hide verification codes and optionally show the next TOTP code (off by default).
 - Trash with restoration and explicit permanent deletion.
-- Multi-step onboarding for appearance and security preferences.
+- Multi-step onboarding with required vault password setup, appearance, and security preferences.
+- Password-encrypted `.tokn` backups with import previews.
 
 ## Supported account types
 
@@ -74,12 +75,24 @@ See [Yandex compatibility notes](docs/yaotp.md) for format details and vectors.
 
 ## Account protection
 
-Enabling device authentication migrates account data to an AES-256-GCM vault.
-Its key requires OS authentication through Android Keystore or Apple Keychain.
-Migration verifies the new payload before committing; disabling authentication
-rotates the key back to device-protected storage. Cached key bytes are cleared
-when account access is revoked. Devices without configured device security
-cannot enable authenticated storage.
+Onboarding requires a confirmed vault password of 8–64 characters containing an
+uppercase letter, a lowercase letter, a number, and a special character. Existing
+installations also complete password setup. The password protects a random
+AES-256-GCM vault key; that key encrypts all stored accounts, including Trash,
+notes, tags, and stored legacy PINs. The password is held only for the unlocked
+session and is never persisted. Passwords cannot be recovered.
+
+Tokn requires the vault password at startup and after background locking.
+Optional device authentication adds OS protection through Android Keystore or
+Apple Keychain. Disabling device authentication preserves password protection.
+Migration verifies the new payload before committing; cached keys and the
+session password are cleared when account access is revoked.
+
+Encrypted `.tokn` exports use the current vault password automatically. Importing
+one on another device requires the source export password; imported accounts are
+then stored in the destination's own vault. JSON, SQL, and printable HTML exports
+contain unencrypted account keys. Exported backups omit Trash and stored legacy
+PINs. See [the `.tokn` format](docs/tokn-format.md) for decryption and interoperability.
 
 Screen privacy blocks captures on Android and covers app-switcher previews on
 iOS; it does not guarantee screenshot blocking on iOS. Unsupported platforms
@@ -92,9 +105,8 @@ not received an independent security certification.
 
 ## Current limitations
 
-- Encrypted backup/export, restore, and bulk migration imports are not yet
-  implemented. Keep provider recovery codes securely; do not rely on Tokn as
-  your only recovery method.
+- Keep provider recovery codes securely; a forgotten vault/export password
+  cannot be reset to recover encrypted account keys.
 - No cloud sync, server enrollment, or online code/PIN validation.
 - Reference-vector tests do not guarantee compatibility with every provider.
   Real-device authentication and Android/iOS release behavior need device testing.
@@ -123,7 +135,6 @@ flutter test
 flutter build apk --debug
 ```
 
-The latest local verification passed 153 tests with no static-analysis issues.
 Tests cover algorithm vectors, enrollment, HOTP persistence, vault migration,
 lock/session races, and selected UI flows. This is not a security certification
 or a substitute for real-device release testing.

@@ -1,6 +1,7 @@
 import 'package:auth_app/data/repositories/authenticator_repository.dart';
 import 'package:auth_app/data/repositories/security_repository.dart';
 import 'package:auth_app/data/services/account_transfer_codec.dart';
+import 'package:auth_app/data/services/transfer_password_cipher.dart';
 import 'package:auth_app/data/services/transfer_file_service.dart';
 import 'package:auth_app/domain/models/account_transfer.dart';
 
@@ -56,7 +57,11 @@ class AccountTransferRepository {
       }
       backup = codec.demo();
     } else {
-      await _authenticate();
+      if (format == TransferFormat.tokn) {
+        await waitForAccess();
+      } else {
+        await _authenticate();
+      }
       if (!isActive()) return false;
       final epoch = accounts.store.accessEpoch;
       final records = await accounts.loadAccounts();
@@ -67,16 +72,38 @@ class AccountTransferRepository {
       }
       backup = AccountTransfer(records, tags);
     }
-    final content = codec.encode(backup, format);
-    if (format != TransferFormat.html) codec.decode(content, format);
+    String content;
+    if (format == TransferFormat.tokn) {
+      content = await accounts.store.encryptExport(
+        codec.encode(backup, TransferFormat.json),
+      );
+    } else {
+      content = codec.encode(backup, format);
+      if (format != TransferFormat.html) codec.decode(content, format);
+    }
     if (!isActive()) return false;
     return files.save(content, format, demo: demo);
   }
 
-  Future<AccountTransfer?> preview({required bool Function() isActive}) async {
+  Future<AccountTransfer?> preview({
+    required bool Function() isActive,
+    Future<String?> Function()? requestPassword,
+  }) async {
     final selected = await files.pick();
     if (selected == null || !isActive()) return null;
-    final backup = codec.decode(selected.content, selected.format);
+    var content = selected.content;
+    if (selected.format == TransferFormat.tokn) {
+      final password = await requestPassword?.call();
+      if (password == null || !isActive()) return null;
+      content = await TransferPasswordCipher().decrypt(content, password);
+      if (!isActive()) return null;
+    }
+    final backup = codec.decode(
+      content,
+      selected.format == TransferFormat.tokn
+          ? TransferFormat.json
+          : selected.format,
+    );
     await _authenticate();
     if (!isActive()) return null;
     return backup;

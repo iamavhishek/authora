@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:auth_app/data/services/transfer_password_cipher.dart';
+
 import 'package:auth_app/core/security/native_interaction_tracker.dart';
 import 'package:auth_app/data/services/account_access_guard.dart';
 import 'package:auth_app/data/services/account_vault_cipher.dart';
@@ -78,6 +80,66 @@ void main() {
     );
     store = SecureAccountStore(guard, storage: storage, vaultCipher: cipher);
   });
+
+  test(
+    'onboarding password encrypts the vault and is needed after locking',
+    () async {
+      await store.setVaultPassword('Vault123!');
+      expect(await store.requiresPassword(), isTrue);
+      expect(await store.read(), [migrated]);
+      final exported = await store.encryptExport('portable account keys');
+      expect(
+        await TransferPasswordCipher().decrypt(exported, 'Vault123!'),
+        'portable account keys',
+      );
+      final payload = accountData['authly.accounts.v1']!;
+      expect(payload, isNot(contains(account.secret)));
+      expect(deviceKeys.values.single, startsWith('tokn-password-key-v1:'));
+      expect(deviceKeys.values.single, isNot(contains('Vault123!')));
+
+      guard.lock();
+      await expectLater(store.prepareUnlock(), throwsStateError);
+      await expectLater(
+        store.prepareUnlock(password: 'Wrong123!'),
+        throwsFormatException,
+      );
+      await store.prepareUnlock(password: 'Vault123!');
+      guard.unlock();
+      expect(await store.read(), [migrated]);
+      await store.write([migrated.copyWith(label: 'updated')]);
+      guard.lock();
+      await store.prepareUnlock(password: 'Vault123!');
+      guard.unlock();
+      expect((await store.read()).single.label, 'updated');
+    },
+  );
+
+  test(
+    'password protection remains when device authentication changes',
+    () async {
+      await store.setVaultPassword('Vault123!');
+      await store.setAuthenticationRequired(true);
+      expect(await store.requiresPassword(), isTrue);
+      expect(await store.requiresAuthentication(), isTrue);
+      expect(protectedKeys.values.single, startsWith('tokn-password-key-v1:'));
+      await store.setAuthenticationRequired(false);
+      expect(await store.requiresPassword(), isTrue);
+      guard.lock();
+      await store.prepareUnlock(password: 'Vault123!');
+      guard.unlock();
+      expect(await store.read(), [migrated]);
+    },
+  );
+
+  test(
+    'password setup rejects weak passwords without modifying accounts',
+    () async {
+      final before = Map<String, String>.of(accountData);
+      await expectLater(store.setVaultPassword('weak'), throwsFormatException);
+      expect(accountData, before);
+      expect(await store.requiresPassword(), isFalse);
+    },
+  );
 
   test('migration preserves accounts and stores only ciphertext in account records', () async {
     await store.setAuthenticationRequired(true);

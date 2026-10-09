@@ -1038,4 +1038,69 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get brandIconsCredit => 'ब्रान्ड आइकनहरू';
+
+  @override
+  String get vaultPasswordTitle => 'आफ्नो भल्ट पासवर्ड बनाउनुहोस्';
+
+  @override
+  String get vaultPasswordRules =>
+      '८–६४ अक्षर प्रयोग गर्नुहोस्: एउटा ठूलो अक्षर, सानो अक्षर, अंक र विशेष चिन्ह आवश्यक छ।';
+
+  @override
+  String get vaultPasswordSetupHint =>
+      'यो पासवर्डले तपाईंका सबै खाता कुञ्जी र इन्क्रिप्ट गरिएका निर्यात सुरक्षित गर्छ। यसलाई सुरक्षित राख्नुहोस्: यो पुनः प्राप्त गर्न सकिँदैन।';
+
+  @override
+  String get vaultPasswordUnlockHint =>
+      'सेटअप गर्दा बनाएको भल्ट पासवर्ड हाल्नुहोस्।';
+
+  @override
+  String get vaultPasswordOnboardingHint =>
+      'सेटअप पूरा गर्दा भल्ट पासवर्ड बनाउनुहोस्। यसले सबै खाता कुञ्जी र .tokn निर्यात सुरक्षित गर्छ।';
+
+  @override
+  String get vaultPasswordUnlockSubtitle =>
+      'खाता कुञ्जी अनलक गर्न भल्ट पासवर्ड हाल्नुहोस्।';
+
+  @override
+  String get passwordLabel => 'पासवर्ड';
+
+  @override
+  String get confirmPasswordLabel => 'पासवर्ड पुष्टि गर्नुहोस्';
+
+  @override
+  String get passwordRequired => 'आफ्नो पासवर्ड हाल्नुहोस्।';
+
+  @override
+  String get passwordMismatch => 'पासवर्डहरू मिलेनन्।';
+
+  @override
+  String get createPasswordAction => 'पासवर्ड बनाउनुहोस्';
+
+  @override
+  String get decryptAction => 'डिक्रिप्ट गर्नुहोस्';
+
+  @override
+  String get protectExportTitle => 'निर्यात सुरक्षित गर्नुहोस्';
+
+  @override
+  String get encryptExportAction => 'इन्क्रिप्ट गरी निर्यात गर्नुहोस्';
+
+  @override
+  String get exportPasswordHint =>
+      'यो पासवर्ड सुरक्षित राख्नुहोस्: अर्को उपकरणमा फाइल आयात गर्न यो आवश्यक हुन्छ।';
+
+  @override
+  String get importPasswordHint =>
+      'यो निर्यात इन्क्रिप्ट गर्दा प्रयोग गरेको पासवर्ड हाल्नुहोस्।';
+
+  @override
+  String get encryptedTransferTitle => 'इन्क्रिप्ट गरिएको .tokn';
+
+  @override
+  String get encryptedTransferHint =>
+      'भल्ट पासवर्ड प्रयोग गर्छ; अर्को उपकरणमा आयात गर्न यही पासवर्ड हाल्नुहोस्';
+
+  @override
+  String get decryptTransferTitle => '.tokn फाइल डिक्रिप्ट गर्नुहोस्';
 }

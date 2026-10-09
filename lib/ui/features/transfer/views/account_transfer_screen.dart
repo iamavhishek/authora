@@ -16,6 +16,7 @@ import 'package:auth_app/presentation/transfer/bloc/query/transfer_query_event.d
 import 'package:auth_app/presentation/transfer/bloc/query/transfer_query_state.dart';
 import 'package:auth_app/ui/features/transfer/views/transfer_format_tile.dart';
 import 'package:flutter/material.dart';
+import 'package:auth_app/ui/features/transfer/views/transfer_password_dialog.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -32,6 +33,12 @@ class AccountTransferScreen extends StatelessWidget {
   Future<void> _export(BuildContext context, TransferFormat format) async {
     final bloc = context.read<TransferMutationBloc>();
     final l10n = context.l10n;
+    if (format == TransferFormat.tokn) {
+      bloc.add(
+        TransferMutationEvent.export(format),
+      );
+      return;
+    }
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -52,6 +59,14 @@ class AccountTransferScreen extends StatelessWidget {
     if (confirmed == true && context.mounted && !bloc.isClosed) {
       bloc.add(TransferMutationEvent.export(format));
     }
+  }
+
+  Future<String?> _password(BuildContext context, bool creating) async {
+    if (!context.mounted) return null;
+    return showDialog<String>(
+      context: context,
+      builder: (_) => TransferPasswordDialog(creating: creating),
+    );
   }
 
   @override
@@ -231,6 +246,18 @@ class AccountTransferScreen extends StatelessWidget {
                             child: Column(
                               children: [
                                 TransferFormatTile(
+                                  icon: Icons.lock_outline,
+                                  title: l10n.encryptedTransferTitle,
+                                  subtitle: l10n.encryptedTransferHint,
+                                  onTap: busy
+                                      ? null
+                                      : () => _export(
+                                          context,
+                                          TransferFormat.tokn,
+                                        ),
+                                ),
+                                const Divider(height: 1, indent: 76),
+                                TransferFormatTile(
                                   icon: Icons.data_object_rounded,
                                   title: l10n.transferJson,
                                   subtitle: l10n.transferJsonHint,
@@ -280,7 +307,10 @@ class AccountTransferScreen extends StatelessWidget {
                             onPressed: busy
                                 ? null
                                 : () => context.read<TransferQueryBloc>().add(
-                                    const TransferQueryEvent.preview(),
+                                    TransferQueryEvent.preview(
+                                      requestPassword: () =>
+                                          _password(context, false),
+                                    ),
                                   ),
                             icon: const Icon(Icons.file_open_outlined),
                             label: Text(l10n.transferChooseFile),
@@ -355,7 +385,7 @@ class AccountTransferScreen extends StatelessWidget {
         l10n.transferDemoSaved,
       'Authentication is required. Try again to continue.' =>
         l10n.transferAuthRequired,
-      'Use a valid Tokn JSON or SQL export (version 1).' =>
+      'Use a valid Tokn .tokn, JSON or SQL export (version 1).' =>
         l10n.transferInvalid,
       'Import files must be smaller than 5 MB.' => l10n.transferTooLarge,
       'There are no accounts to export.' => l10n.transferNoAccounts,

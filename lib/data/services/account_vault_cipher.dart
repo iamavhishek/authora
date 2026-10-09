@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:auth_app/data/services/transfer_password_cipher.dart';
+
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter/foundation.dart';
@@ -68,9 +70,25 @@ class AccountVaultCipher {
   String? _keyId;
   bool? _authenticated;
   int _epoch = 0;
+  String? _password;
+  static const _passwordKeyPrefix = 'tokn-password-key-v1:';
+
+  void usePassword(String password) => _password = password;
+
+  Future<String> encryptExport(String plaintext) async {
+    final password = _password;
+    if (password == null || _key == null) {
+      throw StateError('Unlock the vault with your password first.');
+    }
+    final epoch = _epoch;
+    final result = await TransferPasswordCipher().encrypt(plaintext, password);
+    if (epoch != _epoch) throw StateError('Account key access expired.');
+    return result;
+  }
 
   void clear() {
     _epoch++;
+    _password = null;
     _key?.fillRange(0, _key!.length, 0);
     _key = null;
     _keyId = null;
@@ -100,7 +118,19 @@ class AccountVaultCipher {
     if (raw == null) {
       throw StateError('The account encryption key is unavailable.');
     }
-    final bytes = Uint8List.fromList(base64Decode(raw));
+    String encoded = raw;
+    if (data['passwordProtected'] == true) {
+      if (_password == null || !raw.startsWith(_passwordKeyPrefix)) {
+        throw StateError('Your vault password is required.');
+      }
+      encoded = await TransferPasswordCipher().decrypt(
+        raw.substring(_passwordKeyPrefix.length),
+        _password!,
+      );
+    } else if (raw.startsWith(_passwordKeyPrefix)) {
+      throw StateError('Invalid vault key protection.');
+    }
+    final bytes = Uint8List.fromList(base64Decode(encoded));
     if (bytes.length != 32 || epoch != _epoch) {
       bytes.fillRange(0, bytes.length, 0);
       throw StateError('Account key access expired.');
@@ -175,8 +205,16 @@ class AccountVaultCipher {
       ].take(16).map((v) => v.toRadixString(16).padLeft(2, '0')).join();
       final storage = authenticated ? _protected : _device;
       final epoch = _epoch;
+      final password = _password;
+      final storedKey = password == null
+          ? base64Encode(bytes)
+          : '$_passwordKeyPrefix${await TransferPasswordCipher().encrypt(base64Encode(bytes), password)}';
+      if (epoch != _epoch) {
+        bytes.fillRange(0, bytes.length, 0);
+        throw StateError('Account key access expired.');
+      }
       await _tracker.run(
-        () => storage.write(key: id, value: base64Encode(bytes)),
+        () => storage.write(key: id, value: storedKey),
       );
       // An Android protected write is already a cryptographic authentication
       // operation. Reading it immediately would challenge the user a second
@@ -187,9 +225,7 @@ class AccountVaultCipher {
           defaultTargetPlatform == TargetPlatform.android) {
         verified = await _tracker.run(() => storage.containsKey(key: id));
       } else {
-        verified =
-            await _tracker.run(() => storage.read(key: id)) ==
-            base64Encode(bytes);
+        verified = await _tracker.run(() => storage.read(key: id)) == storedKey;
       }
       if (!verified || epoch != _epoch) {
         bytes.fillRange(0, bytes.length, 0);
@@ -216,6 +252,6 @@ class AccountVaultCipher {
       bytes.fillRange(0, bytes.length, 0);
       secretKey.destroy();
     }
-    return '$prefix${jsonEncode({'keyId': _keyId, 'authenticated': authenticated, 'nonce': base64Encode(box.nonce), 'ciphertext': base64Encode(box.cipherText), 'mac': base64Encode(box.mac.bytes)})}';
+    return '$prefix${jsonEncode({'keyId': _keyId, 'authenticated': authenticated, if (_password != null) 'passwordProtected': true, 'nonce': base64Encode(box.nonce), 'ciphertext': base64Encode(box.cipherText), 'mac': base64Encode(box.mac.bytes)})}';
   }
 }

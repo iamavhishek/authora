@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:auth_app/core/l10n/l10n_helpers.dart';
@@ -75,7 +74,7 @@ Future<void> changeSecurityProtection(
           ),
           actions: [
             TextButton(
-              onPressed: () => dialogContext.pop(false),
+              onPressed: () => Navigator.of(dialogContext).pop(false),
               child: Text(dialogL10n.keepProtection),
             ),
             FilledButton(
@@ -83,7 +82,7 @@ Future<void> changeSecurityProtection(
                 backgroundColor: colors.error,
                 foregroundColor: colors.onError,
               ),
-              onPressed: () => dialogContext.pop(true),
+              onPressed: () => Navigator.of(dialogContext).pop(true),
               child: Text(action),
             ),
           ],

@@ -17,7 +17,8 @@ class AccountTransferCodec {
       '-- Tokn backup v1\n'
       'CREATE TABLE tokn_metadata (format TEXT NOT NULL, version INTEGER NOT NULL, tags_json TEXT NOT NULL);\n'
       'CREATE TABLE tokn_accounts (name TEXT NOT NULL, account TEXT NOT NULL, data_json TEXT NOT NULL);\n';
-  static const invalidFile = 'Use a valid Tokn JSON or SQL export (version 1).';
+  static const invalidFile =
+      'Use a valid Tokn .tokn, JSON or SQL export (version 1).';
 
   AccountTransfer demo() => AccountTransfer(
     [
@@ -66,6 +67,8 @@ class AccountTransferCodec {
       'accounts': records,
     };
     switch (format) {
+      case TransferFormat.tokn:
+        throw const FormatException('Use password encryption for .tokn files.');
       case TransferFormat.json:
         return const JsonEncoder.withIndent('  ').convert(envelope);
       case TransferFormat.sql:
@@ -126,6 +129,7 @@ class AccountTransferCodec {
               'deletedAt',
               'tags',
               'notes',
+              if (record.containsKey('iconSlug')) 'iconSlug',
             }) ||
             record['schemaVersion'] is! int ||
             record['schemaVersion'] != 2 ||

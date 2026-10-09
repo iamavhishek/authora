@@ -297,11 +297,25 @@ class SecurityMutationBloc
     Emitter<SecurityMutationState> emit,
   ) async {
     emit(state.copyWith(status: SecurityMutationStatus.inProgress));
-    await _save(
-      emit,
-      _repository.setOnboardingComplete,
-      'Onboarding complete',
-    );
+    try {
+      if (event.requestPassword != null &&
+          !await _repository.setupVaultPassword(event.requestPassword!)) {
+        emit(const SecurityMutationState());
+        return;
+      }
+      await _save(
+        emit,
+        _repository.setOnboardingComplete,
+        'Onboarding complete',
+      );
+    } catch (_) {
+      emit(
+        state.copyWith(
+          status: SecurityMutationStatus.failure,
+          message: 'Security settings could not be updated.',
+        ),
+      );
+    }
   }
 
   Future<void> _save(

@@ -10,6 +10,7 @@ class SecuritySettings {
     required this.accentColor,
     required this.deviceAccent,
     required this.onboardingComplete,
+    this.vaultPasswordEnabled = false,
     this.localeCode = 'system',
     this.tapToCopyEnabled = false,
     this.showAccountName = true,
@@ -17,6 +18,7 @@ class SecuritySettings {
     this.gridViewEnabled = false,
   });
   final bool appLockEnabled;
+  final bool vaultPasswordEnabled;
   final bool screenPrivacyEnabled;
   final bool hideCodes;
   final bool showNextCode;
@@ -36,7 +38,9 @@ class SecurityRepository {
   final SecurityService _service;
 
   Future<SecuritySettings> loadSettings() async {
+    final passwordEnabled = await _service.hasVaultPassword();
     return SecuritySettings(
+      vaultPasswordEnabled: passwordEnabled,
       appLockEnabled: await _service.isAppLockEnabled(),
       screenPrivacyEnabled: await _service.isScreenPrivacyEnabled(),
       hideCodes: await _service.areCodesHidden(),
@@ -48,7 +52,8 @@ class SecurityRepository {
       themeMode: await _service.themeMode(),
       accentColor: await _service.accentColor(),
       deviceAccent: await _service.deviceAccent(),
-      onboardingComplete: await _service.isOnboardingComplete(),
+      onboardingComplete:
+          await _service.isOnboardingComplete() && passwordEnabled,
       localeCode: await _service.localeCode(),
     );
   }
@@ -57,6 +62,10 @@ class SecurityRepository {
   Future<bool> authenticate() => _service.authenticate();
   Future<bool> authenticateAppLockChange(bool enabled) =>
       _service.authenticateAppLockChange(enabled);
+  Future<bool> setupVaultPassword(Future<String?> Function() requestPassword) =>
+      _service.setupVaultPassword(requestPassword);
+  Future<bool> unlockWithPassword(Future<String?> Function() requestPassword) =>
+      _service.unlockWithPassword(requestPassword);
   Future<bool> unlockAccounts() => _service.unlockAccounts();
   void clearVaultKey() => _service.clearVaultKey();
   Future<void> finalizeAccountUnlock() => _service.finalizeAccountUnlock();

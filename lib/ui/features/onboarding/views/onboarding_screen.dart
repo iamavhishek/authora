@@ -10,6 +10,7 @@ import 'package:auth_app/ui/core/tag_pill.dart';
 import 'package:auth_app/ui/features/onboarding/views/onboarding_token_card.dart';
 import 'package:auth_app/ui/features/security/views/security_protection_confirmation.dart';
 import 'package:flutter/material.dart';
+import 'package:auth_app/ui/features/transfer/views/transfer_password_dialog.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -35,7 +36,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (_moving) return;
     if (_page == _pageCount - 1) {
       context.read<SecurityMutationBloc>().add(
-        const SecurityMutationEvent.completeOnboarding(),
+        SecurityMutationEvent.completeOnboarding(
+          requestPassword: () async {
+            if (!mounted) return null;
+            return showDialog<String>(
+              context: context,
+              builder: (_) =>
+                  const TransferPasswordDialog(creating: true, vault: true),
+            );
+          },
+        ),
       );
       return;
     }
@@ -346,51 +356,53 @@ class _AppearanceStep extends StatelessWidget {
 class _SecurityStep extends StatelessWidget {
   const _SecurityStep();
   @override
-  Widget build(BuildContext context) =>
-      BlocBuilder<SecurityQueryBloc, SecurityQueryState>(
-        builder: (context, state) {
-          final l10n = context.l10n;
-          return _StepShell(
-            page: 4,
-            icon: Icons.security_rounded,
-            title: l10n.setProtection,
-            description: l10n.setProtectionDesc,
-            settingsHint: true,
-            child: Card(
-              child: Theme(
-                data:
-                    ThemeData.from(
-                      colorScheme: Theme.of(context).colorScheme,
-                      textTheme: Theme.of(context).textTheme,
-                      useMaterial3: true,
-                    ).copyWith(
-                      switchTheme: Theme.of(context).switchTheme,
-                      listTileTheme: Theme.of(context).listTileTheme,
-                    ),
-                child: SwitchListTile(
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 12,
-                  ),
-                  title: Text(
-                    l10n.requireDeviceAuth,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: Text(
-                    l10n.requireDeviceAuthOnboardingSubtitle,
-                  ),
-                  value: state.appLockEnabled,
-                  onChanged: (value) => changeSecurityProtection(
-                    context,
-                    protection: SecurityProtection.deviceAuthentication,
-                    enabled: value,
-                  ),
+  Widget build(
+    BuildContext context,
+  ) => BlocBuilder<SecurityQueryBloc, SecurityQueryState>(
+    builder: (context, state) {
+      final l10n = context.l10n;
+      return _StepShell(
+        page: 4,
+        icon: Icons.security_rounded,
+        title: l10n.setProtection,
+        description:
+            '${l10n.setProtectionDesc}\n\n${l10n.vaultPasswordOnboardingHint}',
+        settingsHint: true,
+        child: Card(
+          child: Theme(
+            data:
+                ThemeData.from(
+                  colorScheme: Theme.of(context).colorScheme,
+                  textTheme: Theme.of(context).textTheme,
+                  useMaterial3: true,
+                ).copyWith(
+                  switchTheme: Theme.of(context).switchTheme,
+                  listTileTheme: Theme.of(context).listTileTheme,
                 ),
+            child: SwitchListTile(
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 20,
+                vertical: 12,
+              ),
+              title: Text(
+                l10n.requireDeviceAuth,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+              subtitle: Text(
+                l10n.requireDeviceAuthOnboardingSubtitle,
+              ),
+              value: state.appLockEnabled,
+              onChanged: (value) => changeSecurityProtection(
+                context,
+                protection: SecurityProtection.deviceAuthentication,
+                enabled: value,
               ),
             ),
-          );
-        },
+          ),
+        ),
       );
+    },
+  );
 }
 
 class _StepShell extends StatelessWidget {

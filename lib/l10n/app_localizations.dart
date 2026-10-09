@@ -113,7 +113,7 @@ abstract class AppLocalizations {
   /// No description provided for @transferWarning.
   ///
   /// In en, this message translates to:
-  /// **'Exports are not encrypted. They contain your enrollment keys, so anyone with the file can generate your codes. Keep them private. Stored PINs and accounts in Trash are not exported.'**
+  /// **'JSON, SQL and HTML exports are not encrypted. Choose .tokn for password-encrypted exports. They contain your enrollment keys, so anyone with the file can generate your codes. Keep them private. Stored PINs and accounts in Trash are not exported.'**
   String get transferWarning;
 
   /// No description provided for @transferExport.
@@ -263,7 +263,7 @@ abstract class AppLocalizations {
   /// No description provided for @transferInvalid.
   ///
   /// In en, this message translates to:
-  /// **'Use a valid Tokn JSON or SQL export (version 1).'**
+  /// **'Use a valid Tokn .tokn, JSON or SQL export (version 1).'**
   String get transferInvalid;
 
   /// No description provided for @transferTooLarge.
@@ -2017,6 +2017,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Brand icons'**
   String get brandIconsCredit;
+
+  /// No description provided for @vaultPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your vault password'**
+  String get vaultPasswordTitle;
+
+  /// No description provided for @vaultPasswordRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 8–64 characters with an uppercase letter, a lowercase letter, a number, and a special character.'**
+  String get vaultPasswordRules;
+
+  /// No description provided for @vaultPasswordSetupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This password protects all your account keys and encrypted exports. Keep it safe: it cannot be recovered.'**
+  String get vaultPasswordSetupHint;
+
+  /// No description provided for @vaultPasswordUnlockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the vault password you created during setup.'**
+  String get vaultPasswordUnlockHint;
+
+  /// No description provided for @vaultPasswordOnboardingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a vault password when you finish setup. It protects every account key and your .tokn exports.'**
+  String get vaultPasswordOnboardingHint;
+
+  /// No description provided for @vaultPasswordUnlockSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your vault password to unlock your account keys.'**
+  String get vaultPasswordUnlockSubtitle;
+
+  /// No description provided for @passwordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get passwordLabel;
+
+  /// No description provided for @confirmPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get confirmPasswordLabel;
+
+  /// No description provided for @passwordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password.'**
+  String get passwordRequired;
+
+  /// No description provided for @passwordMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match.'**
+  String get passwordMismatch;
+
+  /// No description provided for @createPasswordAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Create password'**
+  String get createPasswordAction;
+
+  /// No description provided for @decryptAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrypt'**
+  String get decryptAction;
+
+  /// No description provided for @protectExportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Protect your export'**
+  String get protectExportTitle;
+
+  /// No description provided for @encryptExportAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypt and export'**
+  String get encryptExportAction;
+
+  /// No description provided for @exportPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this password: it is required to import this file on another device.'**
+  String get exportPasswordHint;
+
+  /// No description provided for @importPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the password used to encrypt this export.'**
+  String get importPasswordHint;
+
+  /// No description provided for @encryptedTransferTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted .tokn'**
+  String get encryptedTransferTitle;
+
+  /// No description provided for @encryptedTransferHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses your vault password; enter it to import on another device'**
+  String get encryptedTransferHint;
+
+  /// No description provided for @decryptTransferTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrypt .tokn file'**
+  String get decryptTransferTitle;
 }
 
 class _AppLocalizationsDelegate

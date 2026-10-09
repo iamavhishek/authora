@@ -29,7 +29,10 @@ class TransferQueryBloc extends Bloc<TransferQueryEvent, TransferQueryState> {
       state.copyWith(status: TransferQueryStatus.loading, errorMessage: null),
     );
     try {
-      final backup = await _repository.preview(isActive: active);
+      final backup = await _repository.preview(
+        isActive: active,
+        requestPassword: event.requestPassword,
+      );
       if (!active()) return;
       if (backup == null) {
         emit(const TransferQueryState());

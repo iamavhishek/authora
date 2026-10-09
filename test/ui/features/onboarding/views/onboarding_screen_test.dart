@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:go_router/go_router.dart';
+import 'package:auth_app/ui/features/onboarding/views/onboarding_gate.dart';
+
 import 'package:auth_app/data/repositories/security_repository.dart';
 import 'package:auth_app/l10n/app_localizations.dart';
 import 'package:auth_app/l10n/app_localizations_en.dart';
@@ -24,13 +27,14 @@ Future<void> _pump(
   double scale = 1,
   String locale = 'en',
   bool dark = false,
+  bool appLockEnabled = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
   when(repository.loadSettings).thenAnswer(
     (_) async => SecuritySettings(
-      appLockEnabled: false,
+      appLockEnabled: appLockEnabled,
       screenPrivacyEnabled: true,
       hideCodes: false,
       showNextCode: false,
@@ -43,27 +47,36 @@ Future<void> _pump(
   );
   when(() => repository.setScreenPrivacyEnabled(any()))
       .thenAnswer((_) async {});
-  await tester.pumpWidget(
-    MaterialApp(
-      theme: dark ? AppTheme.dark('emerald') : AppTheme.light('emerald'),
-      locale: Locale(locale),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context)
-            .copyWith(textScaler: TextScaler.linear(scale)),
-        child: child!,
+  final router = GoRouter(
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (_, _) => const Scaffold(body: Text('Home')),
       ),
-      home: MultiBlocProvider(
-        providers: [
-          BlocProvider(
-            create: (_) =>
-                SecurityQueryBloc(repository)
-                  ..add(const SecurityQueryEvent.load()),
-          ),
-          BlocProvider(create: (_) => SecurityMutationBloc(repository)),
-        ],
-        child: const OnboardingScreen(),
+    ],
+  );
+  addTearDown(router.dispose);
+  await tester.pumpWidget(
+    MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) =>
+              SecurityQueryBloc(repository)
+                ..add(const SecurityQueryEvent.load()),
+        ),
+        BlocProvider(create: (_) => SecurityMutationBloc(repository)),
+      ],
+      child: MaterialApp.router(
+        routerConfig: router,
+        theme: dark ? AppTheme.dark('emerald') : AppTheme.light('emerald'),
+        locale: Locale(locale),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(scale)),
+          child: OnboardingGate(child: child!),
+        ),
       ),
     ),
   );
@@ -118,6 +131,94 @@ void main() {
     );
   }
 
+  testWidgets('finish setup requires a confirmed strong vault password', (
+    tester,
+  ) async {
+    final repository = _Repository();
+    String? configured;
+    when(() => repository.setupVaultPassword(any())).thenAnswer((
+      invocation,
+    ) async {
+      final request =
+          invocation.positionalArguments.single as Future<String?> Function();
+      configured = await request();
+      return configured != null;
+    });
+    when(repository.setOnboardingComplete).thenAnswer((_) async {});
+    await _pump(tester, repository);
+    final l10n = AppLocalizationsEn();
+    for (var i = 0; i < 3; i++) {
+      await _next(tester, l10n);
+    }
+    await tester.tap(find.text(l10n.finishSetup));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text(l10n.vaultPasswordTitle), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField).at(0), 'weak');
+    await tester.enterText(find.byType(TextFormField).at(1), 'weak');
+    await tester.tap(find.text(l10n.createPasswordAction));
+    await tester.pump();
+    verifyNever(repository.setOnboardingComplete);
+    expect(find.text(l10n.vaultPasswordRules), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField).at(0), 'Vault123!');
+    await tester.enterText(find.byType(TextFormField).at(1), 'Mismatch123!');
+    await tester.ensureVisible(find.text(l10n.createPasswordAction));
+    await tester.tap(find.text(l10n.createPasswordAction));
+    await tester.pump();
+    expect(find.text(l10n.passwordMismatch), findsOneWidget);
+    await tester.enterText(find.byType(TextFormField).at(1), 'Vault123!');
+    await tester.tap(find.text(l10n.createPasswordAction));
+    await tester.pumpAndSettle();
+    expect(configured, 'Vault123!');
+    verify(repository.setOnboardingComplete).called(1);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('cancelling password setup leaves onboarding unfinished', (
+    tester,
+  ) async {
+    final repository = _Repository();
+    when(() => repository.setupVaultPassword(any())).thenAnswer((
+      invocation,
+    ) async {
+      final request =
+          invocation.positionalArguments.single as Future<String?> Function();
+      return await request() != null;
+    });
+    await _pump(tester, repository);
+    final l10n = AppLocalizationsEn();
+    for (var i = 0; i < 3; i++) {
+      await _next(tester, l10n);
+    }
+    await tester.tap(find.text(l10n.finishSetup));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tap(find.text(l10n.transferCancel));
+    await tester.pumpAndSettle();
+    verifyNever(repository.setOnboardingComplete);
+    expect(find.text(l10n.finishSetup), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('device security confirmation opens above the router Navigator', (
+    tester,
+  ) async {
+    final repository = _Repository();
+    when(repository.unlockAccounts).thenAnswer((_) async => true);
+    when(repository.finalizeAccountUnlock).thenAnswer((_) async {});
+    await _pump(tester, repository, appLockEnabled: true);
+    final l10n = AppLocalizationsEn();
+    for (var i = 0; i < 3; i++) {
+      await _next(tester, l10n);
+    }
+    await tester.tap(find.byType(SwitchListTile));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.disableDeviceAuthTitle), findsOneWidget);
+    await tester.tap(find.text(l10n.keepProtection));
+    await tester.pumpAndSettle();
+    expect(find.byType(OnboardingScreen), findsOneWidget);
+    verifyNever(() => repository.setAppLockEnabled(false));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('appearance choices persist through existing security BLoC', (
     tester,
   ) async {
@@ -145,6 +246,8 @@ void main() {
     tester,
   ) async {
     final repository = _Repository();
+    when(() => repository.setupVaultPassword(any()))
+        .thenAnswer((_) async => true);
     final pending = Completer<void>();
     when(repository.setOnboardingComplete).thenAnswer((_) => pending.future);
     await _pump(tester, repository);
