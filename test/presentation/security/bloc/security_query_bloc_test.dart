@@ -15,6 +15,7 @@ void main() {
 
   setUp(() {
     repository = _MockSecurityRepository();
+    when(repository.unlockAccounts).thenAnswer((_) async => false);
     when(repository.finalizeAccountUnlock).thenAnswer((_) async {});
     when(repository.loadSettings).thenAnswer(
       (_) async => const SecuritySettings(
@@ -57,78 +58,38 @@ void main() {
     ],
   );
 
-  test(
-    'vault password requires an explicit unlock and relocks on background',
-    () async {
-      when(repository.loadSettings).thenAnswer(
-        (_) async => const SecuritySettings(
-          appLockEnabled: false,
-          vaultPasswordEnabled: true,
-          screenPrivacyEnabled: true,
-          hideCodes: false,
-          showNextCode: false,
-          themeMode: 'system',
-          accentColor: 'emerald',
-          deviceAccent: null,
-          onboardingComplete: true,
-        ),
-      );
-      when(() => repository.unlockWithPassword(any()))
-          .thenAnswer((_) async => true);
-      final bloc = SecurityQueryBloc(repository);
-      addTearDown(bloc.close);
-      bloc.add(const SecurityQueryEvent.load());
-      await bloc.stream.firstWhere(
-        (s) => s.status == SecurityQueryStatus.loaded,
-      );
-      expect(bloc.state.isLocked, isTrue);
-      expect(bloc.state.secretsAccessible, isFalse);
-      verifyNever(repository.unlockAccounts);
-      bloc.add(
-        SecurityQueryEvent.unlock(requestPassword: () async => 'Vault123!'),
-      );
-      await bloc.stream.firstWhere((s) => s.secretsAccessible);
-      bloc.add(const SecurityQueryEvent.lock());
-      await bloc.stream.firstWhere((s) => s.isLocked);
-      bloc.add(const SecurityQueryEvent.resume());
-      await Future<void>.delayed(const Duration(milliseconds: 10));
-      expect(bloc.state.isLocked, isTrue);
-      expect(bloc.state.secretsAccessible, isFalse);
-    },
-  );
-
-  test(
-    'protected password vault automatically attempts device unlock on startup',
-    () async {
-      when(repository.loadSettings).thenAnswer(
-        (_) async => const SecuritySettings(
-          appLockEnabled: true,
-          vaultPasswordEnabled: true,
-          biometricUnlockEnabled: true,
-          screenPrivacyEnabled: true,
-          hideCodes: false,
-          showNextCode: false,
-          themeMode: 'system',
-          accentColor: 'emerald',
-          deviceAccent: null,
-          onboardingComplete: true,
-        ),
-      );
-      when(repository.unlockAccounts).thenAnswer((_) async => true);
-      final bloc = SecurityQueryBloc(repository);
-      addTearDown(bloc.close);
-      bloc.add(const SecurityQueryEvent.load());
-      await bloc.stream.firstWhere((s) => s.secretsAccessible);
-      expect(bloc.state.isLocked, isFalse);
-      verify(repository.unlockAccounts).called(1);
-      verifyNever(() => repository.unlockWithPassword(any()));
-      bloc.add(const SecurityQueryEvent.lock());
-      await bloc.stream.firstWhere((s) => s.isLocked);
-      bloc.add(const SecurityQueryEvent.resume());
-      await bloc.stream.firstWhere((s) => s.secretsAccessible);
-      verify(repository.unlockAccounts).called(1);
-    },
-  );
+  for (final appLock in [false, true]) {
+    test(
+      'saved password automatically restores vault access with app lock $appLock',
+      () async {
+        when(repository.loadSettings).thenAnswer(
+          (_) async => SecuritySettings(
+            appLockEnabled: appLock,
+            vaultPasswordEnabled: true,
+            screenPrivacyEnabled: true,
+            hideCodes: false,
+            showNextCode: false,
+            themeMode: 'system',
+            accentColor: 'emerald',
+            deviceAccent: null,
+            onboardingComplete: true,
+          ),
+        );
+        when(repository.unlockAccounts).thenAnswer((_) async => true);
+        final bloc = SecurityQueryBloc(repository);
+        addTearDown(bloc.close);
+        bloc.add(const SecurityQueryEvent.load());
+        await bloc.stream.firstWhere((s) => s.secretsAccessible);
+        verify(repository.unlockAccounts).called(1);
+        verifyNever(() => repository.unlockWithPassword(any()));
+        bloc.add(const SecurityQueryEvent.lock());
+        await bloc.stream.firstWhere((s) => s.isLocked);
+        bloc.add(const SecurityQueryEvent.resume());
+        await bloc.stream.firstWhere((s) => s.secretsAccessible);
+        verify(repository.unlockAccounts).called(1);
+      },
+    );
+  }
 
   const lockedSettings = SecuritySettings(
     appLockEnabled: true,

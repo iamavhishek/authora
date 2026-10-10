@@ -162,6 +162,11 @@ class SecureAccountStore {
         _vaultCipher?.envelope(payload)['passwordProtected'] == true;
   }
 
+  Future<bool?> passwordProtectionStatus() async {
+    final value = await _storage.read(key: 'tokn.vault.password_protected');
+    return value == null ? null : value == 'true';
+  }
+
   Future<void> setVaultPassword(String password) => _serialize(() async {
     final error = TransferPasswordCipher.validate(password);
     if (error != null) throw FormatException(error);
@@ -176,7 +181,10 @@ class SecureAccountStore {
     _requireSession(epoch);
     _vaultCipher.usePassword(password);
     try {
-      await _changeAuthenticationRequired(await requiresAuthentication());
+      await _changeAuthenticationRequired(
+        false,
+        wrapPassword: true,
+      );
     } catch (_) {
       _vaultCipher.clear();
       rethrow;
@@ -194,8 +202,7 @@ class SecureAccountStore {
     return encrypted;
   });
 
-  Future<void> prepareUnlock({String? password, bool biometric = false}) async {
-    _vaultCipher?.allowDeviceUnlock(biometric || password != null);
+  Future<void> prepareUnlock({String? password}) async {
     // An unlock must unwrap the OS-protected key, never reuse a cached key.
     _vaultCipher?.clear();
     if (password != null) _vaultCipher?.usePassword(password);
@@ -213,34 +220,38 @@ class SecureAccountStore {
     await _vaultCipher.prepare(payload);
   }
 
-  Future<void> setBiometricUnlock(bool enabled, {String? password}) =>
-      _serialize(() async {
-        _accessGuard.requireUnlocked();
-        final epoch = accessEpoch;
-        final payload = await _storage.read(key: _accountsKey);
-        if (payload == null || _vaultCipher == null) {
-          throw StateError('Vault unavailable.');
-        }
-        _requireSession(epoch);
-        await _vaultCipher.setDeviceUnlock(
-          payload,
-          enabled,
-          password: password,
-        );
-        _requireSession(epoch);
-      });
+  Future<String?> recoverLegacyPassword() async {
+    final epoch = accessEpoch;
+    final pending = await _storage.read(key: _pendingKey) == 'true';
+    final payload = await _storage.read(
+      key: pending ? _stagingKey : _accountsKey,
+    );
+    if (epoch != accessEpoch || payload == null || _vaultCipher == null) {
+      return null;
+    }
+    final password = await _vaultCipher.recoverLegacyPassword(payload);
+    return epoch == accessEpoch ? password : null;
+  }
 
   void clearVaultKey() => _accessGuard.lock();
 
   int get accessEpoch => _accessGuard.epoch;
 
-  Future<void> migrateAfterAuthentication(int expectedEpoch) async {
-    if (expectedEpoch != _accessGuard.epoch) {
+  Future<void> finishPasswordUnlock(int expectedEpoch) async {
+    if (expectedEpoch != accessEpoch) {
       throw StateError('Account authentication session expired.');
     }
     _accessGuard.unlock();
     try {
-      await setAuthenticationRequired(true);
+      // One-time compatibility cleanup for vaults created by older versions.
+      await setAuthenticationRequired(false);
+      await _serialize(() async {
+        final payload = await _storage.read(key: _accountsKey);
+        if (payload != null && _vaultCipher != null) {
+          await _vaultCipher.removeLegacyDeviceUnlock(payload);
+          _requireSession(expectedEpoch);
+        }
+      });
     } catch (_) {
       _accessGuard.lock();
       rethrow;
@@ -250,7 +261,10 @@ class SecureAccountStore {
   Future<void> setAuthenticationRequired(bool enabled) =>
       _serialize(() => _changeAuthenticationRequired(enabled));
 
-  Future<void> _changeAuthenticationRequired(bool enabled) async {
+  Future<void> _changeAuthenticationRequired(
+    bool enabled, {
+    bool wrapPassword = false,
+  }) async {
     if (_vaultCipher == null) {
       throw StateError('Authenticated storage is unavailable.');
     }
@@ -259,6 +273,22 @@ class SecureAccountStore {
     // migration as a side effect.
     final previous = await _storage.read(key: _accountsKey);
     final pendingBefore = await _storage.read(key: _pendingKey) == 'true';
+    if (!wrapPassword &&
+        !pendingBefore &&
+        previous != null &&
+        previous.startsWith(AccountVaultCipher.prefix)) {
+      _accessGuard.requireUnlocked();
+      final updated = await _vaultCipher.changeAuthentication(
+        previous,
+        enabled,
+      );
+      _requireSession(epoch);
+      if (updated != previous) {
+        await _commit(encoded: updated, epoch: epoch);
+        await _vaultCipher.deleteObsoleteKey(previous, updated);
+      }
+      return;
+    }
     final accounts = await _readInternal();
     _requireSession(epoch);
     var committed = false;
@@ -393,6 +423,11 @@ class SecureAccountStore {
       await _storage.write(
         key: 'authly.accounts.vault.authenticated',
         value: _vaultCipher!.envelope(encoded)['authenticated'].toString(),
+      );
+      await _storage.write(
+        key: 'tokn.vault.password_protected',
+        value: (_vaultCipher.envelope(encoded)['passwordProtected'] == true)
+            .toString(),
       );
       _requireSession(epoch);
     }

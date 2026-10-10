@@ -76,7 +76,6 @@ class SecurityQueryBloc extends Bloc<SecurityQueryEvent, SecurityQueryState> {
       );
       if (_foreground &&
           (settings.appLockEnabled || settings.vaultPasswordEnabled) &&
-          (!settings.vaultPasswordEnabled || settings.biometricUnlockEnabled) &&
           unlockAfterLoad) {
         add(const SecurityQueryEvent.unlock());
       }
@@ -129,7 +128,7 @@ class SecurityQueryBloc extends Bloc<SecurityQueryEvent, SecurityQueryState> {
       emit(state.copyWith(secretsAccessible: !state.isLocked));
       return;
     }
-    if (state.isLocked && state.biometricUnlockEnabled) {
+    if (state.isLocked && (state.appLockEnabled || state.vaultPasswordEnabled)) {
       add(const SecurityQueryEvent.unlock());
       return;
     }

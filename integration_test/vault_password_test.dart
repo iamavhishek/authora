@@ -74,7 +74,7 @@ void main() {
       LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
 
   testWidgets(
-    'onboarding protects account keys and automatically restores local unlock',
+    'onboarding saves the password securely and automatically restores vault access',
     (tester) async {
       tester.testTextInput.register();
       addTearDown(tester.testTextInput.unregister);
@@ -133,7 +133,7 @@ void main() {
       );
       await tester.tap(find.byType(SwitchListTile));
       await _waitUntil(tester, () => query.state.appLockEnabled);
-      expect(await harness.store.requiresAuthentication(), isTrue);
+      expect(await harness.store.requiresAuthentication(), isFalse);
       await tester.tap(find.byType(SwitchListTile));
       await _waitFor(tester, find.text(en.disableDeviceAuthTitle));
       await tester.pump(const Duration(milliseconds: 300));
@@ -199,6 +199,7 @@ void main() {
       await _waitFor(tester, find.text('Integration service'));
       expect(harness.settingsData['authly.onboarding.complete'], 'true');
       expect(await harness.store.requiresPassword(), isTrue);
+      expect(harness.settingsData['tokn.vault_password.v1'], password);
       expect(
         harness.accountData.values.any(
           (value) => value?.contains(TestAppHarness.publicTestSecret) ?? false,
@@ -212,7 +213,9 @@ void main() {
         isFalse,
       );
 
-      debugPrint('INTEGRATION: automatic local unlock after backgrounding');
+      debugPrint(
+        'INTEGRATION: secure-storage password unlock after backgrounding',
+      );
       final security = tester
           .element(find.byType(HomeScreen))
           .read<SecurityQueryBloc>();
@@ -276,7 +279,7 @@ void main() {
       );
       expect((await harness.accounts.loadAccounts()).length, restored.length);
       debugPrint(
-        'INTEGRATION: device authentication reopens vault without password',
+        'INTEGRATION: app authentication uses the saved vault password',
       );
       await harness.security.setAppLockEnabled(true);
       expect(

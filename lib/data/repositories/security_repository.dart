@@ -40,11 +40,14 @@ class SecurityRepository {
   final SecurityService _service;
 
   Future<SecuritySettings> loadSettings() async {
-    final passwordEnabled = await _service.hasVaultPassword();
+    final appLockEnabled = await _service.isAppLockEnabled();
+    final passwordEnabled = await _service.hasVaultPassword(
+      metadataOnly: appLockEnabled,
+    );
     return SecuritySettings(
       vaultPasswordEnabled: passwordEnabled,
       biometricUnlockEnabled: await _service.isBiometricUnlockEnabled(),
-      appLockEnabled: await _service.isAppLockEnabled(),
+      appLockEnabled: appLockEnabled,
       screenPrivacyEnabled: await _service.isScreenPrivacyEnabled(),
       hideCodes: await _service.areCodesHidden(),
       showNextCode: await _service.isNextCodeShown(),
