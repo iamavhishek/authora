@@ -30,6 +30,7 @@ void main() {
     when(store.requiresPassword).thenAnswer((_) async => false);
     when(store.requiresAuthentication).thenAnswer((_) async => true);
     when(store.prepareUnlock).thenAnswer((_) async {});
+    when(() => store.prepareUnlock(biometric: true)).thenAnswer((_) async {});
     when(
       () => settings.read(key: any(named: 'key')),
     ).thenAnswer((_) async => null);
@@ -53,13 +54,52 @@ void main() {
   );
 
   test(
-    'device authentication alone cannot unlock a password protected vault',
+    'password-only vault cannot unlock through device authentication',
     () async {
       when(store.requiresPassword).thenAnswer((_) async => true);
+      when(store.requiresAuthentication).thenAnswer((_) async => false);
       expect(await service.unlockAccounts(), isFalse);
       verifyNever(store.prepareUnlock);
     },
   );
+
+  test('protected password vault unlocks with one mobile key read and no password prompt', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    when(store.requiresPassword).thenAnswer((_) async => true);
+    when(() => settings.read(key: 'tokn.biometric_unlock.enabled'))
+        .thenAnswer((_) async => 'true');
+    var passwordRequested = false;
+    expect(
+      await service.unlockWithPassword(() async {
+        passwordRequested = true;
+        return 'Vault123!';
+      }),
+      isTrue,
+    );
+    expect(passwordRequested, isFalse);
+    verify(() => store.prepareUnlock(biometric: true)).called(1);
+    verifyNever(
+      () => auth.authenticate(
+        localizedReason: any(named: 'localizedReason'),
+        persistAcrossBackgrounding: any(named: 'persistAcrossBackgrounding'),
+      ),
+    );
+  });
+
+  test('desktop authenticates before reading quick-unlock key', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    when(store.requiresPassword).thenAnswer((_) async => true);
+    when(() => settings.read(key: 'tokn.biometric_unlock.enabled'))
+        .thenAnswer((_) async => 'true');
+    when(challenge).thenAnswer((_) async => false);
+    expect(await service.unlockAccounts(), isFalse);
+    verifyNever(() => store.prepareUnlock(biometric: true));
+    when(challenge).thenAnswer((_) async => true);
+    expect(await service.unlockAccounts(), isTrue);
+    verify(() => store.prepareUnlock(biometric: true)).called(1);
+  });
 
   test(
     'onboarding cannot complete until the vault password is configured',

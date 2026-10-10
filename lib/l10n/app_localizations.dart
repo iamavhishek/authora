@@ -2173,6 +2173,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Meet all password requirements.'**
   String get passwordRequirementsNotMet;
+
+  /// No description provided for @vaultPasswordIncorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Password does not match. Try your vault password again.'**
+  String get vaultPasswordIncorrect;
+
+  /// No description provided for @biometricVaultUnlockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock vault with biometrics'**
+  String get biometricVaultUnlockTitle;
+
+  /// No description provided for @biometricVaultUnlockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use device authentication instead of entering your vault password.'**
+  String get biometricVaultUnlockHint;
+
+  /// No description provided for @biometricVaultUnlockUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable device authentication first.'**
+  String get biometricVaultUnlockUnavailable;
 }
 
 class _AppLocalizationsDelegate

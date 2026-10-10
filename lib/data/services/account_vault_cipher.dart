@@ -71,6 +71,8 @@ class AccountVaultCipher {
   bool? _authenticated;
   int _epoch = 0;
   String? _password;
+  bool _deviceUnlockEnabled = false;
+  void allowDeviceUnlock(bool enabled) => _deviceUnlockEnabled = enabled;
   static const _passwordKeyPrefix = 'tokn-password-key-v1:';
 
   void usePassword(String password) => _password = password;
@@ -106,6 +108,39 @@ class AccountVaultCipher {
     return decoded;
   }
 
+  Future<String> _withDeviceUnlock(
+    String wrapped,
+    Uint8List key,
+    String password,
+    String keyId,
+  ) async {
+    final secretKey = SecretKeyData(
+      Uint8List.fromList(key),
+      overwriteWhenDestroyed: true,
+    );
+    final plaintext = utf8.encode(password);
+    try {
+      final box = await _algorithm.encrypt(
+        plaintext,
+        secretKey: secretKey,
+        aad: utf8.encode('tokn-device-unlock-v1:$keyId'),
+      );
+      final record = jsonDecode(
+        wrapped.substring(_passwordKeyPrefix.length),
+      ) as Map<String, dynamic>;
+      record['deviceUnlock'] = {
+        'key': base64Encode(key),
+        'nonce': base64Encode(box.nonce),
+        'ciphertext': base64Encode(box.cipherText),
+        'mac': base64Encode(box.mac.bytes),
+      };
+      return '$_passwordKeyPrefix${jsonEncode(record)}';
+    } finally {
+      plaintext.fillRange(0, plaintext.length, 0);
+      secretKey.destroy();
+    }
+  }
+
   Future<Uint8List> _loadKey(Map<String, dynamic> data) async {
     final keyId = data['keyId'] as String;
     final authenticated = data['authenticated'] as bool;
@@ -119,14 +154,46 @@ class AccountVaultCipher {
       throw StateError('The account encryption key is unavailable.');
     }
     String encoded = raw;
+    String? restoredPassword;
     if (data['passwordProtected'] == true) {
-      if (_password == null || !raw.startsWith(_passwordKeyPrefix)) {
-        throw StateError('Your vault password is required.');
+      if (!raw.startsWith(_passwordKeyPrefix)) {
+        throw StateError('Invalid vault key protection.');
       }
-      encoded = await TransferPasswordCipher().decrypt(
-        raw.substring(_passwordKeyPrefix.length),
-        _password!,
-      );
+      final wrapped = raw.substring(_passwordKeyPrefix.length);
+      final record = jsonDecode(wrapped) as Map<String, dynamic>;
+      if (_password != null) {
+        encoded = await TransferPasswordCipher().decrypt(wrapped, _password!);
+      } else {
+        // Only the OS-authenticated store may supply a quick-unlock key.
+        final quick = record['deviceUnlock'];
+        if (!authenticated ||
+            !_deviceUnlockEnabled ||
+            quick is! Map<String, dynamic>) {
+          throw StateError('Your vault password is required.');
+        }
+        encoded = quick['key'] as String;
+        final keyBytes = Uint8List.fromList(base64Decode(encoded));
+        if (keyBytes.length != 32) throw StateError('Invalid vault key.');
+        final secretKey = SecretKeyData(keyBytes, overwriteWhenDestroyed: true);
+        try {
+          final passwordBytes = await _algorithm.decrypt(
+            SecretBox(
+              base64Decode(quick['ciphertext'] as String),
+              nonce: base64Decode(quick['nonce'] as String),
+              mac: Mac(base64Decode(quick['mac'] as String)),
+            ),
+            secretKey: secretKey,
+            aad: utf8.encode('tokn-device-unlock-v1:$keyId'),
+          );
+          try {
+            restoredPassword = utf8.decode(passwordBytes);
+          } finally {
+            passwordBytes.fillRange(0, passwordBytes.length, 0);
+          }
+        } finally {
+          secretKey.destroy();
+        }
+      }
     } else if (raw.startsWith(_passwordKeyPrefix)) {
       throw StateError('Invalid vault key protection.');
     }
@@ -135,11 +202,85 @@ class AccountVaultCipher {
       bytes.fillRange(0, bytes.length, 0);
       throw StateError('Account key access expired.');
     }
+    if (restoredPassword != null) _password = restoredPassword;
     _key?.fillRange(0, _key!.length, 0);
     _key = bytes;
     _keyId = keyId;
     _authenticated = authenticated;
     return bytes;
+  }
+
+  Future<void> setDeviceUnlock(
+    String payload,
+    bool enabled, {
+    String? password,
+  }) async {
+    final data = envelope(payload);
+    if (data['authenticated'] != true || data['passwordProtected'] != true) {
+      throw StateError(
+        'Enable device authentication and create a vault password first.',
+      );
+    }
+    final epoch = _epoch;
+    final keyId = data['keyId'] as String;
+    final raw = await _tracker.run(() => _protected.read(key: keyId));
+    if (raw == null || !raw.startsWith(_passwordKeyPrefix)) {
+      throw StateError('Vault key unavailable.');
+    }
+    String updated;
+    Uint8List? verifiedKey;
+    if (enabled) {
+      if (password == null) {
+        throw const FormatException('Password does not match.');
+      }
+      try {
+        verifiedKey = Uint8List.fromList(
+          base64Decode(
+            await TransferPasswordCipher().decrypt(
+              raw.substring(_passwordKeyPrefix.length),
+              password,
+            ),
+          ),
+        );
+        if (verifiedKey.length != 32) throw const FormatException();
+        final secretKey = SecretKeyData(
+          Uint8List.fromList(verifiedKey),
+          overwriteWhenDestroyed: true,
+        );
+        try {
+          final plaintext = await _algorithm.decrypt(
+            SecretBox(
+              base64Decode(data['ciphertext'] as String),
+              nonce: base64Decode(data['nonce'] as String),
+              mac: Mac(base64Decode(data['mac'] as String)),
+            ),
+            secretKey: secretKey,
+            aad: utf8.encode('$keyId:true'),
+          );
+          plaintext.fillRange(0, plaintext.length, 0);
+        } finally {
+          secretKey.destroy();
+        }
+      } catch (_) {
+        verifiedKey?.fillRange(0, verifiedKey.length, 0);
+        throw const FormatException('Password does not match.');
+      }
+      try {
+        updated = await _withDeviceUnlock(raw, verifiedKey, password, keyId);
+      } finally {
+        verifiedKey.fillRange(0, verifiedKey.length, 0);
+      }
+    } else {
+      final record = jsonDecode(
+        raw.substring(_passwordKeyPrefix.length),
+      ) as Map<String, dynamic>;
+      record.remove('deviceUnlock');
+      updated = '$_passwordKeyPrefix${jsonEncode(record)}';
+    }
+    if (epoch != _epoch) throw StateError('Account key access expired.');
+    await _tracker.run(() => _protected.write(key: keyId, value: updated));
+    if (epoch != _epoch) throw StateError('Account key access expired.');
+    _deviceUnlockEnabled = enabled;
   }
 
   Future<void> prepare(String payload) async {
@@ -206,12 +347,19 @@ class AccountVaultCipher {
       final storage = authenticated ? _protected : _device;
       final epoch = _epoch;
       final password = _password;
-      final storedKey = password == null
+      var storedKey = password == null
           ? base64Encode(bytes)
           : '$_passwordKeyPrefix${await TransferPasswordCipher().encrypt(base64Encode(bytes), password)}';
       if (epoch != _epoch) {
         bytes.fillRange(0, bytes.length, 0);
         throw StateError('Account key access expired.');
+      }
+      if (authenticated && _deviceUnlockEnabled && password != null) {
+        storedKey = await _withDeviceUnlock(storedKey, bytes, password, id);
+        if (epoch != _epoch) {
+          bytes.fillRange(0, bytes.length, 0);
+          throw StateError('Account key access expired.');
+        }
       }
       await _tracker.run(
         () => storage.write(key: id, value: storedKey),

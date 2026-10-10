@@ -11,6 +11,7 @@ class SecuritySettings {
     required this.deviceAccent,
     required this.onboardingComplete,
     this.vaultPasswordEnabled = false,
+    this.biometricUnlockEnabled = false,
     this.localeCode = 'system',
     this.tapToCopyEnabled = false,
     this.showAccountName = true,
@@ -19,6 +20,7 @@ class SecuritySettings {
   });
   final bool appLockEnabled;
   final bool vaultPasswordEnabled;
+  final bool biometricUnlockEnabled;
   final bool screenPrivacyEnabled;
   final bool hideCodes;
   final bool showNextCode;
@@ -41,6 +43,7 @@ class SecurityRepository {
     final passwordEnabled = await _service.hasVaultPassword();
     return SecuritySettings(
       vaultPasswordEnabled: passwordEnabled,
+      biometricUnlockEnabled: await _service.isBiometricUnlockEnabled(),
       appLockEnabled: await _service.isAppLockEnabled(),
       screenPrivacyEnabled: await _service.isScreenPrivacyEnabled(),
       hideCodes: await _service.areCodesHidden(),
@@ -57,6 +60,9 @@ class SecurityRepository {
       localeCode: await _service.localeCode(),
     );
   }
+
+  Future<void> setBiometricUnlock(bool enabled, {String? password}) =>
+      _service.setBiometricUnlock(enabled, password: password);
 
   Future<bool> canAuthenticate() => _service.canAuthenticate();
   Future<bool> authenticate() => _service.authenticate();

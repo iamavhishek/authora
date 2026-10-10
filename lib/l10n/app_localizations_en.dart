@@ -1121,4 +1121,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get passwordRequirementsNotMet => 'Meet all password requirements.';
+
+  @override
+  String get vaultPasswordIncorrect =>
+      'Password does not match. Try your vault password again.';
+
+  @override
+  String get biometricVaultUnlockTitle => 'Unlock vault with biometrics';
+
+  @override
+  String get biometricVaultUnlockHint =>
+      'Use device authentication instead of entering your vault password.';
+
+  @override
+  String get biometricVaultUnlockUnavailable =>
+      'Enable device authentication first.';
 }

@@ -194,7 +194,8 @@ class SecureAccountStore {
     return encrypted;
   });
 
-  Future<void> prepareUnlock({String? password}) async {
+  Future<void> prepareUnlock({String? password, bool biometric = false}) async {
+    _vaultCipher?.allowDeviceUnlock(biometric);
     // An unlock must unwrap the OS-protected key, never reuse a cached key.
     _vaultCipher?.clear();
     if (password != null) _vaultCipher?.usePassword(password);
@@ -211,6 +212,23 @@ class SecureAccountStore {
     }
     await _vaultCipher.prepare(payload);
   }
+
+  Future<void> setBiometricUnlock(bool enabled, {String? password}) =>
+      _serialize(() async {
+        _accessGuard.requireUnlocked();
+        final epoch = accessEpoch;
+        final payload = await _storage.read(key: _accountsKey);
+        if (payload == null || _vaultCipher == null) {
+          throw StateError('Vault unavailable.');
+        }
+        _requireSession(epoch);
+        await _vaultCipher.setDeviceUnlock(
+          payload,
+          enabled,
+          password: password,
+        );
+        _requireSession(epoch);
+      });
 
   void clearVaultKey() => _accessGuard.lock();
 

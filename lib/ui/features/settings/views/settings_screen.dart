@@ -1,3 +1,5 @@
+import 'package:auth_app/ui/features/settings/views/setting_toggle.dart';
+import 'package:auth_app/ui/features/security/views/biometric_unlock_setting.dart';
 import 'package:auth_app/core/l10n/l10n_helpers.dart';
 import 'package:auth_app/core/router/route_names.dart';
 import 'package:auth_app/data/services/security_service.dart';
@@ -62,7 +64,7 @@ class SettingsScreen extends StatelessWidget {
                         [
                           Row(
                             children: [
-                              _SettingIcon(
+                              SettingIcon(
                                 icon: Icons.palette_outlined,
                                 color: Theme.of(context).colorScheme.primary,
                               ),
@@ -198,7 +200,7 @@ class SettingsScreen extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          _SettingIcon(
+                          SettingIcon(
                             icon: Icons.language_rounded,
                             color: Theme.of(context).colorScheme.primary,
                           ),
@@ -262,7 +264,7 @@ class SettingsScreen extends StatelessWidget {
                 clipBehavior: Clip.antiAlias,
                 child: Column(
                   children: [
-                    _SettingToggle(
+                    SettingToggle(
                       icon: Icons.fingerprint_rounded,
                       color: Theme.of(context).colorScheme.primary,
                       title: l10n.requireDeviceAuth,
@@ -275,7 +277,9 @@ class SettingsScreen extends StatelessWidget {
                       ),
                     ),
                     const Divider(height: 1, indent: 72),
-                    _SettingToggle(
+                    const BiometricUnlockSetting(),
+                    const Divider(height: 1, indent: 72),
+                    SettingToggle(
                       icon: Icons.visibility_off_rounded,
                       color: Theme.of(context).colorScheme.tertiary,
                       title: l10n.screenPrivacy,
@@ -290,7 +294,7 @@ class SettingsScreen extends StatelessWidget {
                             ),
                     ),
                     const Divider(height: 1, indent: 72),
-                    _SettingToggle(
+                    SettingToggle(
                       icon: Icons.password_rounded,
                       color: Theme.of(context).colorScheme.secondary,
                       title: l10n.hideCodes,
@@ -303,7 +307,7 @@ class SettingsScreen extends StatelessWidget {
                       ),
                     ),
                     const Divider(height: 1, indent: 72),
-                    _SettingToggle(
+                    SettingToggle(
                       icon: Icons.rotate_90_degrees_cw_rounded,
                       color: Theme.of(context).colorScheme.primary,
                       title: l10n.showNextCode,
@@ -316,7 +320,7 @@ class SettingsScreen extends StatelessWidget {
                       ),
                     ),
                     const Divider(height: 1, indent: 72),
-                    _SettingToggle(
+                    SettingToggle(
                       icon: Icons.copy_rounded,
                       color: Theme.of(context).colorScheme.primary,
                       title: l10n.tapToCopySetting,
@@ -328,7 +332,7 @@ class SettingsScreen extends StatelessWidget {
                           ),
                     ),
                     const Divider(height: 1, indent: 72),
-                    _SettingToggle(
+                    SettingToggle(
                       icon: Icons.person_outline_rounded,
                       color: Theme.of(context).colorScheme.primary,
                       title: l10n.showAccountName,
@@ -352,7 +356,7 @@ class SettingsScreen extends StatelessWidget {
                     horizontal: 16,
                     vertical: 8,
                   ),
-                  leading: _SettingIcon(
+                  leading: SettingIcon(
                     icon: Icons.sell_outlined,
                     color: Theme.of(context).colorScheme.primary,
                   ),
@@ -370,7 +374,7 @@ class SettingsScreen extends StatelessWidget {
                     horizontal: 16,
                     vertical: 8,
                   ),
-                  leading: _SettingIcon(
+                  leading: SettingIcon(
                     icon: Icons.import_export_rounded,
                     color: Theme.of(context).colorScheme.primary,
                   ),
@@ -391,7 +395,7 @@ class SettingsScreen extends StatelessWidget {
                     horizontal: 16,
                     vertical: 8,
                   ),
-                  leading: const _SettingIcon(
+                  leading: const SettingIcon(
                     icon: Icons.delete_outline_rounded,
                     color: Color(0xFFDC3F4D),
                   ),
@@ -423,7 +427,7 @@ class SettingsScreen extends StatelessWidget {
                         horizontal: 16,
                         vertical: 8,
                       ),
-                      leading: _SettingIcon(
+                      leading: SettingIcon(
                         icon: Icons.draw_outlined,
                         color: Theme.of(context).colorScheme.primary,
                       ),
@@ -684,61 +688,6 @@ class _SectionLabel extends StatelessWidget {
         color: Theme.of(context).colorScheme.onSurfaceVariant,
       ),
     ),
-  );
-}
-
-class _SettingToggle extends StatelessWidget {
-  const _SettingToggle({
-    required this.icon,
-    required this.color,
-    required this.title,
-    required this.subtitle,
-    required this.value,
-    required this.onChanged,
-  });
-  final IconData icon;
-  final Color color;
-  final String title, subtitle;
-  final bool value;
-  final ValueChanged<bool>? onChanged;
-  @override
-  Widget build(BuildContext context) => Theme(
-    data:
-        ThemeData.from(
-          colorScheme: Theme.of(context).colorScheme,
-          textTheme: Theme.of(context).textTheme,
-          useMaterial3: true,
-        ).copyWith(
-          switchTheme: Theme.of(context).switchTheme,
-          listTileTheme: Theme.of(context).listTileTheme,
-        ),
-    child: SwitchListTile(
-      contentPadding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
-      secondary: _SettingIcon(icon: icon, color: color),
-      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-      subtitle: Padding(
-        padding: const EdgeInsets.only(top: 4),
-        child: Text(subtitle),
-      ),
-      value: value,
-      onChanged: onChanged,
-    ),
-  );
-}
-
-class _SettingIcon extends StatelessWidget {
-  const _SettingIcon({required this.icon, required this.color});
-  final IconData icon;
-  final Color color;
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 44,
-    height: 44,
-    decoration: BoxDecoration(
-      color: color.withValues(alpha: .12),
-      borderRadius: BorderRadius.circular(12),
-    ),
-    child: Icon(icon, color: color),
   );
 }
 
