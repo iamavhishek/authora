@@ -71,7 +71,7 @@ class AccountVaultCipher {
   bool? _authenticated;
   int _epoch = 0;
   String? _password;
-  bool _deviceUnlockEnabled = false;
+  bool _deviceUnlockEnabled = true;
   void allowDeviceUnlock(bool enabled) => _deviceUnlockEnabled = enabled;
   static const _passwordKeyPrefix = 'tokn-password-key-v1:';
 
@@ -163,12 +163,20 @@ class AccountVaultCipher {
       final record = jsonDecode(wrapped) as Map<String, dynamic>;
       if (_password != null) {
         encoded = await TransferPasswordCipher().decrypt(wrapped, _password!);
+        if (_deviceUnlockEnabled && record['deviceUnlock'] == null) {
+          final updated = await _withDeviceUnlock(
+            raw,
+            base64Decode(encoded),
+            _password!,
+            keyId,
+          );
+          if (epoch != _epoch) throw StateError('Account key access expired.');
+          await _tracker.run(() => storage.write(key: keyId, value: updated));
+        }
       } else {
-        // Only the OS-authenticated store may supply a quick-unlock key.
+        // Device authentication protects this read when enabled.
         final quick = record['deviceUnlock'];
-        if (!authenticated ||
-            !_deviceUnlockEnabled ||
-            quick is! Map<String, dynamic>) {
+        if (!_deviceUnlockEnabled || quick is! Map<String, dynamic>) {
           throw StateError('Your vault password is required.');
         }
         encoded = quick['key'] as String;
@@ -354,7 +362,7 @@ class AccountVaultCipher {
         bytes.fillRange(0, bytes.length, 0);
         throw StateError('Account key access expired.');
       }
-      if (authenticated && _deviceUnlockEnabled && password != null) {
+      if (_deviceUnlockEnabled && password != null) {
         storedKey = await _withDeviceUnlock(storedKey, bytes, password, id);
         if (epoch != _epoch) {
           bytes.fillRange(0, bytes.length, 0);

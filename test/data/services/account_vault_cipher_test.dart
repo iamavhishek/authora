@@ -124,7 +124,7 @@ void main() {
       expect(protectedKeys.values.single, startsWith('tokn-password-key-v1:'));
       await store.setAuthenticationRequired(false);
       expect(protectedKeys, isEmpty);
-      expect(deviceKeys.values.single, isNot(contains('deviceUnlock')));
+      expect(deviceKeys.values.single, contains('deviceUnlock'));
       expect(await store.requiresPassword(), isTrue);
       guard.lock();
       await store.prepareUnlock(password: 'Vault123!');
@@ -160,7 +160,7 @@ void main() {
     },
   );
 
-  test('biometric unlock is opt-in and wrong passwords never save', () async {
+  test('legacy vault password recovery recreates local credentials and rejects wrong passwords', () async {
     await store.setVaultPassword('Vault123!');
     await store.setAuthenticationRequired(true);
     final before = Map<String, String>.of(protectedKeys);
@@ -186,7 +186,7 @@ void main() {
     await store.prepareUnlock(password: 'Vault123!');
     guard.unlock();
     expect(await store.read(), [migrated]);
-    expect(protectedKeys.values.single, isNot(contains('deviceUnlock')));
+    expect(protectedKeys.values.single, contains('deviceUnlock'));
   });
 
   test(

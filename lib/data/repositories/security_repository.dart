@@ -61,9 +61,6 @@ class SecurityRepository {
     );
   }
 
-  Future<void> setBiometricUnlock(bool enabled, {String? password}) =>
-      _service.setBiometricUnlock(enabled, password: password);
-
   Future<bool> canAuthenticate() => _service.canAuthenticate();
   Future<bool> authenticate() => _service.authenticate();
   Future<bool> authenticateAppLockChange(bool enabled) =>

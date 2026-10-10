@@ -195,7 +195,7 @@ class SecureAccountStore {
   });
 
   Future<void> prepareUnlock({String? password, bool biometric = false}) async {
-    _vaultCipher?.allowDeviceUnlock(biometric);
+    _vaultCipher?.allowDeviceUnlock(biometric || password != null);
     // An unlock must unwrap the OS-protected key, never reuse a cached key.
     _vaultCipher?.clear();
     if (password != null) _vaultCipher?.usePassword(password);

@@ -61,20 +61,7 @@ class SecurityService {
       await _accountStore?.requiresPassword() == true;
 
   Future<bool> isBiometricUnlockEnabled() async =>
-      await isAppLockEnabled() &&
-      await _storage.read(key: _biometricUnlockKey) == 'true';
-
-  Future<void> setBiometricUnlock(bool enabled, {String? password}) async {
-    final store = _accountStore;
-    if (store == null || !await store.requiresAuthentication()) {
-      throw StateError('Enable device authentication first.');
-    }
-    if (!supportsScreenPrivacy && !await authenticate()) {
-      throw StateError('Authentication cancelled.');
-    }
-    await store.setBiometricUnlock(enabled, password: password);
-    await _storage.write(key: _biometricUnlockKey, value: enabled.toString());
-  }
+      await isAppLockEnabled() || await hasVaultPassword();
 
   Future<bool> setupVaultPassword(
     Future<String?> Function() requestPassword,
@@ -125,6 +112,10 @@ class SecurityService {
       }
       final protectedVault =
           await _accountStore?.requiresAuthentication() == true;
+      if (!protectedVault && await hasVaultPassword()) {
+        await _accountStore!.prepareUnlock(biometric: true);
+        return true;
+      }
       final keyReadAuthenticates =
           !kIsWeb &&
           (defaultTargetPlatform == TargetPlatform.android ||

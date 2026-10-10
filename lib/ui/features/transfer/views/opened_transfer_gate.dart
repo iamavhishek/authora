@@ -35,6 +35,7 @@ class _OpenedTransferGateState extends State<OpenedTransferGate> {
         appRouter.go(RoutePaths.transfer);
       }
     });
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   @override

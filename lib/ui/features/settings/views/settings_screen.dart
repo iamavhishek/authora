@@ -1,5 +1,4 @@
 import 'package:auth_app/ui/features/settings/views/setting_toggle.dart';
-import 'package:auth_app/ui/features/security/views/biometric_unlock_setting.dart';
 import 'package:auth_app/core/l10n/l10n_helpers.dart';
 import 'package:auth_app/core/router/route_names.dart';
 import 'package:auth_app/data/services/security_service.dart';
@@ -276,8 +275,6 @@ class SettingsScreen extends StatelessWidget {
                         enabled: value,
                       ),
                     ),
-                    const Divider(height: 1, indent: 72),
-                    const BiometricUnlockSetting(),
                     const Divider(height: 1, indent: 72),
                     SettingToggle(
                       icon: Icons.visibility_off_rounded,

@@ -122,6 +122,11 @@ void main() {
       expect(bloc.state.isLocked, isFalse);
       verify(repository.unlockAccounts).called(1);
       verifyNever(() => repository.unlockWithPassword(any()));
+      bloc.add(const SecurityQueryEvent.lock());
+      await bloc.stream.firstWhere((s) => s.isLocked);
+      bloc.add(const SecurityQueryEvent.resume());
+      await bloc.stream.firstWhere((s) => s.secretsAccessible);
+      verify(repository.unlockAccounts).called(1);
     },
   );
 

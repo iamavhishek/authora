@@ -6,7 +6,7 @@ import '../../../integration_test/support/test_app.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   test(
-    'service saves opt-in only after decryption and restores access on restart',
+    'password creation saves local unlock credentials and restores access',
     () async {
       debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
       addTearDown(() => debugDefaultTargetPlatformOverride = null);
@@ -14,32 +14,19 @@ void main() {
       await harness.initialize(deviceAuthenticationAvailable: true);
       addTearDown(harness.dispose);
       await harness.security.setupVaultPassword(() async => 'Vault123!');
+      expect(harness.keyData.values.single, contains('deviceUnlock'));
+      expect(harness.keyData.values.single, isNot(contains('Vault123!')));
+      harness.guard.lock();
+      expect(await harness.security.unlockAccounts(), isTrue);
+      harness.guard.unlock();
       await harness.security.setAppLockEnabled(true);
-      expect(
-        (await harness.security.loadSettings()).biometricUnlockEnabled,
-        isFalse,
-      );
-      await expectLater(
-        harness.security.setBiometricUnlock(true, password: 'Wrong123!'),
-        throwsFormatException,
-      );
-      expect(harness.settingsData['tokn.biometric_unlock.enabled'], isNull);
-      await harness.security.setBiometricUnlock(true, password: 'Vault123!');
-      expect(
-        (await harness.security.loadSettings()).biometricUnlockEnabled,
-        isTrue,
-      );
       harness.guard.lock();
       expect(await harness.security.unlockAccounts(), isTrue);
       harness.guard.unlock();
       expect((await harness.accounts.loadAccounts()).length, 1);
-      await harness.security.setBiometricUnlock(false);
-      expect(
-        (await harness.security.loadSettings()).biometricUnlockEnabled,
-        isFalse,
-      );
+      await harness.security.setAppLockEnabled(false);
       harness.guard.lock();
-      expect(await harness.security.unlockAccounts(), isFalse);
+      expect(await harness.security.unlockAccounts(), isTrue);
     },
   );
 }
