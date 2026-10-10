@@ -97,6 +97,34 @@ void main() {
     },
   );
 
+  test(
+    'protected password vault automatically attempts device unlock on startup',
+    () async {
+      when(repository.loadSettings).thenAnswer(
+        (_) async => const SecuritySettings(
+          appLockEnabled: true,
+          vaultPasswordEnabled: true,
+          biometricUnlockEnabled: true,
+          screenPrivacyEnabled: true,
+          hideCodes: false,
+          showNextCode: false,
+          themeMode: 'system',
+          accentColor: 'emerald',
+          deviceAccent: null,
+          onboardingComplete: true,
+        ),
+      );
+      when(repository.unlockAccounts).thenAnswer((_) async => true);
+      final bloc = SecurityQueryBloc(repository);
+      addTearDown(bloc.close);
+      bloc.add(const SecurityQueryEvent.load());
+      await bloc.stream.firstWhere((s) => s.secretsAccessible);
+      expect(bloc.state.isLocked, isFalse);
+      verify(repository.unlockAccounts).called(1);
+      verifyNever(() => repository.unlockWithPassword(any()));
+    },
+  );
+
   const lockedSettings = SecuritySettings(
     appLockEnabled: true,
     screenPrivacyEnabled: true,

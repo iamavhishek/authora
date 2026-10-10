@@ -8,15 +8,21 @@ class TransferPasswordDialog extends StatefulWidget {
     super.key,
     required this.creating,
     this.vault = false,
+    this.fullScreen = false,
+    this.verifyPassword,
   });
   final bool creating;
   final bool vault;
+  final bool fullScreen;
+  final Future<void> Function(String)? verifyPassword;
   @override
   State<TransferPasswordDialog> createState() => _TransferPasswordDialogState();
 }
 
 class _TransferPasswordDialogState extends State<TransferPasswordDialog> {
   late final FormGroup _form;
+  bool _submitting = false;
+  String? _error;
 
   @override
   void initState() {
@@ -61,17 +67,63 @@ class _TransferPasswordDialogState extends State<TransferPasswordDialog> {
     super.dispose();
   }
 
-  void _submit() {
+  Future<void> _submit() async {
+    if (_submitting) return;
     _form.markAllAsTouched();
-    if (_form.valid) {
-      Navigator.pop(context, _form.control('password').value as String);
+    if (!_form.valid) return;
+    final password = _form.control('password').value as String;
+    setState(() {
+      _submitting = true;
+      _error = null;
+    });
+    try {
+      await widget.verifyPassword?.call(password);
+      if (mounted) Navigator.pop(context, password);
+    } on FormatException {
+      if (mounted) setState(() => _error = context.l10n.vaultPasswordIncorrect);
+    } catch (_) {
+      if (mounted) setState(() => _error = context.l10n.transferFailed);
+    } finally {
+      if (mounted) setState(() => _submitting = false);
     }
+  }
+
+  Widget _layout({
+    required Widget title,
+    required Widget content,
+    required List<Widget> actions,
+  }) {
+    if (!widget.fullScreen) {
+      return AlertDialog(title: title, content: content, actions: actions);
+    }
+    return Scaffold(
+      appBar: AppBar(title: title, automaticallyImplyLeading: false),
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Padding(padding: const EdgeInsets.all(24), child: content),
+          ),
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Wrap(
+            alignment: WrapAlignment.end,
+            spacing: 12,
+            runSpacing: 12,
+            children: actions,
+          ),
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) => ReactiveFormBuilder(
     form: () => _form,
-    builder: (context, form, _) => AlertDialog(
+    builder: (context, form, _) => _layout(
       title: Text(
         widget.vault
             ? (widget.creating
@@ -86,6 +138,20 @@ class _TransferPasswordDialogState extends State<TransferPasswordDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (_submitting) ...[
+              const LinearProgressIndicator(),
+              const SizedBox(height: 16),
+            ],
+            if (_error != null) ...[
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  _error!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ),
+              const SizedBox(height: 16),
+            ],
             Text(
               widget.creating
                   ? (widget.vault
@@ -99,6 +165,10 @@ class _TransferPasswordDialogState extends State<TransferPasswordDialog> {
             ReactiveTextField<String>(
               key: const ValueKey('vault-password-input'),
               formControlName: 'password',
+              onChanged: (_) {
+                if (_error != null) setState(() => _error = null);
+              },
+              readOnly: _submitting,
               obscureText: true,
               enableSuggestions: false,
               autocorrect: false,
@@ -120,6 +190,7 @@ class _TransferPasswordDialogState extends State<TransferPasswordDialog> {
               ReactiveTextField<String>(
                 key: const ValueKey('vault-password-confirmation'),
                 formControlName: 'confirmation',
+                readOnly: _submitting,
                 obscureText: true,
                 enableSuggestions: false,
                 autocorrect: false,
@@ -193,12 +264,12 @@ class _TransferPasswordDialogState extends State<TransferPasswordDialog> {
       actions: [
         TextButton(
           key: const ValueKey('vault-password-cancel'),
-          onPressed: () => Navigator.pop(context),
+          onPressed: _submitting ? null : () => Navigator.pop(context),
           child: Text(context.l10n.transferCancel),
         ),
         FilledButton(
           key: const ValueKey('vault-password-submit'),
-          onPressed: _submit,
+          onPressed: _submitting ? null : _submit,
           child: Text(
             widget.vault
                 ? (widget.creating

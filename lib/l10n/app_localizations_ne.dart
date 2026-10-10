@@ -1124,4 +1124,19 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get passwordRequirementsNotMet => 'पासवर्डका सबै सर्त पूरा गर्नुहोस्।';
+
+  @override
+  String get vaultPasswordIncorrect =>
+      'पासवर्ड मिलेन। आफ्नो भल्ट पासवर्ड फेरि हाल्नुहोस्।';
+
+  @override
+  String get biometricVaultUnlockTitle => 'बायोमेट्रिकबाट भल्ट खोल्नुहोस्';
+
+  @override
+  String get biometricVaultUnlockHint =>
+      'भल्ट पासवर्डको सट्टा उपकरण प्रमाणीकरण प्रयोग गर्नुहोस्।';
+
+  @override
+  String get biometricVaultUnlockUnavailable =>
+      'पहिले उपकरण प्रमाणीकरण सक्षम गर्नुहोस्।';
 }

@@ -433,5 +433,9 @@
   "passwordChecklistNumber": "एउटा अंक (0–9)",
   "passwordChecklistSpecial": "एउटा विशेष चिन्ह (जस्तै !@#)",
   "passwordChecklistMatch": "पासवर्डहरू मिल्छन्",
-  "passwordRequirementsNotMet": "पासवर्डका सबै सर्त पूरा गर्नुहोस्।"
+  "passwordRequirementsNotMet": "पासवर्डका सबै सर्त पूरा गर्नुहोस्।",
+  "vaultPasswordIncorrect": "पासवर्ड मिलेन। आफ्नो भल्ट पासवर्ड फेरि हाल्नुहोस्।",
+  "biometricVaultUnlockTitle": "बायोमेट्रिकबाट भल्ट खोल्नुहोस्",
+  "biometricVaultUnlockHint": "भल्ट पासवर्डको सट्टा उपकरण प्रमाणीकरण प्रयोग गर्नुहोस्।",
+  "biometricVaultUnlockUnavailable": "पहिले उपकरण प्रमाणीकरण सक्षम गर्नुहोस्।"
 }

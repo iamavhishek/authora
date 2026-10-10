@@ -49,6 +49,7 @@ class SecurityQueryBloc extends Bloc<SecurityQueryEvent, SecurityQueryState> {
           status: SecurityQueryStatus.loaded,
           appLockEnabled: settings.appLockEnabled,
           vaultPasswordEnabled: settings.vaultPasswordEnabled,
+          biometricUnlockEnabled: settings.biometricUnlockEnabled,
           screenPrivacyEnabled: settings.screenPrivacyEnabled,
           hideCodes: settings.hideCodes,
           showNextCode: settings.showNextCode,
@@ -75,7 +76,7 @@ class SecurityQueryBloc extends Bloc<SecurityQueryEvent, SecurityQueryState> {
       );
       if (_foreground &&
           settings.appLockEnabled &&
-          !settings.vaultPasswordEnabled &&
+          (!settings.vaultPasswordEnabled || settings.biometricUnlockEnabled) &&
           unlockAfterLoad) {
         add(const SecurityQueryEvent.unlock());
       }
@@ -157,7 +158,7 @@ class SecurityQueryBloc extends Bloc<SecurityQueryEvent, SecurityQueryState> {
     bool authenticated;
     try {
       authenticated = event.requestPassword == null
-          ? (!state.vaultPasswordEnabled && await _repository.unlockAccounts())
+          ? await _repository.unlockAccounts()
           : await _repository.unlockWithPassword(event.requestPassword!);
     } catch (_) {
       authenticated = false;

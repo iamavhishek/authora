@@ -10,6 +10,7 @@ abstract class SecurityQueryState with _$SecurityQueryState {
     @Default(SecurityQueryStatus.initial) SecurityQueryStatus status,
     @Default(false) bool appLockEnabled,
     @Default(false) bool vaultPasswordEnabled,
+    @Default(false) bool biometricUnlockEnabled,
     @Default(true) bool screenPrivacyEnabled,
     @Default(false) bool hideCodes,
     @Default(false) bool showNextCode,

@@ -123,6 +123,8 @@ void main() {
       expect(await store.requiresAuthentication(), isTrue);
       expect(protectedKeys.values.single, startsWith('tokn-password-key-v1:'));
       await store.setAuthenticationRequired(false);
+      expect(protectedKeys, isEmpty);
+      expect(deviceKeys.values.single, isNot(contains('deviceUnlock')));
       expect(await store.requiresPassword(), isTrue);
       guard.lock();
       await store.prepareUnlock(password: 'Vault123!');
@@ -130,6 +132,102 @@ void main() {
       expect(await store.read(), [migrated]);
     },
   );
+
+  test(
+    'protected vault reopens without a password and restores export password',
+    () async {
+      await store.setVaultPassword('Vault123!');
+      await store.setAuthenticationRequired(true);
+      await store.setBiometricUnlock(true, password: 'Vault123!');
+      expect(protectedKeys.values.single, isNot(contains('Vault123!')));
+      expect(deviceKeys, isEmpty);
+      guard.lock();
+      clearInteractions(protectedStorage);
+      await store.prepareUnlock(biometric: true);
+      verify(() => protectedStorage.read(key: any(named: 'key'))).called(1);
+      guard.unlock();
+      expect(await store.read(), [migrated]);
+      final exported = await store.encryptExport('portable');
+      expect(
+        await TransferPasswordCipher().decrypt(exported, 'Vault123!'),
+        'portable',
+      );
+      guard.lock();
+      await expectLater(
+        store.prepareUnlock(password: 'Wrong123!'),
+        throwsFormatException,
+      );
+    },
+  );
+
+  test('biometric unlock is opt-in and wrong passwords never save', () async {
+    await store.setVaultPassword('Vault123!');
+    await store.setAuthenticationRequired(true);
+    final before = Map<String, String>.of(protectedKeys);
+    clearInteractions(protectedStorage);
+    await expectLater(
+      store.setBiometricUnlock(true, password: 'Wrong123!'),
+      throwsFormatException,
+    );
+    expect(protectedKeys, before);
+    verifyNever(
+      () => protectedStorage.write(
+        key: any(named: 'key'),
+        value: any(named: 'value'),
+      ),
+    );
+    expect(await store.read(), [migrated]);
+    await store.setBiometricUnlock(true, password: 'Vault123!');
+    expect(protectedKeys.values.single, contains('deviceUnlock'));
+    await store.setBiometricUnlock(false);
+    expect(protectedKeys.values.single, isNot(contains('deviceUnlock')));
+    guard.lock();
+    await expectLater(store.prepareUnlock(biometric: true), throwsStateError);
+    await store.prepareUnlock(password: 'Vault123!');
+    guard.unlock();
+    expect(await store.read(), [migrated]);
+    expect(protectedKeys.values.single, isNot(contains('deviceUnlock')));
+  });
+
+  test(
+    'cancelled protected read never restores password or account access',
+    () async {
+      await store.setVaultPassword('Vault123!');
+      await store.setAuthenticationRequired(true);
+      guard.lock();
+      when(() => protectedStorage.read(key: any(named: 'key')))
+          .thenThrow(StateError('Authentication cancelled'));
+      await expectLater(store.prepareUnlock(), throwsStateError);
+      await expectLater(cipher.encryptExport('secret'), throwsStateError);
+      expect(guard.isUnlocked, isFalse);
+    },
+  );
+
+  test('tampered encrypted quick-unlock password is rejected', () async {
+    await store.setVaultPassword('Vault123!');
+    await store.setAuthenticationRequired(true);
+    await store.setBiometricUnlock(true, password: 'Vault123!');
+    final id = protectedKeys.keys.single;
+    const prefix = 'tokn-password-key-v1:';
+    final record = jsonDecode(
+      protectedKeys[id]!.substring(prefix.length),
+    ) as Map<String, dynamic>;
+    final quick = record['deviceUnlock'] as Map<String, dynamic>;
+    final bytes = base64Decode(quick['ciphertext'] as String);
+    bytes[0] ^= 1;
+    quick['ciphertext'] = base64Encode(bytes);
+    protectedKeys[id] = '$prefix${jsonEncode(record)}';
+    guard.lock();
+    await expectLater(
+      store.prepareUnlock(biometric: true),
+      throwsA(isA<Exception>()),
+    );
+    await expectLater(cipher.encryptExport('secret'), throwsStateError);
+    // The independent password wrapper remains usable for recovery.
+    await store.prepareUnlock(password: 'Vault123!');
+    guard.unlock();
+    expect(await store.read(), [migrated]);
+  });
 
   test(
     'password setup rejects weak passwords without modifying accounts',

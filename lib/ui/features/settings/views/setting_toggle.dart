@@ -1,0 +1,57 @@
+import 'package:flutter/material.dart';
+
+class SettingToggle extends StatelessWidget {
+  const SettingToggle({
+    super.key,
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
+  final IconData icon;
+  final Color color;
+  final String title, subtitle;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+  @override
+  Widget build(BuildContext context) => Theme(
+    data:
+        ThemeData.from(
+          colorScheme: Theme.of(context).colorScheme,
+          textTheme: Theme.of(context).textTheme,
+          useMaterial3: true,
+        ).copyWith(
+          switchTheme: Theme.of(context).switchTheme,
+          listTileTheme: Theme.of(context).listTileTheme,
+        ),
+    child: SwitchListTile(
+      contentPadding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
+      secondary: SettingIcon(icon: icon, color: color),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+      subtitle: Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Text(subtitle),
+      ),
+      value: value,
+      onChanged: onChanged,
+    ),
+  );
+}
+
+class SettingIcon extends StatelessWidget {
+  const SettingIcon({super.key, required this.icon, required this.color});
+  final IconData icon;
+  final Color color;
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 44,
+    height: 44,
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: .12),
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Icon(icon, color: color),
+  );
+}

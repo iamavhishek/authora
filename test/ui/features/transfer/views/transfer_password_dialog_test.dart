@@ -90,4 +90,56 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+  testWidgets(
+    'verification failure stays open and successful verification submits',
+    (tester) async {
+      String? result;
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                child: const Text('Enable'),
+                onPressed: () async {
+                  result = await showDialog<String>(
+                    context: context,
+                    builder: (_) => TransferPasswordDialog(
+                      creating: false,
+                      vault: true,
+                      verifyPassword: (password) async {
+                        if (password != 'Vault123!') {
+                          throw const FormatException(
+                            'Password does not match.',
+                          );
+                        }
+                      },
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Enable'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Wrong123!');
+      await tester.tap(find.byKey(const ValueKey('vault-password-submit')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Password does not match. Try your vault password again.'),
+        findsOneWidget,
+      );
+      expect(result, isNull);
+      expect(find.byType(TransferPasswordDialog), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'Vault123!');
+      await tester.tap(find.byKey(const ValueKey('vault-password-submit')));
+      await tester.pumpAndSettle();
+      expect(result, 'Vault123!');
+      expect(find.byType(TransferPasswordDialog), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

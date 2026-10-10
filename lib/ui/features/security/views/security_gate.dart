@@ -132,7 +132,8 @@ class _SecurityGateState extends State<SecurityGate>
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            state.vaultPasswordEnabled
+                            state.vaultPasswordEnabled &&
+                                    !state.biometricUnlockEnabled
                                 ? l10n.vaultPasswordUnlockSubtitle
                                 : l10n.verifyIdentity,
                             textAlign: TextAlign.center,

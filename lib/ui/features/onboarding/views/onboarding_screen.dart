@@ -10,7 +10,7 @@ import 'package:auth_app/ui/core/tag_pill.dart';
 import 'package:auth_app/ui/features/onboarding/views/onboarding_token_card.dart';
 import 'package:auth_app/ui/features/security/views/security_protection_confirmation.dart';
 import 'package:flutter/material.dart';
-import 'package:auth_app/ui/features/transfer/views/transfer_password_dialog.dart';
+import 'package:auth_app/ui/features/security/views/vault_password_setup_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -39,10 +39,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         SecurityMutationEvent.completeOnboarding(
           requestPassword: () async {
             if (!mounted) return null;
-            return showDialog<String>(
-              context: context,
-              builder: (_) =>
-                  const TransferPasswordDialog(creating: true, vault: true),
+            return Navigator.of(context).push<String>(
+              MaterialPageRoute(
+                builder: (_) => const VaultPasswordSetupScreen(),
+              ),
             );
           },
         ),
@@ -50,10 +50,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       return;
     }
     setState(() => _moving = true);
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.jumpToPage(_page + 1);
+      setState(() => _moving = false);
+      return;
+    }
     await _controller.nextPage(
-      duration: MediaQuery.disableAnimationsOf(context)
-          ? Duration.zero
-          : const Duration(milliseconds: 320),
+      duration: const Duration(milliseconds: 320),
       curve: Curves.easeOutCubic,
     );
     if (mounted) setState(() => _moving = false);
@@ -127,15 +130,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               TextButton(
                                 onPressed: busy || _moving
                                     ? null
-                                    : () => _controller.previousPage(
-                                        duration:
-                                            MediaQuery.disableAnimationsOf(
-                                              context,
-                                            )
-                                            ? Duration.zero
-                                            : const Duration(milliseconds: 280),
-                                        curve: Curves.easeOut,
-                                      ),
+                                    : () {
+                                        if (MediaQuery.disableAnimationsOf(
+                                          context,
+                                        )) {
+                                          _controller.jumpToPage(_page - 1);
+                                        } else {
+                                          _controller.previousPage(
+                                            duration: const Duration(
+                                              milliseconds: 280,
+                                            ),
+                                            curve: Curves.easeOut,
+                                          );
+                                        }
+                                      },
                                 child: Text(context.l10n.back),
                               ),
                             if (_page > 0) const SizedBox(width: 8),
@@ -366,8 +374,7 @@ class _SecurityStep extends StatelessWidget {
         page: 4,
         icon: Icons.security_rounded,
         title: l10n.setProtection,
-        description:
-            '${l10n.setProtectionDesc}\n\n${l10n.vaultPasswordOnboardingHint}',
+        description: l10n.setProtectionDesc,
         settingsHint: true,
         child: Card(
           child: Theme(

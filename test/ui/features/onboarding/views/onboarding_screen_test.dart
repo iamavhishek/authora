@@ -1,3 +1,5 @@
+import 'package:auth_app/ui/features/security/views/vault_password_setup_screen.dart';
+
 import 'dart:async';
 
 import 'package:go_router/go_router.dart';
@@ -98,6 +100,13 @@ void main() {
     testWidgets(
       'all onboarding steps fit ${configuration.size} ${configuration.locale} at ${configuration.scale}x',
       (tester) async {
+        if (configuration.locale == 'ne') {
+          tester.platformDispatcher.accessibilityFeaturesTestValue =
+              const FakeAccessibilityFeatures(disableAnimations: true);
+          addTearDown(
+            tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+          );
+        }
         final repository = _Repository();
         await _pump(
           tester,
@@ -151,7 +160,9 @@ void main() {
       await _next(tester, l10n);
     }
     await tester.tap(find.text(l10n.finishSetup));
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    expect(find.byType(VaultPasswordSetupScreen), findsOneWidget);
+    expect(find.byType(AlertDialog), findsNothing);
     expect(find.text(l10n.vaultPasswordTitle), findsOneWidget);
     await tester.enterText(find.byType(TextField).at(0), 'weak');
     await tester.enterText(find.byType(TextField).at(1), 'weak');
@@ -190,7 +201,7 @@ void main() {
       await _next(tester, l10n);
     }
     await tester.tap(find.text(l10n.finishSetup));
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.transferCancel));
     await tester.pumpAndSettle();
     verifyNever(repository.setOnboardingComplete);
