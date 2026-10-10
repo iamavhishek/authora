@@ -34,8 +34,8 @@ class SecurityService {
        _nativeInteractionTracker =
            nativeInteractionTracker ?? NativeInteractionTracker();
 
-  static const _biometricUnlockKey = 'tokn.biometric_unlock.enabled';
   static const _appLockKey = 'authly.app_lock.enabled';
+  static const _vaultPasswordKey = 'tokn.vault_password.v1';
   static const _screenPrivacyKey = 'authly.screen_privacy.enabled';
   static const _hideCodesKey = 'authly.hide_codes.enabled';
   static const _showNextCodeKey = 'authly.show_next_code.enabled';
@@ -54,14 +54,18 @@ class SecurityService {
   final SecureAccountStore? _accountStore;
 
   Future<bool> isAppLockEnabled() async =>
-      await _storage.read(key: _appLockKey) == 'true' ||
-      await _accountStore?.requiresAuthentication() == true;
+      await _storage.read(key: _appLockKey) == 'true';
 
-  Future<bool> hasVaultPassword() async =>
-      await _accountStore?.requiresPassword() == true;
+  Future<bool> hasVaultPassword({bool metadataOnly = false}) async {
+    if (metadataOnly) {
+      // Never inspect the vault before the app-access challenge. Older
+      // installations without this marker are checked after authentication.
+      return await _accountStore?.passwordProtectionStatus() ?? true;
+    }
+    return await _accountStore?.requiresPassword() == true;
+  }
 
-  Future<bool> isBiometricUnlockEnabled() async =>
-      await isAppLockEnabled() || await hasVaultPassword();
+  Future<bool> isBiometricUnlockEnabled() async => await isAppLockEnabled();
 
   Future<bool> setupVaultPassword(
     Future<String?> Function() requestPassword,
@@ -77,6 +81,7 @@ class SecurityService {
       throw StateError('Account key access expired.');
     }
     await _accountStore.setVaultPassword(password);
+    await _storage.write(key: _vaultPasswordKey, value: password);
     return true;
   }
 
@@ -85,18 +90,17 @@ class SecurityService {
   ) async {
     try {
       _accountStore?.clearVaultKey();
-      if (!await hasVaultPassword()) return await unlockAccounts();
-      if (await isBiometricUnlockEnabled() && await unlockAccounts()) {
-        return true;
-      }
+      final epoch = _accountStore?.accessEpoch;
+      if (await isAppLockEnabled() && !await authenticate()) return false;
+      if (epoch != _accountStore?.accessEpoch) return false;
+      if (!await hasVaultPassword()) return true;
       final store = _accountStore!;
-      final epoch = store.accessEpoch;
+      if (epoch != store.accessEpoch) return false;
+      if (await _unlockSavedPassword(store, epoch!)) return true;
       final password = await requestPassword();
       if (password == null || epoch != store.accessEpoch) return false;
-      if (await store.requiresAuthentication() && !(supportsScreenPrivacy)) {
-        if (!await authenticate()) return false;
-      }
       await store.prepareUnlock(password: password);
+      await _storage.write(key: _vaultPasswordKey, value: password);
       return true;
     } catch (_) {
       _accountStore?.clearVaultKey();
@@ -107,54 +111,39 @@ class SecurityService {
   Future<bool> unlockAccounts() async {
     try {
       _accountStore?.clearVaultKey();
-      if (await hasVaultPassword() && !await isBiometricUnlockEnabled()) {
-        return false;
-      }
-      final protectedVault =
-          await _accountStore?.requiresAuthentication() == true;
-      if (!protectedVault && await hasVaultPassword()) {
-        await _accountStore!.prepareUnlock(biometric: true);
-        return true;
-      }
-      final keyReadAuthenticates =
-          !kIsWeb &&
-          (defaultTargetPlatform == TargetPlatform.android ||
-              defaultTargetPlatform == TargetPlatform.iOS);
-      if (protectedVault && keyReadAuthenticates) {
-        // Mobile vault reads are OS-authenticated operations. Android uses
-        // requireBiometricsPerOperation, and prepareUnlock clears cached keys.
-        // A separate local_auth challenge would prompt a second time.
-        if (await hasVaultPassword()) {
-          await _accountStore!.prepareUnlock(biometric: true);
-        } else {
-          await _accountStore!.prepareUnlock();
-        }
-        return true;
-      }
-      if (!await authenticate()) return false;
-      if (protectedVault) {
-        if (await hasVaultPassword()) {
-          await _accountStore!.prepareUnlock(biometric: true);
-        } else {
-          await _accountStore!.prepareUnlock();
-        }
-      }
-      return true;
+      final epoch = _accountStore?.accessEpoch;
+      if (await isAppLockEnabled() && !await authenticate()) return false;
+      if (epoch != _accountStore?.accessEpoch) return false;
+      if (!await hasVaultPassword()) return true;
+      final store = _accountStore!;
+      if (epoch != store.accessEpoch) return false;
+      return await _unlockSavedPassword(store, epoch!);
     } catch (_) {
       _accountStore?.clearVaultKey();
       return false;
     }
   }
 
+  Future<bool> _unlockSavedPassword(SecureAccountStore store, int epoch) async {
+    final saved = await _storage.read(key: _vaultPasswordKey);
+    if (epoch != store.accessEpoch) return false;
+    final password = saved ?? await store.recoverLegacyPassword();
+    if (password == null || epoch != store.accessEpoch) return false;
+    await store.prepareUnlock(password: password);
+    if (epoch != store.accessEpoch) return false;
+    if (saved == null) {
+      await _storage.write(key: _vaultPasswordKey, value: password);
+    }
+    return epoch == store.accessEpoch;
+  }
+
   void clearVaultKey() => _accountStore?.clearVaultKey();
 
   Future<void> finalizeAccountUnlock() async {
     final store = _accountStore;
-    if (store == null) return;
-    final epoch = store.accessEpoch;
-    if (!await store.requiresAuthentication() &&
-        await _storage.read(key: _appLockKey) == 'true') {
-      await store.migrateAfterAuthentication(epoch);
+    final epoch = store?.accessEpoch;
+    if (store != null && await store.requiresPassword()) {
+      await store.finishPasswordUnlock(epoch!);
     }
   }
 
@@ -233,15 +222,7 @@ class SecurityService {
     }
   }
 
-  Future<bool> authenticateAppLockChange(bool enabled) async {
-    // Android authenticates the protected key write; Apple authenticates its
-
-    // verification read. Save the preference only after migration succeeds.
-    if (enabled && supportsScreenPrivacy && _accountStore != null) {
-      return true;
-    }
-    return authenticate();
-  }
+  Future<bool> authenticateAppLockChange(bool enabled) => authenticate();
 
   Future<void> copySensitiveCode(String code) async {
     try {
@@ -255,10 +236,6 @@ class SecurityService {
   }
 
   Future<void> setAppLockEnabled(bool enabled) async {
-    if (_accountStore != null) {
-      await _accountStore.setAuthenticationRequired(enabled);
-    }
-    if (!enabled) await _storage.delete(key: _biometricUnlockKey);
     await _storage.write(key: _appLockKey, value: enabled.toString());
   }
 

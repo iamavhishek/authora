@@ -28,9 +28,10 @@ void main() {
       accountStore: store,
     );
     when(store.requiresPassword).thenAnswer((_) async => false);
+    when(() => store.accessEpoch).thenReturn(1);
+    when(store.recoverLegacyPassword).thenAnswer((_) async => null);
     when(store.requiresAuthentication).thenAnswer((_) async => true);
     when(store.prepareUnlock).thenAnswer((_) async {});
-    when(() => store.prepareUnlock(biometric: true)).thenAnswer((_) async {});
     when(
       () => settings.read(key: any(named: 'key')),
     ).thenAnswer((_) async => null);
@@ -53,53 +54,211 @@ void main() {
     persistAcrossBackgrounding: true,
   );
 
+  test('missing saved password keeps the vault locked', () async {
+    when(store.requiresPassword).thenAnswer((_) async => true);
+    expect(await service.unlockAccounts(), isFalse);
+    verifyNever(store.prepareUnlock);
+    verifyNever(challenge);
+  });
+
   test(
-    'password-only vault restores its saved local credentials',
+    'password unlock without app lock never authenticates the device',
     () async {
       when(store.requiresPassword).thenAnswer((_) async => true);
-      when(store.requiresAuthentication).thenAnswer((_) async => false);
-      expect(await service.unlockAccounts(), isTrue);
-      verify(() => store.prepareUnlock(biometric: true)).called(1);
+      when(() => store.accessEpoch).thenReturn(1);
+      when(() => store.prepareUnlock(password: 'Vault123!'))
+          .thenAnswer((_) async {});
+      expect(await service.unlockWithPassword(() async => 'Vault123!'), isTrue);
+      verify(() => store.prepareUnlock(password: 'Vault123!')).called(1);
+      verifyNever(challenge);
     },
   );
 
-  test('protected password vault unlocks with one mobile key read and no password prompt', () async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.android;
-    addTearDown(() => debugDefaultTargetPlatformOverride = null);
-    when(store.requiresPassword).thenAnswer((_) async => true);
-    when(() => settings.read(key: 'tokn.biometric_unlock.enabled'))
+  for (final platform in [
+    TargetPlatform.android,
+    TargetPlatform.iOS,
+    TargetPlatform.macOS,
+  ]) {
+    test('$platform app access challenge precedes password unlock', () async {
+      debugDefaultTargetPlatformOverride = platform;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      when(() => settings.read(key: 'authly.app_lock.enabled'))
+          .thenAnswer((_) async => 'true');
+      when(store.requiresPassword).thenAnswer((_) async => true);
+      when(() => store.accessEpoch).thenReturn(1);
+      when(() => store.prepareUnlock(password: 'Vault123!'))
+          .thenAnswer((_) async {});
+      expect(await service.unlockWithPassword(() async => 'Vault123!'), isTrue);
+      verifyInOrder([
+        challenge,
+        () => store.prepareUnlock(password: 'Vault123!'),
+      ]);
+    });
+  }
+
+  test('cancelled app authentication never requests or releases the vault password', () async {
+    when(() => settings.read(key: 'authly.app_lock.enabled'))
         .thenAnswer((_) async => 'true');
-    var passwordRequested = false;
+    when(challenge).thenAnswer((_) async => false);
+    var requested = false;
     expect(
       await service.unlockWithPassword(() async {
-        passwordRequested = true;
+        requested = true;
         return 'Vault123!';
       }),
-      isTrue,
+      isFalse,
     );
-    expect(passwordRequested, isFalse);
-    verify(() => store.prepareUnlock(biometric: true)).called(1);
-    verifyNever(
-      () => auth.authenticate(
-        localizedReason: any(named: 'localizedReason'),
-        persistAcrossBackgrounding: any(named: 'persistAcrossBackgrounding'),
-      ),
-    );
+    expect(requested, isFalse);
+    verifyNever(store.prepareUnlock);
   });
 
-  test('desktop authenticates before reading quick-unlock key', () async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
-    addTearDown(() => debugDefaultTargetPlatformOverride = null);
-    when(store.requiresPassword).thenAnswer((_) async => true);
-    when(() => settings.read(key: 'tokn.biometric_unlock.enabled'))
+  test(
+    'cancelled password and invalid password keep the vault locked',
+    () async {
+      when(store.requiresPassword).thenAnswer((_) async => true);
+      when(() => store.accessEpoch).thenReturn(1);
+      expect(await service.unlockWithPassword(() async => null), isFalse);
+      when(() => store.prepareUnlock(password: 'Wrong123!'))
+          .thenThrow(const FormatException());
+      expect(
+        await service.unlockWithPassword(() async => 'Wrong123!'),
+        isFalse,
+      );
+      verify(store.clearVaultKey).called(3);
+    },
+  );
+
+  test(
+    'backgrounding while asking for a password discards the unlock',
+    () async {
+      when(store.requiresPassword).thenAnswer((_) async => true);
+      var epoch = 1;
+      when(() => store.accessEpoch).thenAnswer((_) => epoch);
+      expect(
+        await service.unlockWithPassword(() async {
+          epoch++;
+          return 'Vault123!';
+        }),
+        isFalse,
+      );
+      verifyNever(() => store.prepareUnlock(password: 'Vault123!'));
+    },
+  );
+
+  test(
+    'saved password automatically unlocks without requesting user input',
+    () async {
+      when(store.requiresPassword).thenAnswer((_) async => true);
+      when(() => store.accessEpoch).thenReturn(1);
+      when(() => settings.read(key: 'tokn.vault_password.v1'))
+          .thenAnswer((_) async => 'Vault123!');
+      when(() => store.prepareUnlock(password: 'Vault123!'))
+          .thenAnswer((_) async {});
+      expect(await service.unlockAccounts(), isTrue);
+      expect(
+        await service.unlockWithPassword(
+          () async => throw StateError('Must not prompt'),
+        ),
+        isTrue,
+      );
+      verify(() => store.prepareUnlock(password: 'Vault123!')).called(2);
+      verifyNever(challenge);
+    },
+  );
+
+  test(
+    'legacy password is verified before being saved for future app opens',
+    () async {
+      when(store.requiresPassword).thenAnswer((_) async => true);
+      when(() => store.accessEpoch).thenReturn(1);
+      when(store.recoverLegacyPassword).thenAnswer((_) async => 'Vault123!');
+      when(() => store.prepareUnlock(password: 'Vault123!'))
+          .thenAnswer((_) async {});
+      expect(await service.unlockAccounts(), isTrue);
+      verifyInOrder([
+        () => store.prepareUnlock(password: 'Vault123!'),
+        () => settings.write(key: 'tokn.vault_password.v1', value: 'Vault123!'),
+      ]);
+    },
+  );
+
+  test('failed biometric authentication never reads vault data or the saved password', () async {
+    when(() => settings.read(key: 'authly.app_lock.enabled'))
         .thenAnswer((_) async => 'true');
     when(challenge).thenAnswer((_) async => false);
     expect(await service.unlockAccounts(), isFalse);
-    verifyNever(() => store.prepareUnlock(biometric: true));
-    when(challenge).thenAnswer((_) async => true);
-    expect(await service.unlockAccounts(), isTrue);
-    verify(() => store.prepareUnlock(biometric: true)).called(1);
+    verifyNever(() => settings.read(key: 'tokn.vault_password.v1'));
+    verifyNever(store.requiresPassword);
+    verifyNever(store.recoverLegacyPassword);
+    verifyNever(store.prepareUnlock);
   });
+
+  test(
+    'successful biometric authentication precedes every vault access',
+    () async {
+      when(() => settings.read(key: 'authly.app_lock.enabled'))
+          .thenAnswer((_) async => 'true');
+      when(store.requiresPassword).thenAnswer((_) async => true);
+      when(() => store.accessEpoch).thenReturn(1);
+      when(() => settings.read(key: 'tokn.vault_password.v1'))
+          .thenAnswer((_) async => 'Vault123!');
+      when(() => store.prepareUnlock(password: 'Vault123!'))
+          .thenAnswer((_) async {});
+      expect(await service.unlockAccounts(), isTrue);
+      verifyInOrder([
+        challenge,
+        store.requiresPassword,
+        () => settings.read(key: 'tokn.vault_password.v1'),
+        () => store.prepareUnlock(password: 'Vault123!'),
+      ]);
+    },
+  );
+
+  test('settings load checks password metadata without inspecting the locked vault', () async {
+    when(store.passwordProtectionStatus).thenAnswer((_) async => true);
+    expect(await service.hasVaultPassword(metadataOnly: true), isTrue);
+    verifyNever(store.requiresPassword);
+    verifyNever(store.recoverLegacyPassword);
+  });
+
+  test('app lock toggle only persists its preference', () async {
+    for (final enabled in [true, false]) {
+      await service.setAppLockEnabled(enabled);
+      verify(
+        () => settings.write(
+          key: 'authly.app_lock.enabled',
+          value: enabled.toString(),
+        ),
+      ).called(1);
+      verifyNever(() => store.setAuthenticationRequired(enabled));
+    }
+  });
+
+  test('both app lock setting changes use a fresh device challenge', () async {
+    expect(await service.authenticateAppLockChange(true), isTrue);
+    expect(await service.authenticateAppLockChange(false), isTrue);
+    verify(challenge).called(2);
+  });
+
+  test(
+    'password presence and legacy key protection do not enable app lock',
+    () async {
+      when(store.requiresPassword).thenAnswer((_) async => true);
+      expect(await service.isAppLockEnabled(), isFalse);
+      expect(await service.isBiometricUnlockEnabled(), isFalse);
+    },
+  );
+
+  test(
+    'app access with no vault password uses device authentication only',
+    () async {
+      when(() => settings.read(key: 'authly.app_lock.enabled'))
+          .thenAnswer((_) async => 'true');
+      expect(await service.unlockAccounts(), isTrue);
+      verify(challenge).called(1);
+      verifyNever(store.prepareUnlock);
+    },
+  );
 
   test(
     'onboarding cannot complete until the vault password is configured',
@@ -113,25 +272,6 @@ void main() {
       verify(
         () => settings.write(key: 'authly.onboarding.complete', value: 'true'),
       ).called(1);
-    },
-  );
-
-  test(
-    'password-only vault unlock does not require device authentication',
-    () async {
-      when(store.requiresPassword).thenAnswer((_) async => true);
-      when(store.requiresAuthentication).thenAnswer((_) async => false);
-      when(() => store.accessEpoch).thenReturn(1);
-      when(() => store.prepareUnlock(password: 'Vault123!'))
-          .thenAnswer((_) async {});
-      expect(await service.unlockWithPassword(() async => 'Vault123!'), isTrue);
-      verify(() => store.prepareUnlock(biometric: true)).called(1);
-      verifyNever(
-        () => auth.authenticate(
-          localizedReason: any(named: 'localizedReason'),
-          persistAcrossBackgrounding: any(named: 'persistAcrossBackgrounding'),
-        ),
-      );
     },
   );
 
@@ -161,138 +301,6 @@ void main() {
       verify(
         () => settings.write(key: 'authly.tap_to_copy.enabled', value: 'false'),
       ).called(1);
-    },
-  );
-
-  test(
-    'enabling on Android defers authentication to the protected key operation',
-    () async {
-      debugDefaultTargetPlatformOverride = TargetPlatform.android;
-      addTearDown(() => debugDefaultTargetPlatformOverride = null);
-      expect(await service.authenticateAppLockChange(true), isTrue);
-      verifyNever(challenge);
-    },
-  );
-
-  test(
-    'cancelled protected key setup never persists app lock as enabled',
-    () async {
-      when(() => store.setAuthenticationRequired(true))
-          .thenThrow(StateError('Authentication cancelled'));
-      await expectLater(service.setAppLockEnabled(true), throwsStateError);
-      verifyNever(
-        () => settings.write(
-          key: any(named: 'key'),
-          value: any(named: 'value'),
-        ),
-      );
-    },
-  );
-
-  test('disabling app lock still requires a fresh device challenge', () async {
-    when(challenge).thenAnswer((_) async => false);
-    expect(await service.authenticateAppLockChange(false), isFalse);
-    verify(challenge).called(1);
-  });
-
-  test(
-    'cancelled protected key authentication leaves the vault locked',
-    () async {
-      when(store.prepareUnlock)
-          .thenThrow(StateError('Authentication cancelled'));
-      expect(await service.unlockAccounts(), isFalse);
-      verify(store.prepareUnlock).called(1);
-      verify(store.clearVaultKey).called(2);
-      verifyNever(challenge);
-    },
-  );
-
-  test(
-    'each unlock requires fresh authentication before releasing the vault key',
-    () async {
-      expect(await service.unlockAccounts(), isTrue);
-      expect(await service.unlockAccounts(), isTrue);
-      verifyInOrder([
-        store.clearVaultKey,
-        store.requiresAuthentication,
-        store.prepareUnlock,
-        store.clearVaultKey,
-        store.requiresAuthentication,
-        store.prepareUnlock,
-      ]);
-      verifyNever(challenge);
-    },
-  );
-
-  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
-    test(
-      '$platform protected unlock uses only the vault authentication',
-      () async {
-        debugDefaultTargetPlatformOverride = platform;
-        addTearDown(() => debugDefaultTargetPlatformOverride = null);
-        expect(await service.unlockAccounts(), isTrue);
-        verify(store.prepareUnlock).called(1);
-        verifyNever(challenge);
-      },
-    );
-    test('$platform cancelled vault authentication stays locked', () async {
-      debugDefaultTargetPlatformOverride = platform;
-      addTearDown(() => debugDefaultTargetPlatformOverride = null);
-      when(store.prepareUnlock)
-          .thenThrow(StateError('Authentication cancelled'));
-      expect(await service.unlockAccounts(), isFalse);
-      verify(store.prepareUnlock).called(1);
-      verifyNever(challenge);
-    });
-  }
-
-  test('native authentication errors keep the vault closed', () async {
-    when(store.requiresAuthentication).thenAnswer((_) async => false);
-    when(challenge).thenThrow(Exception('Device authentication unavailable'));
-    expect(await service.unlockAccounts(), isFalse);
-    verifyNever(store.prepareUnlock);
-  });
-
-  test('failure to release the protected key cannot unlock the app', () async {
-    when(store.prepareUnlock).thenThrow(StateError('Key unavailable'));
-    expect(await service.unlockAccounts(), isFalse);
-    verify(store.clearVaultKey).called(2);
-  });
-
-  test(
-    'legacy vault unlock still requires explicit device authentication',
-    () async {
-      when(store.requiresAuthentication).thenAnswer((_) async => false);
-      when(challenge).thenAnswer((_) async => true);
-      expect(await service.unlockAccounts(), isTrue);
-      verify(challenge).called(1);
-      verifyNever(store.prepareUnlock);
-    },
-  );
-
-  test('cancelled legacy authentication cannot unlock', () async {
-    when(store.requiresAuthentication).thenAnswer((_) async => false);
-    when(challenge).thenAnswer((_) async => false);
-    expect(await service.unlockAccounts(), isFalse);
-    verifyNever(store.prepareUnlock);
-  });
-
-  test('macOS challenges before unwrapping an app-locked vault', () async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
-    addTearDown(() => debugDefaultTargetPlatformOverride = null);
-    when(challenge).thenAnswer((_) async => true);
-    expect(await service.unlockAccounts(), isTrue);
-    verifyInOrder([challenge, store.prepareUnlock]);
-  });
-
-  test(
-    'macOS keeps the vault closed when the challenge is cancelled',
-    () async {
-      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
-      addTearDown(() => debugDefaultTargetPlatformOverride = null);
-      when(challenge).thenAnswer((_) async => false);
-      expect(await service.unlockAccounts(), isFalse);
-      verifyNever(store.prepareUnlock);
     },
   );
 

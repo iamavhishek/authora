@@ -132,8 +132,7 @@ class _SecurityGateState extends State<SecurityGate>
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            state.vaultPasswordEnabled &&
-                                    !state.biometricUnlockEnabled
+                            state.vaultPasswordEnabled && !state.appLockEnabled
                                 ? l10n.vaultPasswordUnlockSubtitle
                                 : l10n.verifyIdentity,
                             textAlign: TextAlign.center,
@@ -175,7 +174,11 @@ class _SecurityGateState extends State<SecurityGate>
                                                 : null,
                                           ),
                                   ),
-                            icon: const Icon(Icons.fingerprint_rounded),
+                            icon: Icon(
+                              state.vaultPasswordEnabled
+                                  ? Icons.lock_outline_rounded
+                                  : Icons.fingerprint_rounded,
+                            ),
                             label: Text(
                               state.status == SecurityQueryStatus.authenticating
                                   ? l10n.authenticating
