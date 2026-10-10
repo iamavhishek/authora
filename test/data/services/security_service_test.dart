@@ -54,12 +54,12 @@ void main() {
   );
 
   test(
-    'password-only vault cannot unlock through device authentication',
+    'password-only vault restores its saved local credentials',
     () async {
       when(store.requiresPassword).thenAnswer((_) async => true);
       when(store.requiresAuthentication).thenAnswer((_) async => false);
-      expect(await service.unlockAccounts(), isFalse);
-      verifyNever(store.prepareUnlock);
+      expect(await service.unlockAccounts(), isTrue);
+      verify(() => store.prepareUnlock(biometric: true)).called(1);
     },
   );
 
@@ -125,7 +125,7 @@ void main() {
       when(() => store.prepareUnlock(password: 'Vault123!'))
           .thenAnswer((_) async {});
       expect(await service.unlockWithPassword(() async => 'Vault123!'), isTrue);
-      verify(() => store.prepareUnlock(password: 'Vault123!')).called(1);
+      verify(() => store.prepareUnlock(biometric: true)).called(1);
       verifyNever(
         () => auth.authenticate(
           localizedReason: any(named: 'localizedReason'),

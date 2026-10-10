@@ -10,7 +10,6 @@ import 'package:auth_app/l10n/app_localizations_en.dart';
 import 'package:auth_app/l10n/app_localizations_ne.dart';
 import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
 import 'package:auth_app/presentation/security/bloc/query/security_query_event.dart';
-import 'package:auth_app/presentation/security/bloc/query/security_query_state.dart';
 import 'package:auth_app/ui/features/home/views/home_screen.dart';
 import 'package:auth_app/ui/features/onboarding/views/onboarding_screen.dart';
 import 'package:auth_app/ui/features/transfer/views/account_transfer_screen.dart';
@@ -71,11 +70,11 @@ bool _checked(WidgetTester tester, String id) => tester
     .checked!;
 
 void main() {
-  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized()
-    ..framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized().framePolicy =
+      LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
 
   testWidgets(
-    'onboarding protects account keys, validates live, and requires password after lock',
+    'onboarding protects account keys and automatically restores local unlock',
     (tester) async {
       tester.testTextInput.register();
       addTearDown(tester.testTextInput.unregister);
@@ -213,43 +212,16 @@ void main() {
         isFalse,
       );
 
+      debugPrint('INTEGRATION: automatic local unlock after backgrounding');
       final security = tester
           .element(find.byType(HomeScreen))
           .read<SecurityQueryBloc>();
-      debugPrint('INTEGRATION: background lock');
-      binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-      await Future<void>.delayed(const Duration(milliseconds: 100));
-      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-      await _waitFor(tester, find.byKey(const ValueKey('vault-unlock')));
-      expect(harness.guard.isUnlocked, isFalse);
-      await expectLater(harness.store.read(), throwsStateError);
-
-      await tester.tap(find.byKey(const ValueKey('vault-unlock')));
-      await _waitFor(
-        tester,
-        find.byKey(const ValueKey('vault-password-input')),
-      );
-      debugPrint('INTEGRATION: reject wrong unlock password');
-      await _type(tester, 'vault-password-input', 'Incorrect123!');
-      await tester.tap(find.byKey(const ValueKey('vault-password-submit')));
-      await _waitUntil(
-        tester,
-        () =>
-            security.state.status == SecurityQueryStatus.loaded &&
-            security.state.isLocked,
-      );
-      expect(harness.guard.isUnlocked, isFalse);
-      expect(find.byType(HomeScreen), findsNothing);
-
-      await tester.tap(find.byKey(const ValueKey('vault-unlock')));
-      await _waitFor(
-        tester,
-        find.byKey(const ValueKey('vault-password-input')),
-      );
-      debugPrint('INTEGRATION: unlock and restore accounts');
-      await _type(tester, 'vault-password-input', password);
-      await tester.tap(find.byKey(const ValueKey('vault-password-submit')));
+      security.add(const SecurityQueryEvent.lock());
+      await _waitUntil(tester, () => !harness.guard.isUnlocked);
+      security.add(const SecurityQueryEvent.resume());
+      await _waitUntil(tester, () => harness.guard.isUnlocked);
       await _waitFor(tester, find.text('Integration service'));
+      expect(find.byType(TransferPasswordDialog), findsNothing);
       expect(harness.guard.isUnlocked, isTrue);
       final restored = await harness.accounts.loadAccounts();
       expect(restored.single.secret == TestAppHarness.publicTestSecret, isTrue);
@@ -269,28 +241,14 @@ void main() {
         TransferPasswordCipher().decrypt(exported, 'Incorrect123!'),
         throwsFormatException,
       );
-      debugPrint('INTEGRATION: opened backup waits for unlock, then previews');
+      debugPrint('INTEGRATION: opened backup requests its source password');
       final opened = tester
           .element(find.byType(HomeScreen))
           .read<OpenedTransferService>();
-      binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-      await Future<void>.delayed(const Duration(milliseconds: 100));
-      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-      await _waitFor(tester, find.byKey(const ValueKey('vault-unlock')));
       opened.receive({
         'name': 'backup.tokn',
         'bytes': Uint8List.fromList(utf8.encode(exported)),
       });
-      await tester.pump(const Duration(milliseconds: 200));
-      expect(opened.hasPending, isTrue);
-      expect(find.byType(AccountTransferScreen), findsNothing);
-      await tester.tap(find.byKey(const ValueKey('vault-unlock')));
-      await _waitFor(
-        tester,
-        find.byKey(const ValueKey('vault-password-input')),
-      );
-      await _type(tester, 'vault-password-input', password);
-      await tester.tap(find.byKey(const ValueKey('vault-password-submit')));
       await _waitFor(tester, find.byType(AccountTransferScreen));
       await _waitFor(
         tester,
@@ -321,49 +279,9 @@ void main() {
         'INTEGRATION: device authentication reopens vault without password',
       );
       await harness.security.setAppLockEnabled(true);
-      appRouter.go('/settings');
-      security.add(const SecurityQueryEvent.refresh());
-      await _waitUntil(tester, () => security.state.appLockEnabled);
-      final biometricToggle = find.byKey(
-        const ValueKey('biometric-vault-unlock'),
-      );
-      await _waitFor(tester, biometricToggle);
-      await tester.ensureVisible(biometricToggle);
-      await tester.tap(biometricToggle);
-      await _waitFor(
-        tester,
-        find.byKey(const ValueKey('vault-password-input')),
-      );
-      await _type(tester, 'vault-password-input', 'Wrong123!');
-      await tester.tap(find.byKey(const ValueKey('vault-password-submit')));
-      await _waitFor(tester, find.text(en.vaultPasswordIncorrect));
-      expect(security.state.biometricUnlockEnabled, isFalse);
-      await _type(tester, 'vault-password-input', password);
-      await _waitUntil(
-        tester,
-        () =>
-            find.text(en.vaultPasswordIncorrect).evaluate().isEmpty &&
-            tester
-                    .widget<FilledButton>(
-                      find.byKey(const ValueKey('vault-password-submit')),
-                    )
-                    .onPressed !=
-                null,
-      );
-      await tester.tap(find.byKey(const ValueKey('vault-password-submit')));
-      await tester.pump();
-      await _waitUntil(
-        tester,
-        () =>
-            security.state.biometricUnlockEnabled ||
-            find.text(en.vaultPasswordIncorrect).evaluate().isNotEmpty ||
-            find.text(en.transferFailed).evaluate().isNotEmpty,
-      );
       expect(
-        security.state.biometricUnlockEnabled,
+        (await harness.security.loadSettings()).biometricUnlockEnabled,
         isTrue,
-        reason:
-            'saved=${harness.settingsData["tokn.biometric_unlock.enabled"]}, unlocked=${harness.guard.isUnlocked}, error=${find.text(en.transferFailed).evaluate().isNotEmpty}',
       );
       await tester.pumpWidget(const SizedBox.shrink());
       harness.guard.lock();

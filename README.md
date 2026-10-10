@@ -186,13 +186,12 @@ MIME type or an `.tokn` URI with `application/octet-stream`; otherwise use the
 import page's file picker. Install/rebuild the app to register the file handler;
 hot reload alone cannot update operating system associations.
 
-Password setup opens on its own screen after the onboarding pages. In Settings,
-“Unlock vault with biometrics” is a separate opt-in option, available when device
-authentication is enabled. Enabling it requires the vault password: Tokn verifies
-it by decrypting both the wrapped key and the vault before writing a locally
-protected key copy and AES-GCM encrypted password. Wrong passwords save nothing.
+Password setup opens on its own screen after the onboarding pages. Creating a
+password also saves an AES-GCM encrypted local password and key copy in secure
+storage. Device authentication, when enabled, protects access to this record;
+there is no separate biometric-unlock toggle or enrollment password prompt.
 Android/iOS authenticate the protected storage read; macOS authenticates before
-reading the local Keychain record. Disabling the option removes the saved copy;
-disabling device authentication rotates the key and removes its protected record.
-Imported backups still require their source password. Device-unlock credentials
-never appear in exported files.
+reading the local Keychain record. Without device authentication, the local
+secure-storage record permits automatic unlock. Existing vaults without a saved
+copy require their password once to create it. Imported backups still require
+their source password. Local unlock credentials never appear in exported files.
