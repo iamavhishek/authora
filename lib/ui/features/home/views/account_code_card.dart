@@ -317,6 +317,7 @@ class _PinActions extends StatelessWidget {
 
   Future<void> _confirmRemoveSavedPin(BuildContext context) async {
     final confirmed = await showDialog<bool>(
+      useRootNavigator: false,
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(dialogContext.l10n.removeSavedPinTitle),
@@ -448,6 +449,7 @@ class _PinPromptState extends State<_PinPrompt> {
       return;
     }
     final confirmed = await showDialog<bool>(
+      useRootNavigator: false,
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(dialogContext.l10n.savePinTitle),

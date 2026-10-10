@@ -11,6 +11,8 @@ import 'package:auth_app/l10n/app_localizations_ne.dart';
 import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
 import 'package:auth_app/presentation/security/bloc/query/security_query_event.dart';
 import 'package:auth_app/ui/features/home/views/home_screen.dart';
+import 'package:auth_app/ui/features/settings/views/settings_screen.dart';
+import 'package:auth_app/ui/features/security/views/app_pin_dialog.dart';
 import 'package:auth_app/ui/features/onboarding/views/onboarding_screen.dart';
 import 'package:auth_app/ui/features/transfer/views/account_transfer_screen.dart';
 import 'package:auth_app/ui/features/transfer/views/transfer_password_dialog.dart';
@@ -68,6 +70,16 @@ bool _checked(WidgetTester tester, String id) => tester
     )
     .properties
     .checked!;
+
+Future<void> _pressPin(WidgetTester tester, String pin) async {
+  for (final digit in pin.split('')) {
+    final key = find.byKey(ValueKey('pin-digit-$digit'));
+    await tester.ensureVisible(key);
+    await tester.pump();
+    await tester.tap(key);
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized().framePolicy =
@@ -301,6 +313,91 @@ void main() {
       debugPrint(
         'INTEGRATION: all onboarding, file-opening and biometric unlock steps passed',
       );
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+  testWidgets(
+    'device without biometrics uses an app PIN before any vault access',
+    (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      final harness = TestAppHarness();
+      await harness.initialize();
+      addTearDown(harness.dispose);
+      await harness.security.setupVaultPassword(() async => 'Vault123!');
+      await harness.security.setOnboardingComplete();
+      expect(await harness.security.canAuthenticate(), isFalse);
+      appRouter.go('/');
+      await tester.pumpWidget(harness.app);
+      await _waitFor(tester, find.text('Integration service'));
+      appRouter.go('/settings');
+      await _waitFor(tester, find.byType(SettingsScreen));
+      final query = tester
+          .element(find.byType(SettingsScreen))
+          .read<SecurityQueryBloc>();
+      final encryptedAccounts = Map.of(harness.accountData);
+      final encryptedKeys = Map.of(harness.keyData);
+      debugPrint('INTEGRATION: create and confirm the app PIN with our keypad');
+      await tester.ensureVisible(find.byKey(const ValueKey('app-pin-setting')));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.byKey(const ValueKey('app-pin-setting')));
+      await _waitFor(tester, find.byType(AppPinDialog));
+      expect(find.byType(TextField), findsNothing);
+      await _pressPin(tester, '174829');
+      await _waitFor(tester, find.text(AppLocalizationsEn().pinConfirmTitle));
+      await _pressPin(tester, '174829');
+      await _waitUntil(
+        tester,
+        () => query.state.appPinEnabled && query.state.appLockEnabled,
+      );
+      expect(await harness.security.canAuthenticate(), isTrue);
+      expect(harness.accountData, encryptedAccounts);
+      expect(harness.keyData, encryptedKeys);
+
+      debugPrint(
+        'INTEGRATION: incorrect PIN cannot fetch the saved password or vault',
+      );
+      query.add(const SecurityQueryEvent.lock());
+      await _waitUntil(tester, () => !harness.guard.isUnlocked);
+      harness.accountReads.clear();
+      harness.keyReads.clear();
+      harness.settingsReads.clear();
+      query.add(const SecurityQueryEvent.resume());
+      await _waitFor(tester, find.byType(AppPinDialog));
+      await _pressPin(tester, '111111');
+      await _waitFor(tester, find.text(AppLocalizationsEn().pinIncorrect));
+      expect(harness.guard.isUnlocked, isFalse);
+      expect(harness.accountReads, isEmpty);
+      expect(harness.keyReads, isEmpty);
+      expect(harness.settingsReads, isNot(contains('tokn.vault_password.v1')));
+      await _pressPin(tester, '174829');
+      await _waitUntil(tester, () => query.state.secretsAccessible);
+      await _waitFor(tester, find.byType(SettingsScreen));
+      expect(harness.guard.isUnlocked, isTrue);
+      expect(harness.settingsReads, contains('tokn.vault_password.v1'));
+      expect(harness.accountData, encryptedAccounts);
+      expect(harness.keyData, encryptedKeys);
+
+      debugPrint('INTEGRATION: removing the PIN requires PIN verification');
+      await tester.ensureVisible(find.byKey(const ValueKey('app-pin-remove')));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.byKey(const ValueKey('app-pin-remove')));
+      await _waitFor(tester, find.byType(AppPinDialog));
+      await _pressPin(tester, '174829');
+      await _waitUntil(
+        tester,
+        () => !query.state.appPinEnabled && !query.state.appLockEnabled,
+      );
+      expect(await harness.security.hasAppPin(), isFalse);
+      expect(await harness.security.canAuthenticate(), isFalse);
+      expect(harness.accountData, encryptedAccounts);
+      expect(harness.keyData, encryptedKeys);
+      expect(harness.settingsData['tokn.vault_password.v1'], 'Vault123!');
+      debugPrint('INTEGRATION: custom PIN setup, unlock and removal passed');
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
     },

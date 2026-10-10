@@ -29,6 +29,7 @@ Future<void> changeSecurityProtection(
   };
   if (exposesCodes) {
     final confirmed = await showDialog<bool>(
+      useRootNavigator: false,
       context: context,
       builder: (dialogContext) {
         final colors = Theme.of(dialogContext).colorScheme;

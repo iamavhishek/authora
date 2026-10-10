@@ -14,10 +14,16 @@ class _Storage extends Mock implements FlutterSecureStorage {}
 
 class _DeviceAuthentication extends Mock implements LocalAuthentication {}
 
-FlutterSecureStorage _memoryStorage(Map<String, String?> data) {
+FlutterSecureStorage _memoryStorage(
+  Map<String, String?> data, {
+  void Function(String)? onRead,
+}) {
   final storage = _Storage();
-  when(() => storage.read(key: any(named: 'key')))
-      .thenAnswer((call) async => data[call.namedArguments[#key]]);
+  when(() => storage.read(key: any(named: 'key'))).thenAnswer((call) async {
+    final key = call.namedArguments[#key] as String;
+    onRead?.call(key);
+    return data[key];
+  });
   when(
     () => storage.write(
       key: any(named: 'key'),
@@ -37,6 +43,9 @@ FlutterSecureStorage _memoryStorage(Map<String, String?> data) {
 class TestAppHarness {
   final accountData = <String, String?>{};
   final keyData = <String, String?>{};
+  final accountReads = <String>[];
+  final keyReads = <String>[];
+  final settingsReads = <String>[];
   final settingsData = <String, String?>{
     'authly.locale': 'en',
     'authly.screen_privacy.enabled': 'false',
@@ -50,10 +59,10 @@ class TestAppHarness {
   static const publicTestSecret = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
 
   Future<void> initialize({bool deviceAuthenticationAvailable = false}) async {
-    final keys = _memoryStorage(keyData);
+    final keys = _memoryStorage(keyData, onRead: keyReads.add);
     store = SecureAccountStore(
       guard,
-      storage: _memoryStorage(accountData),
+      storage: _memoryStorage(accountData, onRead: accountReads.add),
       vaultCipher: AccountVaultCipher(
         nativeInteractionTracker: tracker,
         protectedStorage: keys,
@@ -62,17 +71,22 @@ class TestAppHarness {
     );
     accounts = AuthenticatorRepository(store: store);
     final deviceAuthentication = _DeviceAuthentication();
+    when(deviceAuthentication.getAvailableBiometrics).thenAnswer(
+      (_) async =>
+          deviceAuthenticationAvailable ? [BiometricType.fingerprint] : [],
+    );
     when(deviceAuthentication.isDeviceSupported)
         .thenAnswer((_) async => deviceAuthenticationAvailable);
     when(
       () => deviceAuthentication.authenticate(
         localizedReason: any(named: 'localizedReason'),
         persistAcrossBackgrounding: any(named: 'persistAcrossBackgrounding'),
+        biometricOnly: true,
       ),
     ).thenAnswer((_) async => deviceAuthenticationAvailable);
     security = SecurityRepository(
       SecurityService(
-        storage: _memoryStorage(settingsData),
+        storage: _memoryStorage(settingsData, onRead: settingsReads.add),
         localAuthentication: deviceAuthentication,
         nativeInteractionTracker: tracker,
         accountStore: store,

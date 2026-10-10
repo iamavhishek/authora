@@ -192,11 +192,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get securityPrivacySection => 'SECURITY & PRIVACY';
 
   @override
-  String get requireDeviceAuth => 'Require device authentication';
+  String get requireDeviceAuth => 'App lock';
 
   @override
   String get requireDeviceAuthSubtitle =>
-      'Use biometrics or your device PIN to open Tokn';
+      'Use biometrics or your app PIN to open Tokn';
 
   @override
   String get screenPrivacy => 'Screen privacy';
@@ -546,11 +546,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setProtection => 'Protect your accounts';
 
   @override
-  String get setProtectionDesc => 'Keep your codes behind your device lock.';
+  String get setProtectionDesc =>
+      'Protect app access with biometrics or an app PIN.';
 
   @override
   String get requireDeviceAuthOnboardingSubtitle =>
-      'Unlock with your fingerprint, face, or device PIN.';
+      'Use biometrics or your app PIN to open Tokn';
 
   @override
   String get toknLocked => 'Tokn is locked';
@@ -889,7 +890,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get protectionDisable => 'Disable';
 
   @override
-  String get disableDeviceAuthTitle => 'Disable device authentication?';
+  String get disableDeviceAuthTitle => 'Turn off app lock?';
 
   @override
   String get disableScreenPrivacyTitle => 'Disable screen privacy?';
@@ -902,7 +903,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get disableDeviceAuthBody =>
-      'Anyone with access to your unlocked phone could open Tokn and access your accounts without verifying their identity. Your account vault will no longer require device authentication.';
+      'Anyone with access to your unlocked device could open Tokn without verifying their identity.';
 
   @override
   String get disableScreenPrivacyIos =>
@@ -1136,4 +1137,64 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get biometricVaultUnlockUnavailable =>
       'Enable device authentication first.';
+
+  @override
+  String get pinCreateTitle => 'Create your app PIN';
+
+  @override
+  String get pinConfirmTitle => 'Confirm your PIN';
+
+  @override
+  String get pinEnterTitle => 'Enter your app PIN';
+
+  @override
+  String get pinSetupHint =>
+      'Choose six digits to protect app access and sensitive settings.';
+
+  @override
+  String get pinUnlockHint => 'Use your Tokn PIN to verify your identity.';
+
+  @override
+  String get pinMismatch => 'PINs do not match. Try again.';
+
+  @override
+  String get pinIncorrect => 'Incorrect PIN. Try again.';
+
+  @override
+  String get pinUnavailable =>
+      'Could not verify or save the PIN. Please try again.';
+
+  @override
+  String pinRetryAfter(int seconds) {
+    return 'Too many attempts. Try again in ${seconds}s.';
+  }
+
+  @override
+  String pinDigitsEntered(int count) {
+    return '$count of 6 PIN digits entered';
+  }
+
+  @override
+  String get pinDeleteDigit => 'Delete last digit';
+
+  @override
+  String get pinSetTitle => 'Set app PIN';
+
+  @override
+  String get pinChangeTitle => 'Change app PIN';
+
+  @override
+  String get pinSettingHint =>
+      'Use an in-app keypad when biometrics are unavailable.';
+
+  @override
+  String get pinRemoveTitle => 'Remove app PIN';
+
+  @override
+  String get pinRemoveHint =>
+      'Verify your PIN to remove it and turn off app lock.';
+
+  @override
+  String get appAuthenticationUnavailable =>
+      'Set an app PIN or enroll biometrics first.';
 }

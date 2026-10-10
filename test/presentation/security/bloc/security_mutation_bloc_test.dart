@@ -56,7 +56,7 @@ void main() {
           message: outcome == 'success'
               ? null
               : outcome == 'unavailable'
-              ? 'Set up a device PIN, fingerprint, or Face ID first.'
+              ? 'Set an app PIN or enroll biometrics first.'
               : 'Authenticate to show account names.',
         ),
       ],
@@ -113,7 +113,7 @@ void main() {
           message: outcome == 'success'
               ? null
               : outcome == 'unavailable'
-              ? 'Set up a device PIN, fingerprint, or Face ID first.'
+              ? 'Set an app PIN or enroll biometrics first.'
               : 'Authenticate to enable tap to copy.',
         ),
       ],

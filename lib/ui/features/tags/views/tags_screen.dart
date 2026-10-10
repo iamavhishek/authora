@@ -50,6 +50,7 @@ class _TagsScreenState extends State<TagsScreen> {
     var name = tag ?? '';
     final formKey = GlobalKey<FormState>();
     final result = await showDialog<String>(
+      useRootNavigator: false,
       context: context,
       builder: (context) => AlertDialog(
         title: Text(
@@ -102,6 +103,7 @@ class _TagsScreenState extends State<TagsScreen> {
 
   Future<void> _delete(String tag) async {
     final confirmed = await showDialog<bool>(
+      useRootNavigator: false,
       context: context,
       builder: (context) => AlertDialog(
         title: Text(context.l10n.deleteTagTitle),

@@ -20,6 +20,8 @@ void main() {
 
   setUp(() {
     auth = _LocalAuthentication();
+    when(auth.getAvailableBiometrics)
+        .thenAnswer((_) async => [BiometricType.fingerprint]);
     store = _SecureAccountStore();
     settings = _Storage();
     service = SecurityService(
@@ -45,6 +47,7 @@ void main() {
       () => auth.authenticate(
         localizedReason: 'Unlock Tokn to view your verification codes',
         persistAcrossBackgrounding: true,
+        biometricOnly: true,
       ),
     ).thenAnswer((_) async => true);
   });
@@ -52,6 +55,7 @@ void main() {
   Future<bool> challenge() => auth.authenticate(
     localizedReason: 'Unlock Tokn to view your verification codes',
     persistAcrossBackgrounding: true,
+    biometricOnly: true,
   );
 
   test('missing saved password keeps the vault locked', () async {
@@ -305,7 +309,7 @@ void main() {
   );
 
   test(
-    'device capability check does not depend on screen privacy support',
+    'biometric capability does not depend on screen privacy support',
     () async {
       debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
       addTearDown(() => debugDefaultTargetPlatformOverride = null);
@@ -314,8 +318,42 @@ void main() {
     },
   );
 
+  test(
+    'an app PIN allows authentication when no biometrics are enrolled',
+    () async {
+      when(auth.getAvailableBiometrics).thenAnswer((_) async => []);
+      expect(await service.canAuthenticate(), isFalse);
+      when(() => settings.read(key: 'tokn.app_pin.v1'))
+          .thenAnswer((_) async => 'configured');
+      var verified = 0;
+      service.setPinAuthentication(() async {
+        verified++;
+        return true;
+      });
+      expect(await service.canAuthenticate(), isTrue);
+      expect(await service.authenticate(), isTrue);
+      expect(verified, 1);
+      verifyNever(challenge);
+    },
+  );
+
+  test(
+    'cancelled app PIN never reads the saved password or encrypted vault',
+    () async {
+      when(() => settings.read(key: 'authly.app_lock.enabled'))
+          .thenAnswer((_) async => 'true');
+      when(() => settings.read(key: 'tokn.app_pin.v1'))
+          .thenAnswer((_) async => 'configured');
+      service.setPinAuthentication(() async => false);
+      expect(await service.unlockAccounts(), isFalse);
+      verifyNever(store.requiresPassword);
+      verifyNever(() => settings.read(key: 'tokn.vault_password.v1'));
+      verifyNever(challenge);
+    },
+  );
+
   test('missing device support reports cannot authenticate', () async {
-    when(() => auth.isDeviceSupported()).thenThrow(Exception('unsupported'));
+    when(auth.getAvailableBiometrics).thenThrow(Exception('unsupported'));
     expect(await service.canAuthenticate(), isFalse);
   });
 
@@ -328,12 +366,12 @@ void main() {
   });
 
   test('device challenge uses Nepali when Nepali locale is stored', () async {
-    when(
-      () => settings.read(key: any(named: 'key')),
-    ).thenAnswer((_) async => 'ne');
+    when(() => settings.read(key: 'authly.locale'))
+        .thenAnswer((_) async => 'ne');
     Future<bool> nepaliChallenge() => auth.authenticate(
       localizedReason: 'भेरिफिकेसन कोड हेर्न Tokn खोल्नुहोस्',
       persistAcrossBackgrounding: true,
+      biometricOnly: true,
     );
     when(nepaliChallenge).thenAnswer((_) async => true);
     expect(await service.authenticate(), isTrue);

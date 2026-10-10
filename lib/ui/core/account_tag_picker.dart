@@ -32,6 +32,7 @@ class AccountTagPicker extends StatelessWidget {
     var submitted = false;
     final form = GlobalKey<FormState>();
     final result = await showDialog<String>(
+      useRootNavigator: false,
       context: context,
       builder: (context) => BlocConsumer<TagMutationBloc, TagMutationState>(
         bloc: mutationBloc,

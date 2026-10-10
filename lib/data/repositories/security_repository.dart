@@ -1,4 +1,5 @@
 import 'package:auth_app/data/services/security_service.dart';
+import 'package:auth_app/data/services/app_pin_service.dart';
 
 class SecuritySettings {
   const SecuritySettings({
@@ -12,6 +13,7 @@ class SecuritySettings {
     required this.onboardingComplete,
     this.vaultPasswordEnabled = false,
     this.biometricUnlockEnabled = false,
+    this.appPinEnabled = false,
     this.localeCode = 'system',
     this.tapToCopyEnabled = false,
     this.showAccountName = true,
@@ -21,6 +23,7 @@ class SecuritySettings {
   final bool appLockEnabled;
   final bool vaultPasswordEnabled;
   final bool biometricUnlockEnabled;
+  final bool appPinEnabled;
   final bool screenPrivacyEnabled;
   final bool hideCodes;
   final bool showNextCode;
@@ -47,6 +50,7 @@ class SecurityRepository {
     return SecuritySettings(
       vaultPasswordEnabled: passwordEnabled,
       biometricUnlockEnabled: await _service.isBiometricUnlockEnabled(),
+      appPinEnabled: await _service.hasAppPin(),
       appLockEnabled: appLockEnabled,
       screenPrivacyEnabled: await _service.isScreenPrivacyEnabled(),
       hideCodes: await _service.areCodesHidden(),
@@ -65,6 +69,14 @@ class SecurityRepository {
   }
 
   Future<bool> canAuthenticate() => _service.canAuthenticate();
+  Future<bool> hasBiometrics() => _service.hasBiometrics();
+  Future<bool> hasAppPin() => _service.hasAppPin();
+  Future<void> setAppPin(String pin) => _service.setAppPin(pin);
+  Future<void> removeAppPin() => _service.removeAppPin();
+  Future<PinVerification> verifyAppPin(String pin) =>
+      _service.verifyAppPin(pin);
+  void setPinAuthentication(Future<bool> Function()? callback) =>
+      _service.setPinAuthentication(callback);
   Future<bool> authenticate() => _service.authenticate();
   Future<bool> authenticateAppLockChange(bool enabled) =>
       _service.authenticateAppLockChange(enabled);

@@ -13,6 +13,8 @@ class SecurityQueryBloc extends Bloc<SecurityQueryEvent, SecurityQueryState> {
     on<SecurityQueryUnlock>(_onUnlock);
   }
   final SecurityRepository _repository;
+  void setPinAuthentication(Future<bool> Function()? callback) =>
+      _repository.setPinAuthentication(callback);
   bool _foreground = true;
   int _session = 0;
   bool _nativeSuspended = false;
@@ -50,6 +52,7 @@ class SecurityQueryBloc extends Bloc<SecurityQueryEvent, SecurityQueryState> {
           appLockEnabled: settings.appLockEnabled,
           vaultPasswordEnabled: settings.vaultPasswordEnabled,
           biometricUnlockEnabled: settings.biometricUnlockEnabled,
+          appPinEnabled: settings.appPinEnabled,
           screenPrivacyEnabled: settings.screenPrivacyEnabled,
           hideCodes: settings.hideCodes,
           showNextCode: settings.showNextCode,
@@ -128,7 +131,8 @@ class SecurityQueryBloc extends Bloc<SecurityQueryEvent, SecurityQueryState> {
       emit(state.copyWith(secretsAccessible: !state.isLocked));
       return;
     }
-    if (state.isLocked && (state.appLockEnabled || state.vaultPasswordEnabled)) {
+    if (state.isLocked &&
+        (state.appLockEnabled || state.vaultPasswordEnabled)) {
       add(const SecurityQueryEvent.unlock());
       return;
     }

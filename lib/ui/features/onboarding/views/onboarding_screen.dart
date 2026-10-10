@@ -9,6 +9,7 @@ import 'package:auth_app/ui/core/app_theme.dart';
 import 'package:auth_app/ui/core/tag_pill.dart';
 import 'package:auth_app/ui/features/onboarding/views/onboarding_token_card.dart';
 import 'package:auth_app/ui/features/security/views/security_protection_confirmation.dart';
+import 'package:auth_app/ui/features/security/views/app_pin_setting.dart';
 import 'package:flutter/material.dart';
 import 'package:auth_app/ui/features/security/views/vault_password_setup_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -387,24 +388,29 @@ class _SecurityStep extends StatelessWidget {
                   switchTheme: Theme.of(context).switchTheme,
                   listTileTheme: Theme.of(context).listTileTheme,
                 ),
-            child: SwitchListTile(
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 20,
-                vertical: 12,
-              ),
-              title: Text(
-                l10n.requireDeviceAuth,
-                style: const TextStyle(fontWeight: FontWeight.w700),
-              ),
-              subtitle: Text(
-                l10n.requireDeviceAuthOnboardingSubtitle,
-              ),
-              value: state.appLockEnabled,
-              onChanged: (value) => changeSecurityProtection(
-                context,
-                protection: SecurityProtection.deviceAuthentication,
-                enabled: value,
-              ),
+            child: Column(
+              children: [
+                SwitchListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 12,
+                  ),
+                  title: Text(
+                    l10n.requireDeviceAuth,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: Text(
+                    l10n.requireDeviceAuthOnboardingSubtitle,
+                  ),
+                  value: state.appLockEnabled,
+                  onChanged: (value) => changeSecurityProtection(
+                    context,
+                    protection: SecurityProtection.deviceAuthentication,
+                    enabled: value,
+                  ),
+                ),
+                AppPinSetting(enabled: state.appPinEnabled),
+              ],
             ),
           ),
         ),
