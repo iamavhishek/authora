@@ -352,6 +352,35 @@ void main() {
     },
   );
 
+  test(
+    'switching from PIN verifies both methods and preserves vault storage',
+    () async {
+      when(() => settings.read(key: 'tokn.app_pin.v1'))
+          .thenAnswer((_) async => 'configured');
+      when(() => settings.delete(key: 'tokn.app_pin.v1'))
+          .thenAnswer((_) async {});
+      service.setPinAuthentication(() async => true);
+      expect(await service.switchToBiometrics(), isTrue);
+      verify(challenge).called(1);
+      verify(() => settings.delete(key: 'tokn.app_pin.v1')).called(1);
+      verify(
+        () => settings.write(key: 'authly.app_lock.enabled', value: 'true'),
+      ).called(1);
+      verifyNever(store.requiresPassword);
+      verifyNever(store.prepareUnlock);
+      verifyNever(() => settings.read(key: 'tokn.vault_password.v1'));
+    },
+  );
+
+  test('cancelled biometric switch keeps the PIN', () async {
+    when(() => settings.read(key: 'tokn.app_pin.v1'))
+        .thenAnswer((_) async => 'configured');
+    service.setPinAuthentication(() async => true);
+    when(challenge).thenAnswer((_) async => false);
+    expect(await service.switchToBiometrics(), isFalse);
+    verifyNever(() => settings.delete(key: 'tokn.app_pin.v1'));
+  });
+
   test('missing device support reports cannot authenticate', () async {
     when(auth.getAvailableBiometrics).thenThrow(Exception('unsupported'));
     expect(await service.canAuthenticate(), isFalse);

@@ -111,7 +111,9 @@ class SecurityQueryBloc extends Bloc<SecurityQueryEvent, SecurityQueryState> {
       state.copyWith(
         isLocked: state.appLockEnabled || state.vaultPasswordEnabled,
         secretsAccessible: false,
-        status: state.status == SecurityQueryStatus.authenticating
+        status:
+            (state.status == SecurityQueryStatus.authenticating ||
+                state.status == SecurityQueryStatus.decrypting)
             ? SecurityQueryStatus.loaded
             : state.status,
         errorMessage: null,
@@ -163,6 +165,11 @@ class SecurityQueryBloc extends Bloc<SecurityQueryEvent, SecurityQueryState> {
     final session = _session;
     _authenticationActive = true;
     bool authenticated;
+    _repository.setVaultUnlockStarted(() {
+      if (!emit.isDone && session == _session && _foreground) {
+        emit(state.copyWith(status: SecurityQueryStatus.decrypting));
+      }
+    });
     try {
       authenticated = event.requestPassword == null
           ? await _repository.unlockAccounts()
@@ -170,6 +177,7 @@ class SecurityQueryBloc extends Bloc<SecurityQueryEvent, SecurityQueryState> {
     } catch (_) {
       authenticated = false;
     } finally {
+      _repository.setVaultUnlockStarted(null);
       _authenticationActive = false;
     }
     if (session != _session || isClosed) {

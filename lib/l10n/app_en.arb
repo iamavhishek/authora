@@ -468,5 +468,10 @@
         "type": "int"
       }
     }
-  }
+  },
+  "useBiometrics": "Switch to biometrics",
+  "useBiometricsHint": "Verify your PIN and biometrics to replace the app PIN.",
+  "biometricSwitchFailed": "Could not switch. Enroll biometrics in device settings and complete both checks.",
+  "decryptingVault": "Decrypting your vault…",
+  "decryptingVaultHint": "Preparing your accounts securely."
 }

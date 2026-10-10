@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:cryptography/cryptography.dart';
 
+import 'package:auth_app/data/services/password_key_derivation.dart';
+
 class TransferPasswordCipher {
   static const rules =
       'Use 8–64 characters with an uppercase letter, a lowercase letter, a number, and a special character.';
@@ -33,11 +35,8 @@ class TransferPasswordCipher {
 
   final _cipher = AesGcm.with256bits();
   static const _iterations = 600000;
-  Future<SecretKey> _key(String password, List<int> salt) => Pbkdf2(
-    macAlgorithm: Hmac.sha256(),
-    iterations: _iterations,
-    bits: 256,
-  ).deriveKey(secretKey: SecretKey(utf8.encode(password)), nonce: salt);
+  Future<SecretKey> _key(String password, List<int> salt) =>
+      PasswordKeyDerivation.derive(password, salt, _iterations);
 
   Future<String> encrypt(String plaintext, String password) async {
     final error = validate(password);

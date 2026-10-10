@@ -91,6 +91,50 @@ void main() {
     );
   }
 
+  test(
+    'decryption progress appears only after authentication and clears on lock',
+    () async {
+      void Function()? started;
+      when(() => repository.setVaultUnlockStarted(any())).thenAnswer((call) {
+        started = call.positionalArguments.single as void Function()?;
+      });
+      when(repository.loadSettings).thenAnswer(
+        (_) async => const SecuritySettings(
+          appLockEnabled: true,
+          vaultPasswordEnabled: true,
+          screenPrivacyEnabled: true,
+          hideCodes: false,
+          showNextCode: false,
+          themeMode: 'system',
+          accentColor: 'emerald',
+          deviceAccent: null,
+          onboardingComplete: true,
+        ),
+      );
+      final pending = Completer<bool>();
+      when(repository.unlockAccounts).thenAnswer((_) => pending.future);
+      final bloc = SecurityQueryBloc(repository);
+      addTearDown(bloc.close);
+      bloc.add(const SecurityQueryEvent.load());
+      await bloc.stream.firstWhere(
+        (s) => s.status == SecurityQueryStatus.authenticating,
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(bloc.state.status, SecurityQueryStatus.authenticating);
+      started!();
+      expect(bloc.state.status, SecurityQueryStatus.decrypting);
+      expect(bloc.state.secretsAccessible, isFalse);
+      bloc.add(const SecurityQueryEvent.lock());
+      await bloc.stream.firstWhere(
+        (s) => s.status == SecurityQueryStatus.loaded,
+      );
+      expect(bloc.state.isLocked, isTrue);
+      pending.complete(true);
+      await Future<void>.delayed(Duration.zero);
+      expect(bloc.state.secretsAccessible, isFalse);
+    },
+  );
+
   const lockedSettings = SecuritySettings(
     appLockEnabled: true,
     screenPrivacyEnabled: true,

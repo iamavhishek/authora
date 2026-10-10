@@ -55,6 +55,10 @@ class SecurityService {
   final SecureAccountStore? _accountStore;
   late final _appPin = AppPinService(_storage);
   Future<bool> Function()? _pinAuthentication;
+  void Function()? _vaultUnlockStarted;
+
+  void setVaultUnlockStarted(void Function()? callback) =>
+      _vaultUnlockStarted = callback;
 
   void setPinAuthentication(Future<bool> Function()? callback) =>
       _pinAuthentication = callback;
@@ -70,6 +74,14 @@ class SecurityService {
     // Disable access gating before removing its only credential.
     await setAppLockEnabled(false);
     await _appPin.remove();
+  }
+
+  Future<bool> switchToBiometrics() async {
+    if (!await hasBiometrics() || !await authenticate()) return false;
+    if (!await authenticateBiometrics()) return false;
+    await setAppLockEnabled(true);
+    await _appPin.remove();
+    return true;
   }
 
   Future<bool> hasBiometrics() async {
@@ -152,6 +164,7 @@ class SecurityService {
   }
 
   Future<bool> _unlockSavedPassword(SecureAccountStore store, int epoch) async {
+    _vaultUnlockStarted?.call();
     final saved = await _storage.read(key: _vaultPasswordKey);
     if (epoch != store.accessEpoch) return false;
     final password = saved ?? await store.recoverLegacyPassword();
@@ -231,6 +244,10 @@ class SecurityService {
         return false;
       }
     }
+    return authenticateBiometrics();
+  }
+
+  Future<bool> authenticateBiometrics() async {
     final locale = await _storage.read(key: _localeKey);
     // Reason strings come from the generated localizations (never
     // hardcoded) so arb edits can't silently desync the device prompt.

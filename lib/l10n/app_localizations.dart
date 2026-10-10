@@ -2299,6 +2299,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Set an app PIN or enroll biometrics first.'**
   String get appAuthenticationUnavailable;
+
+  /// No description provided for @useBiometrics.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to biometrics'**
+  String get useBiometrics;
+
+  /// No description provided for @useBiometricsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your PIN and biometrics to replace the app PIN.'**
+  String get useBiometricsHint;
+
+  /// No description provided for @biometricSwitchFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not switch. Enroll biometrics in device settings and complete both checks.'**
+  String get biometricSwitchFailed;
+
+  /// No description provided for @decryptingVault.
+  ///
+  /// In en, this message translates to:
+  /// **'Decrypting your vault…'**
+  String get decryptingVault;
+
+  /// No description provided for @decryptingVaultHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing your accounts securely.'**
+  String get decryptingVaultHint;
 }
 
 class _AppLocalizationsDelegate
