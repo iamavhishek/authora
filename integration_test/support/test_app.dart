@@ -1,0 +1,97 @@
+import 'package:auth_app/app.dart';
+import 'package:auth_app/core/security/native_interaction_tracker.dart';
+import 'package:auth_app/data/repositories/authenticator_repository.dart';
+import 'package:auth_app/data/repositories/security_repository.dart';
+import 'package:auth_app/data/services/account_access_guard.dart';
+import 'package:auth_app/data/services/account_vault_cipher.dart';
+import 'package:auth_app/data/services/secure_account_store.dart';
+import 'package:auth_app/data/services/security_service.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:local_auth/local_auth.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _Storage extends Mock implements FlutterSecureStorage {}
+
+class _DeviceAuthentication extends Mock implements LocalAuthentication {}
+
+FlutterSecureStorage _memoryStorage(Map<String, String?> data) {
+  final storage = _Storage();
+  when(() => storage.read(key: any(named: 'key')))
+      .thenAnswer((call) async => data[call.namedArguments[#key]]);
+  when(
+    () => storage.write(
+      key: any(named: 'key'),
+      value: any(named: 'value'),
+    ),
+  ).thenAnswer((call) async {
+    data[call.namedArguments[#key] as String] =
+        call.namedArguments[#value] as String?;
+  });
+  when(() => storage.delete(key: any(named: 'key')))
+      .thenAnswer((call) async => data.remove(call.namedArguments[#key]));
+  when(() => storage.containsKey(key: any(named: 'key')))
+      .thenAnswer((call) async => data.containsKey(call.namedArguments[#key]));
+  return storage;
+}
+
+class TestAppHarness {
+  final accountData = <String, String?>{};
+  final keyData = <String, String?>{};
+  final settingsData = <String, String?>{
+    'authly.locale': 'en',
+    'authly.screen_privacy.enabled': 'false',
+  };
+  final guard = AccountAccessGuard()..unlock();
+  final tracker = NativeInteractionTracker();
+  late final SecureAccountStore store;
+  late final AuthenticatorRepository accounts;
+  late final SecurityRepository security;
+
+  static const publicTestSecret = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
+
+  Future<void> initialize({bool deviceAuthenticationAvailable = false}) async {
+    final keys = _memoryStorage(keyData);
+    store = SecureAccountStore(
+      guard,
+      storage: _memoryStorage(accountData),
+      vaultCipher: AccountVaultCipher(
+        nativeInteractionTracker: tracker,
+        protectedStorage: keys,
+        deviceStorage: keys,
+      ),
+    );
+    accounts = AuthenticatorRepository(store: store);
+    final deviceAuthentication = _DeviceAuthentication();
+    when(deviceAuthentication.isDeviceSupported)
+        .thenAnswer((_) async => deviceAuthenticationAvailable);
+    when(
+      () => deviceAuthentication.authenticate(
+        localizedReason: any(named: 'localizedReason'),
+        persistAcrossBackgrounding: any(named: 'persistAcrossBackgrounding'),
+      ),
+    ).thenAnswer((_) async => deviceAuthenticationAvailable);
+    security = SecurityRepository(
+      SecurityService(
+        storage: _memoryStorage(settingsData),
+        localAuthentication: deviceAuthentication,
+        nativeInteractionTracker: tracker,
+        accountStore: store,
+      ),
+    );
+    await accounts.addFromUri(
+      'otpauth://totp/Integration%20service:integration@example.test?secret=$publicTestSecret&issuer=Integration%20service',
+    );
+  }
+
+  ToknApp get app => ToknApp(
+    authenticatorRepository: accounts,
+    securityRepository: security,
+    accountAccessGuard: guard,
+    nativeInteractionTracker: tracker,
+  );
+
+  void dispose() {
+    guard.lock();
+    tracker.dispose();
+  }
+}

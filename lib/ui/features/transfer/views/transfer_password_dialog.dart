@@ -63,8 +63,9 @@ class _TransferPasswordDialogState extends State<TransferPasswordDialog> {
 
   void _submit() {
     _form.markAllAsTouched();
-    if (_form.valid)
+    if (_form.valid) {
       Navigator.pop(context, _form.control('password').value as String);
+    }
   }
 
   @override
@@ -96,6 +97,7 @@ class _TransferPasswordDialogState extends State<TransferPasswordDialog> {
             ),
             const SizedBox(height: 16),
             ReactiveTextField<String>(
+              key: const ValueKey('vault-password-input'),
               formControlName: 'password',
               obscureText: true,
               enableSuggestions: false,
@@ -116,6 +118,7 @@ class _TransferPasswordDialogState extends State<TransferPasswordDialog> {
             if (widget.creating) ...[
               const SizedBox(height: 16),
               ReactiveTextField<String>(
+                key: const ValueKey('vault-password-confirmation'),
                 formControlName: 'confirmation',
                 obscureText: true,
                 enableSuggestions: false,
@@ -189,10 +192,12 @@ class _TransferPasswordDialogState extends State<TransferPasswordDialog> {
       ),
       actions: [
         TextButton(
+          key: const ValueKey('vault-password-cancel'),
           onPressed: () => Navigator.pop(context),
           child: Text(context.l10n.transferCancel),
         ),
         FilledButton(
+          key: const ValueKey('vault-password-submit'),
           onPressed: _submit,
           child: Text(
             widget.vault

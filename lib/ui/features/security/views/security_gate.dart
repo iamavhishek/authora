@@ -149,6 +149,7 @@ class _SecurityGateState extends State<SecurityGate>
                           ],
                           const SizedBox(height: 24),
                           FilledButton.icon(
+                            key: const ValueKey('vault-unlock'),
                             onPressed:
                                 state.status ==
                                     SecurityQueryStatus.authenticating

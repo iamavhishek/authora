@@ -1,3 +1,5 @@
+import 'package:auth_app/data/services/opened_transfer_service.dart';
+
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -16,10 +18,12 @@ class TransferFile {
 }
 
 class TransferFileService {
-  TransferFileService(this.tracker);
+  TransferFileService(this.tracker, {this.openedFiles});
+  final OpenedTransferService? openedFiles;
   final NativeInteractionTracker tracker;
 
   Future<TransferFile?> pick() => tracker.run(() async {
+    if (openedFiles?.hasPending ?? false) return openedFiles!.take();
     final file = await FilePicker.pickFile(
       dialogTitle: 'Import Tokn accounts',
       type: FileType.custom,
