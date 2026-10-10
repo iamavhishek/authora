@@ -2,7 +2,14 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'security_query_state.freezed.dart';
 
-enum SecurityQueryStatus { initial, loading, loaded, authenticating, error }
+enum SecurityQueryStatus {
+  initial,
+  loading,
+  loaded,
+  authenticating,
+  decrypting,
+  error,
+}
 
 @freezed
 abstract class SecurityQueryState with _$SecurityQueryState {

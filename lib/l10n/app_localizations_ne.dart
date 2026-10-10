@@ -1199,4 +1199,22 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get appAuthenticationUnavailable =>
       'एप पिन राख्नुहोस् वा बायोमेट्रिक सेटअप गर्नुहोस्।';
+
+  @override
+  String get useBiometrics => 'बायोमेट्रिक्समा परिवर्तन गर्नुहोस्';
+
+  @override
+  String get useBiometricsHint =>
+      'एप PIN बदल्न आफ्नो PIN र बायोमेट्रिक्स प्रमाणित गर्नुहोस्।';
+
+  @override
+  String get biometricSwitchFailed =>
+      'परिवर्तन गर्न सकिएन। उपकरण सेटिङमा बायोमेट्रिक्स दर्ता गरी दुवै जाँच पूरा गर्नुहोस्।';
+
+  @override
+  String get decryptingVault => 'भल्ट डिक्रिप्ट हुँदैछ…';
+
+  @override
+  String get decryptingVaultHint =>
+      'तपाईंका खाताहरू सुरक्षित रूपमा तयार गर्दैछौँ।';
 }

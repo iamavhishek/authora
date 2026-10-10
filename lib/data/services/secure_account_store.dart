@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:auth_app/data/services/account_access_guard.dart';
+import 'package:auth_app/data/services/account_payload_storage.dart';
 import 'package:auth_app/data/services/account_vault_cipher.dart';
 import 'package:auth_app/data/services/otp/base32_codec.dart';
 import 'package:auth_app/data/services/otp/motp_engine.dart';
@@ -19,34 +20,38 @@ class SecureAccountStore {
   SecureAccountStore(
     this._accessGuard, {
     FlutterSecureStorage? storage,
+    AccountPayloadStorage? payloadStorage,
     AccountVaultCipher? vaultCipher,
   }) : _storage =
-           storage ??
-           const FlutterSecureStorage(
-             aOptions: AndroidOptions(
-               resetOnError: false,
-               migrateWithBackup: true,
-             ),
-             iOptions: IOSOptions(
-               accessibility: KeychainAccessibility.unlocked_this_device,
-               useSecureEnclave: true,
-             ),
-             // No App Groups are used, so skip the data-protection keychain
-             // on macOS: it would require the Keychain Sharing entitlement
-             // plus provisioning, and the app would then only launch on the
-             // Mac that built it for free developer accounts.
-             mOptions: MacOsOptions(usesDataProtectionKeychain: false),
-           ),
+           payloadStorage ??
+           (storage != null
+               ? SecureStorageAccountPayloads(storage)
+               : DriftAccountPayloadStorage(legacy: legacyStorage)),
        _vaultCipher = vaultCipher {
     _accessGuard.addLockListener(() => _tagCatalog = const []);
     if (vaultCipher != null) _accessGuard.addLockListener(vaultCipher.clear);
   }
+  static const legacyStorage = FlutterSecureStorage(
+    aOptions: AndroidOptions(
+      resetOnError: false,
+      migrateWithBackup: true,
+    ),
+    iOptions: IOSOptions(
+      accessibility: KeychainAccessibility.unlocked_this_device,
+      useSecureEnclave: true,
+    ),
+    // No App Groups are used, so skip the data-protection keychain
+    // on macOS: it would require the Keychain Sharing entitlement
+    // plus provisioning, and the app would then only launch on the
+    // Mac that built it for free developer accounts.
+    mOptions: MacOsOptions(usesDataProtectionKeychain: false),
+  );
   static const _accountsKey = 'authly.accounts.v1';
   static const _stagingKey = 'authly.accounts.v1.staging';
   static const _pendingKey = 'authly.accounts.v1.pending';
   static final RegExp _base32Pattern = RegExp(r'^[A-Z2-7]+=*$');
   final AccountAccessGuard _accessGuard;
-  final FlutterSecureStorage _storage;
+  final AccountPayloadStorage _storage;
   final AccountVaultCipher? _vaultCipher;
   Future<void> _writes = Future<void>.value();
   List<String> _tagCatalog = const [];

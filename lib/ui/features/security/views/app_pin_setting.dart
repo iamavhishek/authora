@@ -16,6 +16,32 @@ class AppPinSetting extends StatefulWidget {
 class _AppPinSettingState extends State<AppPinSetting> {
   bool _busy = false;
 
+  Future<void> _useBiometrics() async {
+    setState(() => _busy = true);
+    try {
+      final repository = context.read<SecurityRepository>();
+      final switched = await repository.switchToBiometrics();
+      if (!mounted) return;
+      if (switched) {
+        context.read<SecurityQueryBloc>().add(
+          const SecurityQueryEvent.refresh(),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.biometricSwitchFailed)),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.biometricSwitchFailed)),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _manage({bool remove = false}) async {
     setState(() => _busy = true);
     try {
@@ -77,6 +103,14 @@ class _AppPinSettingState extends State<AppPinSetting> {
             : const Icon(Icons.chevron_right_rounded),
         onTap: _busy ? null : _manage,
       ),
+      if (widget.enabled)
+        ListTile(
+          key: const ValueKey('app-pin-use-biometrics'),
+          leading: const Icon(Icons.fingerprint_rounded),
+          title: Text(context.l10n.useBiometrics),
+          subtitle: Text(context.l10n.useBiometricsHint),
+          onTap: _busy ? null : _useBiometrics,
+        ),
       if (widget.enabled)
         ListTile(
           key: const ValueKey('app-pin-remove'),

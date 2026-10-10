@@ -1,6 +1,9 @@
 import 'dart:convert';
 
 import 'package:cryptography/cryptography.dart';
+
+import 'package:auth_app/data/services/password_key_derivation.dart';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class PinVerification {
@@ -24,11 +27,7 @@ class AppPinService {
       await _storage.read(key: storageKey) != null;
 
   Future<List<int>> _derive(String pin, List<int> salt) async {
-    final key = await Pbkdf2(
-      macAlgorithm: Hmac.sha256(),
-      iterations: 100000,
-      bits: 256,
-    ).deriveKey(secretKey: SecretKey(utf8.encode(pin)), nonce: salt);
+    final key = await PasswordKeyDerivation.derive(pin, salt, 100000);
     return key.extractBytes();
   }
 

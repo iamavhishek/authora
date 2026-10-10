@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:auth_app/data/services/password_key_derivation.dart';
+
 import 'package:auth_app/core/router/app_router.dart';
 import 'package:auth_app/data/services/account_transfer_codec.dart';
 import 'package:auth_app/data/services/opened_transfer_service.dart';
@@ -84,6 +86,26 @@ Future<void> _pressPin(WidgetTester tester, String pin) async {
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized().framePolicy =
       LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
+
+  testWidgets('platform password hashing matches existing vault keys', (
+    tester,
+  ) async {
+    final salt = List<int>.generate(16, (index) => index);
+    for (final vector in {
+      'Vault123!': 'XKSHv+uU5cY+kT5fFvlJ89JNbmF0UJIFWlnrZWMhRp4=',
+      'Vaulté123!🔐': 'Kw4aBIWXKtRH3523ddtF+Rq341Bx5rzaO7XyEP+9xaQ=',
+    }.entries) {
+      final key = await PasswordKeyDerivation.derive(vector.key, salt, 1000);
+      expect(base64Encode(await key.extractBytes()), vector.value);
+    }
+    for (final rounds in [100000, 600000]) {
+      final stopwatch = Stopwatch()..start();
+      await PasswordKeyDerivation.derive('Vault123!', salt, rounds);
+      debugPrint(
+        'INTEGRATION: $rounds-round native password hash: ${stopwatch.elapsedMilliseconds}ms',
+      );
+    }
+  });
 
   testWidgets(
     'onboarding saves the password securely and automatically restores vault access',

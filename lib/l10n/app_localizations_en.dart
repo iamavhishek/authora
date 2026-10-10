@@ -1197,4 +1197,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get appAuthenticationUnavailable =>
       'Set an app PIN or enroll biometrics first.';
+
+  @override
+  String get useBiometrics => 'Switch to biometrics';
+
+  @override
+  String get useBiometricsHint =>
+      'Verify your PIN and biometrics to replace the app PIN.';
+
+  @override
+  String get biometricSwitchFailed =>
+      'Could not switch. Enroll biometrics in device settings and complete both checks.';
+
+  @override
+  String get decryptingVault => 'Decrypting your vault…';
+
+  @override
+  String get decryptingVaultHint => 'Preparing your accounts securely.';
 }
