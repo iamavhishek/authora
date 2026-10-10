@@ -139,6 +139,23 @@ Tests cover algorithm vectors, enrollment, HOTP persistence, vault migration,
 lock/session races, and selected UI flows. This is not a security certification
 or a substitute for real-device release testing.
 
+The vault-password integration test runs the actual app with isolated in-memory
+storage, real repositories, and real encryption. It exercises onboarding, the
+live password checklist, background locking, wrong-password rejection, account
+restoration, and password-encrypted export round trips. It does not touch your
+saved accounts or test OS keychain/biometric behavior.
+
+```sh
+flutter drive --driver=test_driver/integration_test.dart --target=integration_test/vault_password_test.dart -d macos
+```
+
+Use an Android or iOS device ID instead of `macos` to run on that platform.
+For interactive Flutter Driver exploration with the same isolated fixture:
+
+```sh
+flutter run -t integration_test/driver_app.dart -d macos
+```
+
 See [architecture](ARCHITECTURE.md) and the [implementation plan](plan.md) for
 design context. The plan is not a guarantee that every item is implemented.
 
@@ -156,3 +173,15 @@ flutter build apk --release
 ## Attribution
 
 Brand SVG icons are provided by [The SVG](https://thesvg.org/).
+
+Opening encrypted backups
+-------------------------
+
+On macOS, iOS, and Android, Tokn registers as a handler for `.tokn` backups.
+Open a backup with Tokn from Finder or your device's file manager. Complete
+onboarding or unlock the vault first; the import page then asks for the backup's
+password and shows a preview. Accounts are added only after confirmation.
+On Android, file providers must expose either the `application/vnd.tokn.backup`
+MIME type or an `.tokn` URI with `application/octet-stream`; otherwise use the
+import page's file picker. Install/rebuild the app to register the file handler;
+hot reload alone cannot update operating system associations.

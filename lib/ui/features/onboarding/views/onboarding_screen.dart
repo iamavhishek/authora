@@ -141,6 +141,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             if (_page > 0) const SizedBox(width: 8),
                             Expanded(
                               child: FilledButton(
+                                key: const ValueKey('onboarding-next'),
                                 onPressed: busy || _moving ? null : _next,
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.center,

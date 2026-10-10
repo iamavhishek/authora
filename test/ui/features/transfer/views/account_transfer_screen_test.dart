@@ -1,3 +1,5 @@
+import 'package:auth_app/data/services/opened_transfer_service.dart';
+
 import 'dart:async';
 
 import 'package:auth_app/core/security/native_interaction_tracker.dart';
@@ -57,8 +59,14 @@ void main() {
     addTearDown(mutation.close);
     addTearDown(tracker.dispose);
     await tester.pumpWidget(
-      RepositoryProvider.value(
-        value: tracker,
+      MultiRepositoryProvider(
+        providers: [
+          RepositoryProvider.value(value: tracker),
+          RepositoryProvider(
+            create: (_) => OpenedTransferService(),
+            dispose: (service) => service.dispose(),
+          ),
+        ],
         child: MultiBlocProvider(
           providers: [
             BlocProvider<SecurityQueryBloc>.value(value: security),

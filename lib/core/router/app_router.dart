@@ -1,3 +1,4 @@
+import 'package:auth_app/data/services/opened_transfer_service.dart';
 import 'package:auth_app/core/router/route_names.dart';
 import 'package:auth_app/core/router/route_paths.dart';
 import 'package:auth_app/core/security/native_interaction_tracker.dart';
@@ -49,6 +50,7 @@ final GoRouter appRouter = GoRouter(
           security: context.read<SecurityRepository>(),
           files: TransferFileService(
             context.read<NativeInteractionTracker>(),
+            openedFiles: context.read<OpenedTransferService>(),
           ),
           waitForAccess: () async {
             if (!query.state.secretsAccessible) {

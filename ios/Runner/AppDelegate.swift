@@ -13,6 +13,7 @@ import UIKit
   }
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+    ToknFileOpen.install(engineBridge.applicationRegistrar.messenger())
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     let channel = FlutterMethodChannel(
       name: "authly/security",
@@ -40,5 +41,38 @@ import UIKit
       AppDelegate.screenPrivacyEnabled = arguments?["enabled"] as? Bool ?? true
       result(nil)
     }
+  }
+}
+
+// Read while the OS grants access; pass encrypted bytes rather than file paths.
+class ToknFileOpen {
+  static var channel: FlutterMethodChannel?
+  static var ready = false
+  static var pending: [String: Any]?
+  static func install(_ messenger: FlutterBinaryMessenger) {
+    let bridge = FlutterMethodChannel(name: "authly/file_open", binaryMessenger: messenger)
+    channel = bridge
+    bridge.setMethodCallHandler { call, result in
+      guard call.method == "getPending" else { result(FlutterMethodNotImplemented); return }
+      ready = true
+      result(pending)
+      pending = nil
+    }
+  }
+  static func open(_ url: URL) {
+    guard url.pathExtension.lowercased() == "tokn" else { return }
+    let scoped = url.startAccessingSecurityScopedResource()
+    defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+    var payload: [String: Any] = ["name": url.lastPathComponent]
+    do {
+      let handle = try FileHandle(forReadingFrom: url)
+      defer { try? handle.close() }
+      let data = try handle.read(upToCount: 5 * 1024 * 1024 + 1) ?? Data()
+      payload["bytes"] = FlutterStandardTypedData(bytes: data)
+    } catch {
+      // Dart presents a safe import error without exposing the file path.
+    }
+    if ready, let channel = channel { channel.invokeMethod("openFile", arguments: payload) }
+    else { pending = payload }
   }
 }

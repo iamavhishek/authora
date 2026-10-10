@@ -1,3 +1,5 @@
+import 'package:auth_app/core/router/route_paths.dart';
+import 'package:auth_app/data/services/opened_transfer_service.dart';
 import 'package:auth_app/core/l10n/l10n_helpers.dart';
 import 'package:auth_app/core/security/native_interaction_tracker.dart';
 import 'package:auth_app/domain/models/account_transfer.dart';
@@ -20,8 +22,57 @@ import 'package:auth_app/ui/features/transfer/views/transfer_password_dialog.dar
 import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-class AccountTransferScreen extends StatelessWidget {
+class AccountTransferScreen extends StatefulWidget {
   const AccountTransferScreen({super.key});
+
+  @override
+  State<AccountTransferScreen> createState() => _AccountTransferScreenState();
+}
+
+class _AccountTransferScreenState extends State<AccountTransferScreen> {
+  late final OpenedTransferService openedFiles;
+  bool _opening = false;
+  @override
+  void initState() {
+    super.initState();
+    openedFiles = context.read<OpenedTransferService>()
+      ..addListener(_openPending);
+    _openPending();
+  }
+
+  void _openPending() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (!openedFiles.hasPending) {
+        _opening = false;
+        return;
+      }
+      if (_opening) return;
+      final security = context.read<SecurityQueryBloc>().state;
+      if (!security.secretsAccessible || security.isLocked) return;
+      if (context.read<TransferQueryBloc>().state.status ==
+              TransferQueryStatus.loading ||
+          context.read<TransferMutationBloc>().state.status ==
+              TransferMutationStatus.inProgress) {
+        return;
+      }
+      _opening = true;
+      context.read<TransferMutationBloc>().add(
+        const TransferMutationEvent.reset(),
+      );
+      context.read<TransferQueryBloc>().add(
+        TransferQueryEvent.preview(
+          requestPassword: () => _password(context, false),
+        ),
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    openedFiles.removeListener(_openPending);
+    super.dispose();
+  }
 
   void _cancel(BuildContext context) {
     context.read<TransferQueryBloc>().add(const TransferQueryEvent.clear());
@@ -74,8 +125,12 @@ class AccountTransferScreen extends StatelessWidget {
     final l10n = context.l10n;
     return MultiBlocListener(
       listeners: [
+        BlocListener<TransferQueryBloc, TransferQueryState>(
+          listener: (_, _) => _openPending(),
+        ),
         BlocListener<SecurityQueryBloc, SecurityQueryState>(
           listener: (context, state) {
+            _openPending();
             final tracker = context.read<NativeInteractionTracker>();
             if (state.isLocked ||
                 (!state.secretsAccessible && !tracker.isActive)) {
@@ -85,6 +140,7 @@ class AccountTransferScreen extends StatelessWidget {
         ),
         BlocListener<TransferMutationBloc, TransferMutationState>(
           listener: (context, state) {
+            _openPending();
             if (state.message != null) {
               ScaffoldMessenger.of(context)
                 ..hideCurrentSnackBar()
@@ -95,6 +151,7 @@ class AccountTransferScreen extends StatelessWidget {
                 const AuthenticatorQueryEvent.refresh(),
               );
               context.read<TagQueryBloc>().add(const TagQueryEvent.refresh());
+              context.go(RoutePaths.home);
             }
           },
         ),
@@ -117,78 +174,118 @@ class AccountTransferScreen extends StatelessWidget {
                           mutationState.status ==
                               TransferMutationStatus.inProgress;
                       if (queryState.status == TransferQueryStatus.loaded) {
-                        return CustomScrollView(
-                          slivers: [
-                            SliverPadding(
-                              padding: const EdgeInsets.all(24),
-                              sliver: SliverToBoxAdapter(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      l10n.transferReview,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .headlineSmall,
-                                    ),
-                                    const SizedBox(height: 12),
-                                    Text(l10n.transferReviewHint),
-                                    if (queryState.preview.isEmpty) ...[
-                                      const SizedBox(height: 16),
-                                      Text(l10n.transferEmpty),
-                                    ],
-                                  ],
-                                ),
-                              ),
-                            ),
-                            SliverPadding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                              ),
-                              sliver: SliverList.builder(
-                                itemCount: queryState.preview.length,
-                                itemBuilder: (context, index) {
-                                  final account = queryState.preview[index];
-                                  return Card(
-                                    child: ListTile(
-                                      title: Text(account.issuer),
-                                      subtitle: Text(account.label),
-                                      trailing: Text(
-                                        account.kind.toUpperCase(),
+                        return Column(
+                          children: [
+                            Expanded(
+                              child: CustomScrollView(
+                                slivers: [
+                                  SliverPadding(
+                                    padding: const EdgeInsets.all(24),
+                                    sliver: SliverToBoxAdapter(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            l10n.transferReview,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .headlineSmall,
+                                          ),
+                                          const SizedBox(height: 12),
+                                          Text(l10n.transferReviewHint),
+                                          if (queryState.preview.isEmpty) ...[
+                                            const SizedBox(height: 16),
+                                            Text(l10n.transferEmpty),
+                                          ],
+                                        ],
                                       ),
                                     ),
-                                  );
-                                },
-                              ),
-                            ),
-                            SliverPadding(
-                              padding: const EdgeInsets.all(24),
-                              sliver: SliverToBoxAdapter(
-                                child: Wrap(
-                                  spacing: 12,
-                                  runSpacing: 12,
-                                  children: [
-                                    FilledButton.icon(
-                                      onPressed: busy
-                                          ? null
-                                          : () => context
-                                                .read<TransferMutationBloc>()
-                                                .add(
-                                                  const TransferMutationEvent.confirmImport(),
+                                  ),
+                                  SliverPadding(
+                                    padding: const EdgeInsets.fromLTRB(
+                                      24,
+                                      0,
+                                      24,
+                                      24,
+                                    ),
+                                    sliver: SliverList.separated(
+                                      itemCount: queryState.preview.length,
+                                      separatorBuilder: (_, _) =>
+                                          const SizedBox(height: 12),
+                                      itemBuilder: (context, index) {
+                                        final account =
+                                            queryState.preview[index];
+                                        return Card(
+                                          margin: EdgeInsets.zero,
+                                          child: ListTile(
+                                            contentPadding:
+                                                const EdgeInsets.symmetric(
+                                                  horizontal: 20,
+                                                  vertical: 12,
                                                 ),
-                                      icon: const Icon(
-                                        Icons.download_done_rounded,
-                                      ),
-                                      label: Text(l10n.transferConfirm),
+                                            title: Text(account.issuer),
+                                            subtitle: Text(account.label),
+                                            trailing: Text(
+                                              account.kind.toUpperCase(),
+                                            ),
+                                          ),
+                                        );
+                                      },
                                     ),
-                                    TextButton(
-                                      onPressed: busy
-                                          ? null
-                                          : () => _cancel(context),
-                                      child: Text(l10n.transferCancel),
-                                    ),
-                                  ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Container(
+                              width: double.infinity,
+                              decoration: BoxDecoration(
+                                color: Theme.of(context)
+                                    .scaffoldBackgroundColor,
+                                border: Border(
+                                  top: BorderSide(
+                                    color: Theme.of(context).dividerColor,
+                                  ),
                                 ),
+                              ),
+                              padding: const EdgeInsets.all(24),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (busy) ...[
+                                    const LinearProgressIndicator(),
+                                    const SizedBox(height: 16),
+                                  ],
+                                  Row(
+                                    children: [
+                                      TextButton(
+                                        onPressed: busy
+                                            ? null
+                                            : () => _cancel(context),
+                                        child: Text(l10n.transferCancel),
+                                      ),
+                                      const SizedBox(width: 16),
+                                      Expanded(
+                                        child: FilledButton.icon(
+                                          onPressed:
+                                              busy || queryState.preview.isEmpty
+                                              ? null
+                                              : () => context
+                                                    .read<
+                                                      TransferMutationBloc
+                                                    >()
+                                                    .add(
+                                                      const TransferMutationEvent.confirmImport(),
+                                                    ),
+                                          icon: const Icon(
+                                            Icons.download_done_rounded,
+                                          ),
+                                          label: Text(l10n.transferConfirm),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
                               ),
                             ),
                           ],

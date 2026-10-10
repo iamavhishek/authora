@@ -1,18 +1,12 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-
 import 'package:auth_app/core/l10n/l10n_helpers.dart';
 import 'package:auth_app/core/router/app_router.dart';
 import 'package:auth_app/core/security/native_interaction_tracker.dart';
 import 'package:auth_app/data/repositories/authenticator_repository.dart';
 import 'package:auth_app/data/repositories/security_repository.dart';
 import 'package:auth_app/data/repositories/tag_repository.dart';
-import 'package:auth_app/presentation/tags/bloc/query/tag_query_bloc.dart';
-import 'package:auth_app/presentation/tags/bloc/query/tag_query_event.dart';
-import 'package:auth_app/presentation/tags/bloc/mutation/tag_mutation_bloc.dart';
-import 'package:auth_app/presentation/tags/bloc/mutation/tag_mutation_event.dart';
 import 'package:auth_app/data/services/account_access_guard.dart';
+import 'package:auth_app/data/services/opened_transfer_service.dart';
+import 'package:auth_app/l10n/app_localizations.dart';
 import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_bloc.dart';
 import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_event.dart';
 import 'package:auth_app/presentation/authenticator/bloc/query/authenticator_query_bloc.dart';
@@ -21,10 +15,17 @@ import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_b
 import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
 import 'package:auth_app/presentation/security/bloc/query/security_query_event.dart';
 import 'package:auth_app/presentation/security/bloc/query/security_query_state.dart';
-import 'package:auth_app/l10n/app_localizations.dart';
+import 'package:auth_app/presentation/tags/bloc/mutation/tag_mutation_bloc.dart';
+import 'package:auth_app/presentation/tags/bloc/mutation/tag_mutation_event.dart';
+import 'package:auth_app/presentation/tags/bloc/query/tag_query_bloc.dart';
+import 'package:auth_app/presentation/tags/bloc/query/tag_query_event.dart';
 import 'package:auth_app/ui/core/app_theme.dart';
-import 'package:auth_app/ui/features/security/views/security_gate.dart';
 import 'package:auth_app/ui/features/onboarding/views/onboarding_gate.dart';
+import 'package:auth_app/ui/features/security/views/security_gate.dart';
+import 'package:auth_app/ui/features/transfer/views/opened_transfer_gate.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ToknApp extends StatelessWidget {
   const ToknApp({
@@ -46,6 +47,10 @@ class ToknApp extends StatelessWidget {
       RepositoryProvider.value(value: securityRepository),
       RepositoryProvider(create: (_) => TagRepository(authenticatorRepository)),
       RepositoryProvider.value(value: nativeInteractionTracker),
+      RepositoryProvider(
+        create: (_) => OpenedTransferService()..initialize(),
+        dispose: (service) => service.dispose(),
+      ),
     ],
     child: MultiBlocProvider(
       providers: [
@@ -145,7 +150,9 @@ class ToknApp extends StatelessWidget {
                           defaultTargetPlatform == TargetPlatform.macOS),
                   child: SecurityGate(
                     child: OnboardingGate(
-                      child: child ?? const SizedBox.shrink(),
+                      child: OpenedTransferGate(
+                        child: child ?? const SizedBox.shrink(),
+                      ),
                     ),
                   ),
                 ),

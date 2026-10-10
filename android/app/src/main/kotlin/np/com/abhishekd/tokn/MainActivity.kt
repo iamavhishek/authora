@@ -1,5 +1,9 @@
 package np.com.abhishekd.tokn
 
+import android.content.Intent
+import android.os.Bundle
+import android.provider.OpenableColumns
+import java.io.ByteArrayOutputStream
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -14,8 +18,64 @@ import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterFragmentActivity() {
+    private var fileChannel: MethodChannel? = null
+    private var fileReady = false
+    private var pendingFile: Map<String, Any>? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        openFile(intent)
+    }
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        openFile(intent)
+    }
+    private fun openFile(intent: Intent?) {
+        if (intent?.action != Intent.ACTION_VIEW) return
+        val uri = intent.data ?: return
+        Thread {
+            var name = uri.lastPathSegment ?: ""
+            var bytes: ByteArray? = null
+            try {
+                contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+                    if (it.moveToFirst()) name = it.getString(0) ?: name
+                }
+                if (!name.lowercase().endsWith(".tokn")) {
+                    if (contentResolver.getType(uri) != "application/vnd.tokn.backup") return@Thread
+                    name = "backup.tokn"
+                }
+                contentResolver.openInputStream(uri)?.use { input ->
+                    val output = ByteArrayOutputStream()
+                    val buffer = ByteArray(8192)
+                    while (output.size() <= 5 * 1024 * 1024) {
+                        val count = input.read(buffer, 0, minOf(buffer.size, 5 * 1024 * 1024 + 1 - output.size()))
+                        if (count < 0) break
+                        output.write(buffer, 0, count)
+                    }
+                    bytes = output.toByteArray()
+                }
+            } catch (_: Exception) { }
+            val payload = mutableMapOf<String, Any>("name" to name)
+            bytes?.let { payload["bytes"] = it }
+            runOnUiThread {
+                if (fileReady) fileChannel?.invokeMethod("openFile", payload)
+                else pendingFile = payload
+            }
+        }.start()
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        fileChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "authly/file_open").also {
+            it.setMethodCallHandler { call, result ->
+                if (call.method == "getPending") {
+                    fileReady = true
+                    result.success(pendingFile)
+                    pendingFile = null
+                } else result.notImplemented()
+            }
+        }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "authly/security")
             .setMethodCallHandler { call, result ->
                 if (call.method == "setScreenPrivacy") {
