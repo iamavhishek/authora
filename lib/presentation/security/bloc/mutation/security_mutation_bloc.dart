@@ -22,7 +22,7 @@ class SecurityMutationBloc
             emit(
               state.copyWith(
                 status: SecurityMutationStatus.failure,
-                message: 'Set up a device PIN, fingerprint, or Face ID first.',
+                message: 'Set an app PIN or enroll biometrics first.',
               ),
             );
             return;
@@ -61,7 +61,7 @@ class SecurityMutationBloc
             emit(
               state.copyWith(
                 status: SecurityMutationStatus.failure,
-                message: 'Set up a device PIN, fingerprint, or Face ID first.',
+                message: 'Set an app PIN or enroll biometrics first.',
               ),
             );
             return;
@@ -134,7 +134,7 @@ class SecurityMutationBloc
       emit(
         state.copyWith(
           status: SecurityMutationStatus.failure,
-          message: 'Set up a device PIN, fingerprint, or Face ID first.',
+          message: 'Set an app PIN or enroll biometrics first.',
         ),
       );
       return;
@@ -168,7 +168,7 @@ class SecurityMutationBloc
         emit(
           state.copyWith(
             status: SecurityMutationStatus.failure,
-            message: 'Set up a device PIN, fingerprint, or Face ID first.',
+            message: 'Set an app PIN or enroll biometrics first.',
           ),
         );
         return;
@@ -201,7 +201,7 @@ class SecurityMutationBloc
         emit(
           state.copyWith(
             status: SecurityMutationStatus.failure,
-            message: 'Set up a device PIN, fingerprint, or Face ID first.',
+            message: 'Set an app PIN or enroll biometrics first.',
           ),
         );
         return;
@@ -234,7 +234,7 @@ class SecurityMutationBloc
         emit(
           state.copyWith(
             status: SecurityMutationStatus.failure,
-            message: 'Set up a device PIN, fingerprint, or Face ID first.',
+            message: 'Set an app PIN or enroll biometrics first.',
           ),
         );
         return;

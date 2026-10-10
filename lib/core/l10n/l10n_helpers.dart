@@ -39,6 +39,8 @@ String localizedScreenPrivacyDescription(AppLocalizations l10n) {
 String localizeMessage(AppLocalizations l10n, String? message) {
   if (message == null || message.isEmpty) return l10n.changesSaved;
   switch (message) {
+    case 'Set an app PIN or enroll biometrics first.':
+      return l10n.appAuthenticationUnavailable;
     case 'Changes saved.':
       return l10n.changesSaved;
     case 'Could not update account.':

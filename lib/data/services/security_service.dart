@@ -1,5 +1,6 @@
 import 'package:auth_app/core/security/native_interaction_tracker.dart';
 import 'package:auth_app/data/services/secure_account_store.dart';
+import 'package:auth_app/data/services/app_pin_service.dart';
 import 'package:auth_app/l10n/app_localizations_en.dart';
 import 'package:auth_app/l10n/app_localizations_ne.dart';
 import 'package:flutter/foundation.dart';
@@ -52,6 +53,32 @@ class SecurityService {
   final LocalAuthentication _localAuthentication;
   final NativeInteractionTracker _nativeInteractionTracker;
   final SecureAccountStore? _accountStore;
+  late final _appPin = AppPinService(_storage);
+  Future<bool> Function()? _pinAuthentication;
+
+  void setPinAuthentication(Future<bool> Function()? callback) =>
+      _pinAuthentication = callback;
+
+  Future<bool> hasAppPin() => _appPin.isConfigured();
+  Future<PinVerification> verifyAppPin(String pin) => _appPin.verify(pin);
+  Future<void> setAppPin(String pin) async {
+    await _appPin.setPin(pin);
+    await setAppLockEnabled(true);
+  }
+
+  Future<void> removeAppPin() async {
+    // Disable access gating before removing its only credential.
+    await setAppLockEnabled(false);
+    await _appPin.remove();
+  }
+
+  Future<bool> hasBiometrics() async {
+    try {
+      return (await _localAuthentication.getAvailableBiometrics()).isNotEmpty;
+    } catch (_) {
+      return false;
+    }
+  }
 
   Future<bool> isAppLockEnabled() async =>
       await _storage.read(key: _appLockKey) == 'true';
@@ -192,18 +219,18 @@ class SecurityService {
   Future<bool> isOnboardingComplete() async =>
       await _storage.read(key: _onboardingCompleteKey) == 'true';
 
-  /// Device authentication (biometrics / device PIN) is available on every
-  /// desktop and mobile target; only screen privacy is limited to Android
-  /// and iOS, so it must not gate this check.
   Future<bool> canAuthenticate() async {
-    try {
-      return await _localAuthentication.isDeviceSupported();
-    } catch (_) {
-      return false;
-    }
+    return await hasAppPin() || await hasBiometrics();
   }
 
   Future<bool> authenticate() async {
+    if (await hasAppPin()) {
+      try {
+        return await _pinAuthentication?.call() ?? false;
+      } catch (_) {
+        return false;
+      }
+    }
     final locale = await _storage.read(key: _localeKey);
     // Reason strings come from the generated localizations (never
     // hardcoded) so arb edits can't silently desync the device prompt.
@@ -215,6 +242,7 @@ class SecurityService {
         () => _localAuthentication.authenticate(
           localizedReason: reason,
           persistAcrossBackgrounding: true,
+          biometricOnly: true,
         ),
       );
     } catch (_) {

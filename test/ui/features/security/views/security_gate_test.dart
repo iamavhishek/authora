@@ -49,7 +49,29 @@ void main() {
       routes: [
         GoRoute(
           path: '/',
-          builder: (_, _) => const Scaffold(body: Text('Unlocked home')),
+          builder: (context, _) => Scaffold(
+            body: Column(
+              children: [
+                const Text('Unlocked home'),
+                TextButton(
+                  onPressed: () => showDialog<void>(
+                    context: context,
+                    useRootNavigator: false,
+                    builder: (dialogContext) => AlertDialog(
+                      title: const Text('Account dialog'),
+                      actions: [
+                        TextButton(
+                          onPressed: () => dialogContext.pop(),
+                          child: const Text('Close account dialog'),
+                        ),
+                      ],
+                    ),
+                  ),
+                  child: const Text('Open account dialog'),
+                ),
+              ],
+            ),
+          ),
         ),
       ],
     );
@@ -84,6 +106,13 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(entered, 'Vault123!');
+    expect(find.text('Unlocked home'), findsOneWidget);
+    await tester.tap(find.text('Open account dialog'));
+    await tester.pumpAndSettle();
+    expect(find.text('Account dialog'), findsOneWidget);
+    await tester.tap(find.text('Close account dialog'));
+    await tester.pumpAndSettle();
+    expect(find.text('Account dialog'), findsNothing);
     expect(find.text('Unlocked home'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

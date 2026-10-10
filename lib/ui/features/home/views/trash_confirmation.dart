@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 Future<bool> confirmMoveToTrash(BuildContext context, String issuer) async =>
     await showDialog<bool>(
+      useRootNavigator: false,
       context: context,
       builder: (dialogContext) {
         final l10n = dialogContext.l10n;

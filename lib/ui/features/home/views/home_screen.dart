@@ -322,6 +322,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (_addMenuOpen) return;
     setState(() => _addMenuOpen = true);
     final action = await showDialog<AddAccountMethod>(
+      useRootNavigator: false,
       context: context,
       barrierColor: Colors.black.withValues(alpha: .7),
       builder: (_) => const AddAccountMenu(),
@@ -573,6 +574,7 @@ class _CardActions {
 
   void _showResyncDialog(BuildContext context) {
     showDialog<void>(
+      useRootNavigator: false,
       context: context,
       builder: (dialogContext) => BlocProvider.value(
         value: context.read<AuthenticatorMutationBloc>(),

@@ -151,6 +151,7 @@ class _TrashCard extends StatelessWidget {
 
   Future<void> _confirmDelete(BuildContext context) async {
     final confirmed = await showDialog<bool>(
+      useRootNavigator: false,
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(dialogContext.l10n.deletePermanentlyTitle),

@@ -91,6 +91,7 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
       return;
     }
     final confirmed = await showDialog<bool>(
+      useRootNavigator: false,
       context: context,
       builder: (context) => AlertDialog(
         title: Text(l10n.transferExport),
@@ -115,6 +116,7 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
   Future<String?> _password(BuildContext context, bool creating) async {
     if (!context.mounted) return null;
     return showDialog<String>(
+      useRootNavigator: false,
       context: context,
       builder: (_) => TransferPasswordDialog(creating: creating),
     );

@@ -66,8 +66,8 @@
   "accentRose": "Rose",
   "accentCrimson": "Crimson",
   "securityPrivacySection": "SECURITY & PRIVACY",
-  "requireDeviceAuth": "Require device authentication",
-  "requireDeviceAuthSubtitle": "Use biometrics or your device PIN to open Tokn",
+  "requireDeviceAuth": "App lock",
+  "requireDeviceAuthSubtitle": "Use biometrics or your app PIN to open Tokn",
   "screenPrivacy": "Screen privacy",
   "screenPrivacyUnavailable": "Screen privacy is unavailable on this platform",
   "screenPrivacyIos": "Hide Tokn in the app switcher",
@@ -215,8 +215,8 @@
   "makeItYours": "Make it yours",
   "makeItYoursDesc": "A few preferences to make Tokn feel like yours.",
   "setProtection": "Protect your accounts",
-  "setProtectionDesc": "Keep your codes behind your device lock.",
-  "requireDeviceAuthOnboardingSubtitle": "Unlock with your fingerprint, face, or device PIN.",
+  "setProtectionDesc": "Protect app access with biometrics or an app PIN.",
+  "requireDeviceAuthOnboardingSubtitle": "Use biometrics or your app PIN to open Tokn",
   "toknLocked": "Tokn is locked",
   "verifyIdentity": "Verify your identity to view your codes.",
   "authenticating": "Authenticating…",
@@ -347,11 +347,11 @@
   "protectionShowCodes": "Show codes",
   "protectionEnablePreview": "Enable preview",
   "protectionDisable": "Disable",
-  "disableDeviceAuthTitle": "Disable device authentication?",
+  "disableDeviceAuthTitle": "Turn off app lock?",
   "disableScreenPrivacyTitle": "Disable screen privacy?",
   "showCodesTitle": "Show verification codes?",
   "showNextCodeTitle": "Show the next code?",
-  "disableDeviceAuthBody": "Anyone with access to your unlocked phone could open Tokn and access your accounts without verifying their identity. Your account vault will no longer require device authentication.",
+  "disableDeviceAuthBody": "Anyone with access to your unlocked device could open Tokn without verifying their identity.",
   "disableScreenPrivacyIos": "Your verification codes and account details may become visible in app-switcher previews.",
   "disableScreenPrivacyAndroid": "Your verification codes and account details may become visible in screenshots, screen recordings and app-switcher previews.",
   "showCodesBody": "Your current verification codes will be visible instead of masked. Someone looking at your screen could read and use a code before it expires.",
@@ -437,5 +437,36 @@
   "vaultPasswordIncorrect": "Password does not match. Try your vault password again.",
   "biometricVaultUnlockTitle": "Unlock vault with biometrics",
   "biometricVaultUnlockHint": "Use device authentication instead of entering your vault password.",
-  "biometricVaultUnlockUnavailable": "Enable device authentication first."
+  "biometricVaultUnlockUnavailable": "Enable device authentication first.",
+  "pinCreateTitle": "Create your app PIN",
+  "pinConfirmTitle": "Confirm your PIN",
+  "pinEnterTitle": "Enter your app PIN",
+  "pinSetupHint": "Choose six digits to protect app access and sensitive settings.",
+  "pinUnlockHint": "Use your Tokn PIN to verify your identity.",
+  "pinMismatch": "PINs do not match. Try again.",
+  "pinIncorrect": "Incorrect PIN. Try again.",
+  "pinUnavailable": "Could not verify or save the PIN. Please try again.",
+  "pinRetryAfter": "Too many attempts. Try again in {seconds}s.",
+  "pinDigitsEntered": "{count} of 6 PIN digits entered",
+  "pinDeleteDigit": "Delete last digit",
+  "pinSetTitle": "Set app PIN",
+  "pinChangeTitle": "Change app PIN",
+  "pinSettingHint": "Use an in-app keypad when biometrics are unavailable.",
+  "pinRemoveTitle": "Remove app PIN",
+  "pinRemoveHint": "Verify your PIN to remove it and turn off app lock.",
+  "appAuthenticationUnavailable": "Set an app PIN or enroll biometrics first.",
+  "@pinRetryAfter": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "@pinDigitsEntered": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

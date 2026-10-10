@@ -66,8 +66,8 @@
   "accentRose": "गुलाबी",
   "accentCrimson": "गाढा रातो",
   "securityPrivacySection": "सुरक्षा र गोपनीयता",
-  "requireDeviceAuth": "खोल्दा फोनको लक चाहिने",
-  "requireDeviceAuthSubtitle": "Tokn खोल्न फिङ्गरप्रिन्ट, फेस वा फोनको PIN प्रयोग गर्नुहोस्",
+  "requireDeviceAuth": "एप लक",
+  "requireDeviceAuthSubtitle": "Tokn खोल्न बायोमेट्रिक वा एप पिन प्रयोग गर्नुहोस्",
   "screenPrivacy": "स्क्रिन गोप्य राख्ने",
   "screenPrivacyUnavailable": "यो फोनमा स्क्रिन गोप्य राख्ने सुविधा छैन",
   "screenPrivacyIos": "एप स्विचरमा Tokn को स्क्रिन नदेखाउने",
@@ -215,8 +215,8 @@
   "makeItYours": "आफ्नो मनपर्ने बनाउनुहोस्",
   "makeItYoursDesc": "Tokn लाई आफ्नो रुचिअनुसार मिलाउनुहोस्।",
   "setProtection": "आफ्ना खाताहरू सुरक्षित राख्नुहोस्",
-  "setProtectionDesc": "आफ्ना कोडलाई उपकरणको लकले सुरक्षित राख्नुहोस्।",
-  "requireDeviceAuthOnboardingSubtitle": "फिङ्गरप्रिन्ट, फेस वा उपकरणको PIN बाट अनलक गर्नुहोस्।",
+  "setProtectionDesc": "बायोमेट्रिक वा एप पिनबाट एप पहुँच सुरक्षित गर्नुहोस्।",
+  "requireDeviceAuthOnboardingSubtitle": "Tokn खोल्न बायोमेट्रिक वा एप पिन प्रयोग गर्नुहोस्",
   "toknLocked": "Tokn लक छ",
   "verifyIdentity": "कोड हेर्न आफ्नो पहिचान प्रमाणित गर्नुहोस्।",
   "authenticating": "जाँच हुँदैछ…",
@@ -347,11 +347,11 @@
   "protectionShowCodes": "कोड देखाउनुहोस्",
   "protectionEnablePreview": "पहिल्यै देखाउनुहोस्",
   "protectionDisable": "बन्द गर्नुहोस्",
-  "disableDeviceAuthTitle": "फोनको लक बन्द गर्ने?",
+  "disableDeviceAuthTitle": "एप लक बन्द गर्ने?",
   "disableScreenPrivacyTitle": "स्क्रिन गोप्य राख्ने सुविधा बन्द गर्ने?",
   "showCodesTitle": "कोड देखाउने?",
   "showNextCodeTitle": "अर्को कोड देखाउने?",
-  "disableDeviceAuthBody": "तपाईंको खुला फोन हातमा पर्ने जोसुकैले पहिचान प्रमाणित नगरी Tokn खोलेर तपाईंका खाता हेर्न सक्छ। अब भल्ट खोल्न फोनको लक चाहिँदैन।",
+  "disableDeviceAuthBody": "अनलक गरिएको उपकरणमा पहुँच हुने जोकोहीले पहिचान पुष्टि नगरी Tokn खोल्न सक्छन्।",
   "disableScreenPrivacyIos": "एप स्विचरमा तपाईंका कोड र खाताको विवरण देखिन सक्छ।",
   "disableScreenPrivacyAndroid": "स्क्रिनसट, स्क्रिन रेकर्डिङ र एप स्विचरमा तपाईंका कोड र खाताको विवरण देखिन सक्छ।",
   "showCodesBody": "अहिलेका कोड ढाकिनुको साटो खुलेरै देखिन्छन्। छेउबाट स्क्रिन हेर्ने कसैले कोडको समय सकिनुअघि पढेर चलाउन सक्छ।",
@@ -437,5 +437,36 @@
   "vaultPasswordIncorrect": "पासवर्ड मिलेन। आफ्नो भल्ट पासवर्ड फेरि हाल्नुहोस्।",
   "biometricVaultUnlockTitle": "बायोमेट्रिकबाट भल्ट खोल्नुहोस्",
   "biometricVaultUnlockHint": "भल्ट पासवर्डको सट्टा उपकरण प्रमाणीकरण प्रयोग गर्नुहोस्।",
-  "biometricVaultUnlockUnavailable": "पहिले उपकरण प्रमाणीकरण सक्षम गर्नुहोस्।"
+  "biometricVaultUnlockUnavailable": "पहिले उपकरण प्रमाणीकरण सक्षम गर्नुहोस्।",
+  "pinCreateTitle": "एप पिन बनाउनुहोस्",
+  "pinConfirmTitle": "पिन पुष्टि गर्नुहोस्",
+  "pinEnterTitle": "एप पिन प्रविष्ट गर्नुहोस्",
+  "pinSetupHint": "एप पहुँच र संवेदनशील सेटिङहरू सुरक्षित गर्न छ अंक छान्नुहोस्।",
+  "pinUnlockHint": "आफ्नो पहिचान पुष्टि गर्न Tokn पिन प्रयोग गर्नुहोस्।",
+  "pinMismatch": "पिनहरू मिलेनन्। फेरि प्रयास गर्नुहोस्।",
+  "pinIncorrect": "गलत पिन। फेरि प्रयास गर्नुहोस्।",
+  "pinUnavailable": "पिन जाँच वा बचत गर्न सकिएन। फेरि प्रयास गर्नुहोस्।",
+  "pinRetryAfter": "धेरै प्रयास भए। {seconds} सेकेन्डपछि फेरि प्रयास गर्नुहोस्।",
+  "pinDigitsEntered": "पिनका ६ मध्ये {count} अंक प्रविष्ट भए",
+  "pinDeleteDigit": "अन्तिम अंक मेटाउनुहोस्",
+  "pinSetTitle": "एप पिन राख्नुहोस्",
+  "pinChangeTitle": "एप पिन बदल्नुहोस्",
+  "pinSettingHint": "बायोमेट्रिक उपलब्ध नभए एपभित्रको कीप्याड प्रयोग गर्नुहोस्।",
+  "pinRemoveTitle": "एप पिन हटाउनुहोस्",
+  "pinRemoveHint": "पिन पुष्टि गरेर पिन र एप लक हटाउनुहोस्।",
+  "appAuthenticationUnavailable": "एप पिन राख्नुहोस् वा बायोमेट्रिक सेटअप गर्नुहोस्।",
+  "@pinRetryAfter": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "@pinDigitsEntered": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

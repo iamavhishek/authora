@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:auth_app/data/repositories/security_repository.dart';
+import 'package:auth_app/ui/features/security/views/app_pin_dialog.dart';
 import 'package:auth_app/ui/features/transfer/views/transfer_password_dialog.dart';
 import 'package:auth_app/ui/core/tokn_logo.dart';
 import 'package:auth_app/ui/features/splash/views/splash_screen.dart';
@@ -23,6 +25,9 @@ class SecurityGate extends StatefulWidget {
 class _SecurityGateState extends State<SecurityGate>
     with WidgetsBindingObserver {
   bool _splashComplete = false;
+  final _pinNavigator = GlobalKey<NavigatorState>();
+  bool _pinDialogOpen = false;
+  SecurityQueryBloc? _security;
   NativeInteractionTracker? _tracker;
   AppLifecycleState? _lifecycle;
   Timer? _nativeCompletionCheck;
@@ -30,6 +35,12 @@ class _SecurityGateState extends State<SecurityGate>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final security = context.read<SecurityQueryBloc>();
+    if (!identical(security, _security)) {
+      _security?.setPinAuthentication(null);
+      _security = security;
+      security.setPinAuthentication(_requestPin);
+    }
     final tracker = context.read<NativeInteractionTracker>();
     if (identical(tracker, _tracker)) return;
     _tracker?.removeListener(_nativeInteractionFinished);
@@ -49,6 +60,26 @@ class _SecurityGateState extends State<SecurityGate>
     });
   }
 
+  Future<bool> _requestPin() async {
+    if (_pinDialogOpen) return false;
+    while (mounted && !_splashComplete) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+    if (!mounted || _pinNavigator.currentState?.overlay == null) return false;
+    _pinDialogOpen = true;
+    try {
+      final repository = context.read<SecurityRepository>();
+      final result = await showDialog<String>(
+        context: _pinNavigator.currentState!.overlay!.context,
+        barrierDismissible: false,
+        builder: (_) => AppPinDialog(verify: repository.verifyAppPin),
+      );
+      return result == 'verified';
+    } finally {
+      _pinDialogOpen = false;
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -61,6 +92,7 @@ class _SecurityGateState extends State<SecurityGate>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _tracker?.removeListener(_nativeInteractionFinished);
+    _security?.setPinAuthentication(null);
     _nativeCompletionCheck?.cancel();
     super.dispose();
   }
@@ -73,6 +105,7 @@ class _SecurityGateState extends State<SecurityGate>
       context.read<SecurityQueryBloc>().add(const SecurityQueryEvent.resume());
     } else if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.detached) {
+      if (_pinDialogOpen) _pinNavigator.currentState?.pop();
       final security = context.read<SecurityQueryBloc>();
       if (context.read<NativeInteractionTracker>().isActive &&
           state != AppLifecycleState.detached) {
@@ -86,118 +119,141 @@ class _SecurityGateState extends State<SecurityGate>
   @override
   Widget build(
     BuildContext context,
-  ) => BlocBuilder<SecurityQueryBloc, SecurityQueryState>(
-    builder: (context, state) {
-      if (!_splashComplete ||
-          state.status == SecurityQueryStatus.initial ||
-          state.status == SecurityQueryStatus.loading) {
-        return SplashScreen(
-          onComplete: () {
-            if (mounted) setState(() => _splashComplete = true);
-          },
-        );
-      } else if (!state.isLocked) {
-        return widget.child;
-      }
-      final l10n = context.l10n;
-      return Navigator(
-        pages: [
-          MaterialPage<void>(
-            child: Builder(
-              builder: (context) => Scaffold(
-                body: SafeArea(
-                  child: Center(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 32,
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          CircleAvatar(
-                            radius: 44,
-                            backgroundColor: Theme.of(context)
-                                .colorScheme
-                                .primaryContainer,
-                            child: const ToknLogo(size: 56),
-                          ),
-                          const SizedBox(height: 24),
-                          Text(
-                            l10n.toknLocked,
-                            style: const TextStyle(
-                              fontSize: 26,
-                              fontWeight: FontWeight.w700,
+  ) => Navigator(
+    key: _pinNavigator,
+    pages: [
+      MaterialPage<void>(
+        child: BlocBuilder<SecurityQueryBloc, SecurityQueryState>(
+          builder: (context, state) {
+            if (!_splashComplete ||
+                state.status == SecurityQueryStatus.initial ||
+                state.status == SecurityQueryStatus.loading) {
+              return SplashScreen(
+                onComplete: () {
+                  if (mounted) setState(() => _splashComplete = true);
+                },
+              );
+            } else if (!state.isLocked) {
+              return widget.child;
+            }
+            final l10n = context.l10n;
+            return Navigator(
+              pages: [
+                MaterialPage<void>(
+                  child: Builder(
+                    builder: (context) => Scaffold(
+                      body: SafeArea(
+                        child: Center(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 32,
                             ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            state.vaultPasswordEnabled && !state.appLockEnabled
-                                ? l10n.vaultPasswordUnlockSubtitle
-                                : l10n.verifyIdentity,
-                            textAlign: TextAlign.center,
-                          ),
-                          if (state.errorMessage != null) ...[
-                            const SizedBox(height: 16),
-                            Text(
-                              localizeMessage(l10n, state.errorMessage),
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                color: Theme.of(context).colorScheme.error,
-                              ),
-                            ),
-                          ],
-                          const SizedBox(height: 24),
-                          FilledButton.icon(
-                            key: const ValueKey('vault-unlock'),
-                            onPressed:
-                                state.status ==
-                                    SecurityQueryStatus.authenticating
-                                ? null
-                                : () => context.read<SecurityQueryBloc>().add(
-                                    state.status == SecurityQueryStatus.error
-                                        ? const SecurityQueryEvent.load()
-                                        : SecurityQueryEvent.unlock(
-                                            requestPassword:
-                                                state.vaultPasswordEnabled
-                                                ? () async {
-                                                    if (!mounted) return null;
-                                                    return showDialog<String>(
-                                                      context: context,
-                                                      builder: (_) =>
-                                                          const TransferPasswordDialog(
-                                                            creating: false,
-                                                            vault: true,
-                                                          ),
-                                                    );
-                                                  }
-                                                : null,
-                                          ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                CircleAvatar(
+                                  radius: 44,
+                                  backgroundColor: Theme.of(context)
+                                      .colorScheme
+                                      .primaryContainer,
+                                  child: const ToknLogo(size: 56),
+                                ),
+                                const SizedBox(height: 24),
+                                Text(
+                                  l10n.toknLocked,
+                                  style: const TextStyle(
+                                    fontSize: 26,
+                                    fontWeight: FontWeight.w700,
                                   ),
-                            icon: Icon(
-                              state.vaultPasswordEnabled
-                                  ? Icons.lock_outline_rounded
-                                  : Icons.fingerprint_rounded,
-                            ),
-                            label: Text(
-                              state.status == SecurityQueryStatus.authenticating
-                                  ? l10n.authenticating
-                                  : state.status == SecurityQueryStatus.error
-                                  ? l10n.retry
-                                  : l10n.unlock,
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  state.appPinEnabled
+                                      ? l10n.pinUnlockHint
+                                      : state.vaultPasswordEnabled &&
+                                            !state.appLockEnabled
+                                      ? l10n.vaultPasswordUnlockSubtitle
+                                      : l10n.verifyIdentity,
+                                  textAlign: TextAlign.center,
+                                ),
+                                if (state.errorMessage != null) ...[
+                                  const SizedBox(height: 16),
+                                  Text(
+                                    localizeMessage(l10n, state.errorMessage),
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .error,
+                                    ),
+                                  ),
+                                ],
+                                const SizedBox(height: 24),
+                                FilledButton.icon(
+                                  key: const ValueKey('vault-unlock'),
+                                  onPressed:
+                                      state.status ==
+                                          SecurityQueryStatus.authenticating
+                                      ? null
+                                      : () => context.read<SecurityQueryBloc>().add(
+                                          state.status ==
+                                                  SecurityQueryStatus.error
+                                              ? const SecurityQueryEvent.load()
+                                              : SecurityQueryEvent.unlock(
+                                                  requestPassword:
+                                                      state.vaultPasswordEnabled
+                                                      ? () async {
+                                                          if (!mounted) {
+                                                            return null;
+                                                          }
+                                                          return showDialog<
+                                                            String
+                                                          >(
+                                                            context: context,
+                                                            useRootNavigator:
+                                                                false,
+                                                            builder: (_) =>
+                                                                const TransferPasswordDialog(
+                                                                  creating:
+                                                                      false,
+                                                                  vault: true,
+                                                                ),
+                                                          );
+                                                        }
+                                                      : null,
+                                                ),
+                                        ),
+                                  icon: Icon(
+                                    state.appPinEnabled
+                                        ? Icons.dialpad_rounded
+                                        : Icons.fingerprint_rounded,
+                                  ),
+                                  label: Text(
+                                    state.status ==
+                                            SecurityQueryStatus.authenticating
+                                        ? l10n.authenticating
+                                        : state.status ==
+                                              SecurityQueryStatus.error
+                                        ? l10n.retry
+                                        : l10n.unlock,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ),
-          ),
-        ],
-        onDidRemovePage: (_) {},
-      );
-    },
+              ],
+              onDidRemovePage: (_) {},
+            );
+          },
+        ),
+      ),
+    ],
+    onDidRemovePage: (_) {},
   );
 }

@@ -10,6 +10,7 @@ import 'package:auth_app/presentation/security/bloc/query/security_query_event.d
 import 'package:auth_app/presentation/security/bloc/query/security_query_state.dart';
 import 'package:auth_app/ui/core/app_theme.dart';
 import 'package:auth_app/ui/features/security/views/security_protection_confirmation.dart';
+import 'package:auth_app/ui/features/security/views/app_pin_setting.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -275,6 +276,8 @@ class SettingsScreen extends StatelessWidget {
                         enabled: value,
                       ),
                     ),
+                    const Divider(height: 1, indent: 72),
+                    AppPinSetting(enabled: state.appPinEnabled),
                     const Divider(height: 1, indent: 72),
                     SettingToggle(
                       icon: Icons.visibility_off_rounded,
@@ -575,6 +578,7 @@ class SettingsScreen extends StatelessWidget {
     };
     if (desktop || MediaQuery.sizeOf(context).width >= 600) {
       showDialog<void>(
+        useRootNavigator: false,
         context: context,
         builder: (dialogContext) => Dialog(
           insetPadding: const EdgeInsets.symmetric(

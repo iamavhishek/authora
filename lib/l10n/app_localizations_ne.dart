@@ -190,11 +190,11 @@ class AppLocalizationsNe extends AppLocalizations {
   String get securityPrivacySection => 'सुरक्षा र गोपनीयता';
 
   @override
-  String get requireDeviceAuth => 'खोल्दा फोनको लक चाहिने';
+  String get requireDeviceAuth => 'एप लक';
 
   @override
   String get requireDeviceAuthSubtitle =>
-      'Tokn खोल्न फिङ्गरप्रिन्ट, फेस वा फोनको PIN प्रयोग गर्नुहोस्';
+      'Tokn खोल्न बायोमेट्रिक वा एप पिन प्रयोग गर्नुहोस्';
 
   @override
   String get screenPrivacy => 'स्क्रिन गोप्य राख्ने';
@@ -545,11 +545,11 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get setProtectionDesc =>
-      'आफ्ना कोडलाई उपकरणको लकले सुरक्षित राख्नुहोस्।';
+      'बायोमेट्रिक वा एप पिनबाट एप पहुँच सुरक्षित गर्नुहोस्।';
 
   @override
   String get requireDeviceAuthOnboardingSubtitle =>
-      'फिङ्गरप्रिन्ट, फेस वा उपकरणको PIN बाट अनलक गर्नुहोस्।';
+      'Tokn खोल्न बायोमेट्रिक वा एप पिन प्रयोग गर्नुहोस्';
 
   @override
   String get toknLocked => 'Tokn लक छ';
@@ -890,7 +890,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get protectionDisable => 'बन्द गर्नुहोस्';
 
   @override
-  String get disableDeviceAuthTitle => 'फोनको लक बन्द गर्ने?';
+  String get disableDeviceAuthTitle => 'एप लक बन्द गर्ने?';
 
   @override
   String get disableScreenPrivacyTitle =>
@@ -904,7 +904,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get disableDeviceAuthBody =>
-      'तपाईंको खुला फोन हातमा पर्ने जोसुकैले पहिचान प्रमाणित नगरी Tokn खोलेर तपाईंका खाता हेर्न सक्छ। अब भल्ट खोल्न फोनको लक चाहिँदैन।';
+      'अनलक गरिएको उपकरणमा पहुँच हुने जोकोहीले पहिचान पुष्टि नगरी Tokn खोल्न सक्छन्।';
 
   @override
   String get disableScreenPrivacyIos =>
@@ -1139,4 +1139,64 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get biometricVaultUnlockUnavailable =>
       'पहिले उपकरण प्रमाणीकरण सक्षम गर्नुहोस्।';
+
+  @override
+  String get pinCreateTitle => 'एप पिन बनाउनुहोस्';
+
+  @override
+  String get pinConfirmTitle => 'पिन पुष्टि गर्नुहोस्';
+
+  @override
+  String get pinEnterTitle => 'एप पिन प्रविष्ट गर्नुहोस्';
+
+  @override
+  String get pinSetupHint =>
+      'एप पहुँच र संवेदनशील सेटिङहरू सुरक्षित गर्न छ अंक छान्नुहोस्।';
+
+  @override
+  String get pinUnlockHint =>
+      'आफ्नो पहिचान पुष्टि गर्न Tokn पिन प्रयोग गर्नुहोस्।';
+
+  @override
+  String get pinMismatch => 'पिनहरू मिलेनन्। फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get pinIncorrect => 'गलत पिन। फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get pinUnavailable =>
+      'पिन जाँच वा बचत गर्न सकिएन। फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String pinRetryAfter(int seconds) {
+    return 'धेरै प्रयास भए। $seconds सेकेन्डपछि फेरि प्रयास गर्नुहोस्।';
+  }
+
+  @override
+  String pinDigitsEntered(int count) {
+    return 'पिनका ६ मध्ये $count अंक प्रविष्ट भए';
+  }
+
+  @override
+  String get pinDeleteDigit => 'अन्तिम अंक मेटाउनुहोस्';
+
+  @override
+  String get pinSetTitle => 'एप पिन राख्नुहोस्';
+
+  @override
+  String get pinChangeTitle => 'एप पिन बदल्नुहोस्';
+
+  @override
+  String get pinSettingHint =>
+      'बायोमेट्रिक उपलब्ध नभए एपभित्रको कीप्याड प्रयोग गर्नुहोस्।';
+
+  @override
+  String get pinRemoveTitle => 'एप पिन हटाउनुहोस्';
+
+  @override
+  String get pinRemoveHint => 'पिन पुष्टि गरेर पिन र एप लक हटाउनुहोस्।';
+
+  @override
+  String get appAuthenticationUnavailable =>
+      'एप पिन राख्नुहोस् वा बायोमेट्रिक सेटअप गर्नुहोस्।';
 }

@@ -14,6 +14,7 @@ Future<T?> showAdaptivePopup<T>({
 }) {
   if (MediaQuery.sizeOf(context).width >= 600) {
     return showDialog<T>(
+      useRootNavigator: false,
       context: context,
       barrierDismissible: isDismissible,
       builder: (overlayContext) => Dialog(

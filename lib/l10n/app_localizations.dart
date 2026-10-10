@@ -437,13 +437,13 @@ abstract class AppLocalizations {
   /// No description provided for @requireDeviceAuth.
   ///
   /// In en, this message translates to:
-  /// **'Require device authentication'**
+  /// **'App lock'**
   String get requireDeviceAuth;
 
   /// No description provided for @requireDeviceAuthSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Use biometrics or your device PIN to open Tokn'**
+  /// **'Use biometrics or your app PIN to open Tokn'**
   String get requireDeviceAuthSubtitle;
 
   /// No description provided for @screenPrivacy.
@@ -1091,13 +1091,13 @@ abstract class AppLocalizations {
   /// No description provided for @setProtectionDesc.
   ///
   /// In en, this message translates to:
-  /// **'Keep your codes behind your device lock.'**
+  /// **'Protect app access with biometrics or an app PIN.'**
   String get setProtectionDesc;
 
   /// No description provided for @requireDeviceAuthOnboardingSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Unlock with your fingerprint, face, or device PIN.'**
+  /// **'Use biometrics or your app PIN to open Tokn'**
   String get requireDeviceAuthOnboardingSubtitle;
 
   /// No description provided for @toknLocked.
@@ -1751,7 +1751,7 @@ abstract class AppLocalizations {
   /// No description provided for @disableDeviceAuthTitle.
   ///
   /// In en, this message translates to:
-  /// **'Disable device authentication?'**
+  /// **'Turn off app lock?'**
   String get disableDeviceAuthTitle;
 
   /// No description provided for @disableScreenPrivacyTitle.
@@ -1775,7 +1775,7 @@ abstract class AppLocalizations {
   /// No description provided for @disableDeviceAuthBody.
   ///
   /// In en, this message translates to:
-  /// **'Anyone with access to your unlocked phone could open Tokn and access your accounts without verifying their identity. Your account vault will no longer require device authentication.'**
+  /// **'Anyone with access to your unlocked device could open Tokn without verifying their identity.'**
   String get disableDeviceAuthBody;
 
   /// No description provided for @disableScreenPrivacyIos.
@@ -2197,6 +2197,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enable device authentication first.'**
   String get biometricVaultUnlockUnavailable;
+
+  /// No description provided for @pinCreateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your app PIN'**
+  String get pinCreateTitle;
+
+  /// No description provided for @pinConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your PIN'**
+  String get pinConfirmTitle;
+
+  /// No description provided for @pinEnterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your app PIN'**
+  String get pinEnterTitle;
+
+  /// No description provided for @pinSetupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose six digits to protect app access and sensitive settings.'**
+  String get pinSetupHint;
+
+  /// No description provided for @pinUnlockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your Tokn PIN to verify your identity.'**
+  String get pinUnlockHint;
+
+  /// No description provided for @pinMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'PINs do not match. Try again.'**
+  String get pinMismatch;
+
+  /// No description provided for @pinIncorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect PIN. Try again.'**
+  String get pinIncorrect;
+
+  /// No description provided for @pinUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not verify or save the PIN. Please try again.'**
+  String get pinUnavailable;
+
+  /// No description provided for @pinRetryAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Try again in {seconds}s.'**
+  String pinRetryAfter(int seconds);
+
+  /// No description provided for @pinDigitsEntered.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of 6 PIN digits entered'**
+  String pinDigitsEntered(int count);
+
+  /// No description provided for @pinDeleteDigit.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete last digit'**
+  String get pinDeleteDigit;
+
+  /// No description provided for @pinSetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set app PIN'**
+  String get pinSetTitle;
+
+  /// No description provided for @pinChangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change app PIN'**
+  String get pinChangeTitle;
+
+  /// No description provided for @pinSettingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use an in-app keypad when biometrics are unavailable.'**
+  String get pinSettingHint;
+
+  /// No description provided for @pinRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove app PIN'**
+  String get pinRemoveTitle;
+
+  /// No description provided for @pinRemoveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your PIN to remove it and turn off app lock.'**
+  String get pinRemoveHint;
+
+  /// No description provided for @appAuthenticationUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Set an app PIN or enroll biometrics first.'**
+  String get appAuthenticationUnavailable;
 }
 
 class _AppLocalizationsDelegate

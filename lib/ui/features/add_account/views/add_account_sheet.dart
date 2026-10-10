@@ -335,6 +335,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
 
   Future<void> _showWeakDialog(String message, VoidCallback onImport) async {
     final confirmed = await showDialog<bool>(
+      useRootNavigator: false,
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(dialogContext.l10n.weakKeyTitle),
@@ -950,6 +951,7 @@ class _ManualAccountForm extends StatelessWidget {
               trailing: TextButton(
                 onPressed: () async {
                   final selected = await showDialog<String>(
+                    useRootNavigator: false,
                     context: context,
                     builder: (_) => const AccountIconPicker(),
                   );
