@@ -3,8 +3,24 @@ import 'package:auth_app/domain/models/authenticator_config.dart';
 import 'package:auth_app/domain/models/hash_algorithm.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../support/two_fas_fixture.dart';
+
 void main() {
   const parser = EnrollmentParser();
+
+  test('accepts the complete 2FAS URI with codeDisplay metadata', () {
+    final result = parser.parse(twoFasTestUri);
+    expect(result.failure, isNull);
+    final draft = result.draft!;
+    expect(draft.account.issuer, '2FAS');
+    expect(draft.account.label, 'Test token');
+    expect(draft.account.secret, '2FASTEST');
+    expect(draft.requiresWeakConfirmation, isTrue);
+    final config = draft.account.config as TotpConfig;
+    expect(config.algorithm, HashAlgorithm.sha1);
+    expect(config.digits, 6);
+    expect(config.periodSeconds, 30);
+  });
 
   test('native mOTP URI preserves authority-based issuer and account', () {
     final result = parser.parse(

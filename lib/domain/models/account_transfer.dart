@@ -4,6 +4,7 @@ enum TransferFormat {
   tokn('tokn', 'application/vnd.tokn.backup'),
   json('json', 'application/json'),
   sql('sql', 'application/sql'),
+  txt('txt', 'text/plain'),
   html('html', 'text/html');
 
   const TransferFormat(this.extension, this.mimeType);

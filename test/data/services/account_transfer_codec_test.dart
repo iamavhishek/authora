@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:auth_app/data/repositories/authenticator_repository.dart';
 import 'package:auth_app/data/services/account_transfer_codec.dart';
+import 'package:auth_app/data/services/enrollment_parser.dart';
 import 'package:auth_app/domain/models/account_transfer.dart';
 import 'package:auth_app/domain/models/authenticator_config.dart';
 import 'package:auth_app/domain/models/hash_algorithm.dart';
@@ -11,6 +12,53 @@ import 'package:qr/qr.dart';
 void main() {
   const codec = AccountTransferCodec();
   final demo = codec.demo();
+
+  test('text export writes one encoded enrollment URI per account', () {
+    final accounts = [
+      demo.accounts.single.copyWith(
+        issuer: 'Example & service',
+        label: 'नाम user@example.com',
+        notes: 'First line\nSecond line',
+        tags: ['Work', 'Personal'],
+        storedPin: '1234',
+      ),
+      demo.accounts.single.copyWith(
+        id: 'hotp',
+        config: const HotpConfig(
+          algorithm: HashAlgorithm.sha256,
+          digits: 8,
+          counter: 42,
+        ),
+      ),
+    ];
+    final text = codec.encode(
+      AccountTransfer(accounts, []),
+      TransferFormat.txt,
+    );
+    final lines = const LineSplitter().convert(text);
+    expect(lines, hasLength(2));
+    for (var index = 0; index < lines.length; index++) {
+      expect(lines[index], startsWith('otpauth://'));
+      final uri = Uri.parse(lines[index]);
+      final metadata = jsonDecode(uri.queryParameters['codeDisplay']!) as Map;
+      expect(metadata['note'], accounts[index].notes);
+      expect(metadata['tags'], accounts[index].tags);
+      expect(metadata['position'], index);
+      expect(metadata['trashed'], false);
+      expect(uri.queryParameters.containsKey('pin'), false);
+      final parsed = const EnrollmentParser().parse(lines[index]);
+      expect(parsed.failure, isNull);
+      expect(parsed.draft!.account.issuer, accounts[index].issuer);
+      expect(parsed.draft!.account.label, accounts[index].label);
+      expect(parsed.draft!.account.secret, accounts[index].secret);
+      expect(
+        parsed.draft!.account.config.toJson(),
+        accounts[index].config.toJson(),
+      );
+    }
+    expect(TransferFormat.txt.extension, 'txt');
+    expect(TransferFormat.txt.mimeType, 'text/plain');
+  });
 
   for (final format in [TransferFormat.json, TransferFormat.sql]) {
     test('${format.name} round trips metadata and counters', () {

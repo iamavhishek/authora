@@ -202,6 +202,11 @@ background transition locks the vault and invalidates pending unlock work.
 Android password setup performs one protected write and checks its presence
 without a second authenticated read.
 
+Vault and backup AES-GCM encryption/decryption and PBKDF2 password derivation
+run in `compute` workers using Dart cryptography. Secure storage and biometric
+prompts stay on the root isolate. Existing vault and backup formats remain
+compatible, and background locks invalidate pending crypto results.
+
 Password setup opens on its own screen after the onboarding pages. The vault
 password encrypts the account key and `.tokn` exports. With app lock disabled,
 a local secure-storage credential permits automatic unlock.

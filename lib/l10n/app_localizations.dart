@@ -2347,6 +2347,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use PIN'**
   String get usePin;
+
+  /// No description provided for @transferText.
+  ///
+  /// In en, this message translates to:
+  /// **'Plain text (.txt)'**
+  String get transferText;
+
+  /// No description provided for @transferTextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One otpauth URI per line, with account tags and notes'**
+  String get transferTextHint;
 }
 
 class _AppLocalizationsDelegate

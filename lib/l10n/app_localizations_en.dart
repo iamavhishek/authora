@@ -1224,4 +1224,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get usePin => 'Use PIN';
+
+  @override
+  String get transferText => 'Plain text (.txt)';
+
+  @override
+  String get transferTextHint =>
+      'One otpauth URI per line, with account tags and notes';
 }

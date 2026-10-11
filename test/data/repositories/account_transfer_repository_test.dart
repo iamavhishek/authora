@@ -39,6 +39,35 @@ void main() {
   final demo = codec.demo();
 
   test(
+    'text export authenticates and saves active accounts as URI lines',
+    () async {
+      final h = makeHarness();
+      await h.store.write([
+        demo.accounts.single,
+        demo.accounts.single.copyWith(id: 'trash', deletedAt: DateTime.now()),
+      ]);
+      final security = _Security();
+      when(security.canAuthenticate).thenAnswer((_) async => true);
+      when(security.authenticate).thenAnswer((_) async => true);
+      final files = _Files();
+      final repository = AccountTransferRepository(
+        accounts: h.repository,
+        security: security,
+        files: files,
+        waitForAccess: () async {},
+      );
+      expect(
+        await repository.export(TransferFormat.txt, isActive: () => true),
+        true,
+      );
+      verify(security.authenticate).called(1);
+      expect(files.saves, 1);
+      expect(files.saved!.trim().split('\n'), hasLength(1));
+      expect(files.saved, startsWith('otpauth://totp/'));
+    },
+  );
+
+  test(
     'real export authenticates, filters Trash and preserves the tag catalog',
     () async {
       final h = makeHarness();

@@ -1,10 +1,13 @@
 import 'package:auth_app/data/repositories/authenticator_repository.dart';
 import 'package:auth_app/data/services/account_access_guard.dart';
+import 'package:auth_app/data/services/enrollment_parser.dart';
 import 'package:auth_app/data/services/secure_account_store.dart';
 import 'package:auth_app/domain/models/authenticator_config.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../../support/two_fas_fixture.dart';
 
 class _MockSecureStorage extends Mock implements FlutterSecureStorage {}
 
@@ -56,6 +59,35 @@ const _hotpUri =
     'otpauth://hotp/Example:user?secret=JBSWY3DPEHPK3PXP&issuer=Example&counter=7';
 
 void main() {
+  test(
+    '2FAS QR imports after weak-key confirmation and generates TOTP',
+    () async {
+      final harness = makeHarness();
+      await expectLater(
+        harness.repository.addFromUri(twoFasTestUri),
+        throwsA(
+          isA<EnrollmentFailure>().having(
+            (failure) => failure.kind,
+            'kind',
+            EnrollmentFailureKind.weakSecret,
+          ),
+        ),
+      );
+      expect(await harness.repository.loadAccounts(), isEmpty);
+      await harness.repository.addFromUri(twoFasTestUri, confirmWeak: true);
+      final restored = await AuthenticatorRepository(store: harness.store)
+          .loadAccounts();
+      final account = restored.single;
+      expect(account.issuer, '2FAS');
+      expect(account.label, 'Test token');
+      expect(account.secret, '2FASTEST');
+      expect(
+        harness.repository.codeFor(account, DateTime.utc(2026, 10, 11)).code,
+        matches(RegExp(r'^\d{6}$')),
+      );
+    },
+  );
+
   test('metadata survives encrypted storage, trash and restore without changing credentials', () async {
     final harness = makeHarness();
     await harness.repository.addFromUri(_hotpUri, confirmWeak: true);
