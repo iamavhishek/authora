@@ -1,5 +1,3 @@
-import 'package:auth_app/ui/core/adaptive_popup.dart';
-import 'package:auth_app/ui/features/home/views/trash_confirmation.dart';
 import 'package:auth_app/core/l10n/l10n_helpers.dart';
 import 'package:auth_app/core/router/route_names.dart';
 import 'package:auth_app/domain/models/generated_code.dart';
@@ -20,11 +18,13 @@ import 'package:auth_app/presentation/tags/bloc/query/tag_query_bloc.dart';
 import 'package:auth_app/presentation/tags/bloc/query/tag_query_event.dart';
 import 'package:auth_app/presentation/tags/bloc/query/tag_query_state.dart';
 import 'package:auth_app/ui/core/adaptive_card_collection.dart';
+import 'package:auth_app/ui/core/adaptive_popup.dart';
 import 'package:auth_app/ui/core/tag_pill.dart';
 import 'package:auth_app/ui/core/tokn_logo.dart';
 import 'package:auth_app/ui/features/add_account/views/add_account_menu.dart';
-import 'package:auth_app/ui/features/home/views/account_details_sheet.dart';
 import 'package:auth_app/ui/features/home/views/account_code_card.dart';
+import 'package:auth_app/ui/features/home/views/account_details_sheet.dart';
+import 'package:auth_app/ui/features/home/views/trash_confirmation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -200,7 +200,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       state.status == AuthenticatorQueryStatus.initial
                   ? const Center(child: CircularProgressIndicator())
                   : Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -283,6 +283,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                         )
                                       : const _EmptyState()
                                 : AdaptiveCardCollection(
+                                    padding: EdgeInsets.only(
+                                      bottom:
+                                          96 +
+                                          MediaQuery.paddingOf(context).bottom,
+                                    ),
                                     grid: gridView,
                                     itemCount: state.codes.length,
                                     itemBuilder: (context, index) =>

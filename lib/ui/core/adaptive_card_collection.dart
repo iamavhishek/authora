@@ -9,10 +9,12 @@ class AdaptiveCardCollection extends StatelessWidget {
     required this.grid,
     required this.itemCount,
     required this.itemBuilder,
+    this.padding,
   });
   final bool grid;
   final int itemCount;
   final IndexedWidgetBuilder itemBuilder;
+  final EdgeInsetsGeometry? padding;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -28,6 +30,7 @@ class AdaptiveCardCollection extends StatelessWidget {
       // Lazy rows keep variable-height cards (tags, PIN inputs and HOTP actions)
       // intact without forcing them into a fixed-height grid tile.
       return ListView.separated(
+        padding: padding,
         key: ValueKey(useGrid ? 'account-grid' : 'account-list'),
         itemCount: (itemCount / columns).ceil(),
         separatorBuilder: (_, _) => const SizedBox(height: 12),
