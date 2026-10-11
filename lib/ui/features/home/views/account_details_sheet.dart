@@ -1,3 +1,4 @@
+import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
 import 'package:auth_app/presentation/authenticator/bloc/query/account_details_query_bloc.dart';
 import 'package:auth_app/core/l10n/l10n_helpers.dart';
 import 'package:auth_app/core/router/route_names.dart';
@@ -7,7 +8,7 @@ import 'package:auth_app/domain/models/account_summary.dart';
 import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_bloc.dart';
 import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_event.dart';
 import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_state.dart';
-import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
+import 'package:auth_app/presentation/auth/bloc/auth_bloc.dart';
 import 'package:auth_app/presentation/tags/bloc/mutation/tag_mutation_bloc.dart';
 import 'package:auth_app/presentation/tags/bloc/mutation/tag_mutation_event.dart';
 import 'package:auth_app/presentation/tags/bloc/mutation/tag_mutation_state.dart';
@@ -26,11 +27,11 @@ Future<void> showAccountEditor(
 }) async {
   final l10n = context.l10n;
   final mutation = context.read<AuthenticatorMutationBloc>();
-  final query = context.read<SecurityQueryBloc>();
+  final query = context.read<AuthBloc>();
   final tagQuery = context.read<TagQueryBloc>();
   final tagMutation = context.read<TagMutationBloc>();
   try {
-    if (!tagsOnly && !query.state.showAccountName) {
+    if (!tagsOnly && !context.read<SecurityQueryBloc>().state.showAccountName) {
       if (!await context.read<SecurityRepository>().authenticate()) return;
       if (!query.state.secretsAccessible) {
         await query.stream
@@ -91,7 +92,7 @@ Future<void> showAccountEditor(
 Future<void> showAccountQr(BuildContext context, String id) async {
   final l10n = context.l10n;
   final security = context.read<SecurityRepository>();
-  final query = context.read<SecurityQueryBloc>();
+  final query = context.read<AuthBloc>();
   final repository = context.read<AuthenticatorRepository>();
   try {
     if (!await security.canAuthenticate() || !await security.authenticate()) {

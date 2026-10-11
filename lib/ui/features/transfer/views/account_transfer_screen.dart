@@ -6,8 +6,8 @@ import 'package:auth_app/domain/models/account_transfer.dart';
 import 'package:auth_app/l10n/app_localizations.dart';
 import 'package:auth_app/presentation/authenticator/bloc/query/authenticator_query_bloc.dart';
 import 'package:auth_app/presentation/authenticator/bloc/query/authenticator_query_event.dart';
-import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
-import 'package:auth_app/presentation/security/bloc/query/security_query_state.dart';
+import 'package:auth_app/presentation/auth/bloc/auth_bloc.dart';
+import 'package:auth_app/presentation/auth/bloc/auth_state.dart';
 import 'package:auth_app/presentation/tags/bloc/query/tag_query_bloc.dart';
 import 'package:auth_app/presentation/tags/bloc/query/tag_query_event.dart';
 import 'package:auth_app/presentation/transfer/bloc/mutation/transfer_mutation_bloc.dart';
@@ -48,7 +48,7 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
         return;
       }
       if (_opening) return;
-      final security = context.read<SecurityQueryBloc>().state;
+      final security = context.read<AuthBloc>().state;
       if (!security.secretsAccessible || security.isLocked) return;
       if (context.read<TransferQueryBloc>().state.status ==
               TransferQueryStatus.loading ||
@@ -130,7 +130,7 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
         BlocListener<TransferQueryBloc, TransferQueryState>(
           listener: (_, _) => _openPending(),
         ),
-        BlocListener<SecurityQueryBloc, SecurityQueryState>(
+        BlocListener<AuthBloc, AuthState>(
           listener: (context, state) {
             _openPending();
             final tracker = context.read<NativeInteractionTracker>();

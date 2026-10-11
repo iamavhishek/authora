@@ -8,8 +8,8 @@ import 'package:auth_app/presentation/authenticator/bloc/query/authenticator_que
 import 'package:auth_app/presentation/trash/bloc/query/trash_query_bloc.dart';
 import 'package:auth_app/presentation/trash/bloc/query/trash_query_event.dart';
 import 'package:auth_app/presentation/trash/bloc/query/trash_query_state.dart';
-import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
-import 'package:auth_app/presentation/security/bloc/query/security_query_state.dart';
+import 'package:auth_app/presentation/auth/bloc/auth_bloc.dart';
+import 'package:auth_app/presentation/auth/bloc/auth_state.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -20,7 +20,7 @@ class TrashScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MultiBlocListener(
     listeners: [
-      BlocListener<SecurityQueryBloc, SecurityQueryState>(
+      BlocListener<AuthBloc, AuthState>(
         listenWhen: (previous, current) =>
             previous.status != current.status ||
             previous.isLocked != current.isLocked ||

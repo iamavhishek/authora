@@ -3,8 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:auth_app/core/router/app_router.dart';
 import 'package:auth_app/core/router/route_paths.dart';
 import 'package:auth_app/data/services/opened_transfer_service.dart';
-import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
-import 'package:auth_app/presentation/security/bloc/query/security_query_state.dart';
+import 'package:auth_app/presentation/auth/bloc/auth_bloc.dart';
+import 'package:auth_app/presentation/auth/bloc/auth_state.dart';
 
 class OpenedTransferGate extends StatefulWidget {
   const OpenedTransferGate({required this.child, super.key});
@@ -25,7 +25,7 @@ class _OpenedTransferGateState extends State<OpenedTransferGate> {
   void _route() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final security = context.read<SecurityQueryBloc>().state;
+      final security = context.read<AuthBloc>().state;
       if (service.hasPending &&
           security.onboardingComplete &&
           security.secretsAccessible &&
@@ -46,7 +46,7 @@ class _OpenedTransferGateState extends State<OpenedTransferGate> {
 
   @override
   Widget build(BuildContext context) =>
-      BlocListener<SecurityQueryBloc, SecurityQueryState>(
+      BlocListener<AuthBloc, AuthState>(
         listener: (_, _) => _route(),
         child: widget.child,
       );

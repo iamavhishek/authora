@@ -16,8 +16,6 @@ import java.security.MessageDigest
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.plugin.common.MethodChannel
-import javax.crypto.SecretKeyFactory
-import javax.crypto.spec.PBEKeySpec
 
 class MainActivity : FlutterFragmentActivity() {
     private var fileChannel: MethodChannel? = null
@@ -69,31 +67,6 @@ class MainActivity : FlutterFragmentActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        val messenger = flutterEngine.dartExecutor.binaryMessenger
-        MethodChannel(messenger, "tokn/password_kdf", io.flutter.plugin.common.StandardMethodCodec.INSTANCE,
-            messenger.makeBackgroundTaskQueue()).setMethodCallHandler { call, result ->
-            if (call.method != "derive") {
-                result.notImplemented()
-            } else {
-                val password = call.argument<String>("password")
-                val salt = call.argument<ByteArray>("salt")
-                val iterations = call.argument<Int>("iterations")
-                if (password == null || salt == null || iterations == null ||
-                    iterations !in 1..600000 || salt.size != 16) {
-                    result.error("INVALID_ARGUMENT", "Invalid derivation parameters", null)
-                } else {
-                    val spec = PBEKeySpec(password.toCharArray(), salt, iterations, 256)
-                    try {
-                        result.success(SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
-                            .generateSecret(spec).encoded)
-                    } catch (_: Exception) {
-                        result.error("DERIVATION_FAILED", "Password derivation failed", null)
-                    } finally {
-                        spec.clearPassword()
-                    }
-                }
-            }
-        }
         fileChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "authly/file_open").also {
             it.setMethodCallHandler { call, result ->
                 if (call.method == "getPending") {

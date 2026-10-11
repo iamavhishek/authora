@@ -35,15 +35,15 @@ void main() {
   });
 
   test(
-    'stores a salted verifier, checks the PIN and supports replacement',
+    'stores the PIN securely, checks it and supports replacement',
     () async {
       expect(await service.isConfigured(), isFalse);
       await service.setPin('174829');
       final original = data[AppPinService.storageKey]!;
       final record = jsonDecode(original) as Map<String, dynamic>;
-      expect(record.containsKey('pin'), isFalse);
-      expect(base64Decode(record['hash'] as String), hasLength(32));
-      expect(base64Decode(record['salt'] as String), hasLength(16));
+      expect(record['pin'], '174829');
+      expect(record.containsKey('hash'), isFalse);
+      expect(record.containsKey('salt'), isFalse);
       expect((await service.verify('174829')).verified, isTrue);
       expect((await service.verify('111111')).verified, isFalse);
       await service.setPin('628471');
@@ -55,6 +55,28 @@ void main() {
       expect((await service.verify('628471')).verified, isFalse);
     },
   );
+
+  test('legacy verifier migrates only after a correct PIN', () async {
+    data[AppPinService.storageKey] = jsonEncode({
+      'salt': base64Encode(List.generate(16, (index) => index)),
+      'hash': 'ZNLRtEVk8IqckGJ9gfsjyOm3ypzrbeUVyK8tgBBbEhM=',
+      'failures': 0,
+      'blockedUntil': 0,
+    });
+    expect((await service.verify('111111')).verified, isFalse);
+    expect(
+      jsonDecode(data[AppPinService.storageKey]!).containsKey('pin'),
+      isFalse,
+    );
+    expect((await service.verify('174829')).verified, isTrue);
+    final migrated = jsonDecode(data[AppPinService.storageKey]!);
+    expect(migrated['pin'], '174829');
+    expect(migrated.containsKey('hash'), isFalse);
+    expect(migrated.containsKey('salt'), isFalse);
+    expect(migrated['failures'], 0);
+    service = AppPinService(storage, now: () => now);
+    expect((await service.verify('174829')).verified, isTrue);
+  });
 
   test(
     'lockout survives recreation and cannot be bypassed with the correct PIN',

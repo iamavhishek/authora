@@ -17,6 +17,9 @@ subprojects {
 }
 subprojects {
     project.evaluationDependsOn(":app")
+    if (project.name == "flutter_secure_storage") {
+        project.apply(from = rootProject.file("secure_storage_per_operation.gradle"))
+    }
 }
 
 tasks.register<Delete>("clean") {

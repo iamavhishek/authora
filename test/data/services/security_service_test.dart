@@ -33,9 +33,9 @@ void main() {
     when(() => remembered.read(any(), pin: any(named: 'pin')))
         .thenAnswer((_) async => null);
     when(remembered.hasRecord).thenAnswer((_) async => false);
+    when(remembered.needsPinMigration).thenAnswer((_) async => false);
     when(remembered.hasProtectedBiometricRecord).thenAnswer((_) async => false);
-    when(() => remembered.write(any(), any(), pin: any(named: 'pin')))
-        .thenAnswer((_) async {});
+    when(() => remembered.write(any(), any())).thenAnswer((_) async {});
     service = SecurityService(
       rememberedPassword: remembered,
       storage: settings,
@@ -366,7 +366,7 @@ void main() {
   );
 
   test(
-    'switching from PIN verifies both methods and preserves vault storage',
+    'enabling biometrics verifies both methods and keeps the PIN',
     () async {
       when(() => settings.read(key: 'tokn.app_pin.v1'))
           .thenAnswer((_) async => 'configured');
@@ -375,7 +375,7 @@ void main() {
       service.setPinAuthentication(() async => true);
       expect(await service.switchToBiometrics(), isTrue);
       verify(challenge).called(1);
-      verify(() => settings.delete(key: 'tokn.app_pin.v1')).called(1);
+      verifyNever(() => settings.delete(key: 'tokn.app_pin.v1'));
       verify(
         () => settings.write(key: 'authly.app_lock.enabled', value: 'true'),
       ).called(1);
@@ -491,6 +491,40 @@ void main() {
       },
     );
   }
+
+  test(
+    'biometric cancellation stays locked until PIN is explicitly chosen',
+    () async {
+      when(() => settings.read(key: 'authly.app_lock.enabled'))
+          .thenAnswer((_) async => 'true');
+      when(() => settings.read(key: 'tokn.app_pin.v1'))
+          .thenAnswer((_) async => 'configured');
+      when(() => settings.read(key: 'tokn.biometric.enabled'))
+          .thenAnswer((_) async => 'true');
+      when(remembered.hasProtectedBiometricRecord)
+          .thenAnswer((_) async => true);
+      when(() => remembered.read(RememberedUnlock.biometric))
+          .thenThrow(StateError('Canceled'));
+      when(() => remembered.read(RememberedUnlock.pin, pin: any(named: 'pin')))
+          .thenAnswer((_) async => 'Vault123!');
+      when(store.requiresPassword).thenAnswer((_) async => true);
+      when(() => store.prepareUnlock(password: 'Vault123!'))
+          .thenAnswer((_) async {});
+      var pinCalls = 0;
+      service.setPinAuthentication(() async {
+        pinCalls++;
+        return true;
+      });
+      expect(await service.unlockAccounts(), isFalse);
+      expect(pinCalls, 0);
+      verifyNever(store.requiresPassword);
+      expect(await service.unlockAccounts(usePin: true), isTrue);
+      expect(pinCalls, 1);
+      verify(() => remembered.read(RememberedUnlock.biometric)).called(1);
+      verifyNever(challenge);
+      verify(() => store.prepareUnlock(password: 'Vault123!')).called(1);
+    },
+  );
 
   test('cancelled protected unlock never falls back to software auth or legacy storage', () async {
     when(() => settings.read(key: 'authly.app_lock.enabled'))

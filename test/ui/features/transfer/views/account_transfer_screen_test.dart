@@ -6,9 +6,9 @@ import 'package:auth_app/core/security/native_interaction_tracker.dart';
 import 'package:auth_app/data/repositories/account_transfer_repository.dart';
 import 'package:auth_app/data/services/account_transfer_codec.dart';
 import 'package:auth_app/domain/models/account_transfer.dart';
-import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
-import 'package:auth_app/presentation/security/bloc/query/security_query_event.dart';
-import 'package:auth_app/presentation/security/bloc/query/security_query_state.dart';
+import 'package:auth_app/presentation/auth/bloc/auth_bloc.dart';
+import 'package:auth_app/presentation/auth/bloc/auth_event.dart';
+import 'package:auth_app/presentation/auth/bloc/auth_state.dart';
 import 'package:auth_app/presentation/transfer/bloc/mutation/transfer_mutation_bloc.dart';
 import 'package:auth_app/presentation/transfer/bloc/mutation/transfer_mutation_state.dart';
 import 'package:auth_app/presentation/transfer/bloc/query/transfer_query_bloc.dart';
@@ -24,8 +24,8 @@ import 'package:mocktail/mocktail.dart';
 
 class _Repository extends Mock implements AccountTransferRepository {}
 
-class _SecurityBloc extends MockBloc<SecurityQueryEvent, SecurityQueryState>
-    implements SecurityQueryBloc {}
+class _SecurityBloc extends MockBloc<AuthEvent, AuthState>
+    implements AuthBloc {}
 
 void main() {
   final demo = const AccountTransferCodec().demo();
@@ -49,8 +49,8 @@ void main() {
     final security = _SecurityBloc();
     whenListen(
       security,
-      const Stream<SecurityQueryState>.empty(),
-      initialState: const SecurityQueryState(secretsAccessible: true),
+      const Stream<AuthState>.empty(),
+      initialState: const AuthState(secretsAccessible: true),
     );
     final tracker = NativeInteractionTracker();
     final query = TransferQueryBloc(repository);
@@ -69,7 +69,7 @@ void main() {
         ],
         child: MultiBlocProvider(
           providers: [
-            BlocProvider<SecurityQueryBloc>.value(value: security),
+            BlocProvider<AuthBloc>.value(value: security),
             BlocProvider<TransferQueryBloc>.value(value: query),
             BlocProvider<TransferMutationBloc>.value(value: mutation),
           ],

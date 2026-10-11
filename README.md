@@ -194,6 +194,14 @@ MIME type or an `.tokn` URI with `application/octet-stream`; otherwise use the
 import page's file picker. Install/rebuild the app to register the file handler;
 hot reload alone cannot update operating system associations.
 
+Authentication is coordinated by `AuthBloc`: startup unlock, PIN fallback,
+password setup, and lifecycle locking share one session. `SecurityQueryBloc`
+loads preferences without initiating authentication. Native authentication
+prompts temporarily hide the app while preserving the current form; a real
+background transition locks the vault and invalidates pending unlock work.
+Android password setup performs one protected write and checks its presence
+without a second authenticated read.
+
 Password setup opens on its own screen after the onboarding pages. The vault
 password encrypts the account key and `.tokn` exports. With app lock disabled,
 a local secure-storage credential permits automatic unlock.
@@ -205,11 +213,20 @@ prompt, so opening the vault does not also trigger a separate biometric prompt. 
 (including macOS), biometric app lock also requires entering the vault password
 on each unlock; no reusable password is retained on disk in that mode.
 
-With app PIN lock enabled, the remembered password is encrypted with AES-256-GCM
-using a PIN-derived key (PBKDF2-HMAC-SHA256, 600,000 iterations). The entered PIN
-must decrypt it even if the software verification result is bypassed. A six-digit
-PIN has limited entropy; this does not provide the same resistance to offline
-attack as a strong vault password or hardware-protected biometric key.
+With app PIN lock enabled, Tokn verifies the entered PIN against the PIN saved directly
+in secure storage, including persistent retry limits. After verification,
+it reads the remembered vault password from ordinary secure storage. The PIN is
+an app-access check and does not encrypt the password or account keys. Biometric
+unlock retains its native authentication-protected storage. Both methods can be
+enabled together: Tokn tries biometrics first, and canceling leaves a Use PIN
+option on the lock screen. Disabling biometrics keeps the PIN; removing the PIN
+keeps biometric app lock enabled when selected. In dual mode a separate
+secure-storage password copy supports the software-gated PIN fallback.
+
+Older PIN-encrypted remembered passwords are decrypted once using the verified
+PIN, checked against the vault, and rewritten to the simpler secure-storage
+record after successful unlock. Incorrect or canceled PIN attempts leave the
+old record intact.
 
 Existing saved passwords migrate after successful access: the replacement is
 verified before the legacy record is deleted. Failed protected reads never

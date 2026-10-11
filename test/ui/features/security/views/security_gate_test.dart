@@ -2,8 +2,8 @@ import 'package:auth_app/core/security/native_interaction_tracker.dart';
 import 'package:auth_app/data/repositories/security_repository.dart';
 import 'package:auth_app/l10n/app_localizations.dart';
 import 'package:auth_app/l10n/app_localizations_en.dart';
-import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
-import 'package:auth_app/presentation/security/bloc/query/security_query_event.dart';
+import 'package:auth_app/presentation/auth/bloc/auth_bloc.dart';
+import 'package:auth_app/presentation/auth/bloc/auth_event.dart';
 import 'package:auth_app/ui/features/security/views/security_gate.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -14,6 +14,111 @@ import 'package:mocktail/mocktail.dart';
 class _Repository extends Mock implements SecurityRepository {}
 
 void main() {
+  testWidgets('native prompt hides the app without disposing its form', (
+    tester,
+  ) async {
+    final repository = _Repository();
+    when(repository.loadSettings).thenAnswer(
+      (_) async => const SecuritySettings(
+        appLockEnabled: false,
+        screenPrivacyEnabled: false,
+        hideCodes: false,
+        showNextCode: false,
+        themeMode: 'system',
+        accentColor: 'emerald',
+        deviceAccent: null,
+        onboardingComplete: false,
+      ),
+    );
+    final tracker = NativeInteractionTracker();
+    final bloc = AuthBloc(repository)..add(const AuthEvent.load());
+    addTearDown(tracker.dispose);
+    addTearDown(bloc.close);
+    await tester.pumpWidget(
+      RepositoryProvider.value(
+        value: tracker,
+        child: BlocProvider.value(
+          value: bloc,
+          child: const MaterialApp(
+            home: SecurityGate(child: Scaffold(body: TextField())),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'setup in progress');
+    final form = tester.element(find.byType(TextField));
+    bloc.suspendForNativeInteraction();
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsNothing);
+    expect(
+      tester.element(find.byType(TextField, skipOffstage: false)),
+      same(form),
+    );
+    bloc.add(const AuthEvent.resume());
+    await tester.pumpAndSettle();
+    expect(tester.element(find.byType(TextField)), same(form));
+    expect(find.text('setup in progress'), findsOneWidget);
+    verifyNever(repository.unlockAccounts);
+    verifyNever(repository.clearVaultKey);
+  });
+
+  testWidgets(
+    'canceling biometrics exposes PIN fallback without retrying biometrics',
+    (tester) async {
+      final repository = _Repository();
+      when(repository.loadSettings).thenAnswer(
+        (_) async => const SecuritySettings(
+          appLockEnabled: true,
+          biometricUnlockEnabled: true,
+          appPinEnabled: true,
+          screenPrivacyEnabled: false,
+          hideCodes: false,
+          showNextCode: false,
+          themeMode: 'system',
+          accentColor: 'emerald',
+          deviceAccent: null,
+          onboardingComplete: true,
+        ),
+      );
+      when(() => repository.setScreenPrivacyEnabled(false))
+          .thenAnswer((_) async {});
+      when(repository.unlockAccounts).thenAnswer((_) async => false);
+      when(() => repository.unlockAccounts(usePin: true))
+          .thenAnswer((_) async => true);
+      when(repository.finalizeAccountUnlock).thenAnswer((_) async {});
+      final tracker = NativeInteractionTracker();
+      final bloc = AuthBloc(repository)..add(const AuthEvent.load());
+      addTearDown(tracker.dispose);
+      addTearDown(bloc.close);
+      await tester.pumpWidget(
+        MultiRepositoryProvider(
+          providers: [
+            RepositoryProvider<NativeInteractionTracker>.value(value: tracker),
+            RepositoryProvider<SecurityRepository>.value(value: repository),
+          ],
+          child: BlocProvider.value(
+            value: bloc,
+            child: const MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: SecurityGate(child: Text('Unlocked home')),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Unlocked home'), findsNothing);
+      expect(find.text(AppLocalizationsEn().usePin), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('vault-use-pin')));
+      await tester.pumpAndSettle();
+      expect(find.text('Unlocked home'), findsOneWidget);
+      verify(repository.unlockAccounts).called(1);
+      verify(() => repository.unlockAccounts(usePin: true)).called(1);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('locked router app can open its password dialog and unlock', (
     tester,
   ) async {
@@ -80,9 +185,7 @@ void main() {
       RepositoryProvider.value(
         value: tracker,
         child: BlocProvider(
-          create: (_) =>
-              SecurityQueryBloc(repository)
-                ..add(const SecurityQueryEvent.load()),
+          create: (_) => AuthBloc(repository)..add(const AuthEvent.load()),
           child: MaterialApp.router(
             routerConfig: router,
             localizationsDelegates: AppLocalizations.localizationsDelegates,

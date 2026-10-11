@@ -1185,25 +1185,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pinSettingHint =>
-      'Use an in-app keypad when biometrics are unavailable.';
+      'Unlock with a PIN, or use it as a fallback for biometrics.';
 
   @override
   String get pinRemoveTitle => 'Remove app PIN';
 
   @override
   String get pinRemoveHint =>
-      'Verify your PIN to remove it and turn off app lock.';
+      'Remove the PIN. App lock stays on if biometrics are enabled.';
 
   @override
   String get appAuthenticationUnavailable =>
       'Set an app PIN or enroll biometrics first.';
 
   @override
-  String get useBiometrics => 'Switch to biometrics';
+  String get useBiometrics => 'Use biometrics';
 
   @override
   String get useBiometricsHint =>
-      'Verify your PIN and biometrics to replace the app PIN.';
+      'Try biometrics first; keep your PIN as a fallback.';
 
   @override
   String get biometricSwitchFailed =>
@@ -1221,4 +1221,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get onlineServiceIconsDescription =>
       'Download logos from thesvg.org. This shares service names and your IP address. Off uses initials.';
+
+  @override
+  String get usePin => 'Use PIN';
 }

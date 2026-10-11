@@ -451,9 +451,9 @@
   "pinDeleteDigit": "Delete last digit",
   "pinSetTitle": "Set app PIN",
   "pinChangeTitle": "Change app PIN",
-  "pinSettingHint": "Use an in-app keypad when biometrics are unavailable.",
+  "pinSettingHint": "Unlock with a PIN, or use it as a fallback for biometrics.",
   "pinRemoveTitle": "Remove app PIN",
-  "pinRemoveHint": "Verify your PIN to remove it and turn off app lock.",
+  "pinRemoveHint": "Remove the PIN. App lock stays on if biometrics are enabled.",
   "appAuthenticationUnavailable": "Set an app PIN or enroll biometrics first.",
   "@pinRetryAfter": {
     "placeholders": {
@@ -469,11 +469,12 @@
       }
     }
   },
-  "useBiometrics": "Switch to biometrics",
-  "useBiometricsHint": "Verify your PIN and biometrics to replace the app PIN.",
+  "useBiometrics": "Use biometrics",
+  "useBiometricsHint": "Try biometrics first; keep your PIN as a fallback.",
   "biometricSwitchFailed": "Could not switch. Enroll biometrics in device settings and complete both checks.",
   "decryptingVault": "Decrypting your vault…",
   "decryptingVaultHint": "Preparing your accounts securely.",
   "onlineServiceIcons": "Online service icons",
-  "onlineServiceIconsDescription": "Download logos from thesvg.org. This shares service names and your IP address. Off uses initials."
+  "onlineServiceIconsDescription": "Download logos from thesvg.org. This shares service names and your IP address. Off uses initials.",
+  "usePin": "Use PIN"
 }

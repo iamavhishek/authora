@@ -1,3 +1,5 @@
+import 'package:auth_app/data/repositories/security_repository.dart';
+import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
 import 'package:auth_app/core/router/route_names.dart';
 import 'package:auth_app/domain/models/account_editor_details.dart';
 import 'package:auth_app/data/repositories/authenticator_repository.dart';
@@ -20,6 +22,8 @@ import 'package:auth_app/presentation/tags/bloc/query/tag_query_bloc.dart';
 import 'package:auth_app/presentation/tags/bloc/query/tag_query_event.dart';
 import 'package:auth_app/presentation/tags/bloc/mutation/tag_mutation_bloc.dart';
 
+class _MockSecurityRepository extends Mock implements SecurityRepository {}
+
 class _MockTagRepository extends Mock implements TagRepository {}
 
 Widget _withTags(Widget child) {
@@ -27,6 +31,7 @@ Widget _withTags(Widget child) {
   when(repository.loadTags).thenAnswer((_) async => []);
   return MultiBlocProvider(
     providers: [
+      BlocProvider(create: (_) => SecurityQueryBloc(_MockSecurityRepository())),
       BlocProvider(
         create: (_) =>
             TagQueryBloc(repository)..add(const TagQueryEvent.load()),

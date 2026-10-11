@@ -7,7 +7,7 @@ import 'package:auth_app/data/repositories/authenticator_repository.dart';
 import 'package:auth_app/data/repositories/security_repository.dart';
 import 'package:auth_app/data/services/transfer_file_service.dart';
 import 'package:auth_app/presentation/authenticator/bloc/query/account_details_query_bloc.dart';
-import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
+import 'package:auth_app/presentation/auth/bloc/auth_bloc.dart';
 import 'package:auth_app/presentation/transfer/bloc/mutation/transfer_mutation_bloc.dart';
 import 'package:auth_app/presentation/transfer/bloc/query/transfer_query_bloc.dart';
 import 'package:auth_app/presentation/trash/bloc/query/trash_query_bloc.dart';
@@ -44,7 +44,7 @@ final GoRouter appRouter = GoRouter(
       name: RouteNames.transfer,
       path: RoutePaths.transfer,
       builder: (context, state) {
-        final query = context.read<SecurityQueryBloc>();
+        final query = context.read<AuthBloc>();
         final repository = AccountTransferRepository(
           accounts: context.read<AuthenticatorRepository>(),
           security: context.read<SecurityRepository>(),
@@ -73,7 +73,7 @@ final GoRouter appRouter = GoRouter(
       name: RouteNames.trash,
       path: RoutePaths.trash,
       builder: (context, state) {
-        final security = context.read<SecurityQueryBloc>().state;
+        final security = context.read<AuthBloc>().state;
         final trashBloc = TrashQueryBloc(
           context.read<AuthenticatorRepository>(),
         );

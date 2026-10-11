@@ -28,6 +28,9 @@ void main() {
       data[call.namedArguments[#key] as String] =
           call.namedArguments[#value] as String;
     });
+    when(
+      () => target.containsKey(key: any(named: 'key')),
+    ).thenAnswer((call) async => data.containsKey(call.namedArguments[#key]));
     when(() => target.delete(key: any(named: 'key'))).thenAnswer((call) async {
       data.remove(call.namedArguments[#key]);
     });
@@ -70,6 +73,64 @@ void main() {
   });
 
   test(
+    'Android credential setup authenticates through one protected write only',
+    () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      await remembered.write('Vault123!', RememberedUnlock.biometric);
+      verify(
+        () => protected.write(
+          key: RememberedVaultPassword.recordKey,
+          value: 'Vault123!',
+        ),
+      ).called(1);
+      verify(
+        () => protected.containsKey(key: RememberedVaultPassword.recordKey),
+      ).called(1);
+      verifyNever(() => protected.read(key: RememberedVaultPassword.recordKey));
+    },
+  );
+
+  test(
+    'failed Android protected write preserves the legacy credential',
+    () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      when(
+        () => protected.write(
+          key: RememberedVaultPassword.recordKey,
+          value: 'Vault123!',
+        ),
+      ).thenThrow(StateError('Canceled'));
+      await expectLater(
+        remembered.write('Vault123!', RememberedUnlock.biometric),
+        throwsStateError,
+      );
+      expect(values[RememberedVaultPassword.legacyKey], 'Vault123!');
+      expect(values.containsKey(RememberedVaultPassword.recordKey), isFalse);
+    },
+  );
+
+  test('dual mode keeps a separate PIN path without bypassing biometric cancellation', () async {
+    await remembered.write(
+      'Vault123!',
+      RememberedUnlock.biometric,
+      pinFallback: true,
+    );
+    expect(await remembered.hasProtectedBiometricRecord(), isTrue);
+    when(() => protected.read(key: RememberedVaultPassword.recordKey))
+        .thenThrow(StateError('Canceled'));
+    await expectLater(
+      remembered.read(RememberedUnlock.biometric),
+      throwsStateError,
+    );
+    clearInteractions(protected);
+    expect(await remembered.read(RememberedUnlock.pin), 'Vault123!');
+    verifyNever(() => protected.read(key: RememberedVaultPassword.recordKey));
+    await remembered.write('Vault123!', RememberedUnlock.pin);
+    expect(await remembered.hasProtectedBiometricRecord(), isFalse);
+    expect(protectedValues, isEmpty);
+  });
+
+  test(
     'failed protected verification preserves legacy migration source',
     () async {
       when(() => protected.read(key: RememberedVaultPassword.recordKey))
@@ -109,25 +170,16 @@ void main() {
   );
 
   test(
-    'PIN must decrypt the record even if software verification is bypassed',
+    'PIN mode stores the password in secure storage without PIN wrapping',
     () async {
-      await remembered.write('Vault123!', RememberedUnlock.pin, pin: '123456');
-      final record = values[RememberedVaultPassword.recordKey]!;
-      expect(record, isNot(contains('Vault123!')));
-      expect(record, isNot(contains('123456')));
-      expect(jsonDecode(record)['mode'], 'pin');
-      await expectLater(
-        remembered.read(RememberedUnlock.pin),
-        throwsStateError,
-      );
-      expect(
-        await remembered.read(RememberedUnlock.pin, pin: '123456'),
-        'Vault123!',
-      );
-      await expectLater(
-        remembered.read(RememberedUnlock.pin, pin: '654321'),
-        throwsA(isA<Exception>()),
-      );
+      await remembered.write('Vault123!', RememberedUnlock.pin);
+      final record = jsonDecode(
+        values[RememberedVaultPassword.recordKey]!,
+      ) as Map<String, dynamic>;
+      expect(record, {'mode': 'pin', 'password': 'Vault123!'});
+      expect(await remembered.read(RememberedUnlock.pin), 'Vault123!');
+      expect(await remembered.needsPinMigration(), isFalse);
+      expect(values.containsKey(RememberedVaultPassword.legacyKey), isFalse);
     },
   );
 }

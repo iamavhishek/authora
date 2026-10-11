@@ -1,3 +1,5 @@
+import 'package:auth_app/presentation/auth/bloc/auth_bloc.dart';
+import 'package:auth_app/presentation/auth/bloc/auth_event.dart';
 import 'package:auth_app/core/router/route_names.dart';
 import 'package:auth_app/data/repositories/authenticator_repository.dart';
 import 'package:auth_app/data/repositories/security_repository.dart';
@@ -137,6 +139,9 @@ Future<_MockSecurityRepository> _pumpHome(
       ],
       child: MultiBlocProvider(
         providers: [
+          BlocProvider(
+            create: (_) => AuthBloc(security)..add(const AuthEvent.load()),
+          ),
           BlocProvider(
             create: (_) =>
                 TagQueryBloc(TagRepository(repository))

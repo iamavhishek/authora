@@ -12,9 +12,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:auth_app/core/l10n/l10n_helpers.dart';
 import 'package:auth_app/core/security/native_interaction_tracker.dart';
-import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
-import 'package:auth_app/presentation/security/bloc/query/security_query_event.dart';
-import 'package:auth_app/presentation/security/bloc/query/security_query_state.dart';
+import 'package:auth_app/presentation/auth/bloc/auth_bloc.dart';
+import 'package:auth_app/presentation/auth/bloc/auth_event.dart';
+import 'package:auth_app/presentation/auth/bloc/auth_state.dart';
 
 class SecurityGate extends StatefulWidget {
   const SecurityGate({super.key, required this.child});
@@ -28,7 +28,7 @@ class _SecurityGateState extends State<SecurityGate>
   bool _splashComplete = false;
   final _pinNavigator = GlobalKey<NavigatorState>();
   bool _pinDialogOpen = false;
-  SecurityQueryBloc? _security;
+  AuthBloc? _security;
   NativeInteractionTracker? _tracker;
   AppLifecycleState? _lifecycle;
   Timer? _nativeCompletionCheck;
@@ -36,7 +36,7 @@ class _SecurityGateState extends State<SecurityGate>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final security = context.read<SecurityQueryBloc>();
+    final security = context.read<AuthBloc>();
     if (!identical(security, _security)) {
       _security?.setPinAuthentication(null);
       _security = security;
@@ -56,7 +56,7 @@ class _SecurityGateState extends State<SecurityGate>
       if (!mounted || _tracker!.isActive) return;
       if (_lifecycle == AppLifecycleState.paused ||
           _lifecycle == AppLifecycleState.detached) {
-        context.read<SecurityQueryBloc>().add(const SecurityQueryEvent.lock());
+        context.read<AuthBloc>().add(const AuthEvent.lock());
       }
     });
   }
@@ -103,16 +103,16 @@ class _SecurityGateState extends State<SecurityGate>
     _lifecycle = state;
     if (state == AppLifecycleState.resumed) {
       _nativeCompletionCheck?.cancel();
-      context.read<SecurityQueryBloc>().add(const SecurityQueryEvent.resume());
+      context.read<AuthBloc>().add(const AuthEvent.resume());
     } else if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.detached) {
       if (_pinDialogOpen) _pinNavigator.currentState?.pop();
-      final security = context.read<SecurityQueryBloc>();
+      final security = context.read<AuthBloc>();
       if (context.read<NativeInteractionTracker>().isActive &&
           state != AppLifecycleState.detached) {
         security.suspendForNativeInteraction();
       } else {
-        security.add(const SecurityQueryEvent.lock());
+        security.add(const AuthEvent.lock());
       }
     }
   }
@@ -124,20 +124,30 @@ class _SecurityGateState extends State<SecurityGate>
     key: _pinNavigator,
     pages: [
       MaterialPage<void>(
-        child: BlocBuilder<SecurityQueryBloc, SecurityQueryState>(
+        child: BlocBuilder<AuthBloc, AuthState>(
           builder: (context, state) {
             if (!_splashComplete ||
-                state.status == SecurityQueryStatus.initial ||
-                state.status == SecurityQueryStatus.loading) {
+                state.status == AuthStatus.initial ||
+                state.status == AuthStatus.loading) {
               return SplashScreen(
                 onComplete: () {
                   if (mounted) setState(() => _splashComplete = true);
                 },
               );
-            } else if (state.status == SecurityQueryStatus.decrypting) {
+            } else if (state.status == AuthStatus.decrypting) {
               return const VaultDecryptingScreen();
             } else if (!state.isLocked) {
-              return widget.child;
+              return Stack(
+                fit: StackFit.expand,
+                children: [
+                  Offstage(
+                    offstage: state.nativeSuspended,
+                    child: widget.child,
+                  ),
+                  if (state.nativeSuspended)
+                    const Scaffold(body: SizedBox.expand()),
+                ],
+              );
             }
             final l10n = context.l10n;
             return Navigator(
@@ -172,7 +182,8 @@ class _SecurityGateState extends State<SecurityGate>
                                 ),
                                 const SizedBox(height: 8),
                                 Text(
-                                  state.appPinEnabled
+                                  state.appPinEnabled &&
+                                          !state.biometricUnlockEnabled
                                       ? l10n.pinUnlockHint
                                       : state.vaultPasswordEnabled &&
                                             !state.appLockEnabled
@@ -196,14 +207,12 @@ class _SecurityGateState extends State<SecurityGate>
                                 FilledButton.icon(
                                   key: const ValueKey('vault-unlock'),
                                   onPressed:
-                                      state.status ==
-                                          SecurityQueryStatus.authenticating
+                                      state.status == AuthStatus.authenticating
                                       ? null
-                                      : () => context.read<SecurityQueryBloc>().add(
-                                          state.status ==
-                                                  SecurityQueryStatus.error
-                                              ? const SecurityQueryEvent.load()
-                                              : SecurityQueryEvent.unlock(
+                                      : () => context.read<AuthBloc>().add(
+                                          state.status == AuthStatus.error
+                                              ? const AuthEvent.load()
+                                              : AuthEvent.unlock(
                                                   requestPassword:
                                                       state.vaultPasswordEnabled
                                                       ? () async {
@@ -228,20 +237,48 @@ class _SecurityGateState extends State<SecurityGate>
                                                 ),
                                         ),
                                   icon: Icon(
-                                    state.appPinEnabled
+                                    state.appPinEnabled &&
+                                            !state.biometricUnlockEnabled
                                         ? Icons.dialpad_rounded
                                         : Icons.fingerprint_rounded,
                                   ),
                                   label: Text(
-                                    state.status ==
-                                            SecurityQueryStatus.authenticating
+                                    state.status == AuthStatus.authenticating
                                         ? l10n.authenticating
-                                        : state.status ==
-                                              SecurityQueryStatus.error
+                                        : state.status == AuthStatus.error
                                         ? l10n.retry
                                         : l10n.unlock,
                                   ),
                                 ),
+                                if (state.appPinEnabled &&
+                                    state.appLockEnabled &&
+                                    state.biometricUnlockEnabled)
+                                  TextButton.icon(
+                                    key: const ValueKey('vault-use-pin'),
+                                    onPressed:
+                                        state.status ==
+                                            AuthStatus.authenticating
+                                        ? null
+                                        : () => context.read<AuthBloc>().add(
+                                            AuthEvent.unlock(
+                                              usePin: true,
+                                              requestPassword:
+                                                  state.vaultPasswordEnabled
+                                                  ? () => showDialog<String>(
+                                                      context: context,
+                                                      useRootNavigator: false,
+                                                      builder: (_) =>
+                                                          const TransferPasswordDialog(
+                                                            creating: false,
+                                                            vault: true,
+                                                          ),
+                                                    )
+                                                  : null,
+                                            ),
+                                          ),
+                                    icon: const Icon(Icons.dialpad_rounded),
+                                    label: Text(l10n.usePin),
+                                  ),
                               ],
                             ),
                           ),

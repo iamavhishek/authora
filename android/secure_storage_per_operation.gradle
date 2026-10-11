@@ -1,0 +1,32 @@
+// flutter_secure_storage 11.2.0 may cache a decrypted cipher after migration.
+// Per-operation stores must ignore that cache so each read/write authenticates.
+// Patch a build-directory copy; never modify the shared pub cache.
+plugins.withId('com.android.library') {
+    def originalSources = android.sourceSets.main.java.srcDirs.toList()
+    def patchedSources = layout.buildDirectory.dir('generated/toknSecureStorage/java')
+    def patchTask = tasks.register('prepareToknSecureStorageSources', Sync) {
+        from(originalSources)
+        from(rootProject.file('secure_storage_java'))
+        into(patchedSources)
+        doLast {
+            def source = new File(patchedSources.get().asFile,
+                    'com/it_nomads/fluttersecurestorage/FlutterSecureStorage.java')
+            def original = 'if (storageCipher != null) {'
+            def replacement = 'if (storageCipher != null && !config.getRequireBiometricsPerOperation()) {'
+            def contents = source.getText('UTF-8')
+            if (contents.count(original) != 1) {
+                throw new GradleException('Secure storage cache patch no longer matches. Review the plugin before building.')
+            }
+            contents = contents.replace(original, replacement)
+            def factory = 'storageCipherFactory = new StorageCipherFactory(configSource, config.getPrefOptionKeyCipherAlgorithm(), config.getPrefOptionStorageCipherAlgorithm(), config);'
+            if (contents.count(factory) != 1) {
+                throw new GradleException('Secure storage initialization patch no longer matches. Review the plugin before building.')
+            }
+            source.setText(contents.replace(factory,
+                    'ToknFreshBiometricStorage.prepare(context, config, configSource);\n            ' + factory), 'UTF-8')
+        }
+    }
+    android.sourceSets.main.java.setSrcDirs([patchedSources])
+    android.sourceSets.test.java.srcDir(rootProject.file('secure_storage_tests'))
+    tasks.named('preBuild').configure { dependsOn(patchTask) }
+}

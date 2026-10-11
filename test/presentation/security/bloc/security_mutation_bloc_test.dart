@@ -333,25 +333,6 @@ void main() {
   );
 
   blocTest<SecurityMutationBloc, SecurityMutationState>(
-    'persists onboarding completion',
-    setUp: () => when(
-      repository.setOnboardingComplete,
-    ).thenAnswer((_) async {}),
-    build: () => SecurityMutationBloc(repository),
-    act: (bloc) => bloc.add(
-      const SecurityMutationEvent.completeOnboarding(),
-    ),
-    expect: () => [
-      const SecurityMutationState(status: SecurityMutationStatus.inProgress),
-      const SecurityMutationState(
-        status: SecurityMutationStatus.success,
-        message: 'Onboarding complete',
-      ),
-    ],
-    verify: (_) => verify(repository.setOnboardingComplete).called(1),
-  );
-
-  blocTest<SecurityMutationBloc, SecurityMutationState>(
     'persists locale selection',
     setUp: () => when(
       () => repository.setLocaleCode('ne'),
