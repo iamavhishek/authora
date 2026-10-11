@@ -20,7 +20,7 @@ class PasswordKeyDerivation {
         'iterations': iterations,
       });
       if (bytes == null) throw StateError('Password derivation failed.');
-      return SecretKeyData(bytes);
+      return SecretKeyData(bytes, overwriteWhenDestroyed: true);
     }
     return FlutterCryptography.defaultInstance
         .pbkdf2(

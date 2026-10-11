@@ -23,6 +23,7 @@ abstract class SecurityQueryState with _$SecurityQueryState {
     @Default(false) bool hideCodes,
     @Default(false) bool showNextCode,
     @Default(false) bool tapToCopyEnabled,
+    @Default(false) bool onlineIconsEnabled,
     @Default(true) bool showAccountName,
     @Default('oldest') String accountSort,
     @Default(false) bool gridViewEnabled,

@@ -57,6 +57,7 @@ class SecurityQueryBloc extends Bloc<SecurityQueryEvent, SecurityQueryState> {
           hideCodes: settings.hideCodes,
           showNextCode: settings.showNextCode,
           tapToCopyEnabled: settings.tapToCopyEnabled,
+          onlineIconsEnabled: settings.onlineIconsEnabled,
           showAccountName: settings.showAccountName,
           accountSort: settings.accountSort,
           gridViewEnabled: settings.gridViewEnabled,

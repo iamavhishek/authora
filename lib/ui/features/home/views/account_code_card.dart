@@ -61,7 +61,7 @@ class AccountCodeCard extends StatelessWidget {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      AccountServiceIcon(
+                      ConfiguredAccountServiceIcon(
                         issuer: item.issuer,
                         iconSlug: item.iconSlug,
                       ),

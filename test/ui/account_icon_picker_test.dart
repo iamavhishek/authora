@@ -1,3 +1,7 @@
+import 'package:auth_app/data/repositories/security_repository.dart';
+import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:auth_app/domain/models/authenticator_account.dart';
 import 'package:auth_app/domain/models/authenticator_config.dart';
 import 'package:auth_app/domain/models/hash_algorithm.dart';
@@ -7,6 +11,8 @@ import 'package:auth_app/ui/core/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+
+class _SecurityRepository extends Mock implements SecurityRepository {}
 
 void main() {
   test('custom icon persists and old accounts default to automatic', () {
@@ -33,6 +39,10 @@ void main() {
     String? selection;
     await tester.pumpWidget(
       MaterialApp.router(
+        builder: (context, child) => BlocProvider(
+          create: (_) => SecurityQueryBloc(_SecurityRepository()),
+          child: child!,
+        ),
         theme: AppTheme.dark('emerald'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,

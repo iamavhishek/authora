@@ -1,3 +1,4 @@
+import 'package:auth_app/ui/core/online_icons_toggle.dart';
 import 'package:auth_app/ui/features/settings/views/setting_toggle.dart';
 import 'package:auth_app/core/l10n/l10n_helpers.dart';
 import 'package:auth_app/core/router/route_names.dart';
@@ -278,6 +279,16 @@ class SettingsScreen extends StatelessWidget {
                     ),
                     const Divider(height: 1, indent: 72),
                     AppPinSetting(enabled: state.appPinEnabled),
+                    const Divider(height: 1, indent: 72),
+                    OnlineIconsToggle(
+                      title: l10n.onlineServiceIcons,
+                      description: l10n.onlineServiceIconsDescription,
+                      enabled: state.onlineIconsEnabled,
+                      onChanged: (value) =>
+                          context.read<SecurityMutationBloc>().add(
+                            SecurityMutationEvent.setOnlineIcons(value),
+                          ),
+                    ),
                     const Divider(height: 1, indent: 72),
                     SettingToggle(
                       icon: Icons.visibility_off_rounded,

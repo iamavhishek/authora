@@ -1,3 +1,6 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
+import 'package:auth_app/presentation/security/bloc/query/security_query_state.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:auth_app/data/services/service_icon_loader.dart';
 import 'package:flutter/material.dart';
@@ -8,20 +11,24 @@ class AccountServiceIcon extends StatelessWidget {
     super.key,
     required this.issuer,
     this.iconSlug = '',
+    this.onlineEnabled = false,
   });
 
   final String issuer;
   final String iconSlug;
+  final bool onlineEnabled;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final imageUrl = TheSvgIconCatalog.imageUrl(
-      issuer,
-      iconSlug,
-      theme.brightness,
-    );
+    final imageUrl = onlineEnabled
+        ? TheSvgIconCatalog.imageUrl(
+            issuer,
+            iconSlug,
+            theme.brightness,
+          )
+        : null;
     Widget fallback() => Text(
       issuer.trim().isEmpty
           ? '?'
@@ -58,4 +65,26 @@ class AccountServiceIcon extends StatelessWidget {
             ),
     );
   }
+}
+
+/// Applies the saved opt-in consistently to every account icon surface.
+class ConfiguredAccountServiceIcon extends StatelessWidget {
+  const ConfiguredAccountServiceIcon({
+    super.key,
+    required this.issuer,
+    this.iconSlug = '',
+  });
+  final String issuer;
+  final String iconSlug;
+
+  @override
+  Widget build(BuildContext context) =>
+      BlocSelector<SecurityQueryBloc, SecurityQueryState, bool>(
+        selector: (state) => state.onlineIconsEnabled,
+        builder: (context, enabled) => AccountServiceIcon(
+          issuer: issuer,
+          iconSlug: iconSlug,
+          onlineEnabled: enabled,
+        ),
+      );
 }

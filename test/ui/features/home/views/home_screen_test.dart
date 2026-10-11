@@ -203,9 +203,6 @@ Future<_MockSecurityRepository> _pumpHome(
 }
 
 void main() {
-
-
-
   testWidgets('card orders service, account, tokens and tags with current left', (
     tester,
   ) async {
@@ -396,8 +393,7 @@ void main() {
     await tester.pump();
     Finder field(String name) => find.byWidgetPredicate(
       (widget) =>
-          widget is ReactiveTextField<String> &&
-          widget.formControlName == name,
+          widget is ReactiveTextField<String> && widget.formControlName == name,
     );
     await tester.enterText(field('issuer'), 'GitHub Work');
     await tester.enterText(field('label'), 'work@example.com');
@@ -762,4 +758,3 @@ void main() {
     },
   );
 }
-

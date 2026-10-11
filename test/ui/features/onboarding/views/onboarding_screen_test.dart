@@ -220,7 +220,9 @@ void main() {
     for (var i = 0; i < 3; i++) {
       await _next(tester, l10n);
     }
-    await tester.tap(find.byType(SwitchListTile));
+    await tester.tap(
+      find.widgetWithText(SwitchListTile, l10n.requireDeviceAuth),
+    );
     await tester.pumpAndSettle();
     expect(find.text(l10n.disableDeviceAuthTitle), findsOneWidget);
     await tester.tap(find.text(l10n.keepProtection));

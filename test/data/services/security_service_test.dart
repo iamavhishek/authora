@@ -1,3 +1,4 @@
+import 'package:auth_app/data/services/remembered_vault_password.dart';
 import 'package:auth_app/data/services/secure_account_store.dart';
 import 'package:auth_app/data/services/security_service.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -10,6 +11,8 @@ class _LocalAuthentication extends Mock implements LocalAuthentication {}
 
 class _SecureAccountStore extends Mock implements SecureAccountStore {}
 
+class _Remembered extends Mock implements RememberedVaultPassword {}
+
 class _Storage extends Mock implements FlutterSecureStorage {}
 
 void main() {
@@ -17,6 +20,7 @@ void main() {
   late _SecureAccountStore store;
   late SecurityService service;
   late _Storage settings;
+  late _Remembered remembered;
 
   setUp(() {
     auth = _LocalAuthentication();
@@ -24,7 +28,15 @@ void main() {
         .thenAnswer((_) async => [BiometricType.fingerprint]);
     store = _SecureAccountStore();
     settings = _Storage();
+    remembered = _Remembered();
+    registerFallbackValue(RememberedUnlock.device);
+    when(() => remembered.read(any(), pin: any(named: 'pin')))
+        .thenAnswer((_) async => null);
+    when(remembered.hasRecord).thenAnswer((_) async => false);
+    when(() => remembered.write(any(), any(), pin: any(named: 'pin')))
+        .thenAnswer((_) async {});
     service = SecurityService(
+      rememberedPassword: remembered,
       storage: settings,
       localAuthentication: auth,
       accountStore: store,
@@ -181,7 +193,7 @@ void main() {
       expect(await service.unlockAccounts(), isTrue);
       verifyInOrder([
         () => store.prepareUnlock(password: 'Vault123!'),
-        () => settings.write(key: 'tokn.vault_password.v1', value: 'Vault123!'),
+        () => remembered.write('Vault123!', RememberedUnlock.device),
       ]);
     },
   );
@@ -368,7 +380,6 @@ void main() {
       ).called(1);
       verifyNever(store.requiresPassword);
       verifyNever(store.prepareUnlock);
-      verifyNever(() => settings.read(key: 'tokn.vault_password.v1'));
     },
   );
 
@@ -405,6 +416,49 @@ void main() {
     when(nepaliChallenge).thenAnswer((_) async => true);
     expect(await service.authenticate(), isTrue);
     verify(nepaliChallenge).called(1);
+    verifyNever(challenge);
+  });
+  test(
+    'native protected read denial never falls back to legacy password',
+    () async {
+      when(() => settings.read(key: 'authly.app_lock.enabled'))
+          .thenAnswer((_) async => 'true');
+      when(store.requiresPassword).thenAnswer((_) async => true);
+      when(() => remembered.read(RememberedUnlock.biometric))
+          .thenThrow(StateError('Authentication canceled'));
+      expect(await service.unlockAccounts(), isFalse);
+      verifyNever(() => settings.read(key: RememberedVaultPassword.legacyKey));
+      verifyNever(store.recoverLegacyPassword);
+      verifyNever(store.prepareUnlock);
+    },
+  );
+
+  test(
+    'existing v2 record never downgrades to a leftover legacy credential',
+    () async {
+      when(store.requiresPassword).thenAnswer((_) async => true);
+      when(remembered.hasRecord).thenAnswer((_) async => true);
+      when(() => settings.read(key: RememberedVaultPassword.legacyKey))
+          .thenAnswer((_) async => 'Vault123!');
+      expect(await service.unlockAccounts(), isFalse);
+      verifyNever(() => settings.read(key: RememberedVaultPassword.legacyKey));
+      verifyNever(store.recoverLegacyPassword);
+    },
+  );
+  test('online icons are opt-in and persist both choices', () async {
+    expect(await service.areOnlineIconsEnabled(), isFalse);
+    when(() => settings.read(key: 'tokn.online_icons.enabled'))
+        .thenAnswer((_) async => 'true');
+    expect(await service.areOnlineIconsEnabled(), isTrue);
+    for (final enabled in [false, true]) {
+      await service.setOnlineIconsEnabled(enabled);
+      verify(
+        () => settings.write(
+          key: 'tokn.online_icons.enabled',
+          value: enabled.toString(),
+        ),
+      ).called(1);
+    }
     verifyNever(challenge);
   });
 }

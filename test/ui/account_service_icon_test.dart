@@ -23,7 +23,11 @@ void main() {
   ) async {
     await tester.pumpWidget(
       const MaterialApp(
-        home: AccountServiceIcon(issuer: 'GitHub', iconSlug: 'google'),
+        home: AccountServiceIcon(
+          issuer: 'GitHub',
+          iconSlug: 'google',
+          onlineEnabled: true,
+        ),
       ),
     );
     expect(remoteIcon('google'), findsOneWidget);
@@ -36,9 +40,9 @@ void main() {
       const MaterialApp(
         home: Column(
           children: [
-            AccountServiceIcon(issuer: '1Password'),
-            AccountServiceIcon(issuer: ' Git Hub '),
-            AccountServiceIcon(issuer: 'Gmail'),
+            AccountServiceIcon(issuer: '1Password', onlineEnabled: true),
+            AccountServiceIcon(issuer: ' Git Hub ', onlineEnabled: true),
+            AccountServiceIcon(issuer: 'Gmail', onlineEnabled: true),
           ],
         ),
       ),
@@ -73,9 +77,38 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: theme,
-        home: const AccountServiceIcon(issuer: 'GitHub'),
+        home: const AccountServiceIcon(issuer: 'GitHub', onlineEnabled: true),
       ),
     );
     expect(remoteIcon('github', Brightness.dark), findsOneWidget);
+  });
+  testWidgets('online icons default to off even for a known provider', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: AccountServiceIcon(issuer: 'GitHub')),
+    );
+    expect(remoteIcon('github'), findsNothing);
+    expect(find.byType(FutureBuilder<String?>), findsNothing);
+    expect(find.text('G'), findsOneWidget);
+  });
+
+  testWidgets('turning online icons off removes the remote loader', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: AccountServiceIcon(issuer: 'GitHub', onlineEnabled: true),
+      ),
+    );
+    expect(remoteIcon('github'), findsOneWidget);
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: AccountServiceIcon(issuer: 'GitHub'),
+      ),
+    );
+    expect(remoteIcon('github'), findsNothing);
+    expect(find.byType(FutureBuilder<String?>), findsNothing);
+    expect(find.text('G'), findsOneWidget);
   });
 }

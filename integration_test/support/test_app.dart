@@ -1,3 +1,4 @@
+import 'package:auth_app/data/services/remembered_vault_password.dart';
 import 'package:auth_app/app.dart';
 import 'package:auth_app/core/security/native_interaction_tracker.dart';
 import 'package:auth_app/data/repositories/authenticator_repository.dart';
@@ -42,6 +43,7 @@ FlutterSecureStorage _memoryStorage(
 
 class TestAppHarness {
   final accountData = <String, String?>{};
+  final rememberedData = <String, String?>{};
   final keyData = <String, String?>{};
   final accountReads = <String>[];
   final keyReads = <String>[];
@@ -84,9 +86,15 @@ class TestAppHarness {
         biometricOnly: true,
       ),
     ).thenAnswer((_) async => deviceAuthenticationAvailable);
+    final settings = _memoryStorage(settingsData, onRead: settingsReads.add);
     security = SecurityRepository(
       SecurityService(
-        storage: _memoryStorage(settingsData, onRead: settingsReads.add),
+        storage: settings,
+        rememberedPassword: RememberedVaultPassword(
+          settings,
+          tracker,
+          protectedStorage: _memoryStorage(rememberedData),
+        ),
         localAuthentication: deviceAuthentication,
         nativeInteractionTracker: tracker,
         accountStore: store,

@@ -14,6 +14,8 @@ sealed class SecurityMutationEvent with _$SecurityMutationEvent {
       SecurityMutationSetCodesHidden;
   const factory SecurityMutationEvent.setNextCodeShown(bool shown) =
       SecurityMutationSetNextCodeShown;
+  const factory SecurityMutationEvent.setOnlineIcons(bool enabled) =
+      SecurityMutationSetOnlineIcons;
   const factory SecurityMutationEvent.setTapToCopy(bool enabled) =
       SecurityMutationSetTapToCopy;
   const factory SecurityMutationEvent.setAccountNameShown(bool shown) =

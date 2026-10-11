@@ -2329,6 +2329,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Preparing your accounts securely.'**
   String get decryptingVaultHint;
+
+  /// No description provided for @onlineServiceIcons.
+  ///
+  /// In en, this message translates to:
+  /// **'Online service icons'**
+  String get onlineServiceIcons;
+
+  /// No description provided for @onlineServiceIconsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Download logos from thesvg.org. This shares service names and your IP address. Off uses initials.'**
+  String get onlineServiceIconsDescription;
 }
 
 class _AppLocalizationsDelegate

@@ -14,6 +14,14 @@ class SecurityMutationBloc
     on<SecurityMutationSetScreenPrivacy>(_onSetScreenPrivacy);
     on<SecurityMutationSetCodesHidden>(_onSetCodesHidden);
     on<SecurityMutationSetNextCodeShown>(_onSetNextCodeShown);
+    on<SecurityMutationSetOnlineIcons>((event, emit) async {
+      emit(state.copyWith(status: SecurityMutationStatus.inProgress));
+      await _save(
+        emit,
+        () => _repository.setOnlineIconsEnabled(event.enabled),
+        null,
+      );
+    });
     on<SecurityMutationSetTapToCopy>((event, emit) async {
       emit(state.copyWith(status: SecurityMutationStatus.inProgress));
       if (event.enabled) {

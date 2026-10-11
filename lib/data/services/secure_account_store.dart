@@ -238,6 +238,9 @@ class SecureAccountStore {
     return epoch == accessEpoch ? password : null;
   }
 
+  void addLockListener(void Function() listener) =>
+      _accessGuard.addLockListener(listener);
+
   void clearVaultKey() => _accessGuard.lock();
 
   int get accessEpoch => _accessGuard.epoch;

@@ -85,7 +85,7 @@ class _AccountIconPickerState extends State<AccountIconPicker> {
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                AccountServiceIcon(
+                                ConfiguredAccountServiceIcon(
                                   issuer: name,
                                   iconSlug: name,
                                 ),

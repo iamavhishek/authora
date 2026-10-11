@@ -1214,4 +1214,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get decryptingVaultHint => 'Preparing your accounts securely.';
+
+  @override
+  String get onlineServiceIcons => 'Online service icons';
+
+  @override
+  String get onlineServiceIconsDescription =>
+      'Download logos from thesvg.org. This shares service names and your IP address. Off uses initials.';
 }
