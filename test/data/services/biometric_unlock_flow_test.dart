@@ -1,3 +1,5 @@
+import 'package:cryptography/cryptography.dart';
+
 import 'dart:convert';
 
 import 'package:auth_app/data/services/remembered_vault_password.dart';
@@ -47,7 +49,7 @@ void main() {
     },
   );
   test(
-    'a forged PIN success cannot unwrap the remembered vault password',
+    'PIN verification gates secure-storage access and supports PIN changes',
     () async {
       final harness = TestAppHarness();
       await harness.initialize();
@@ -60,10 +62,12 @@ void main() {
       );
       expect(
         harness.settingsData[RememberedVaultPassword.recordKey],
-        isNot(contains('Vault123!')),
+        contains('Vault123!'),
       );
       harness.guard.lock();
-      harness.security.setPinAuthentication(() async => true);
+      harness.security.setPinAuthentication(
+        () async => (await harness.security.verifyAppPin('111111')).verified,
+      );
       expect(await harness.security.unlockAccounts(), isFalse);
       expect(harness.guard.isUnlocked, isFalse);
       harness.security.setPinAuthentication(
@@ -84,4 +88,105 @@ void main() {
       expect(await harness.security.unlockAccounts(), isTrue);
     },
   );
+  test(
+    'both methods retain the PIN and support explicit PIN fallback',
+    () async {
+      final harness = TestAppHarness();
+      await harness.initialize(deviceAuthenticationAvailable: true);
+      addTearDown(harness.dispose);
+      await harness.security.setupVaultPassword(() async => 'Vault123!');
+      await harness.security.setAppPin('174829');
+      harness.security.setPinAuthentication(
+        () async => (await harness.security.verifyAppPin('174829')).verified,
+      );
+      expect(await harness.security.switchToBiometrics(), isTrue);
+      expect(await harness.security.hasAppPin(), isTrue);
+      expect(
+        (await harness.security.loadSettings()).biometricUnlockEnabled,
+        isTrue,
+      );
+      harness.guard.lock();
+      var pinRequests = 0;
+      harness.security.setPinAuthentication(() async {
+        pinRequests++;
+        return (await harness.security.verifyAppPin('174829')).verified;
+      });
+      // PIN is chosen explicitly and does not require a biometric challenge.
+      expect(await harness.security.unlockAccounts(usePin: true), isTrue);
+      expect(pinRequests, 1);
+      await harness.security.finalizeAccountUnlock();
+      expect((await harness.accounts.loadAccounts()).length, 1);
+      await harness.security.setAppLockEnabled(false);
+      await harness.security.setAppLockEnabled(true);
+      expect(
+        (await harness.security.loadSettings()).biometricUnlockEnabled,
+        isTrue,
+      );
+      expect(await harness.security.hasAppPin(), isTrue);
+      await harness.security.disableBiometrics();
+      expect(
+        (await harness.security.loadSettings()).biometricUnlockEnabled,
+        isFalse,
+      );
+      expect(await harness.security.hasAppPin(), isTrue);
+      harness.guard.lock();
+      expect(await harness.security.unlockAccounts(), isTrue);
+      expect(await harness.security.switchToBiometrics(), isTrue);
+      await harness.security.removeAppPin();
+      final settings = await harness.security.loadSettings();
+      expect(settings.appPinEnabled, isFalse);
+      expect(settings.appLockEnabled, isTrue);
+      expect(settings.biometricUnlockEnabled, isTrue);
+    },
+  );
+
+  test('existing PIN-encrypted credentials migrate only after successful PIN and vault unlock', () async {
+    final harness = TestAppHarness();
+    await harness.initialize();
+    addTearDown(harness.dispose);
+    await harness.security.setupVaultPassword(() async => 'Vault123!');
+    await harness.security.setAppPin('174829');
+    final salt = List<int>.generate(16, (i) => i);
+    final key = await Pbkdf2(
+      macAlgorithm: Hmac.sha256(),
+      iterations: 600000,
+      bits: 256,
+    ).deriveKeyFromPassword(password: '174829', nonce: salt);
+    final box = await AesGcm.with256bits().encrypt(
+      utf8.encode('Vault123!'),
+      secretKey: key,
+      nonce: List<int>.generate(12, (i) => i),
+      aad: utf8.encode('tokn.remembered.pin.v2'),
+    );
+    key.destroy();
+    final legacyRecord = jsonEncode({
+      'mode': 'pin',
+      'salt': base64Encode(salt),
+      'nonce': base64Encode(box.nonce),
+      'ciphertext': base64Encode(box.cipherText),
+      'mac': base64Encode(box.mac.bytes),
+    });
+    harness.settingsData[RememberedVaultPassword.recordKey] = legacyRecord;
+    harness.guard.lock();
+    harness.security.setPinAuthentication(
+      () async => (await harness.security.verifyAppPin('111111')).verified,
+    );
+    expect(await harness.security.unlockAccounts(), isFalse);
+    expect(
+      harness.settingsData[RememberedVaultPassword.recordKey],
+      legacyRecord,
+    );
+    harness.security.setPinAuthentication(
+      () async => (await harness.security.verifyAppPin('174829')).verified,
+    );
+    expect(await harness.security.unlockAccounts(), isTrue);
+    expect(
+      jsonDecode(harness.settingsData[RememberedVaultPassword.recordKey]!),
+      {'mode': 'pin', 'password': 'Vault123!'},
+    );
+    await harness.security.finalizeAccountUnlock();
+    expect((await harness.accounts.loadAccounts()).length, 1);
+    harness.guard.lock();
+    expect(await harness.security.unlockAccounts(), isTrue);
+  });
 }

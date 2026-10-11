@@ -6,8 +6,6 @@ enum SecurityQueryStatus {
   initial,
   loading,
   loaded,
-  authenticating,
-  decrypting,
   error,
 }
 
@@ -32,8 +30,6 @@ abstract class SecurityQueryState with _$SecurityQueryState {
     @Default('system') String localeCode,
     int? deviceAccent,
     @Default(false) bool onboardingComplete,
-    @Default(false) bool isLocked,
-    @Default(false) bool secretsAccessible,
     String? errorMessage,
   }) = _SecurityQueryState;
 }

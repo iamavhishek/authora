@@ -76,6 +76,7 @@ class SecurityRepository {
   Future<bool> hasAppPin() => _service.hasAppPin();
   Future<void> setAppPin(String pin) => _service.setAppPin(pin);
   Future<void> removeAppPin() => _service.removeAppPin();
+  Future<bool> disableBiometrics() => _service.disableBiometrics();
   Future<bool> switchToBiometrics() => _service.switchToBiometrics();
   Future<PinVerification> verifyAppPin(String pin) =>
       _service.verifyAppPin(pin);
@@ -86,9 +87,13 @@ class SecurityRepository {
       _service.authenticateAppLockChange(enabled);
   Future<bool> setupVaultPassword(Future<String?> Function() requestPassword) =>
       _service.setupVaultPassword(requestPassword);
-  Future<bool> unlockWithPassword(Future<String?> Function() requestPassword) =>
-      _service.unlockWithPassword(requestPassword);
-  Future<bool> unlockAccounts() => _service.unlockAccounts();
+  Future<bool> unlockWithPassword(
+    Future<String?> Function() requestPassword, {
+    bool usePin = false,
+  }) => _service.unlockWithPassword(requestPassword, usePin: usePin);
+  Future<bool> unlockAccounts({bool usePin = false}) => usePin
+      ? _service.unlockAccounts(usePin: true)
+      : _service.unlockAccounts();
   void setVaultUnlockStarted(void Function()? callback) =>
       _service.setVaultUnlockStarted(callback);
   void clearVaultKey() => _service.clearVaultKey();

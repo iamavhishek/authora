@@ -8,7 +8,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 enum RememberedUnlock { device, pin, biometric }
 
-/// Stores convenience credentials behind the selected cryptographic boundary.
+/// Stores convenience credentials using the selected storage protection.
 class RememberedVaultPassword {
   RememberedVaultPassword(
     this.storage,
@@ -22,6 +22,7 @@ class RememberedVaultPassword {
                resetOnError: false,
                enforceBiometrics: true,
                requireBiometricsPerOperation: true,
+               biometricType: AndroidBiometricType.strongBiometricOnly,
                biometricPromptTitle: 'Unlock Tokn',
              ),
              iOptions: IOSOptions(
@@ -45,6 +46,14 @@ class RememberedVaultPassword {
 
   Future<bool> hasRecord() async => await storage.read(key: recordKey) != null;
 
+  Future<bool> needsPinMigration() async {
+    final raw = await storage.read(key: recordKey);
+    if (raw == null) return false;
+    final data = jsonDecode(raw) as Map<String, dynamic>;
+    return data['mode'] == RememberedUnlock.pin.name &&
+        data['password'] == null;
+  }
+
   Future<bool> hasProtectedBiometricRecord() async {
     if (!supportsBiometricProtection) return false;
     final raw = await storage.read(key: recordKey);
@@ -57,14 +66,20 @@ class RememberedVaultPassword {
     final raw = await storage.read(key: recordKey);
     if (raw == null) return null;
     final data = jsonDecode(raw) as Map<String, dynamic>;
-    if (data['mode'] != mode.name) {
+    if (data['mode'] != mode.name &&
+        !(mode == RememberedUnlock.pin && data['pinFallback'] == true)) {
       return null;
     }
     if (mode == RememberedUnlock.biometric) {
       if (!supportsBiometricProtection) return null;
       return tracker.run(() => protectedStorage.read(key: recordKey));
     }
-    if (mode == RememberedUnlock.device) return data['password'] as String;
+    if (data['password'] is String) return data['password'] as String;
+    if (mode != RememberedUnlock.pin) {
+      throw const FormatException('Invalid remembered unlock credential.');
+    }
+    // Compatibility only: unwrap an older PIN-encrypted record once.
+    // New PIN records rely on secure storage and the app PIN verifier.
     if (pin == null || !RegExp(r'^\d{6}$').hasMatch(pin)) {
       throw StateError('Verify your app PIN first.');
     }
@@ -96,48 +111,33 @@ class RememberedVaultPassword {
   Future<void> write(
     String password,
     RememberedUnlock mode, {
-    String? pin,
+    bool pinFallback = false,
   }) async {
     final data = <String, dynamic>{'mode': mode.name};
+    if (mode == RememberedUnlock.biometric && pinFallback) {
+      data['pinFallback'] = true;
+      data['password'] = password;
+    }
     if (mode == RememberedUnlock.biometric) {
       if (supportsBiometricProtection) {
         await tracker.run(
           () => protectedStorage.write(key: recordKey, value: password),
         );
-        // Verify by unwrapping, rather than merely checking that a record exists.
-        final verified = await tracker.run(
-          () => protectedStorage.read(key: recordKey),
-        );
-        if (verified != password) {
+        // Android's write already authenticates the cryptographic operation.
+        // Verify persistence without another authentication-bound read.
+        final verified = defaultTargetPlatform == TargetPlatform.android
+            ? await tracker.run(
+                () => protectedStorage.containsKey(key: recordKey),
+              )
+            : await tracker.run(() => protectedStorage.read(key: recordKey)) ==
+                  password;
+        if (!verified) {
           throw StateError('Protected unlock verification failed.');
         }
       }
       // Unsupported platforms deliberately retain no convenience password.
-    } else if (mode == RememberedUnlock.device) {
-      data['password'] = password;
     } else {
-      if (pin == null || !RegExp(r'^\d{6}$').hasMatch(pin)) {
-        throw StateError('Verify your app PIN first.');
-      }
-      final salt = SecretKeyData.random(length: 16).bytes;
-      final key = await PasswordKeyDerivation.derive(pin, salt, 600000);
-      final bytes = utf8.encode(password);
-      try {
-        final box = await _cipher.encrypt(
-          bytes,
-          secretKey: key,
-          aad: utf8.encode('tokn.remembered.pin.v2'),
-        );
-        data.addAll({
-          'salt': base64Encode(salt),
-          'nonce': base64Encode(box.nonce),
-          'ciphertext': base64Encode(box.cipherText),
-          'mac': base64Encode(box.mac.bytes),
-        });
-      } finally {
-        bytes.fillRange(0, bytes.length, 0);
-        key.destroy();
-      }
+      data['password'] = password;
     }
     final encoded = jsonEncode(data);
     await storage.write(key: recordKey, value: encoded);

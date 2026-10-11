@@ -113,7 +113,6 @@ class SecurityMutationBloc
     });
     on<SecurityMutationSetAccentColor>(_onSetAccentColor);
     on<SecurityMutationSetLocaleCode>(_onSetLocaleCode);
-    on<SecurityMutationCompleteOnboarding>(_onCompleteOnboarding);
     on<SecurityMutationReset>(
       (event, emit) => emit(const SecurityMutationState()),
     );
@@ -298,32 +297,6 @@ class SecurityMutationBloc
       () => _repository.setLocaleCode(event.code),
       null,
     );
-  }
-
-  Future<void> _onCompleteOnboarding(
-    SecurityMutationCompleteOnboarding event,
-    Emitter<SecurityMutationState> emit,
-  ) async {
-    emit(state.copyWith(status: SecurityMutationStatus.inProgress));
-    try {
-      if (event.requestPassword != null &&
-          !await _repository.setupVaultPassword(event.requestPassword!)) {
-        emit(const SecurityMutationState());
-        return;
-      }
-      await _save(
-        emit,
-        _repository.setOnboardingComplete,
-        'Onboarding complete',
-      );
-    } catch (_) {
-      emit(
-        state.copyWith(
-          status: SecurityMutationStatus.failure,
-          message: 'Security settings could not be updated.',
-        ),
-      );
-    }
   }
 
   Future<void> _save(

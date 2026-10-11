@@ -2279,7 +2279,7 @@ abstract class AppLocalizations {
   /// No description provided for @pinSettingHint.
   ///
   /// In en, this message translates to:
-  /// **'Use an in-app keypad when biometrics are unavailable.'**
+  /// **'Unlock with a PIN, or use it as a fallback for biometrics.'**
   String get pinSettingHint;
 
   /// No description provided for @pinRemoveTitle.
@@ -2291,7 +2291,7 @@ abstract class AppLocalizations {
   /// No description provided for @pinRemoveHint.
   ///
   /// In en, this message translates to:
-  /// **'Verify your PIN to remove it and turn off app lock.'**
+  /// **'Remove the PIN. App lock stays on if biometrics are enabled.'**
   String get pinRemoveHint;
 
   /// No description provided for @appAuthenticationUnavailable.
@@ -2303,13 +2303,13 @@ abstract class AppLocalizations {
   /// No description provided for @useBiometrics.
   ///
   /// In en, this message translates to:
-  /// **'Switch to biometrics'**
+  /// **'Use biometrics'**
   String get useBiometrics;
 
   /// No description provided for @useBiometricsHint.
   ///
   /// In en, this message translates to:
-  /// **'Verify your PIN and biometrics to replace the app PIN.'**
+  /// **'Try biometrics first; keep your PIN as a fallback.'**
   String get useBiometricsHint;
 
   /// No description provided for @biometricSwitchFailed.
@@ -2341,6 +2341,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Download logos from thesvg.org. This shares service names and your IP address. Off uses initials.'**
   String get onlineServiceIconsDescription;
+
+  /// No description provided for @usePin.
+  ///
+  /// In en, this message translates to:
+  /// **'Use PIN'**
+  String get usePin;
 }
 
 class _AppLocalizationsDelegate

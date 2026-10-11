@@ -1,7 +1,5 @@
 import 'dart:convert';
 
-import 'package:cryptography/cryptography.dart';
-
 import 'package:auth_app/data/services/password_key_derivation.dart';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -45,13 +43,10 @@ class AppPinService {
     if (!RegExp(r'^\d{6}$').hasMatch(pin)) {
       throw const FormatException('Use a six-digit PIN.');
     }
-    final salt = SecretKeyData.random(length: 16).bytes;
-    final hash = await _derive(pin, salt);
     await _storage.write(
       key: storageKey,
       value: jsonEncode({
-        'salt': base64Encode(salt),
-        'hash': base64Encode(hash),
+        'pin': pin,
         'failures': 0,
         'blockedUntil': 0,
       }),
@@ -70,17 +65,28 @@ class AppPinService {
         retryAfter: Duration(milliseconds: blockedUntil - now),
       );
     }
-    final expected = base64Decode(data['hash'] as String);
-    final actual = await _derive(pin, base64Decode(data['salt'] as String));
-    var difference = expected.length ^ actual.length;
-    for (
-      var index = 0;
-      index < expected.length && index < actual.length;
-      index++
-    ) {
-      difference |= expected[index] ^ actual[index];
+    var matches = data['pin'] == pin;
+    // Older installations stored a salted verifier. Migrate only after proof
+    // of the existing PIN, preserving failures and lockout on incorrect input.
+    if (!data.containsKey('pin')) {
+      final expected = base64Decode(data['hash'] as String);
+      final actual = await _derive(pin, base64Decode(data['salt'] as String));
+      var difference = expected.length ^ actual.length;
+      for (
+        var index = 0;
+        index < expected.length && index < actual.length;
+        index++
+      ) {
+        difference |= expected[index] ^ actual[index];
+      }
+      matches = difference == 0;
     }
-    final verified = RegExp(r'^\d{6}$').hasMatch(pin) && difference == 0;
+    final verified = RegExp(r'^\d{6}$').hasMatch(pin) && matches;
+    if (verified) {
+      data['pin'] = pin;
+      data.remove('hash');
+      data.remove('salt');
+    }
     final failures = verified ? 0 : (data['failures'] as int) + 1;
     final waitSeconds = failures < 5
         ? 0

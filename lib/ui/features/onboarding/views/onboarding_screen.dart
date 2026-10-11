@@ -1,3 +1,6 @@
+import 'package:auth_app/presentation/auth/bloc/auth_bloc.dart';
+import 'package:auth_app/presentation/auth/bloc/auth_event.dart';
+import 'package:auth_app/presentation/auth/bloc/auth_state.dart';
 import 'package:auth_app/ui/core/online_icons_toggle.dart';
 import 'package:auth_app/core/l10n/l10n_helpers.dart';
 import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_bloc.dart';
@@ -37,8 +40,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Future<void> _next() async {
     if (_moving) return;
     if (_page == _pageCount - 1) {
-      context.read<SecurityMutationBloc>().add(
-        SecurityMutationEvent.completeOnboarding(
+      context.read<AuthBloc>().add(
+        AuthEvent.completeOnboarding(
           requestPassword: () async {
             if (!mounted) return null;
             return Navigator.of(context).push<String>(
@@ -68,130 +71,148 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget build(
     BuildContext context,
   ) {
-    final busy = context.select(
+    final changingSettings = context.select(
       (SecurityMutationBloc bloc) =>
           bloc.state.status == SecurityMutationStatus.inProgress,
     );
-    return BlocListener<SecurityMutationBloc, SecurityMutationState>(
-      listener: (context, mutation) {
-        if (mutation.status == SecurityMutationStatus.success) {
-          setState(() => _error = null);
-          context.read<SecurityQueryBloc>().add(
-            const SecurityQueryEvent.refresh(),
-          );
-        } else if (mutation.status == SecurityMutationStatus.failure) {
+    final settingPassword = context.select(
+      (AuthBloc bloc) => bloc.state.status == AuthStatus.settingPassword,
+    );
+    final busy = changingSettings || settingPassword;
+    return BlocListener<AuthBloc, AuthState>(
+      listenWhen: (previous, current) =>
+          previous.errorMessage != current.errorMessage ||
+          previous.onboardingComplete != current.onboardingComplete,
+      listener: (context, auth) {
+        if (mounted) {
           setState(
-            () => _error = mutation.message == null
-                ? context.l10n.onboardingSaveFailed
-                : localizeMessage(context.l10n, mutation.message),
+            () => _error = auth.errorMessage == null
+                ? null
+                : localizeMessage(context.l10n, auth.errorMessage),
           );
-        } else if (mutation.status == SecurityMutationStatus.inProgress) {
-          setState(() => _error = null);
         }
       },
-      child: Scaffold(
-        body: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 560),
-              child: Column(
-                children: [
-                  Expanded(
-                    child: PageView(
-                      controller: _controller,
-                      physics: const NeverScrollableScrollPhysics(),
-                      onPageChanged: (value) => setState(() => _page = value),
-                      children: const [
-                        _WelcomeStep(),
-                        _PrivacyStep(),
-                        _AppearanceStep(),
-                        _SecurityStep(),
-                      ],
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-                    child: Column(
-                      children: [
-                        if (_error != null) ...[
-                          Semantics(
-                            liveRegion: true,
-                            child: Text(
-                              _error!,
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                color: Theme.of(context).colorScheme.error,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 12),
+      child: BlocListener<SecurityMutationBloc, SecurityMutationState>(
+        listener: (context, mutation) {
+          if (mutation.status == SecurityMutationStatus.success) {
+            setState(() => _error = null);
+            context.read<SecurityQueryBloc>().add(
+              const SecurityQueryEvent.refresh(),
+            );
+          } else if (mutation.status == SecurityMutationStatus.failure) {
+            setState(
+              () => _error = mutation.message == null
+                  ? context.l10n.onboardingSaveFailed
+                  : localizeMessage(context.l10n, mutation.message),
+            );
+          } else if (mutation.status == SecurityMutationStatus.inProgress) {
+            setState(() => _error = null);
+          }
+        },
+        child: Scaffold(
+          body: SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 560),
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: PageView(
+                        controller: _controller,
+                        physics: const NeverScrollableScrollPhysics(),
+                        onPageChanged: (value) => setState(() => _page = value),
+                        children: const [
+                          _WelcomeStep(),
+                          _PrivacyStep(),
+                          _AppearanceStep(),
+                          _SecurityStep(),
                         ],
-                        Row(
-                          children: [
-                            if (_page > 0)
-                              TextButton(
-                                onPressed: busy || _moving
-                                    ? null
-                                    : () {
-                                        if (MediaQuery.disableAnimationsOf(
-                                          context,
-                                        )) {
-                                          _controller.jumpToPage(_page - 1);
-                                        } else {
-                                          _controller.previousPage(
-                                            duration: const Duration(
-                                              milliseconds: 280,
-                                            ),
-                                            curve: Curves.easeOut,
-                                          );
-                                        }
-                                      },
-                                child: Text(context.l10n.back),
-                              ),
-                            if (_page > 0) const SizedBox(width: 8),
-                            Expanded(
-                              child: FilledButton(
-                                key: const ValueKey('onboarding-next'),
-                                onPressed: busy || _moving ? null : _next,
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Flexible(
-                                      child: Text(
-                                        _page == _pageCount - 1
-                                            ? context.l10n.finishSetup
-                                            : context.l10n.continueAction,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    if (busy)
-                                      SizedBox(
-                                        width: 18,
-                                        height: 18,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .onSurfaceVariant,
-                                        ),
-                                      )
-                                    else
-                                      Icon(
-                                        _page == _pageCount - 1
-                                            ? Icons.check_rounded
-                                            : Icons.arrow_forward_rounded,
-                                        size: 20,
-                                      ),
-                                  ],
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+                      child: Column(
+                        children: [
+                          if (_error != null) ...[
+                            Semantics(
+                              liveRegion: true,
+                              child: Text(
+                                _error!,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.error,
                                 ),
                               ),
                             ),
+                            const SizedBox(height: 12),
                           ],
-                        ),
-                      ],
+                          Row(
+                            children: [
+                              if (_page > 0)
+                                TextButton(
+                                  onPressed: busy || _moving
+                                      ? null
+                                      : () {
+                                          if (MediaQuery.disableAnimationsOf(
+                                            context,
+                                          )) {
+                                            _controller.jumpToPage(_page - 1);
+                                          } else {
+                                            _controller.previousPage(
+                                              duration: const Duration(
+                                                milliseconds: 280,
+                                              ),
+                                              curve: Curves.easeOut,
+                                            );
+                                          }
+                                        },
+                                  child: Text(context.l10n.back),
+                                ),
+                              if (_page > 0) const SizedBox(width: 8),
+                              Expanded(
+                                child: FilledButton(
+                                  key: const ValueKey('onboarding-next'),
+                                  onPressed: busy || _moving ? null : _next,
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Flexible(
+                                        child: Text(
+                                          _page == _pageCount - 1
+                                              ? context.l10n.finishSetup
+                                              : context.l10n.continueAction,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      if (busy)
+                                        SizedBox(
+                                          width: 18,
+                                          height: 18,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .onSurfaceVariant,
+                                          ),
+                                        )
+                                      else
+                                        Icon(
+                                          _page == _pageCount - 1
+                                              ? Icons.check_rounded
+                                              : Icons.arrow_forward_rounded,
+                                          size: 20,
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

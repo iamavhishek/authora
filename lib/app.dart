@@ -1,3 +1,6 @@
+import 'package:auth_app/presentation/auth/bloc/auth_bloc.dart';
+import 'package:auth_app/presentation/auth/bloc/auth_event.dart';
+import 'package:auth_app/presentation/auth/bloc/auth_state.dart';
 import 'package:auth_app/core/l10n/l10n_helpers.dart';
 import 'package:auth_app/core/router/app_router.dart';
 import 'package:auth_app/core/security/native_interaction_tracker.dart';
@@ -75,8 +78,12 @@ class ToknApp extends StatelessWidget {
                 ..add(const SecurityQueryEvent.load()),
         ),
         BlocProvider(create: (_) => SecurityMutationBloc(securityRepository)),
+        BlocProvider(
+          create: (_) =>
+              AuthBloc(securityRepository)..add(const AuthEvent.load()),
+        ),
       ],
-      child: BlocListener<SecurityQueryBloc, SecurityQueryState>(
+      child: BlocListener<AuthBloc, AuthState>(
         listenWhen: (previous, current) =>
             previous.isLocked != current.isLocked ||
             previous.secretsAccessible != current.secretsAccessible,
@@ -103,13 +110,37 @@ class ToknApp extends StatelessWidget {
                 : const TagQueryEvent.clear(),
           );
         },
-        child: BlocListener<SecurityQueryBloc, SecurityQueryState>(
-          listenWhen: (previous, current) =>
-              previous.accountSort != current.accountSort ||
-              previous.status != current.status,
-          listener: (context, state) => context
-              .read<AuthenticatorQueryBloc>()
-              .add(AuthenticatorQueryEvent.setSort(state.accountSort)),
+        child: MultiBlocListener(
+          listeners: [
+            BlocListener<AuthBloc, AuthState>(
+              listenWhen: (previous, current) =>
+                  !previous.onboardingComplete && current.onboardingComplete,
+              listener: (context, _) => context.read<SecurityQueryBloc>().add(
+                const SecurityQueryEvent.refresh(),
+              ),
+            ),
+            BlocListener<SecurityQueryBloc, SecurityQueryState>(
+              listenWhen: (previous, current) =>
+                  previous.status == SecurityQueryStatus.loaded &&
+                  current.status == SecurityQueryStatus.loaded &&
+                  (previous.appLockEnabled != current.appLockEnabled ||
+                      previous.appPinEnabled != current.appPinEnabled ||
+                      previous.biometricUnlockEnabled !=
+                          current.biometricUnlockEnabled ||
+                      previous.vaultPasswordEnabled !=
+                          current.vaultPasswordEnabled),
+              listener: (context, _) =>
+                  context.read<AuthBloc>().add(const AuthEvent.refresh()),
+            ),
+            BlocListener<SecurityQueryBloc, SecurityQueryState>(
+              listenWhen: (previous, current) =>
+                  previous.accountSort != current.accountSort ||
+                  previous.status != current.status,
+              listener: (context, state) => context
+                  .read<AuthenticatorQueryBloc>()
+                  .add(AuthenticatorQueryEvent.setSort(state.accountSort)),
+            ),
+          ],
           child: BlocBuilder<SecurityQueryBloc, SecurityQueryState>(
             buildWhen: (previous, current) =>
                 previous.themeMode != current.themeMode ||

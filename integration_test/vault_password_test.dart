@@ -1,3 +1,5 @@
+import 'package:auth_app/presentation/auth/bloc/auth_bloc.dart';
+import 'package:auth_app/presentation/auth/bloc/auth_event.dart';
 import 'package:auth_app/data/services/remembered_vault_password.dart';
 
 import 'dart:convert';
@@ -13,7 +15,6 @@ import 'package:auth_app/domain/models/account_transfer.dart';
 import 'package:auth_app/l10n/app_localizations_en.dart';
 import 'package:auth_app/l10n/app_localizations_ne.dart';
 import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
-import 'package:auth_app/presentation/security/bloc/query/security_query_event.dart';
 import 'package:auth_app/ui/features/home/views/home_screen.dart';
 import 'package:auth_app/ui/features/settings/views/settings_screen.dart';
 import 'package:auth_app/ui/features/security/views/app_pin_dialog.dart';
@@ -89,7 +90,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized().framePolicy =
       LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
 
-  testWidgets('platform password hashing matches existing vault keys', (
+  testWidgets('package password derivation matches existing vault keys', (
     tester,
   ) async {
     final salt = List<int>.generate(16, (index) => index);
@@ -104,7 +105,7 @@ void main() {
       final stopwatch = Stopwatch()..start();
       await PasswordKeyDerivation.derive('Vault123!', salt, rounds);
       debugPrint(
-        'INTEGRATION: $rounds-round native password hash: ${stopwatch.elapsedMilliseconds}ms',
+        'INTEGRATION: $rounds-round package password derivation: ${stopwatch.elapsedMilliseconds}ms',
       );
     }
   });
@@ -267,12 +268,10 @@ void main() {
       debugPrint(
         'INTEGRATION: secure-storage password unlock after backgrounding',
       );
-      final security = tester
-          .element(find.byType(HomeScreen))
-          .read<SecurityQueryBloc>();
-      security.add(const SecurityQueryEvent.lock());
+      final security = tester.element(find.byType(HomeScreen)).read<AuthBloc>();
+      security.add(const AuthEvent.lock());
       await _waitUntil(tester, () => !harness.guard.isUnlocked);
-      security.add(const SecurityQueryEvent.resume());
+      security.add(const AuthEvent.resume());
       await _waitUntil(tester, () => harness.guard.isUnlocked);
       await _waitFor(tester, find.text('Integration service'));
       expect(find.byType(TransferPasswordDialog), findsNothing);
@@ -341,6 +340,17 @@ void main() {
       harness.guard.lock();
       appRouter.go('/');
       await tester.pumpWidget(harness.app);
+      if (!RememberedVaultPassword.supportsBiometricProtection) {
+        // Desktop biometrics cannot retain a protected reusable password.
+        await _waitFor(tester, find.byKey(const ValueKey('vault-unlock')));
+        await tester.tap(find.byKey(const ValueKey('vault-unlock')));
+        await _waitFor(
+          tester,
+          find.byKey(const ValueKey('vault-password-input')),
+        );
+        await _type(tester, 'vault-password-input', password);
+        await tester.tap(find.byKey(const ValueKey('vault-password-submit')));
+      }
       await _waitFor(tester, find.byType(HomeScreen));
       await _waitFor(tester, find.text('Integration service'));
       expect(find.byType(TransferPasswordDialog), findsNothing);
@@ -400,12 +410,13 @@ void main() {
       debugPrint(
         'INTEGRATION: incorrect PIN cannot fetch the saved password or vault',
       );
-      query.add(const SecurityQueryEvent.lock());
+      final auth = tester.element(find.byType(SettingsScreen)).read<AuthBloc>();
+      auth.add(const AuthEvent.lock());
       await _waitUntil(tester, () => !harness.guard.isUnlocked);
       harness.accountReads.clear();
       harness.keyReads.clear();
       harness.settingsReads.clear();
-      query.add(const SecurityQueryEvent.resume());
+      auth.add(const AuthEvent.resume());
       await _waitFor(tester, find.byType(AppPinDialog));
       await _pressPin(tester, '111111');
       await _waitFor(tester, find.text(AppLocalizationsEn().pinIncorrect));
@@ -414,7 +425,7 @@ void main() {
       expect(harness.keyReads, isEmpty);
       expect(harness.settingsReads, isNot(contains('tokn.vault_password.v1')));
       await _pressPin(tester, '174829');
-      await _waitUntil(tester, () => query.state.secretsAccessible);
+      await _waitUntil(tester, () => auth.state.secretsAccessible);
       await _waitFor(tester, find.byType(SettingsScreen));
       expect(harness.guard.isUnlocked, isTrue);
       expect(

@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SecurityQueryState {
 
- SecurityQueryStatus get status; bool get appLockEnabled; bool get vaultPasswordEnabled; bool get biometricUnlockEnabled; bool get appPinEnabled; bool get screenPrivacyEnabled; bool get hideCodes; bool get showNextCode; bool get tapToCopyEnabled; bool get onlineIconsEnabled; bool get showAccountName; String get accountSort; bool get gridViewEnabled; String get themeMode; String get accentColor; String get localeCode; int? get deviceAccent; bool get onboardingComplete; bool get isLocked; bool get secretsAccessible; String? get errorMessage;
+ SecurityQueryStatus get status; bool get appLockEnabled; bool get vaultPasswordEnabled; bool get biometricUnlockEnabled; bool get appPinEnabled; bool get screenPrivacyEnabled; bool get hideCodes; bool get showNextCode; bool get tapToCopyEnabled; bool get onlineIconsEnabled; bool get showAccountName; String get accountSort; bool get gridViewEnabled; String get themeMode; String get accentColor; String get localeCode; int? get deviceAccent; bool get onboardingComplete; String? get errorMessage;
 /// Create a copy of SecurityQueryState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $SecurityQueryStateCopyWith<SecurityQueryState> get copyWith => _$SecurityQueryS
 @override
 bool operator ==(Object other) {
   final _this = this as SecurityQueryState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SecurityQueryState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.appLockEnabled, _this.appLockEnabled) || other.appLockEnabled == _this.appLockEnabled)&&(identical(other.vaultPasswordEnabled, _this.vaultPasswordEnabled) || other.vaultPasswordEnabled == _this.vaultPasswordEnabled)&&(identical(other.biometricUnlockEnabled, _this.biometricUnlockEnabled) || other.biometricUnlockEnabled == _this.biometricUnlockEnabled)&&(identical(other.appPinEnabled, _this.appPinEnabled) || other.appPinEnabled == _this.appPinEnabled)&&(identical(other.screenPrivacyEnabled, _this.screenPrivacyEnabled) || other.screenPrivacyEnabled == _this.screenPrivacyEnabled)&&(identical(other.hideCodes, _this.hideCodes) || other.hideCodes == _this.hideCodes)&&(identical(other.showNextCode, _this.showNextCode) || other.showNextCode == _this.showNextCode)&&(identical(other.tapToCopyEnabled, _this.tapToCopyEnabled) || other.tapToCopyEnabled == _this.tapToCopyEnabled)&&(identical(other.onlineIconsEnabled, _this.onlineIconsEnabled) || other.onlineIconsEnabled == _this.onlineIconsEnabled)&&(identical(other.showAccountName, _this.showAccountName) || other.showAccountName == _this.showAccountName)&&(identical(other.accountSort, _this.accountSort) || other.accountSort == _this.accountSort)&&(identical(other.gridViewEnabled, _this.gridViewEnabled) || other.gridViewEnabled == _this.gridViewEnabled)&&(identical(other.themeMode, _this.themeMode) || other.themeMode == _this.themeMode)&&(identical(other.accentColor, _this.accentColor) || other.accentColor == _this.accentColor)&&(identical(other.localeCode, _this.localeCode) || other.localeCode == _this.localeCode)&&(identical(other.deviceAccent, _this.deviceAccent) || other.deviceAccent == _this.deviceAccent)&&(identical(other.onboardingComplete, _this.onboardingComplete) || other.onboardingComplete == _this.onboardingComplete)&&(identical(other.isLocked, _this.isLocked) || other.isLocked == _this.isLocked)&&(identical(other.secretsAccessible, _this.secretsAccessible) || other.secretsAccessible == _this.secretsAccessible)&&(identical(other.errorMessage, _this.errorMessage) || other.errorMessage == _this.errorMessage));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SecurityQueryState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.appLockEnabled, _this.appLockEnabled) || other.appLockEnabled == _this.appLockEnabled)&&(identical(other.vaultPasswordEnabled, _this.vaultPasswordEnabled) || other.vaultPasswordEnabled == _this.vaultPasswordEnabled)&&(identical(other.biometricUnlockEnabled, _this.biometricUnlockEnabled) || other.biometricUnlockEnabled == _this.biometricUnlockEnabled)&&(identical(other.appPinEnabled, _this.appPinEnabled) || other.appPinEnabled == _this.appPinEnabled)&&(identical(other.screenPrivacyEnabled, _this.screenPrivacyEnabled) || other.screenPrivacyEnabled == _this.screenPrivacyEnabled)&&(identical(other.hideCodes, _this.hideCodes) || other.hideCodes == _this.hideCodes)&&(identical(other.showNextCode, _this.showNextCode) || other.showNextCode == _this.showNextCode)&&(identical(other.tapToCopyEnabled, _this.tapToCopyEnabled) || other.tapToCopyEnabled == _this.tapToCopyEnabled)&&(identical(other.onlineIconsEnabled, _this.onlineIconsEnabled) || other.onlineIconsEnabled == _this.onlineIconsEnabled)&&(identical(other.showAccountName, _this.showAccountName) || other.showAccountName == _this.showAccountName)&&(identical(other.accountSort, _this.accountSort) || other.accountSort == _this.accountSort)&&(identical(other.gridViewEnabled, _this.gridViewEnabled) || other.gridViewEnabled == _this.gridViewEnabled)&&(identical(other.themeMode, _this.themeMode) || other.themeMode == _this.themeMode)&&(identical(other.accentColor, _this.accentColor) || other.accentColor == _this.accentColor)&&(identical(other.localeCode, _this.localeCode) || other.localeCode == _this.localeCode)&&(identical(other.deviceAccent, _this.deviceAccent) || other.deviceAccent == _this.deviceAccent)&&(identical(other.onboardingComplete, _this.onboardingComplete) || other.onboardingComplete == _this.onboardingComplete)&&(identical(other.errorMessage, _this.errorMessage) || other.errorMessage == _this.errorMessage));
 }
 
 
 @override
 int get hashCode {
   final _this = this as SecurityQueryState;
-  return Object.hashAll([runtimeType,_this.status,_this.appLockEnabled,_this.vaultPasswordEnabled,_this.biometricUnlockEnabled,_this.appPinEnabled,_this.screenPrivacyEnabled,_this.hideCodes,_this.showNextCode,_this.tapToCopyEnabled,_this.onlineIconsEnabled,_this.showAccountName,_this.accountSort,_this.gridViewEnabled,_this.themeMode,_this.accentColor,_this.localeCode,_this.deviceAccent,_this.onboardingComplete,_this.isLocked,_this.secretsAccessible,_this.errorMessage]);
+  return Object.hashAll([runtimeType,_this.status,_this.appLockEnabled,_this.vaultPasswordEnabled,_this.biometricUnlockEnabled,_this.appPinEnabled,_this.screenPrivacyEnabled,_this.hideCodes,_this.showNextCode,_this.tapToCopyEnabled,_this.onlineIconsEnabled,_this.showAccountName,_this.accountSort,_this.gridViewEnabled,_this.themeMode,_this.accentColor,_this.localeCode,_this.deviceAccent,_this.onboardingComplete,_this.errorMessage]);
 }
 
 @override
 String toString() {
   final _this = this as SecurityQueryState;
-  return 'SecurityQueryState(status: ${_this.status}, appLockEnabled: ${_this.appLockEnabled}, vaultPasswordEnabled: ${_this.vaultPasswordEnabled}, biometricUnlockEnabled: ${_this.biometricUnlockEnabled}, appPinEnabled: ${_this.appPinEnabled}, screenPrivacyEnabled: ${_this.screenPrivacyEnabled}, hideCodes: ${_this.hideCodes}, showNextCode: ${_this.showNextCode}, tapToCopyEnabled: ${_this.tapToCopyEnabled}, onlineIconsEnabled: ${_this.onlineIconsEnabled}, showAccountName: ${_this.showAccountName}, accountSort: ${_this.accountSort}, gridViewEnabled: ${_this.gridViewEnabled}, themeMode: ${_this.themeMode}, accentColor: ${_this.accentColor}, localeCode: ${_this.localeCode}, deviceAccent: ${_this.deviceAccent}, onboardingComplete: ${_this.onboardingComplete}, isLocked: ${_this.isLocked}, secretsAccessible: ${_this.secretsAccessible}, errorMessage: ${_this.errorMessage})';
+  return 'SecurityQueryState(status: ${_this.status}, appLockEnabled: ${_this.appLockEnabled}, vaultPasswordEnabled: ${_this.vaultPasswordEnabled}, biometricUnlockEnabled: ${_this.biometricUnlockEnabled}, appPinEnabled: ${_this.appPinEnabled}, screenPrivacyEnabled: ${_this.screenPrivacyEnabled}, hideCodes: ${_this.hideCodes}, showNextCode: ${_this.showNextCode}, tapToCopyEnabled: ${_this.tapToCopyEnabled}, onlineIconsEnabled: ${_this.onlineIconsEnabled}, showAccountName: ${_this.showAccountName}, accountSort: ${_this.accountSort}, gridViewEnabled: ${_this.gridViewEnabled}, themeMode: ${_this.themeMode}, accentColor: ${_this.accentColor}, localeCode: ${_this.localeCode}, deviceAccent: ${_this.deviceAccent}, onboardingComplete: ${_this.onboardingComplete}, errorMessage: ${_this.errorMessage})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $SecurityQueryStateCopyWith<$Res>  {
   factory $SecurityQueryStateCopyWith(SecurityQueryState value, $Res Function(SecurityQueryState) _then) = _$SecurityQueryStateCopyWithImpl;
 @useResult
 $Res call({
- SecurityQueryStatus status, bool appLockEnabled, bool vaultPasswordEnabled, bool biometricUnlockEnabled, bool appPinEnabled, bool screenPrivacyEnabled, bool hideCodes, bool showNextCode, bool tapToCopyEnabled, bool onlineIconsEnabled, bool showAccountName, String accountSort, bool gridViewEnabled, String themeMode, String accentColor, String localeCode, int? deviceAccent, bool onboardingComplete, bool isLocked, bool secretsAccessible, String? errorMessage
+ SecurityQueryStatus status, bool appLockEnabled, bool vaultPasswordEnabled, bool biometricUnlockEnabled, bool appPinEnabled, bool screenPrivacyEnabled, bool hideCodes, bool showNextCode, bool tapToCopyEnabled, bool onlineIconsEnabled, bool showAccountName, String accountSort, bool gridViewEnabled, String themeMode, String accentColor, String localeCode, int? deviceAccent, bool onboardingComplete, String? errorMessage
 });
 
 
@@ -68,7 +68,7 @@ class _$SecurityQueryStateCopyWithImpl<$Res>
 
 /// Create a copy of SecurityQueryState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? appLockEnabled = null,Object? vaultPasswordEnabled = null,Object? biometricUnlockEnabled = null,Object? appPinEnabled = null,Object? screenPrivacyEnabled = null,Object? hideCodes = null,Object? showNextCode = null,Object? tapToCopyEnabled = null,Object? onlineIconsEnabled = null,Object? showAccountName = null,Object? accountSort = null,Object? gridViewEnabled = null,Object? themeMode = null,Object? accentColor = null,Object? localeCode = null,Object? deviceAccent = freezed,Object? onboardingComplete = null,Object? isLocked = null,Object? secretsAccessible = null,Object? errorMessage = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? appLockEnabled = null,Object? vaultPasswordEnabled = null,Object? biometricUnlockEnabled = null,Object? appPinEnabled = null,Object? screenPrivacyEnabled = null,Object? hideCodes = null,Object? showNextCode = null,Object? tapToCopyEnabled = null,Object? onlineIconsEnabled = null,Object? showAccountName = null,Object? accountSort = null,Object? gridViewEnabled = null,Object? themeMode = null,Object? accentColor = null,Object? localeCode = null,Object? deviceAccent = freezed,Object? onboardingComplete = null,Object? errorMessage = freezed,}) {
   return _then(SecurityQueryState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as SecurityQueryStatus,appLockEnabled: null == appLockEnabled ? _self.appLockEnabled : appLockEnabled // ignore: cast_nullable_to_non_nullable
@@ -88,8 +88,6 @@ as String,accentColor: null == accentColor ? _self.accentColor : accentColor // 
 as String,localeCode: null == localeCode ? _self.localeCode : localeCode // ignore: cast_nullable_to_non_nullable
 as String,deviceAccent: freezed == deviceAccent ? _self.deviceAccent : deviceAccent // ignore: cast_nullable_to_non_nullable
 as int?,onboardingComplete: null == onboardingComplete ? _self.onboardingComplete : onboardingComplete // ignore: cast_nullable_to_non_nullable
-as bool,isLocked: null == isLocked ? _self.isLocked : isLocked // ignore: cast_nullable_to_non_nullable
-as bool,secretsAccessible: null == secretsAccessible ? _self.secretsAccessible : secretsAccessible // ignore: cast_nullable_to_non_nullable
 as bool,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
@@ -176,10 +174,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( SecurityQueryStatus status,  bool appLockEnabled,  bool vaultPasswordEnabled,  bool biometricUnlockEnabled,  bool appPinEnabled,  bool screenPrivacyEnabled,  bool hideCodes,  bool showNextCode,  bool tapToCopyEnabled,  bool onlineIconsEnabled,  bool showAccountName,  String accountSort,  bool gridViewEnabled,  String themeMode,  String accentColor,  String localeCode,  int? deviceAccent,  bool onboardingComplete,  bool isLocked,  bool secretsAccessible,  String? errorMessage)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( SecurityQueryStatus status,  bool appLockEnabled,  bool vaultPasswordEnabled,  bool biometricUnlockEnabled,  bool appPinEnabled,  bool screenPrivacyEnabled,  bool hideCodes,  bool showNextCode,  bool tapToCopyEnabled,  bool onlineIconsEnabled,  bool showAccountName,  String accountSort,  bool gridViewEnabled,  String themeMode,  String accentColor,  String localeCode,  int? deviceAccent,  bool onboardingComplete,  String? errorMessage)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SecurityQueryState() when $default != null:
-return $default(_that.status,_that.appLockEnabled,_that.vaultPasswordEnabled,_that.biometricUnlockEnabled,_that.appPinEnabled,_that.screenPrivacyEnabled,_that.hideCodes,_that.showNextCode,_that.tapToCopyEnabled,_that.onlineIconsEnabled,_that.showAccountName,_that.accountSort,_that.gridViewEnabled,_that.themeMode,_that.accentColor,_that.localeCode,_that.deviceAccent,_that.onboardingComplete,_that.isLocked,_that.secretsAccessible,_that.errorMessage);case _:
+return $default(_that.status,_that.appLockEnabled,_that.vaultPasswordEnabled,_that.biometricUnlockEnabled,_that.appPinEnabled,_that.screenPrivacyEnabled,_that.hideCodes,_that.showNextCode,_that.tapToCopyEnabled,_that.onlineIconsEnabled,_that.showAccountName,_that.accountSort,_that.gridViewEnabled,_that.themeMode,_that.accentColor,_that.localeCode,_that.deviceAccent,_that.onboardingComplete,_that.errorMessage);case _:
   return orElse();
 
 }
@@ -197,10 +195,10 @@ return $default(_that.status,_that.appLockEnabled,_that.vaultPasswordEnabled,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( SecurityQueryStatus status,  bool appLockEnabled,  bool vaultPasswordEnabled,  bool biometricUnlockEnabled,  bool appPinEnabled,  bool screenPrivacyEnabled,  bool hideCodes,  bool showNextCode,  bool tapToCopyEnabled,  bool onlineIconsEnabled,  bool showAccountName,  String accountSort,  bool gridViewEnabled,  String themeMode,  String accentColor,  String localeCode,  int? deviceAccent,  bool onboardingComplete,  bool isLocked,  bool secretsAccessible,  String? errorMessage)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( SecurityQueryStatus status,  bool appLockEnabled,  bool vaultPasswordEnabled,  bool biometricUnlockEnabled,  bool appPinEnabled,  bool screenPrivacyEnabled,  bool hideCodes,  bool showNextCode,  bool tapToCopyEnabled,  bool onlineIconsEnabled,  bool showAccountName,  String accountSort,  bool gridViewEnabled,  String themeMode,  String accentColor,  String localeCode,  int? deviceAccent,  bool onboardingComplete,  String? errorMessage)  $default,) {final _that = this;
 switch (_that) {
 case _SecurityQueryState():
-return $default(_that.status,_that.appLockEnabled,_that.vaultPasswordEnabled,_that.biometricUnlockEnabled,_that.appPinEnabled,_that.screenPrivacyEnabled,_that.hideCodes,_that.showNextCode,_that.tapToCopyEnabled,_that.onlineIconsEnabled,_that.showAccountName,_that.accountSort,_that.gridViewEnabled,_that.themeMode,_that.accentColor,_that.localeCode,_that.deviceAccent,_that.onboardingComplete,_that.isLocked,_that.secretsAccessible,_that.errorMessage);case _:
+return $default(_that.status,_that.appLockEnabled,_that.vaultPasswordEnabled,_that.biometricUnlockEnabled,_that.appPinEnabled,_that.screenPrivacyEnabled,_that.hideCodes,_that.showNextCode,_that.tapToCopyEnabled,_that.onlineIconsEnabled,_that.showAccountName,_that.accountSort,_that.gridViewEnabled,_that.themeMode,_that.accentColor,_that.localeCode,_that.deviceAccent,_that.onboardingComplete,_that.errorMessage);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -217,10 +215,10 @@ return $default(_that.status,_that.appLockEnabled,_that.vaultPasswordEnabled,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( SecurityQueryStatus status,  bool appLockEnabled,  bool vaultPasswordEnabled,  bool biometricUnlockEnabled,  bool appPinEnabled,  bool screenPrivacyEnabled,  bool hideCodes,  bool showNextCode,  bool tapToCopyEnabled,  bool onlineIconsEnabled,  bool showAccountName,  String accountSort,  bool gridViewEnabled,  String themeMode,  String accentColor,  String localeCode,  int? deviceAccent,  bool onboardingComplete,  bool isLocked,  bool secretsAccessible,  String? errorMessage)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( SecurityQueryStatus status,  bool appLockEnabled,  bool vaultPasswordEnabled,  bool biometricUnlockEnabled,  bool appPinEnabled,  bool screenPrivacyEnabled,  bool hideCodes,  bool showNextCode,  bool tapToCopyEnabled,  bool onlineIconsEnabled,  bool showAccountName,  String accountSort,  bool gridViewEnabled,  String themeMode,  String accentColor,  String localeCode,  int? deviceAccent,  bool onboardingComplete,  String? errorMessage)?  $default,) {final _that = this;
 switch (_that) {
 case _SecurityQueryState() when $default != null:
-return $default(_that.status,_that.appLockEnabled,_that.vaultPasswordEnabled,_that.biometricUnlockEnabled,_that.appPinEnabled,_that.screenPrivacyEnabled,_that.hideCodes,_that.showNextCode,_that.tapToCopyEnabled,_that.onlineIconsEnabled,_that.showAccountName,_that.accountSort,_that.gridViewEnabled,_that.themeMode,_that.accentColor,_that.localeCode,_that.deviceAccent,_that.onboardingComplete,_that.isLocked,_that.secretsAccessible,_that.errorMessage);case _:
+return $default(_that.status,_that.appLockEnabled,_that.vaultPasswordEnabled,_that.biometricUnlockEnabled,_that.appPinEnabled,_that.screenPrivacyEnabled,_that.hideCodes,_that.showNextCode,_that.tapToCopyEnabled,_that.onlineIconsEnabled,_that.showAccountName,_that.accountSort,_that.gridViewEnabled,_that.themeMode,_that.accentColor,_that.localeCode,_that.deviceAccent,_that.onboardingComplete,_that.errorMessage);case _:
   return null;
 
 }
@@ -232,7 +230,7 @@ return $default(_that.status,_that.appLockEnabled,_that.vaultPasswordEnabled,_th
 
 
 class _SecurityQueryState implements SecurityQueryState {
-  const _SecurityQueryState({this.status = SecurityQueryStatus.initial, this.appLockEnabled = false, this.vaultPasswordEnabled = false, this.biometricUnlockEnabled = false, this.appPinEnabled = false, this.screenPrivacyEnabled = true, this.hideCodes = false, this.showNextCode = false, this.tapToCopyEnabled = false, this.onlineIconsEnabled = false, this.showAccountName = true, this.accountSort = 'oldest', this.gridViewEnabled = false, this.themeMode = 'system', this.accentColor = 'emerald', this.localeCode = 'system', this.deviceAccent, this.onboardingComplete = false, this.isLocked = false, this.secretsAccessible = false, this.errorMessage});
+  const _SecurityQueryState({this.status = SecurityQueryStatus.initial, this.appLockEnabled = false, this.vaultPasswordEnabled = false, this.biometricUnlockEnabled = false, this.appPinEnabled = false, this.screenPrivacyEnabled = true, this.hideCodes = false, this.showNextCode = false, this.tapToCopyEnabled = false, this.onlineIconsEnabled = false, this.showAccountName = true, this.accountSort = 'oldest', this.gridViewEnabled = false, this.themeMode = 'system', this.accentColor = 'emerald', this.localeCode = 'system', this.deviceAccent, this.onboardingComplete = false, this.errorMessage});
 
 
 @override@JsonKey() final  SecurityQueryStatus status;
@@ -253,8 +251,6 @@ class _SecurityQueryState implements SecurityQueryState {
 @override@JsonKey() final  String localeCode;
 @override final  int? deviceAccent;
 @override@JsonKey() final  bool onboardingComplete;
-@override@JsonKey() final  bool isLocked;
-@override@JsonKey() final  bool secretsAccessible;
 @override final  String? errorMessage;
 
 /// Create a copy of SecurityQueryState
@@ -267,18 +263,18 @@ _$SecurityQueryStateCopyWith<_SecurityQueryState> get copyWith => __$SecurityQue
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SecurityQueryState&&(identical(other.status, status) || other.status == status)&&(identical(other.appLockEnabled, appLockEnabled) || other.appLockEnabled == appLockEnabled)&&(identical(other.vaultPasswordEnabled, vaultPasswordEnabled) || other.vaultPasswordEnabled == vaultPasswordEnabled)&&(identical(other.biometricUnlockEnabled, biometricUnlockEnabled) || other.biometricUnlockEnabled == biometricUnlockEnabled)&&(identical(other.appPinEnabled, appPinEnabled) || other.appPinEnabled == appPinEnabled)&&(identical(other.screenPrivacyEnabled, screenPrivacyEnabled) || other.screenPrivacyEnabled == screenPrivacyEnabled)&&(identical(other.hideCodes, hideCodes) || other.hideCodes == hideCodes)&&(identical(other.showNextCode, showNextCode) || other.showNextCode == showNextCode)&&(identical(other.tapToCopyEnabled, tapToCopyEnabled) || other.tapToCopyEnabled == tapToCopyEnabled)&&(identical(other.onlineIconsEnabled, onlineIconsEnabled) || other.onlineIconsEnabled == onlineIconsEnabled)&&(identical(other.showAccountName, showAccountName) || other.showAccountName == showAccountName)&&(identical(other.accountSort, accountSort) || other.accountSort == accountSort)&&(identical(other.gridViewEnabled, gridViewEnabled) || other.gridViewEnabled == gridViewEnabled)&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.accentColor, accentColor) || other.accentColor == accentColor)&&(identical(other.localeCode, localeCode) || other.localeCode == localeCode)&&(identical(other.deviceAccent, deviceAccent) || other.deviceAccent == deviceAccent)&&(identical(other.onboardingComplete, onboardingComplete) || other.onboardingComplete == onboardingComplete)&&(identical(other.isLocked, isLocked) || other.isLocked == isLocked)&&(identical(other.secretsAccessible, secretsAccessible) || other.secretsAccessible == secretsAccessible)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SecurityQueryState&&(identical(other.status, status) || other.status == status)&&(identical(other.appLockEnabled, appLockEnabled) || other.appLockEnabled == appLockEnabled)&&(identical(other.vaultPasswordEnabled, vaultPasswordEnabled) || other.vaultPasswordEnabled == vaultPasswordEnabled)&&(identical(other.biometricUnlockEnabled, biometricUnlockEnabled) || other.biometricUnlockEnabled == biometricUnlockEnabled)&&(identical(other.appPinEnabled, appPinEnabled) || other.appPinEnabled == appPinEnabled)&&(identical(other.screenPrivacyEnabled, screenPrivacyEnabled) || other.screenPrivacyEnabled == screenPrivacyEnabled)&&(identical(other.hideCodes, hideCodes) || other.hideCodes == hideCodes)&&(identical(other.showNextCode, showNextCode) || other.showNextCode == showNextCode)&&(identical(other.tapToCopyEnabled, tapToCopyEnabled) || other.tapToCopyEnabled == tapToCopyEnabled)&&(identical(other.onlineIconsEnabled, onlineIconsEnabled) || other.onlineIconsEnabled == onlineIconsEnabled)&&(identical(other.showAccountName, showAccountName) || other.showAccountName == showAccountName)&&(identical(other.accountSort, accountSort) || other.accountSort == accountSort)&&(identical(other.gridViewEnabled, gridViewEnabled) || other.gridViewEnabled == gridViewEnabled)&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.accentColor, accentColor) || other.accentColor == accentColor)&&(identical(other.localeCode, localeCode) || other.localeCode == localeCode)&&(identical(other.deviceAccent, deviceAccent) || other.deviceAccent == deviceAccent)&&(identical(other.onboardingComplete, onboardingComplete) || other.onboardingComplete == onboardingComplete)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
 }
 
 
 @override
 int get hashCode {
-    return Object.hashAll([runtimeType,status,appLockEnabled,vaultPasswordEnabled,biometricUnlockEnabled,appPinEnabled,screenPrivacyEnabled,hideCodes,showNextCode,tapToCopyEnabled,onlineIconsEnabled,showAccountName,accountSort,gridViewEnabled,themeMode,accentColor,localeCode,deviceAccent,onboardingComplete,isLocked,secretsAccessible,errorMessage]);
+    return Object.hashAll([runtimeType,status,appLockEnabled,vaultPasswordEnabled,biometricUnlockEnabled,appPinEnabled,screenPrivacyEnabled,hideCodes,showNextCode,tapToCopyEnabled,onlineIconsEnabled,showAccountName,accountSort,gridViewEnabled,themeMode,accentColor,localeCode,deviceAccent,onboardingComplete,errorMessage]);
 }
 
 @override
 String toString() {
-    return 'SecurityQueryState(status: $status, appLockEnabled: $appLockEnabled, vaultPasswordEnabled: $vaultPasswordEnabled, biometricUnlockEnabled: $biometricUnlockEnabled, appPinEnabled: $appPinEnabled, screenPrivacyEnabled: $screenPrivacyEnabled, hideCodes: $hideCodes, showNextCode: $showNextCode, tapToCopyEnabled: $tapToCopyEnabled, onlineIconsEnabled: $onlineIconsEnabled, showAccountName: $showAccountName, accountSort: $accountSort, gridViewEnabled: $gridViewEnabled, themeMode: $themeMode, accentColor: $accentColor, localeCode: $localeCode, deviceAccent: $deviceAccent, onboardingComplete: $onboardingComplete, isLocked: $isLocked, secretsAccessible: $secretsAccessible, errorMessage: $errorMessage)';
+    return 'SecurityQueryState(status: $status, appLockEnabled: $appLockEnabled, vaultPasswordEnabled: $vaultPasswordEnabled, biometricUnlockEnabled: $biometricUnlockEnabled, appPinEnabled: $appPinEnabled, screenPrivacyEnabled: $screenPrivacyEnabled, hideCodes: $hideCodes, showNextCode: $showNextCode, tapToCopyEnabled: $tapToCopyEnabled, onlineIconsEnabled: $onlineIconsEnabled, showAccountName: $showAccountName, accountSort: $accountSort, gridViewEnabled: $gridViewEnabled, themeMode: $themeMode, accentColor: $accentColor, localeCode: $localeCode, deviceAccent: $deviceAccent, onboardingComplete: $onboardingComplete, errorMessage: $errorMessage)';
 }
 
 
@@ -289,7 +285,7 @@ abstract mixin class _$SecurityQueryStateCopyWith<$Res> implements $SecurityQuer
   factory _$SecurityQueryStateCopyWith(_SecurityQueryState value, $Res Function(_SecurityQueryState) _then) = __$SecurityQueryStateCopyWithImpl;
 @override @useResult
 $Res call({
- SecurityQueryStatus status, bool appLockEnabled, bool vaultPasswordEnabled, bool biometricUnlockEnabled, bool appPinEnabled, bool screenPrivacyEnabled, bool hideCodes, bool showNextCode, bool tapToCopyEnabled, bool onlineIconsEnabled, bool showAccountName, String accountSort, bool gridViewEnabled, String themeMode, String accentColor, String localeCode, int? deviceAccent, bool onboardingComplete, bool isLocked, bool secretsAccessible, String? errorMessage
+ SecurityQueryStatus status, bool appLockEnabled, bool vaultPasswordEnabled, bool biometricUnlockEnabled, bool appPinEnabled, bool screenPrivacyEnabled, bool hideCodes, bool showNextCode, bool tapToCopyEnabled, bool onlineIconsEnabled, bool showAccountName, String accountSort, bool gridViewEnabled, String themeMode, String accentColor, String localeCode, int? deviceAccent, bool onboardingComplete, String? errorMessage
 });
 
 
@@ -306,7 +302,7 @@ class __$SecurityQueryStateCopyWithImpl<$Res>
 
 /// Create a copy of SecurityQueryState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? appLockEnabled = null,Object? vaultPasswordEnabled = null,Object? biometricUnlockEnabled = null,Object? appPinEnabled = null,Object? screenPrivacyEnabled = null,Object? hideCodes = null,Object? showNextCode = null,Object? tapToCopyEnabled = null,Object? onlineIconsEnabled = null,Object? showAccountName = null,Object? accountSort = null,Object? gridViewEnabled = null,Object? themeMode = null,Object? accentColor = null,Object? localeCode = null,Object? deviceAccent = freezed,Object? onboardingComplete = null,Object? isLocked = null,Object? secretsAccessible = null,Object? errorMessage = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? appLockEnabled = null,Object? vaultPasswordEnabled = null,Object? biometricUnlockEnabled = null,Object? appPinEnabled = null,Object? screenPrivacyEnabled = null,Object? hideCodes = null,Object? showNextCode = null,Object? tapToCopyEnabled = null,Object? onlineIconsEnabled = null,Object? showAccountName = null,Object? accountSort = null,Object? gridViewEnabled = null,Object? themeMode = null,Object? accentColor = null,Object? localeCode = null,Object? deviceAccent = freezed,Object? onboardingComplete = null,Object? errorMessage = freezed,}) {
   return _then(_SecurityQueryState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as SecurityQueryStatus,appLockEnabled: null == appLockEnabled ? _self.appLockEnabled : appLockEnabled // ignore: cast_nullable_to_non_nullable
@@ -326,8 +322,6 @@ as String,accentColor: null == accentColor ? _self.accentColor : accentColor // 
 as String,localeCode: null == localeCode ? _self.localeCode : localeCode // ignore: cast_nullable_to_non_nullable
 as String,deviceAccent: freezed == deviceAccent ? _self.deviceAccent : deviceAccent // ignore: cast_nullable_to_non_nullable
 as int?,onboardingComplete: null == onboardingComplete ? _self.onboardingComplete : onboardingComplete // ignore: cast_nullable_to_non_nullable
-as bool,isLocked: null == isLocked ? _self.isLocked : isLocked // ignore: cast_nullable_to_non_nullable
-as bool,secretsAccessible: null == secretsAccessible ? _self.secretsAccessible : secretsAccessible // ignore: cast_nullable_to_non_nullable
 as bool,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
 as String?,
   ));

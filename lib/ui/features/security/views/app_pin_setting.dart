@@ -2,6 +2,7 @@ import 'package:auth_app/core/l10n/l10n_helpers.dart';
 import 'package:auth_app/data/repositories/security_repository.dart';
 import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
 import 'package:auth_app/presentation/security/bloc/query/security_query_event.dart';
+import 'package:auth_app/presentation/security/bloc/query/security_query_state.dart';
 import 'package:auth_app/ui/features/security/views/app_pin_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -20,7 +21,16 @@ class _AppPinSettingState extends State<AppPinSetting> {
     setState(() => _busy = true);
     try {
       final repository = context.read<SecurityRepository>();
-      final switched = await repository.switchToBiometrics();
+      final enabled = context
+          .read<SecurityQueryBloc>()
+          .state
+          .biometricUnlockEnabled;
+      bool switched;
+      if (enabled) {
+        switched = await repository.disableBiometrics();
+      } else {
+        switched = await repository.switchToBiometrics();
+      }
       if (!mounted) return;
       if (switched) {
         context.read<SecurityQueryBloc>().add(
@@ -104,12 +114,15 @@ class _AppPinSettingState extends State<AppPinSetting> {
         onTap: _busy ? null : _manage,
       ),
       if (widget.enabled)
-        ListTile(
-          key: const ValueKey('app-pin-use-biometrics'),
-          leading: const Icon(Icons.fingerprint_rounded),
-          title: Text(context.l10n.useBiometrics),
-          subtitle: Text(context.l10n.useBiometricsHint),
-          onTap: _busy ? null : _useBiometrics,
+        BlocBuilder<SecurityQueryBloc, SecurityQueryState>(
+          builder: (context, state) => SwitchListTile(
+            key: const ValueKey('app-pin-use-biometrics'),
+            secondary: const Icon(Icons.fingerprint_rounded),
+            title: Text(context.l10n.useBiometrics),
+            subtitle: Text(context.l10n.useBiometricsHint),
+            value: state.biometricUnlockEnabled,
+            onChanged: _busy ? null : (_) => _useBiometrics(),
+          ),
         ),
       if (widget.enabled)
         ListTile(

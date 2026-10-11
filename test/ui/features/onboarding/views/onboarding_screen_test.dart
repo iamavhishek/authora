@@ -1,3 +1,5 @@
+import 'package:auth_app/presentation/auth/bloc/auth_bloc.dart';
+import 'package:auth_app/presentation/auth/bloc/auth_event.dart';
 import 'package:auth_app/ui/features/security/views/vault_password_setup_screen.dart';
 
 import 'dart:async';
@@ -49,6 +51,8 @@ Future<void> _pump(
   );
   when(() => repository.setScreenPrivacyEnabled(any()))
       .thenAnswer((_) async {});
+  when(repository.unlockAccounts).thenAnswer((_) async => true);
+  when(repository.finalizeAccountUnlock).thenAnswer((_) async {});
   final router = GoRouter(
     routes: [
       GoRoute(
@@ -67,6 +71,9 @@ Future<void> _pump(
                 ..add(const SecurityQueryEvent.load()),
         ),
         BlocProvider(create: (_) => SecurityMutationBloc(repository)),
+        BlocProvider(
+          create: (_) => AuthBloc(repository)..add(const AuthEvent.load()),
+        ),
       ],
       child: MaterialApp.router(
         routerConfig: router,
@@ -180,6 +187,8 @@ void main() {
     await tester.tap(find.text(l10n.createPasswordAction));
     await tester.pumpAndSettle();
     expect(configured, 'Vault123!');
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.byType(OnboardingScreen), findsNothing);
     verify(repository.setOnboardingComplete).called(1);
     expect(tester.takeException(), isNull);
   });

@@ -1188,24 +1188,25 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get pinSettingHint =>
-      'बायोमेट्रिक उपलब्ध नभए एपभित्रको कीप्याड प्रयोग गर्नुहोस्।';
+      'PIN बाट खोल्नुहोस् वा बायोमेट्रिक्सको विकल्पको रूपमा प्रयोग गर्नुहोस्।';
 
   @override
   String get pinRemoveTitle => 'एप पिन हटाउनुहोस्';
 
   @override
-  String get pinRemoveHint => 'पिन पुष्टि गरेर पिन र एप लक हटाउनुहोस्।';
+  String get pinRemoveHint =>
+      'PIN हटाउनुहोस्। बायोमेट्रिक्स सक्षम भए एप लक चालु रहन्छ।';
 
   @override
   String get appAuthenticationUnavailable =>
       'एप पिन राख्नुहोस् वा बायोमेट्रिक सेटअप गर्नुहोस्।';
 
   @override
-  String get useBiometrics => 'बायोमेट्रिक्समा परिवर्तन गर्नुहोस्';
+  String get useBiometrics => 'बायोमेट्रिक्स प्रयोग गर्नुहोस्';
 
   @override
   String get useBiometricsHint =>
-      'एप PIN बदल्न आफ्नो PIN र बायोमेट्रिक्स प्रमाणित गर्नुहोस्।';
+      'पहिले बायोमेट्रिक्स प्रयास गर्नुहोस्; विकल्पको रूपमा PIN राख्नुहोस्।';
 
   @override
   String get biometricSwitchFailed =>
@@ -1224,4 +1225,7 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get onlineServiceIconsDescription =>
       'thesvg.org बाट लोगो डाउनलोड गर्नुहोस्। यसले सेवाका नाम र तपाईंको IP ठेगाना साझा गर्छ। बन्द हुँदा नामको पहिलो अक्षर देखिन्छ।';
+
+  @override
+  String get usePin => 'PIN प्रयोग गर्नुहोस्';
 }

@@ -72,6 +72,12 @@ Platforms without supported native protection, including macOS, retain no rememb
 
 Validation: all 74 focused authentication tests passed, `flutter analyze` reported no issues, and the Android debug APK built successfully. The broader suite exposed ten home-grid/language UI failures outside this change and one outdated credential-flow expectation; the credential fixture was updated and its regression test now passes. Native biometric enforcement was not exercised on a physical device. Existing integration fixtures were updated and analyzed, but device integration tests were not run.
 
+## PIN simplification — 2026-10-11
+
+At the user's request, new PIN-mode remembered passwords now use ordinary secure storage after app PIN verification rather than additional PIN-derived encryption. The PIN itself is now stored in secure storage with persistent retry limits. Older salted verifiers migrate after a successful PIN check. Existing PIN-encrypted credentials migrate after a successful PIN and vault unlock. Native protected biometric unlock remains in place. The software-only authentication concern in finding 2 therefore applies to PIN mode by design; the earlier cryptographic PIN remediation description above is historical.
+
+All 63 relevant PIN, migration, biometric, and lifecycle tests passed. Static analysis and `git diff --check` passed.
+
 ## Validation and limits
 
 Finding 3 was addressed on 2026-10-11 with a locally saved “Online service icons” opt-in in onboarding and Settings → Security & privacy. It defaults to off for both new and existing installations. The controls disclose the provider, service-name disclosure, and IP disclosure in English and Nepali. Account cards, the editor, and the icon picker use initials without constructing a remote loader while disabled. Disabling the preference removes remote rendering immediately after the saved setting refreshes; it does not retract requests already sent. All 85 relevant preference, icon, onboarding, and security tests passed; static analysis and `git diff --check` passed. The remote SVG resource-limit finding remains applicable when online icons are enabled.
@@ -79,3 +85,26 @@ Finding 3 was addressed on 2026-10-11 with a locally saved “Online service ico
 All 60 focused existing tests passed across `account_vault_cipher_test.dart`, `security_service_test.dart`, `account_payload_storage_test.dart`, and `security_query_bloc_test.dart`. These cover vault encryption, security-service authentication, payload storage migration, and security-query lifecycle behavior. The tests use mocks/in-memory storage and do not establish native Keychain/Keystore enforcement on a physical device. `git diff --check` also passed.
 
 Follow-up device checks should validate authentication-bound key access, desktop lifecycle locking, and export-picker temporary-file behavior. Dependency vulnerability status remains unverified; package currency alone would not establish safety.
+
+PIN and biometrics can now be enabled together. Startup prefers the protected biometric read; cancellation stays locked and requires explicitly choosing the PIN path. Dual mode retains an ordinary secure-storage copy for the software-gated PIN fallback, so the PIN-mode limitation also applies when both methods are enabled.
+
+Android follow-up: flutter_secure_storage 11.2.0 can retain a decrypted cipher after migration even for per-operation biometric stores. The Android build patches a generated copy of the plugin to ignore that cache when requireBiometricsPerOperation is enabled. Native regression tests cover migration-cache denial and ordinary-store caching. The biometric prompt accepts strong biometrics and offers cancellation; the separate app PIN remains the explicit fallback.
+
+Authentication coordination was moved to `AuthBloc` on 2026-10-11. Settings
+queries no longer initiate unlocks, and onboarding password setup completes in
+the existing authenticated session. Trusted native prompts hide the UI without
+disposing onboarding or restarting authentication; actual background transitions
+still clear the vault key and invalidate pending work. Android protected writes
+are verified with a presence check rather than a second authenticated read. A
+fresh, empty biometric namespace records its selected cipher algorithms before
+initialization so it does not trigger legacy-cipher migration authentication;
+existing namespaces retain normal migration and recovery behavior.
+
+Validation for the AuthBloc change: all 110 focused Flutter tests and four
+Android storage regression tests passed; static analysis and the Android debug
+build passed. The full Flutter suite reported 366 passes and 10 failures in
+home-layout and language-selection expectations. The macOS integration run
+confirmed onboarding completion, backup flows, and PIN setup/unlock/removal
+before its desktop biometric expectation was corrected; the subsequent rerun
+stalled during the device-protection UI step and was stopped. A connected
+Android device was unavailable for a final native prompt check.

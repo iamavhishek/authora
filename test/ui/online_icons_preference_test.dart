@@ -1,3 +1,5 @@
+import 'package:auth_app/presentation/auth/bloc/auth_bloc.dart';
+import 'package:auth_app/presentation/auth/bloc/auth_event.dart';
 import 'package:auth_app/data/repositories/security_repository.dart';
 import 'package:auth_app/l10n/app_localizations.dart';
 import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_bloc.dart';
@@ -46,6 +48,8 @@ void main() {
         final query = SecurityQueryBloc(repository)
           ..add(const SecurityQueryEvent.load());
         final mutation = SecurityMutationBloc(repository);
+        final auth = AuthBloc(repository)..add(const AuthEvent.load());
+        addTearDown(auth.close);
         addTearDown(query.close);
         addTearDown(mutation.close);
         await tester.pumpWidget(
@@ -54,6 +58,7 @@ void main() {
             supportedLocales: AppLocalizations.supportedLocales,
             home: MultiBlocProvider(
               providers: [
+                BlocProvider.value(value: auth),
                 BlocProvider.value(value: query),
                 BlocProvider.value(value: mutation),
               ],

@@ -30,8 +30,5 @@ sealed class SecurityMutationEvent with _$SecurityMutationEvent {
       SecurityMutationSetAccentColor;
   const factory SecurityMutationEvent.setLocaleCode(String code) =
       SecurityMutationSetLocaleCode;
-  const factory SecurityMutationEvent.completeOnboarding({
-    Future<String?> Function()? requestPassword,
-  }) = SecurityMutationCompleteOnboarding;
   const factory SecurityMutationEvent.reset() = SecurityMutationReset;
 }
