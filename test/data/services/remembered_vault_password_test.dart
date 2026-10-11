@@ -104,6 +104,7 @@ void main() {
       expect(await remembered.read(RememberedUnlock.device), 'Vault123!');
       expect(protectedValues, isEmpty);
       expect(await remembered.read(RememberedUnlock.biometric), isNull);
+      expect(await remembered.hasProtectedBiometricRecord(), isFalse);
     },
   );
 
