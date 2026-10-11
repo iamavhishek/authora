@@ -9,6 +9,7 @@ import 'package:auth_app/data/services/account_vault_cipher.dart';
 import 'package:auth_app/data/services/enrollment_parser.dart';
 import 'package:auth_app/data/services/secure_account_store.dart';
 import 'package:auth_app/data/services/security_service.dart';
+import 'package:auth_app/data/services/sqlcipher_account_vault.dart';
 import 'package:auth_app/domain/use_cases/generate_auth_code.dart';
 
 void main() {
@@ -17,6 +18,9 @@ void main() {
   final nativeInteractionTracker = NativeInteractionTracker();
   final accountStore = SecureAccountStore(
     accessGuard,
+    sqlCipherVault: SqlCipherAccountVault.supported
+        ? SqlCipherAccountVault()
+        : null,
     vaultCipher: AccountVaultCipher(
       nativeInteractionTracker: nativeInteractionTracker,
     ),

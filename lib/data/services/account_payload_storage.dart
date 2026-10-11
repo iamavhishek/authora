@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:auth_app/data/services/account_payload_database.dart';
 import 'package:auth_app/data/services/account_vault_cipher.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:drift/drift.dart';
 
 abstract interface class AccountPayloadStorage {
   Future<String?> read({required String key});
@@ -34,6 +35,7 @@ class DriftAccountPayloadStorage implements AccountPayloadStorage {
   static const stagingKey = 'authly.accounts.v1.staging';
   static const pendingKey = 'authly.accounts.v1.pending';
   static const _migratedKey = 'legacy_migrated';
+  static const accountRowPrefix = 'account-row:';
   static const _payloadKeys = {accountsKey, stagingKey, pendingKey};
   Future<bool>? _migration;
 
@@ -129,4 +131,64 @@ class DriftAccountPayloadStorage implements AccountPayloadStorage {
   }
 
   Future<void> close() => database.close();
+
+  Future<void> retireLegacyVault() async {
+    await database.transaction(() async {
+      await (database.delete(database.encryptedVaultRecords)..where(
+            (row) =>
+                row.key.isIn(_payloadKeys) | row.key.like('$accountRowPrefix%'),
+          ))
+          .go();
+    });
+    for (final key in _payloadKeys) {
+      await legacy.delete(key: key);
+    }
+  }
+
+  Future<String?> readAccountRow(String key) async {
+    if (!key.startsWith(accountRowPrefix)) {
+      throw const FormatException('Invalid account row.');
+    }
+    return database.readValue(key);
+  }
+
+  Future<Map<String, String>> readAccountRows(Set<String> keys) async {
+    if (keys.any((key) => !key.startsWith(accountRowPrefix))) {
+      throw const FormatException('Invalid account row.');
+    }
+    return database.readValues(keys);
+  }
+
+  Future<void> commitAccountRows({
+    required String manifest,
+    required Map<String, String> changedRows,
+    required Set<String> retainedKeys,
+    required void Function() checkSession,
+  }) async {
+    if (!await _ensureMigrated() ||
+        !_encrypted(manifest) ||
+        changedRows.entries.any(
+          (entry) =>
+              !entry.key.startsWith(accountRowPrefix) ||
+              !_encrypted(entry.value),
+        ) ||
+        retainedKeys.any((key) => !key.startsWith(accountRowPrefix))) {
+      throw StateError('Only encrypted account rows may be stored in Drift.');
+    }
+    await database.transaction(() async {
+      checkSession();
+      await database.writeValues(changedRows);
+      await database.writeValue(accountsKey, manifest);
+      await database.deleteValue(stagingKey);
+      await database.deleteValue(pendingKey);
+      final obsolete = database.delete(database.encryptedVaultRecords)
+        ..where(
+          (row) =>
+              row.key.like('$accountRowPrefix%') &
+              row.key.isNotIn(retainedKeys),
+        );
+      await obsolete.go();
+      checkSession();
+    });
+  }
 }

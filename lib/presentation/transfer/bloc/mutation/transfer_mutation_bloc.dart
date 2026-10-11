@@ -34,6 +34,7 @@ class TransferMutationBloc
       final saved = await _repository.export(
         event.format,
         demo: event.demo,
+        requestPassword: event.requestPassword,
         isActive: active,
       );
       if (!active()) return;

@@ -1,8 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:auth_app/data/services/sqlcipher_account_vault.dart';
 
 import 'package:auth_app/data/services/account_access_guard.dart';
 import 'package:auth_app/data/services/account_payload_storage.dart';
+import 'package:auth_app/data/services/account_row_vault.dart';
 import 'package:auth_app/data/services/account_vault_cipher.dart';
 import 'package:auth_app/data/services/otp/base32_codec.dart';
 import 'package:auth_app/data/services/otp/motp_engine.dart';
@@ -22,14 +26,23 @@ class SecureAccountStore {
     FlutterSecureStorage? storage,
     AccountPayloadStorage? payloadStorage,
     AccountVaultCipher? vaultCipher,
+    SqlCipherAccountVault? sqlCipherVault,
   }) : _storage =
            payloadStorage ??
            (storage != null
                ? SecureStorageAccountPayloads(storage)
                : DriftAccountPayloadStorage(legacy: legacyStorage)),
-       _vaultCipher = vaultCipher {
+       _vaultCipher = vaultCipher,
+       _sqlVault = sqlCipherVault {
+    _rows = _storage is DriftAccountPayloadStorage && vaultCipher != null
+        ? AccountRowVault(_storage, vaultCipher)
+        : null;
+    _accessGuard.addLockListener(() => _rows?.clear());
     _accessGuard.addLockListener(() => _tagCatalog = const []);
     if (vaultCipher != null) _accessGuard.addLockListener(vaultCipher.clear);
+    if (sqlCipherVault != null) {
+      _accessGuard.addLockListener(sqlCipherVault.lock);
+    }
   }
   static const legacyStorage = FlutterSecureStorage(
     aOptions: AndroidOptions(
@@ -53,6 +66,76 @@ class SecureAccountStore {
   final AccountAccessGuard _accessGuard;
   final AccountPayloadStorage _storage;
   final AccountVaultCipher? _vaultCipher;
+  final SqlCipherAccountVault? _sqlVault;
+  static const _sqlRootKey = 'tokn.sqlcipher.key-envelope.v1';
+  static const databaseCredentialPrefix = 'tokn-sqlcipher-key-v1:';
+
+  Future<String?> _sqlRoot() => _sqlVault == null
+      ? Future<String?>.value()
+      : _storage.read(key: _sqlRootKey);
+
+  Future<bool> usesSqlCipher() async => await _sqlRoot() != null;
+
+  Future<String?> databaseUnlockCredential() async {
+    final root = await _sqlRoot();
+    if (root == null || _vaultCipher == null) return null;
+    final key = _vaultCipher.copyUnlockedKey(root);
+    try {
+      return '$databaseCredentialPrefix${jsonEncode({'keyId': _vaultCipher.envelope(root)['keyId'], 'key': base64Encode(key)})}';
+    } finally {
+      key.fillRange(0, key.length, 0);
+    }
+  }
+
+  Future<void> prepareDatabaseUnlock(String credential) async {
+    final epoch = accessEpoch;
+    _rows?.clear();
+    _vaultCipher?.clear();
+    _sqlVault?.lock();
+    final root = await _sqlRoot();
+    if (root == null || _vaultCipher == null) {
+      throw StateError('SQLCipher vault is unavailable.');
+    }
+    final data = jsonDecode(
+      credential.substring(databaseCredentialPrefix.length),
+    ) as Map<String, dynamic>;
+    if (data['keyId'] != _vaultCipher.envelope(root)['keyId']) {
+      throw StateError('Invalid database credential.');
+    }
+    final key = Uint8List.fromList(base64Decode(data['key'] as String));
+    try {
+      if (epoch != accessEpoch) {
+        throw StateError('Account authentication expired.');
+      }
+      await _vaultCipher.prepareDatabaseKey(root, key);
+      await _sqlVault!.open(key);
+      await _verifySqlInitialized();
+      if (epoch != accessEpoch) {
+        throw StateError('Account authentication expired.');
+      }
+    } catch (_) {
+      _vaultCipher.clear();
+      _sqlVault?.lock();
+      rethrow;
+    } finally {
+      key.fillRange(0, key.length, 0);
+    }
+  }
+
+  Future<void> _verifySqlInitialized() async {
+    final result = await _sqlVault!.run(
+      (db) => db
+          .customSelect(
+            "SELECT value FROM vault_metadata WHERE key = 'initialized'",
+          )
+          .get(),
+    );
+    if (result.length != 1 || result.single.read<String>('value') != 'true') {
+      throw StateError('The encrypted database is missing or incomplete.');
+    }
+  }
+
+  late final AccountRowVault? _rows;
   Future<void> _writes = Future<void>.value();
   List<String> _tagCatalog = const [];
 
@@ -153,11 +236,19 @@ class SecureAccountStore {
   }
 
   Future<bool> requiresAuthentication() async {
+    final root = await _sqlRoot();
+    if (root != null) {
+      return _vaultCipher!.envelope(root)['authenticated'] == true;
+    }
     return await _storage.read(key: 'authly.accounts.vault.authenticated') ==
         'true';
   }
 
   Future<bool> requiresPassword() async {
+    final root = await _sqlRoot();
+    if (root != null) {
+      return _vaultCipher!.envelope(root)['passwordProtected'] == true;
+    }
     final pending = await _storage.read(key: _pendingKey) == 'true';
     final payload = await _storage.read(
       key: pending ? _stagingKey : _accountsKey,
@@ -190,27 +281,62 @@ class SecureAccountStore {
         false,
         wrapPassword: true,
       );
+      if (_sqlVault != null) await _readInternal();
     } catch (_) {
+      _rows?.clear();
       _vaultCipher.clear();
       rethrow;
     }
   });
 
-  Future<String> encryptExport(String plaintext) => _serialize(() async {
-    _accessGuard.requireUnlocked();
-    if (_vaultCipher == null || !await requiresPassword()) {
-      throw StateError('Set up your vault password first.');
-    }
-    final epoch = accessEpoch;
-    final encrypted = await _vaultCipher.encryptExport(plaintext);
-    _requireSession(epoch);
-    return encrypted;
-  });
+  Future<String> encryptExport(String plaintext, {String? password}) =>
+      _serialize(() async {
+        _accessGuard.requireUnlocked();
+        if (_vaultCipher == null || !await requiresPassword()) {
+          throw StateError('Set up your vault password first.');
+        }
+        final epoch = accessEpoch;
+        if (password != null) {
+          final root =
+              await _sqlRoot() ?? await _storage.read(key: _accountsKey);
+          if (root == null) throw StateError('Vault is unavailable.');
+          await _vaultCipher.verifyExportPassword(root, password);
+          _requireSession(epoch);
+        }
+        final encrypted = await _vaultCipher.encryptExport(
+          plaintext,
+          exportPassword: password,
+        );
+        _requireSession(epoch);
+        return encrypted;
+      });
 
   Future<void> prepareUnlock({String? password}) async {
     // An unlock must unwrap the OS-protected key, never reuse a cached key.
+    _rows?.clear();
     _vaultCipher?.clear();
+    _sqlVault?.lock();
     if (password != null) _vaultCipher?.usePassword(password);
+    final root = await _sqlRoot();
+    if (root != null) {
+      final epoch = accessEpoch;
+      await _vaultCipher!.prepare(root);
+      final key = _vaultCipher.copyUnlockedKey(root);
+      try {
+        await _sqlVault!.open(key);
+        await _verifySqlInitialized();
+        if (epoch != accessEpoch) {
+          throw StateError('Account authentication expired.');
+        }
+      } catch (_) {
+        _vaultCipher.clear();
+        _sqlVault?.lock();
+        rethrow;
+      } finally {
+        key.fillRange(0, key.length, 0);
+      }
+      return;
+    }
     final pending = await _storage.read(key: _pendingKey) == 'true';
     final payload = await _storage.read(
       key: pending ? _stagingKey : _accountsKey,
@@ -254,12 +380,16 @@ class SecureAccountStore {
       // One-time compatibility cleanup for vaults created by older versions.
       await setAuthenticationRequired(false);
       await _serialize(() async {
+        if (await usesSqlCipher()) return;
         final payload = await _storage.read(key: _accountsKey);
         if (payload != null && _vaultCipher != null) {
           await _vaultCipher.removeLegacyDeviceUnlock(payload);
           _requireSession(expectedEpoch);
         }
       });
+      if (_sqlVault != null && !await usesSqlCipher()) {
+        await _serialize(_readInternal);
+      }
     } catch (_) {
       _accessGuard.lock();
       rethrow;
@@ -277,6 +407,21 @@ class SecureAccountStore {
       throw StateError('Authenticated storage is unavailable.');
     }
     final epoch = _accessGuard.epoch;
+    final root = await _sqlRoot();
+    if (root != null) {
+      _requireSession(epoch);
+      final updated = await _vaultCipher.changeAuthentication(root, enabled);
+      _requireSession(epoch);
+      if (updated != root) {
+        await _storage.write(key: _sqlRootKey, value: updated);
+        _requireSession(epoch);
+        if (await _sqlRoot() != updated) {
+          throw StateError('Database key verification failed.');
+        }
+        await _vaultCipher.deleteObsoleteKey(root, updated);
+      }
+      return;
+    }
     // Captured before the read below, which may persist a v1 -> v2 schema
     // migration as a side effect.
     final previous = await _storage.read(key: _accountsKey);
@@ -337,9 +482,93 @@ class SecureAccountStore {
 
   Future<List<AuthenticatorAccount>> read() => _serialize(_readInternal);
 
+  Future<void> _migrateSql(
+    List<AuthenticatorAccount> accounts,
+    String previous,
+    int epoch,
+  ) async {
+    _requireSession(epoch);
+    final key = _vaultCipher!.copyUnlockedKey(previous);
+    var committed = false;
+    try {
+      await _sqlVault!.open(key);
+      await _sqlVault.run(
+        (db) =>
+            db.writeVault(accounts, _tagCatalog, () => _requireSession(epoch)),
+      );
+      final roundTrip = await _sqlVault.run((db) => db.readVault());
+      if (jsonEncode(
+                roundTrip.accounts.map((account) => account.toJson()).toList(),
+              ) !=
+              jsonEncode(
+                accounts.map((account) => account.toJson()).toList(),
+              ) ||
+          jsonEncode(roundTrip.tags) != jsonEncode(_tagCatalog)) {
+        throw StateError('SQLCipher migration verification failed.');
+      }
+      _requireSession(epoch);
+      // Only key-access metadata remains outside the encrypted database.
+      final bootstrap = await _vaultCipher.encrypt(
+        '{}',
+        authenticated: _vaultCipher.envelope(previous)['authenticated'] as bool,
+      );
+      if (await _vaultCipher.decrypt(bootstrap) != '{}') {
+        throw StateError('Database key verification failed.');
+      }
+      _requireSession(epoch);
+      await _storage.write(key: _sqlRootKey, value: bootstrap);
+      if (await _sqlRoot() != bootstrap) {
+        throw StateError('Database pointer verification failed.');
+      }
+      committed = true;
+      _requireSession(epoch);
+      _rows?.clear();
+      // Cleanup after the verified pointer switch. A cleanup failure does
+      // not roll back a committed database or overwrite it with old data.
+      try {
+        if (_storage is DriftAccountPayloadStorage) {
+          await _storage.retireLegacyVault();
+        } else {
+          for (final key in [_accountsKey, _stagingKey, _pendingKey]) {
+            await _storage.delete(key: key);
+          }
+        }
+      } catch (_) {}
+    } catch (_) {
+      if (!committed) {
+        await _storage.delete(key: _sqlRootKey);
+        _sqlVault!.lock();
+      }
+      rethrow;
+    } finally {
+      key.fillRange(0, key.length, 0);
+    }
+  }
+
   Future<List<AuthenticatorAccount>> _readInternal() async {
     _accessGuard.requireUnlocked();
     final epoch = _accessGuard.epoch;
+    final root = await _sqlRoot();
+    _requireSession(epoch);
+    if (root != null) {
+      if (!_sqlVault!.isOpen) {
+        await _vaultCipher!.prepare(root);
+        final key = _vaultCipher.copyUnlockedKey(root);
+        try {
+          await _sqlVault.open(key);
+          await _verifySqlInitialized();
+        } finally {
+          key.fillRange(0, key.length, 0);
+        }
+      }
+      final data = await _sqlVault.run((db) => db.readVault());
+      _requireSession(epoch);
+      for (final account in data.accounts) {
+        validateAccount(account);
+      }
+      _tagCatalog = TagNames.normalize(data.tags);
+      return data.accounts;
+    }
     final pending = await _storage.read(key: _pendingKey) == 'true';
     _requireSession(epoch);
     if (pending) {
@@ -351,6 +580,8 @@ class SecureAccountStore {
       _tagCatalog = const [];
       return const [];
     }
+    final cached = _rows?.cachedAccounts(raw);
+    if (cached != null && _sqlVault == null) return cached;
     try {
       final plaintext = await _vaultCipher?.decrypt(raw) ?? raw;
       final accounts = await _decodeMaybeMigrate(
@@ -360,6 +591,20 @@ class SecureAccountStore {
       );
       _requireSession(epoch);
       _accessGuard.requireUnlocked();
+      if (_sqlVault != null &&
+          raw.startsWith(AccountVaultCipher.prefix) &&
+          _vaultCipher!.envelope(raw)['passwordProtected'] == true) {
+        await _migrateSql(accounts, _lastEncoded ?? raw, epoch);
+      } else if (_rows != null &&
+          raw.startsWith(AccountVaultCipher.prefix) &&
+          !AccountRowVault.isManifest(jsonDecode(plaintext))) {
+        await _rows.write(
+          accounts,
+          _tagCatalog,
+          _lastEncoded ?? raw,
+          () => _requireSession(epoch),
+        );
+      }
       return accounts;
     } on FormatException {
       throw const FormatException('Secure account data is corrupted.');
@@ -404,17 +649,39 @@ class SecureAccountStore {
       if (!replaceTagCatalog) ..._tagCatalog,
       ...accounts.expand((account) => account.tags),
     ]);
-    var encoded = _encodeEnvelope(accounts, tags: catalog);
+    if (await usesSqlCipher()) {
+      await _sqlVault!.run(
+        (db) => db.writeVault(accounts, catalog, () => _requireSession(epoch)),
+      );
+      _requireSession(epoch);
+      _tagCatalog = catalog;
+      return;
+    }
     final primary = await _storage.read(key: _accountsKey);
     _requireSession(epoch);
     if (primary != null && primary.startsWith(AccountVaultCipher.prefix)) {
       if (_vaultCipher == null) {
         throw StateError('Account cipher is unavailable.');
       }
-      await _vaultCipher.prepare(primary);
-      encoded = await _vaultCipher.encrypt(
+      if (_rows != null) {
+        await _rows.write(
+          accounts,
+          catalog,
+          primary,
+          () => _requireSession(epoch),
+        );
+        _requireSession(epoch);
+        _tagCatalog = catalog;
+        return;
+      }
+    }
+    var encoded = _encodeEnvelope(accounts, tags: catalog);
+    if (primary != null && primary.startsWith(AccountVaultCipher.prefix)) {
+      final cipher = _vaultCipher!;
+      await cipher.prepare(primary);
+      encoded = await cipher.encrypt(
         encoded,
-        authenticated: _vaultCipher.envelope(primary)['authenticated'] as bool,
+        authenticated: cipher.envelope(primary)['authenticated'] as bool,
       );
     }
     await _commit(encoded: encoded, epoch: epoch);
@@ -498,6 +765,31 @@ class SecureAccountStore {
     required int epoch,
   }) async {
     final decoded = jsonDecode(plaintext);
+    if (AccountRowVault.isManifest(decoded)) {
+      if (_rows == null) {
+        throw const FormatException('Account row storage is unavailable.');
+      }
+      final manifest = decoded as Map<String, dynamic>;
+      final tags = manifest['tags'];
+      if (tags is! List ||
+          tags.any(
+            (tag) => tag is! String || tag.trim().isEmpty || tag.length > 64,
+          )) {
+        throw const FormatException('Invalid tag catalog.');
+      }
+      final accounts = await _rows.read(
+        manifest,
+        previousRaw,
+        () => _requireSession(epoch),
+      );
+      for (final account in accounts) {
+        validateAccount(account);
+      }
+      _requireSession(epoch);
+      _tagCatalog = TagNames.normalize(tags.cast<String>());
+      _lastEncoded = null;
+      return accounts;
+    }
     if (decoded is List<dynamic>) {
       _tagCatalog = const [];
       return _migrateV1List(

@@ -1,0 +1,243 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:auth_app/data/services/remembered_vault_password.dart';
+import 'package:auth_app/data/services/account_payload_database.dart';
+import 'package:auth_app/data/services/account_payload_storage.dart';
+import 'package:auth_app/data/services/account_vault_cipher.dart';
+import 'package:auth_app/data/services/secure_account_store.dart';
+import 'package:auth_app/data/services/sqlcipher_account_database.dart';
+import 'package:auth_app/data/services/sqlcipher_account_vault.dart';
+import 'package:auth_app/data/services/transfer_password_cipher.dart';
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:auth_app/domain/models/authenticator_account.dart';
+
+import '../../../integration_test/support/test_app.dart';
+import '../../support/qr_stress_fixture.dart';
+
+class _TestDatabase extends SqlCipherAccountDatabase {
+  _TestDatabase(super.executor, this.failWrite);
+  final bool Function() failWrite;
+  @override
+  Future<void> writeVault(
+    List<AuthenticatorAccount> accounts,
+    List<String> tags,
+    void Function() checkSession,
+  ) async {
+    await super.writeVault(accounts, tags, checkSession);
+    if (failWrite()) throw StateError('Simulated migration failure');
+  }
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late Directory folder;
+  late SqlCipherAccountVault vault;
+  late TestAppHarness app;
+  var failWrites = false;
+  setUp(() async {
+    failWrites = false;
+    folder = await Directory.systemTemp.createTemp('tokn-sqlcipher-unit-');
+    // Structural/migration tests use SQLite; native encryption is covered by
+    // integration_test/sqlcipher_storage_test.dart with the actual plugin.
+    vault = SqlCipherAccountVault(
+      open: (_) async => _TestDatabase(
+        NativeDatabase(File('${folder.path}/test.db')),
+        () => failWrites,
+      ),
+    );
+    app = TestAppHarness();
+    await app.initialize(sqlCipherVault: vault);
+  });
+
+  test('migration failure retains the legacy vault and can be retried with the password', () async {
+    failWrites = true;
+    await expectLater(
+      app.security.setupVaultPassword(() async => 'Vault123!'),
+      throwsStateError,
+    );
+    expect(await app.store.usesSqlCipher(), isFalse);
+    expect(
+      app.accountData['authly.accounts.v1'],
+      startsWith(AccountVaultCipher.prefix),
+    );
+    failWrites = false;
+    app.guard.lock();
+    expect(
+      await app.security.unlockWithPassword(() async => 'Vault123!'),
+      isTrue,
+    );
+    await app.security.finalizeAccountUnlock();
+    expect(await app.store.usesSqlCipher(), isTrue);
+    expect(await app.store.read(), hasLength(1));
+  });
+
+  test('locking during a database transaction rolls back before closing the connection', () async {
+    await app.security.setupVaultPassword(() async => 'Vault123!');
+    final original = await app.store.read();
+    var checks = 0;
+    await expectLater(
+      vault.run(
+        (db) => db.writeVault(
+          [original.single.copyWith(label: 'Must roll back')],
+          [],
+          () {
+            if (++checks == 2) app.guard.lock();
+            app.guard.requireUnlocked();
+          },
+        ),
+      ),
+      throwsStateError,
+    );
+    expect(vault.isOpen, isFalse);
+    expect(await app.security.unlockAccounts(), isTrue);
+    await app.security.finalizeAccountUnlock();
+    expect(await app.store.read(), original);
+  });
+  tearDown(() async {
+    app.dispose();
+    await vault.close();
+    await folder.delete(recursive: true);
+  });
+
+  test('password setup migrates and retains only key metadata outside the database', () async {
+    await app.security.setupVaultPassword(() async => 'Vault123!');
+    expect(await app.store.usesSqlCipher(), isTrue);
+    expect(app.accountData['authly.accounts.v1'], isNull);
+    expect((await app.store.read()).single.issuer, 'Integration service');
+    final saved = jsonDecode(
+      app.settingsData[RememberedVaultPassword.recordKey]!,
+    );
+    expect(
+      saved['password'],
+      startsWith(SecureAccountStore.databaseCredentialPrefix),
+    );
+    expect(
+      app.settingsData.values.whereType<String>().any(
+        (value) => value.contains('Vault123!'),
+      ),
+      isFalse,
+    );
+  });
+
+  test('routine unlock opens with the stored database key without reading the password wrapper', () async {
+    await app.security.setupVaultPassword(() async => 'Vault123!');
+    app.guard.lock();
+    app.keyReads.clear();
+    expect(await app.security.unlockAccounts(), isTrue);
+    await app.security.finalizeAccountUnlock();
+    expect(await app.store.read(), hasLength(1));
+    expect(app.keyReads, isEmpty);
+  });
+
+  test('100 ordinary database rows preserve order, notes, tags and updates across locking', () async {
+    await app.security.setupVaultPassword(() async => 'Vault123!');
+    final sample = (await app.store.read()).single;
+    final accounts = List.generate(
+      100,
+      (index) => sample.copyWith(
+        id: 'sql-$index',
+        label: 'user-$index',
+        notes: 'note-$index',
+        tags: ['Work'],
+      ),
+    );
+    await app.store.writeWithTags(accounts, ['Unused', 'Work']);
+    await app.store.write([
+      ...accounts.take(99),
+      accounts.last.copyWith(label: 'Changed'),
+    ]);
+    app.guard.lock();
+    expect(await app.security.unlockAccounts(), isTrue);
+    await app.security.finalizeAccountUnlock();
+    final restored = await app.store.read();
+    expect(restored, [
+      ...accounts.take(99),
+      accounts.last.copyWith(label: 'Changed'),
+    ]);
+    expect(await app.store.readTags(), ['Unused', 'Work']);
+  });
+
+  test('password recovery works and a wrong password cannot reuse an open connection', () async {
+    await app.security.setupVaultPassword(() async => 'Vault123!');
+    app.guard.lock();
+    await expectLater(
+      app.store.prepareUnlock(password: 'Wrong123!'),
+      throwsFormatException,
+    );
+    expect(vault.isOpen, isFalse);
+    await app.store.prepareUnlock(password: 'Vault123!');
+    await app.store.finishPasswordUnlock(app.guard.epoch);
+    expect(await app.store.read(), hasLength(1));
+  });
+
+  test('backup after key unlock requires the vault password and remains compatible', () async {
+    await app.security.setupVaultPassword(() async => 'Vault123!');
+    app.guard.lock();
+    expect(await app.security.unlockAccounts(), isTrue);
+    await app.security.finalizeAccountUnlock();
+    await expectLater(app.store.encryptExport('backup'), throwsStateError);
+    await expectLater(
+      app.store.encryptExport('backup', password: 'Wrong123!'),
+      throwsFormatException,
+    );
+    final export = await app.store.encryptExport(
+      'backup',
+      password: 'Vault123!',
+    );
+    expect(
+      await TransferPasswordCipher().decrypt(export, 'Vault123!'),
+      'backup',
+    );
+  });
+
+  test('existing encrypted account-row vault migrates with all 100 accounts and tags', () async {
+    final database = AccountPayloadDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    final storage = DriftAccountPayloadStorage(
+      legacy: stressStorage({}),
+      database: database,
+    );
+    final cipher = AccountVaultCipher(
+      nativeInteractionTracker: app.tracker,
+      deviceStorage: stressStorage({}),
+      protectedStorage: stressStorage({}),
+    );
+    final old = SecureAccountStore(
+      app.guard,
+      payloadStorage: storage,
+      vaultCipher: cipher,
+    );
+    await old.setVaultPassword('Vault123!');
+    final sample = (await app.store.read()).single;
+    final records = List.generate(
+      100,
+      (index) => sample.copyWith(id: 'legacy-$index', notes: 'Private $index'),
+    );
+    await old.writeWithTags(records, ['Legacy tag']);
+    expect(
+      await database.select(database.encryptedVaultRecords).get(),
+      hasLength(102),
+    );
+    final migrated = SecureAccountStore(
+      app.guard,
+      payloadStorage: storage,
+      vaultCipher: cipher,
+      sqlCipherVault: vault,
+    );
+    app.guard.lock();
+    await migrated.prepareUnlock(password: 'Vault123!');
+    await migrated.finishPasswordUnlock(app.guard.epoch);
+    expect(await migrated.read(), records);
+    expect(await migrated.readTags(), ['Legacy tag']);
+    expect(
+      await database.select(database.encryptedVaultRecords).get(),
+      hasLength(1),
+    );
+    app.guard.lock();
+    await migrated.prepareUnlock(password: 'Vault123!');
+    await migrated.finishPasswordUnlock(app.guard.epoch);
+    expect(await migrated.read(), records);
+  });
+}
