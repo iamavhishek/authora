@@ -48,6 +48,7 @@ class SecurityService {
   static const _appLockKey = 'authly.app_lock.enabled';
   late final RememberedVaultPassword _remembered;
   String? _sessionPassword;
+  bool _databaseCredentialRemembered = false;
   String? _verifiedPin;
   int _credentialEpoch = 0;
   static const _onlineIconsKey = 'tokn.online_icons.enabled';
@@ -93,6 +94,8 @@ class SecurityService {
       : RememberedUnlock.biometric;
 
   Future<String?> _passwordForChange() async {
+    final databaseKey = await _accountStore?.databaseUnlockCredential();
+    if (databaseKey != null) return databaseKey;
     if (_sessionPassword != null) return _sessionPassword;
     final saved = await _remembered.read(
       await _unlockMode(),
@@ -186,15 +189,21 @@ class SecurityService {
   }
 
   Future<void> _rememberPassword(String password) async {
+    // SQLCipher's raw database key is the convenience credential. The vault
+    // password is retained only in memory for explicit-password operations.
+    final databaseCredential = await _accountStore?.databaseUnlockCredential();
+    if (databaseCredential != null && _databaseCredentialRemembered) return;
+    final credential = databaseCredential ?? password;
     if (await isBiometricUnlockEnabled()) {
       await _remembered.write(
-        password,
+        credential,
         RememberedUnlock.biometric,
         pinFallback: await hasAppPin(),
       );
     } else {
-      await _remembered.write(password, await _unlockMode());
+      await _remembered.write(credential, await _unlockMode());
     }
+    _databaseCredentialRemembered = databaseCredential != null;
   }
 
   Future<bool> setupVaultPassword(
@@ -320,9 +329,17 @@ class SecurityService {
             : await _storage.read(key: RememberedVaultPassword.legacyKey) ??
                   await store.recoverLegacyPassword());
     if (password == null || epoch != store.accessEpoch) return false;
+    if (password.startsWith(SecureAccountStore.databaseCredentialPrefix)) {
+      await store.prepareDatabaseUnlock(password);
+      if (epoch != store.accessEpoch) return false;
+      _sessionPassword = null;
+      _databaseCredentialRemembered = true;
+      return true;
+    }
     await store.prepareUnlock(password: password);
     if (epoch != store.accessEpoch) return false;
-    if (saved == null ||
+    if (await store.usesSqlCipher() ||
+        saved == null ||
         (mode == RememberedUnlock.pin &&
             await _remembered.needsPinMigration())) {
       await _rememberPassword(password);
@@ -335,6 +352,7 @@ class SecurityService {
   void _clearSession() {
     _credentialEpoch++;
     _sessionPassword = null;
+    _databaseCredentialRemembered = false;
     _verifiedPin = null;
   }
 
@@ -348,6 +366,9 @@ class SecurityService {
     final epoch = store?.accessEpoch;
     if (store != null && await store.requiresPassword()) {
       await store.finishPasswordUnlock(epoch!);
+      if (_sessionPassword != null && await store.usesSqlCipher()) {
+        await _rememberPassword(_sessionPassword!);
+      }
     }
   }
 

@@ -77,8 +77,11 @@ class AccountVaultCipher {
 
   void usePassword(String password) => _password = password;
 
-  Future<String> encryptExport(String plaintext) async {
-    final password = _password;
+  Future<String> encryptExport(
+    String plaintext, {
+    String? exportPassword,
+  }) async {
+    final password = exportPassword ?? _password;
     if (password == null || _key == null) {
       throw StateError('Unlock the vault with your password first.');
     }
@@ -147,6 +150,59 @@ class AccountVaultCipher {
 
   Future<void> prepare(String payload) async {
     if (payload.startsWith(prefix)) await _loadKey(envelope(payload));
+  }
+
+  Uint8List copyUnlockedKey(String payload) {
+    if (_key == null || envelope(payload)['keyId'] != _keyId) {
+      throw StateError('The vault is locked.');
+    }
+    return Uint8List.fromList(_key!);
+  }
+
+  Future<void> prepareDatabaseKey(String payload, Uint8List key) async {
+    final data = envelope(payload);
+    if (key.length != 32 || data['passwordProtected'] != true) {
+      throw StateError('Invalid database key.');
+    }
+    _key?.fillRange(0, _key!.length, 0);
+    _key = Uint8List.fromList(key);
+    _keyId = data['keyId'] as String;
+    _authenticated = data['authenticated'] as bool;
+    try {
+      await decrypt(payload);
+    } catch (_) {
+      clear();
+      rethrow;
+    }
+  }
+
+  Future<void> verifyExportPassword(String payload, String password) async {
+    final epoch = _epoch;
+    final data = envelope(payload);
+    final raw = await _tracker.run(
+      () => (data['authenticated'] == true ? _protected : _device).read(
+        key: data['keyId'] as String,
+      ),
+    );
+    if (raw == null || !raw.startsWith(_passwordKeyPrefix)) {
+      throw StateError('Vault password slot is unavailable.');
+    }
+    final encoded = await TransferPasswordCipher().decrypt(
+      raw.substring(_passwordKeyPrefix.length),
+      password,
+    );
+    final bytes = Uint8List.fromList(base64Decode(encoded));
+    try {
+      var mismatch = bytes.length ^ (_key?.length ?? 0);
+      for (var i = 0; i < bytes.length; i++) {
+        mismatch |= bytes[i] ^ (i < (_key?.length ?? 0) ? _key![i] : 0);
+      }
+      if (mismatch != 0 || epoch != _epoch) {
+        throw const FormatException('Incorrect vault password.');
+      }
+    } finally {
+      bytes.fillRange(0, bytes.length, 0);
+    }
   }
 
   // Compatibility only: migrate the previous encrypted password shortcut to
@@ -252,19 +308,33 @@ class AccountVaultCipher {
 
   Future<String> decrypt(String payload) async {
     if (!payload.startsWith(prefix)) return payload;
-    final data = envelope(payload);
-    final key = await _loadKey(data);
-    final box = SecretBox(
-      base64Decode(data['ciphertext'] as String),
-      nonce: base64Decode(data['nonce'] as String),
-      mac: Mac(base64Decode(data['mac'] as String)),
-    );
+    return (await decryptMany([payload])).single;
+  }
+
+  Future<List<String>> decryptMany(
+    List<String> payloads, {
+    String? keyAccessPayload,
+  }) async {
+    if (payloads.isEmpty) return const [];
+    final access = envelope(keyAccessPayload ?? payloads.first);
+    final key = await _loadKey(access);
+    final requests = payloads.map((payload) {
+      final data = envelope(payload);
+      if (data['keyId'] != access['keyId']) {
+        throw const FormatException('Invalid account key.');
+      }
+      return (
+        box: SecretBox(
+          base64Decode(data['ciphertext'] as String),
+          nonce: base64Decode(data['nonce'] as String),
+          mac: Mac(base64Decode(data['mac'] as String)),
+        ),
+        aad:
+            "${data['keyId']}:${data['cipherAuthenticated'] ?? data['authenticated']}",
+      );
+    }).toList();
     final epoch = _epoch;
-    final result = await CryptoCompute.decrypt(
-      box,
-      key,
-      "${data['keyId']}:${data['cipherAuthenticated'] ?? data['authenticated']}",
-    );
+    final result = await CryptoCompute.decryptBatch(requests, key);
     if (epoch != _epoch) throw StateError('Account key access expired.');
     return result;
   }
@@ -273,7 +343,18 @@ class AccountVaultCipher {
     String plaintext, {
     required bool authenticated,
     bool rotate = false,
+  }) async => (await encryptMany(
+    [plaintext],
+    authenticated: authenticated,
+    rotate: rotate,
+  )).single;
+
+  Future<List<String>> encryptMany(
+    List<String> plaintexts, {
+    required bool authenticated,
+    bool rotate = false,
   }) async {
+    if (plaintexts.isEmpty) return const [];
     if (rotate || _key == null || _authenticated != authenticated) {
       final key = await _algorithm.newSecretKey();
       final bytes = Uint8List.fromList(await key.extractBytes());
@@ -320,12 +401,20 @@ class AccountVaultCipher {
     final epoch = _epoch;
     final keyId = _keyId;
     final passwordProtected = _password != null;
-    final box = await CryptoCompute.encrypt(
-      plaintext,
+    final boxes = await CryptoCompute.encryptBatch(
+      plaintexts
+          .map(
+            (plaintext) => (plaintext: plaintext, aad: '$keyId:$authenticated'),
+          )
+          .toList(),
       _key!,
-      '$keyId:$authenticated',
     );
     if (epoch != _epoch) throw StateError('Account key access expired.');
-    return '$prefix${jsonEncode({'keyId': keyId, 'authenticated': authenticated, if (passwordProtected) 'passwordProtected': true, 'nonce': base64Encode(box.nonce), 'ciphertext': base64Encode(box.cipherText), 'mac': base64Encode(box.mac.bytes)})}';
+    return boxes
+        .map(
+          (box) =>
+              '$prefix${jsonEncode({'keyId': keyId, 'authenticated': authenticated, if (passwordProtected) 'passwordProtected': true, 'nonce': base64Encode(box.nonce), 'ciphertext': base64Encode(box.cipherText), 'mac': base64Encode(box.mac.bytes)})}',
+        )
+        .toList();
   }
 }

@@ -48,6 +48,7 @@ class AccountTransferRepository {
   Future<bool> export(
     TransferFormat format, {
     bool demo = false,
+    Future<String?> Function()? requestPassword,
     required bool Function() isActive,
   }) async {
     AccountTransfer backup;
@@ -74,8 +75,13 @@ class AccountTransferRepository {
     }
     String content;
     if (format == TransferFormat.tokn) {
+      final password = await requestPassword?.call();
+      if ((requestPassword != null && password == null) || !isActive()) {
+        return false;
+      }
       content = await accounts.store.encryptExport(
         codec.encode(backup, TransferFormat.json),
+        password: password,
       );
     } else {
       content = codec.encode(backup, format);

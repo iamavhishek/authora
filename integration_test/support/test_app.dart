@@ -1,5 +1,6 @@
 import 'package:auth_app/data/services/remembered_vault_password.dart';
 import 'package:auth_app/app.dart';
+import 'package:auth_app/data/services/sqlcipher_account_vault.dart';
 import 'package:auth_app/core/security/native_interaction_tracker.dart';
 import 'package:auth_app/data/repositories/authenticator_repository.dart';
 import 'package:auth_app/data/repositories/security_repository.dart';
@@ -60,11 +61,15 @@ class TestAppHarness {
 
   static const publicTestSecret = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
 
-  Future<void> initialize({bool deviceAuthenticationAvailable = false}) async {
+  Future<void> initialize({
+    bool deviceAuthenticationAvailable = false,
+    SqlCipherAccountVault? sqlCipherVault,
+  }) async {
     final keys = _memoryStorage(keyData, onRead: keyReads.add);
     store = SecureAccountStore(
       guard,
       storage: _memoryStorage(accountData, onRead: accountReads.add),
+      sqlCipherVault: sqlCipherVault,
       vaultCipher: AccountVaultCipher(
         nativeInteractionTracker: tracker,
         protectedStorage: keys,

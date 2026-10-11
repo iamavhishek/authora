@@ -86,7 +86,10 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
     final l10n = context.l10n;
     if (format == TransferFormat.tokn) {
       bloc.add(
-        TransferMutationEvent.export(format),
+        TransferMutationEvent.export(
+          format,
+          requestPassword: () => _password(context, false, vault: true),
+        ),
       );
       return;
     }
@@ -113,12 +116,16 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
     }
   }
 
-  Future<String?> _password(BuildContext context, bool creating) async {
+  Future<String?> _password(
+    BuildContext context,
+    bool creating, {
+    bool vault = false,
+  }) async {
     if (!context.mounted) return null;
     return showDialog<String>(
       useRootNavigator: false,
       context: context,
-      builder: (_) => TransferPasswordDialog(creating: creating),
+      builder: (_) => TransferPasswordDialog(creating: creating, vault: vault),
     );
   }
 

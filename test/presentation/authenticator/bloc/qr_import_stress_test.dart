@@ -108,6 +108,13 @@ void main() {
     }
     final accounts = await repository.loadAccounts();
     final rows = await database.select(database.encryptedVaultRecords).get();
+    expect(
+      rows.where(
+        (row) =>
+            row.key.startsWith(DriftAccountPayloadStorage.accountRowPrefix),
+      ),
+      hasLength(100),
+    );
     final payload = rows
         .singleWhere((r) => r.key == DriftAccountPayloadStorage.accountsKey)
         .value;

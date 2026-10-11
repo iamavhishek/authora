@@ -19,13 +19,19 @@ class CryptoCompute {
     String plaintext,
     List<int> key,
     String aad,
+  ) async =>
+      (await encryptBatch([(plaintext: plaintext, aad: aad)], key)).single;
+
+  static Future<List<SecretBox>> encryptBatch(
+    List<({String plaintext, String aad})> requests,
+    List<int> key,
   ) async {
+    if (requests.isEmpty) return const [];
     final ownedKey = Uint8List.fromList(key);
     try {
-      return await compute(_encrypt, (
-        plaintext: plaintext,
+      return await compute(_encryptBatch, (
+        requests: requests,
         key: ownedKey,
-        aad: aad,
       ), debugLabel: 'vault-encrypt');
     } finally {
       ownedKey.fillRange(0, ownedKey.length, 0);
@@ -36,13 +42,18 @@ class CryptoCompute {
     SecretBox box,
     List<int> key,
     String aad,
+  ) async => (await decryptBatch([(box: box, aad: aad)], key)).single;
+
+  static Future<List<String>> decryptBatch(
+    List<({SecretBox box, String aad})> requests,
+    List<int> key,
   ) async {
+    if (requests.isEmpty) return const [];
     final ownedKey = Uint8List.fromList(key);
     try {
-      return await compute(_decrypt, (
-        box: box,
+      return await compute(_decryptBatch, (
+        requests: requests,
         key: ownedKey,
-        aad: aad,
       ), debugLabel: 'vault-decrypt');
     } finally {
       ownedKey.fillRange(0, ownedKey.length, 0);
@@ -60,6 +71,9 @@ Future<SecretKey> derivePasswordKeyInWorker(
   macAlgorithm: DartHmac.sha256(),
   iterations: iterations,
   bits: 256,
+  // The worker already runs away from the UI. Native workers need no
+  // periodic event-loop sleeps; web compute still runs on the main thread.
+  pauseFrequency: kIsWeb ? 2000 : 0,
 ).deriveKeyFromPassword(password: password, nonce: salt);
 
 Future<Uint8List> _derive(
@@ -77,40 +91,55 @@ Future<Uint8List> _derive(
   }
 }
 
-Future<SecretBox> _encrypt(
-  ({String plaintext, Uint8List key, String aad}) request,
+Future<List<SecretBox>> _encryptBatch(
+  ({List<({String plaintext, String aad})> requests, Uint8List key}) request,
 ) async {
   final key = SecretKeyData(request.key, overwriteWhenDestroyed: true);
-  final bytes = Uint8List.fromList(utf8.encode(request.plaintext));
   try {
-    return await DartAesGcm.with256bits().encrypt(
-      bytes,
-      secretKey: key,
-      aad: utf8.encode(request.aad),
-    );
+    final algorithm = DartAesGcm.with256bits();
+    final results = <SecretBox>[];
+    for (final item in request.requests) {
+      final bytes = Uint8List.fromList(utf8.encode(item.plaintext));
+      try {
+        results.add(
+          await algorithm.encrypt(
+            bytes,
+            secretKey: key,
+            aad: utf8.encode(item.aad),
+          ),
+        );
+      } finally {
+        bytes.fillRange(0, bytes.length, 0);
+      }
+    }
+    return results;
   } finally {
-    bytes.fillRange(0, bytes.length, 0);
     key.destroy();
   }
 }
 
-Future<String> _decrypt(
-  ({SecretBox box, Uint8List key, String aad}) request,
+Future<List<String>> _decryptBatch(
+  ({List<({SecretBox box, String aad})> requests, Uint8List key}) request,
 ) async {
   final key = SecretKeyData(request.key, overwriteWhenDestroyed: true);
   try {
-    final bytes = Uint8List.fromList(
-      await DartAesGcm.with256bits().decrypt(
-        request.box,
-        secretKey: key,
-        aad: utf8.encode(request.aad),
-      ),
-    );
-    try {
-      return utf8.decode(bytes);
-    } finally {
-      bytes.fillRange(0, bytes.length, 0);
+    final algorithm = DartAesGcm.with256bits();
+    final results = <String>[];
+    for (final item in request.requests) {
+      final bytes = Uint8List.fromList(
+        await algorithm.decrypt(
+          item.box,
+          secretKey: key,
+          aad: utf8.encode(item.aad),
+        ),
+      );
+      try {
+        results.add(utf8.decode(bytes));
+      } finally {
+        bytes.fillRange(0, bytes.length, 0);
+      }
     }
+    return results;
   } finally {
     key.destroy();
   }

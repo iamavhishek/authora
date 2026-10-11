@@ -8,6 +8,7 @@ sealed class TransferMutationEvent with _$TransferMutationEvent {
   const factory TransferMutationEvent.export(
     TransferFormat format, {
     @Default(false) bool demo,
+    Future<String?> Function()? requestPassword,
   }) = TransferMutationExport;
   const factory TransferMutationEvent.confirmImport() =
       TransferMutationConfirmImport;

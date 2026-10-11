@@ -84,10 +84,23 @@ The preference is saved locally and is not imported from backups.
 Onboarding requires a confirmed vault password of 8–64 characters containing an
 uppercase letter, a lowercase letter, a number, and a special character. Existing
 installations also complete password setup. The password protects a random
-AES-256-GCM vault key; that key encrypts all stored accounts, including Trash,
-notes, tags, and stored legacy PINs. Session copies are cleared on locking;
-remembered credentials follow the selected app-lock protection described below.
-An export requires its source password.
+database key, wrapped with AES-256-GCM and PBKDF2 (600,000 rounds). On
+Android, iOS and macOS, native SQLCipher encrypts the entire account database,
+including Trash, notes, tags, order and stored legacy PINs. Drift exposes normal
+account rows within that encrypted database; routine reads and updates do not
+perform per-account Dart encryption.
+
+Routine unlock releases the random database key from the selected secure-storage
+credential and passes it to SQLCipher as a raw 256-bit key. It does not run
+PBKDF2. Explicit password unlock and `.tokn` backups still use PBKDF2. SQLCipher
+is checked at runtime; an ordinary SQLite build is rejected. Locking invalidates
+the session, closes the connection and clears owned key buffers where possible.
+
+Migration reads the old AES vault (including encrypted account-row manifests),
+copies it into a separate SQLCipher database, and verifies all records and tags.
+Only then does it commit the new database pointer and remove the obsolete
+payloads. A failed migration retains the legacy vault for retry. Unsupported
+platforms keep the previous encrypted-vault backend.
 
 Tokn restores access at startup and after background locking according to the
 selected app-lock method (see remembered-unlock behavior below).
@@ -96,7 +109,7 @@ Apple Keychain. Disabling device authentication preserves password protection.
 Migration verifies the new payload before committing; cached keys and the
 session password are cleared when account access is revoked.
 
-Encrypted `.tokn` exports use the current vault password automatically. Importing
+Encrypted `.tokn` exports explicitly request and verify the current vault password. Importing
 one on another device requires the source export password; imported accounts are
 then stored in the destination's own vault. JSON, SQL, and printable HTML exports
 contain unencrypted account keys. Exported backups omit Trash and stored legacy
@@ -202,8 +215,9 @@ background transition locks the vault and invalidates pending unlock work.
 Android password setup performs one protected write and checks its presence
 without a second authenticated read.
 
-Vault and backup AES-GCM encryption/decryption and PBKDF2 password derivation
-run in `compute` workers using Dart cryptography. Secure storage and biometric
+Legacy vault migration and backup AES-GCM encryption/decryption and PBKDF2
+password derivation run in `compute` workers using Dart cryptography. Native
+SQLCipher handles current account storage. Secure storage and biometric
 prompts stay on the root isolate. Existing vault and backup formats remain
 compatible, and background locks invalidate pending crypto results.
 
@@ -211,7 +225,7 @@ Password setup opens on its own screen after the onboarding pages. The vault
 password encrypts the account key and `.tokn` exports. With app lock disabled,
 a local secure-storage credential permits automatic unlock.
 
-With biometric app lock enabled, Android/iOS store the remembered password in
+With biometric app lock enabled, Android/iOS store the database-key credential in
 native authentication-protected storage; retrieving it requires an authenticated
 cryptographic operation. The protected read supplies the startup authentication
 prompt, so opening the vault does not also trigger a separate biometric prompt. On platforms without supported protected storage
@@ -220,21 +234,30 @@ on each unlock; no reusable password is retained on disk in that mode.
 
 With app PIN lock enabled, Tokn verifies the entered PIN against the PIN saved directly
 in secure storage, including persistent retry limits. After verification,
-it reads the remembered vault password from ordinary secure storage. The PIN is
-an app-access check and does not encrypt the password or account keys. Biometric
+it reads the database-key credential from ordinary secure storage. The PIN is
+an app-access check and does not cryptographically bind the database key to the PIN. Biometric
 unlock retains its native authentication-protected storage. Both methods can be
 enabled together: Tokn tries biometrics first, and canceling leaves a Use PIN
 option on the lock screen. Disabling biometrics keeps the PIN; removing the PIN
 keeps biometric app lock enabled when selected. In dual mode a separate
-secure-storage password copy supports the software-gated PIN fallback.
+secure-storage database-key copy supports the software-gated PIN fallback.
 
 Older PIN-encrypted remembered passwords are decrypted once using the verified
 PIN, checked against the vault, and rewritten to the simpler secure-storage
 record after successful unlock. Incorrect or canceled PIN attempts leave the
 old record intact.
 
-Existing saved passwords migrate after successful access: the replacement is
+Existing saved passwords are replaced by database-key credentials after successful
+SQLCipher migration: the replacement is
 verified before the legacy record is deleted. Failed protected reads never
 fall back to legacy credentials. Changing lock methods rewrites the remembered
 credential under the selected protection. Imported backups still require their
 source password. Local unlock credentials never appear in exported files.
+
+### SQLCipher native storage verification
+
+`flutter test integration_test/sqlcipher_storage_test.dart -d macos` checks the
+actual SQLCipher plugin, 100-account persistence, encrypted file contents, raw-key
+reopening, wrong-key rejection and transaction rollback. Host migration tests
+use an injected SQLite executor and do not claim to verify native encryption.
+Android release/device timings must be measured separately.

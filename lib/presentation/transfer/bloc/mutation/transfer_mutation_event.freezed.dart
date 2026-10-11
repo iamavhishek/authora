@@ -119,10 +119,10 @@ return reset(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( TransferFormat format,  bool demo)?  export,TResult Function()?  confirmImport,TResult Function()?  reset,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( TransferFormat format,  bool demo,  Future<String?> Function()? requestPassword)?  export,TResult Function()?  confirmImport,TResult Function()?  reset,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case TransferMutationExport() when export != null:
-return export(_that.format,_that.demo);case TransferMutationConfirmImport() when confirmImport != null:
+return export(_that.format,_that.demo,_that.requestPassword);case TransferMutationConfirmImport() when confirmImport != null:
 return confirmImport();case TransferMutationReset() when reset != null:
 return reset();case _:
   return orElse();
@@ -142,10 +142,10 @@ return reset();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( TransferFormat format,  bool demo)  export,required TResult Function()  confirmImport,required TResult Function()  reset,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( TransferFormat format,  bool demo,  Future<String?> Function()? requestPassword)  export,required TResult Function()  confirmImport,required TResult Function()  reset,}) {final _that = this;
 switch (_that) {
 case TransferMutationExport():
-return export(_that.format,_that.demo);case TransferMutationConfirmImport():
+return export(_that.format,_that.demo,_that.requestPassword);case TransferMutationConfirmImport():
 return confirmImport();case TransferMutationReset():
 return reset();}
 }
@@ -161,10 +161,10 @@ return reset();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( TransferFormat format,  bool demo)?  export,TResult? Function()?  confirmImport,TResult? Function()?  reset,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( TransferFormat format,  bool demo,  Future<String?> Function()? requestPassword)?  export,TResult? Function()?  confirmImport,TResult? Function()?  reset,}) {final _that = this;
 switch (_that) {
 case TransferMutationExport() when export != null:
-return export(_that.format,_that.demo);case TransferMutationConfirmImport() when confirmImport != null:
+return export(_that.format,_that.demo,_that.requestPassword);case TransferMutationConfirmImport() when confirmImport != null:
 return confirmImport();case TransferMutationReset() when reset != null:
 return reset();case _:
   return null;
@@ -178,11 +178,12 @@ return reset();case _:
 
 
 class TransferMutationExport implements TransferMutationEvent {
-  const TransferMutationExport(this.format, {this.demo = false});
-  
+  const TransferMutationExport(this.format, {this.demo = false, this.requestPassword});
+
 
  final  TransferFormat format;
 @JsonKey() final  bool demo;
+ final  Future<String?> Function()? requestPassword;
 
 /// Create a copy of TransferMutationEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -194,13 +195,13 @@ $TransferMutationExportCopyWith<TransferMutationExport> get copyWith => _$Transf
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is TransferMutationExport&&(identical(other.format, format) || other.format == format)&&(identical(other.demo, demo) || other.demo == demo));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is TransferMutationExport&&(identical(other.format, format) || other.format == format)&&(identical(other.demo, demo) || other.demo == demo)&&(identical(other.requestPassword, requestPassword) || other.requestPassword == requestPassword));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,format,demo);
+    return Object.hash(runtimeType,format,demo,requestPassword);
 }
 
 
@@ -212,7 +213,7 @@ abstract mixin class $TransferMutationExportCopyWith<$Res> implements $TransferM
   factory $TransferMutationExportCopyWith(TransferMutationExport value, $Res Function(TransferMutationExport) _then) = _$TransferMutationExportCopyWithImpl;
 @useResult
 $Res call({
- TransferFormat format, bool demo
+ TransferFormat format, bool demo, Future<String?> Function()? requestPassword
 });
 
 
@@ -229,11 +230,12 @@ class _$TransferMutationExportCopyWithImpl<$Res>
 
 /// Create a copy of TransferMutationEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? format = null,Object? demo = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? format = null,Object? demo = null,Object? requestPassword = freezed,}) {
   return _then(TransferMutationExport(
 null == format ? _self.format : format // ignore: cast_nullable_to_non_nullable
 as TransferFormat,demo: null == demo ? _self.demo : demo // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,requestPassword: freezed == requestPassword ? _self.requestPassword : requestPassword // ignore: cast_nullable_to_non_nullable
+as Future<String?> Function()?,
   ));
 }
 
@@ -245,7 +247,7 @@ as bool,
 
 class TransferMutationConfirmImport implements TransferMutationEvent {
   const TransferMutationConfirmImport();
-  
+
 
 
 
@@ -273,7 +275,7 @@ int get hashCode => runtimeType.hashCode;
 
 class TransferMutationReset implements TransferMutationEvent {
   const TransferMutationReset();
-  
+
 
 
 
