@@ -19,6 +19,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qr/qr.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 Future<void> showAccountEditor(
   BuildContext context,
@@ -130,7 +131,7 @@ Future<void> showAccountQr(BuildContext context, String id) async {
                   ),
                   IconButton(
                     onPressed: () => sheetContext.pop(),
-                    icon: const Icon(Icons.close_rounded),
+                    icon: const Icon(LucideIcons.x),
                   ),
                 ],
               ),

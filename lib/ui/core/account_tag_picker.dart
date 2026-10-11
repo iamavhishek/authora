@@ -10,6 +10,7 @@ import 'package:auth_app/ui/core/tag_pill.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class AccountTagPicker extends StatelessWidget {
   const AccountTagPicker({
@@ -143,7 +144,7 @@ class AccountTagPicker extends StatelessWidget {
                     ),
                   TagPill(
                     label: context.l10n.addNewTag,
-                    icon: Icons.add,
+                    icon: LucideIcons.plus,
                     onTap: enabled ? () => _create(context) : null,
                   ),
                 ],

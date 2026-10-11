@@ -17,6 +17,7 @@ import 'package:auth_app/ui/features/security/views/app_pin_setting.dart';
 import 'package:flutter/material.dart';
 import 'package:auth_app/ui/features/security/views/vault_password_setup_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -198,8 +199,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                       else
                                         Icon(
                                           _page == _pageCount - 1
-                                              ? Icons.check_rounded
-                                              : Icons.arrow_forward_rounded,
+                                              ? LucideIcons.check
+                                              : LucideIcons.arrowRight,
                                           size: 20,
                                         ),
                                     ],
@@ -229,7 +230,7 @@ class _WelcomeStep extends StatelessWidget {
     final l10n = context.l10n;
     return _StepShell(
       page: 1,
-      icon: Icons.password_rounded,
+      icon: LucideIcons.keyRound,
       title: l10n.welcomeTitle,
       description: l10n.welcomeDesc,
       visual: OnboardingTokenCard(
@@ -248,18 +249,18 @@ class _PrivacyStep extends StatelessWidget {
     final l10n = context.l10n;
     return _StepShell(
       page: 2,
-      icon: Icons.shield_outlined,
+      icon: LucideIcons.shield,
       title: l10n.privateByDesign,
       description: l10n.privateByDesignDesc,
       child: Column(
         children: [
           _FeatureTile(
-            icon: Icons.cloud_off_outlined,
+            icon: LucideIcons.cloudOff,
             title: l10n.worksOffline,
           ),
           const SizedBox(height: 10),
           _FeatureTile(
-            icon: Icons.phonelink_lock_outlined,
+            icon: LucideIcons.smartphone,
             title: l10n.deviceProtected,
           ),
         ],
@@ -278,7 +279,7 @@ class _AppearanceStep extends StatelessWidget {
       final l10n = context.l10n;
       return _StepShell(
         page: 3,
-        icon: Icons.palette_outlined,
+        icon: LucideIcons.palette,
         title: l10n.makeItYours,
         description: l10n.makeItYoursDesc,
         settingsHint: true,
@@ -343,7 +344,7 @@ class _AppearanceStep extends StatelessWidget {
                         ),
                         child: selected
                             ? const Icon(
-                                Icons.check_rounded,
+                                LucideIcons.check,
                                 color: Colors.white,
                               )
                             : null,
@@ -395,7 +396,7 @@ class _SecurityStep extends StatelessWidget {
       final l10n = context.l10n;
       return _StepShell(
         page: 4,
-        icon: Icons.security_rounded,
+        icon: LucideIcons.shieldCheck,
         title: l10n.setProtection,
         description: l10n.setProtectionDesc,
         settingsHint: true,

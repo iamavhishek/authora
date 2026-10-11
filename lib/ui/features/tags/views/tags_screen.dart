@@ -8,6 +8,7 @@ import 'package:auth_app/presentation/tags/bloc/query/tag_query_state.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class TagsScreen extends StatefulWidget {
   const TagsScreen({super.key});
@@ -138,7 +139,7 @@ class _TagsScreenState extends State<TagsScreen> {
                 height: 20,
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
-            : const Icon(Icons.add_rounded),
+            : const Icon(LucideIcons.plus),
         label: Text(context.l10n.addNewTag),
       ),
     ),
@@ -154,7 +155,7 @@ class _TagsScreenState extends State<TagsScreen> {
               onPressed: () => context.read<TagQueryBloc>().add(
                 const TagQueryEvent.refresh(),
               ),
-              icon: const Icon(Icons.refresh_rounded),
+              icon: const Icon(LucideIcons.refreshCw),
               label: Text(context.l10n.tagsLoadFailed),
             ),
           );
@@ -167,7 +168,7 @@ class _TagsScreenState extends State<TagsScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
-                    Icons.sell_outlined,
+                    LucideIcons.tag,
                     size: 48,
                     color: Theme.of(context).colorScheme.primary,
                   ),
@@ -196,7 +197,7 @@ class _TagsScreenState extends State<TagsScreen> {
                   vertical: 8,
                 ),
                 leading: Icon(
-                  Icons.sell_outlined,
+                  LucideIcons.tag,
                   color: Theme.of(context).colorScheme.primary,
                 ),
                 title: Text(tag),
@@ -206,12 +207,12 @@ class _TagsScreenState extends State<TagsScreen> {
                     IconButton(
                       tooltip: context.l10n.renameTag,
                       onPressed: _busy ? null : () => _edit(tag),
-                      icon: const Icon(Icons.edit_outlined),
+                      icon: const Icon(LucideIcons.pencil),
                     ),
                     IconButton(
                       tooltip: context.l10n.remove,
                       onPressed: _busy ? null : () => _delete(tag),
-                      icon: const Icon(Icons.delete_outline_rounded),
+                      icon: const Icon(LucideIcons.trash2),
                     ),
                   ],
                 ),

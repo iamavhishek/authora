@@ -1,6 +1,7 @@
 import 'package:auth_app/core/l10n/l10n_helpers.dart';
 import 'package:auth_app/ui/core/tokn_logo.dart';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key, required this.onComplete});
@@ -138,7 +139,7 @@ class _SplashScreenState extends State<SplashScreen>
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
-                          Icons.cloud_off_outlined,
+                          LucideIcons.cloudOff,
                           size: 16,
                           color: colors.onSurfaceVariant,
                         ),

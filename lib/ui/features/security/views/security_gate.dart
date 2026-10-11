@@ -15,6 +15,7 @@ import 'package:auth_app/core/security/native_interaction_tracker.dart';
 import 'package:auth_app/presentation/auth/bloc/auth_bloc.dart';
 import 'package:auth_app/presentation/auth/bloc/auth_event.dart';
 import 'package:auth_app/presentation/auth/bloc/auth_state.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class SecurityGate extends StatefulWidget {
   const SecurityGate({super.key, required this.child});
@@ -239,8 +240,8 @@ class _SecurityGateState extends State<SecurityGate>
                                   icon: Icon(
                                     state.appPinEnabled &&
                                             !state.biometricUnlockEnabled
-                                        ? Icons.dialpad_rounded
-                                        : Icons.fingerprint_rounded,
+                                        ? LucideIcons.grid2x2
+                                        : LucideIcons.fingerprint,
                                   ),
                                   label: Text(
                                     state.status == AuthStatus.authenticating
@@ -276,7 +277,7 @@ class _SecurityGateState extends State<SecurityGate>
                                                   : null,
                                             ),
                                           ),
-                                    icon: const Icon(Icons.dialpad_rounded),
+                                    icon: const Icon(LucideIcons.grid2x2),
                                     label: Text(l10n.usePin),
                                   ),
                               ],

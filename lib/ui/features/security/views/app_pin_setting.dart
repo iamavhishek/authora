@@ -6,6 +6,7 @@ import 'package:auth_app/presentation/security/bloc/query/security_query_state.d
 import 'package:auth_app/ui/features/security/views/app_pin_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class AppPinSetting extends StatefulWidget {
   const AppPinSetting({super.key, required this.enabled});
@@ -95,7 +96,7 @@ class _AppPinSettingState extends State<AppPinSetting> {
       ListTile(
         key: const ValueKey('app-pin-setting'),
         leading: Icon(
-          Icons.dialpad_rounded,
+          LucideIcons.grid2x2,
           color: Theme.of(context).colorScheme.primary,
         ),
         title: Text(
@@ -110,14 +111,14 @@ class _AppPinSettingState extends State<AppPinSetting> {
                 height: 24,
                 child: CircularProgressIndicator(strokeWidth: 2),
               )
-            : const Icon(Icons.chevron_right_rounded),
+            : const Icon(LucideIcons.chevronRight),
         onTap: _busy ? null : _manage,
       ),
       if (widget.enabled)
         BlocBuilder<SecurityQueryBloc, SecurityQueryState>(
           builder: (context, state) => SwitchListTile(
             key: const ValueKey('app-pin-use-biometrics'),
-            secondary: const Icon(Icons.fingerprint_rounded),
+            secondary: const Icon(LucideIcons.fingerprint),
             title: Text(context.l10n.useBiometrics),
             subtitle: Text(context.l10n.useBiometricsHint),
             value: state.biometricUnlockEnabled,
@@ -127,7 +128,7 @@ class _AppPinSettingState extends State<AppPinSetting> {
       if (widget.enabled)
         ListTile(
           key: const ValueKey('app-pin-remove'),
-          leading: const Icon(Icons.lock_open_rounded),
+          leading: const Icon(LucideIcons.lockKeyholeOpen),
           title: Text(context.l10n.pinRemoveTitle),
           subtitle: Text(context.l10n.pinRemoveHint),
           onTap: _busy ? null : () => _manage(remove: true),

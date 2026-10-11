@@ -1,6 +1,7 @@
 import 'package:auth_app/ui/core/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class TransferFormatTile extends StatelessWidget {
   const TransferFormatTile({
@@ -29,7 +30,7 @@ class TransferFormatTile extends StatelessWidget {
     ),
     title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
     subtitle: Text(subtitle),
-    trailing: const Icon(Icons.chevron_right_rounded),
+    trailing: const Icon(LucideIcons.chevronRight),
     onTap: onTap,
     enabled: onTap != null,
   );
@@ -42,7 +43,7 @@ Widget transferFormatLightPreview() => MaterialApp(
     body: Center(
       child: Card(
         child: TransferFormatTile(
-          icon: Icons.qr_code_rounded,
+          icon: LucideIcons.qrCode,
           title: 'HTML document',
           subtitle: 'Printable names, account info and rendered QR codes',
           onTap: () {},
@@ -59,7 +60,7 @@ Widget transferFormatDarkPreview() => MaterialApp(
     body: Center(
       child: Card(
         child: TransferFormatTile(
-          icon: Icons.data_object_rounded,
+          icon: LucideIcons.braces,
           title: 'JSON backup',
           subtitle: 'Restore accounts, tags, notes and token settings',
           onTap: () {},

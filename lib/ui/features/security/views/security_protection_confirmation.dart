@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:auth_app/core/l10n/l10n_helpers.dart';
 import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_bloc.dart';
 import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_event.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 enum SecurityProtection {
   deviceAuthentication,
@@ -36,7 +37,7 @@ Future<void> changeSecurityProtection(
         final dialogL10n = dialogContext.l10n;
         return AlertDialog(
           icon: Icon(
-            Icons.warning_amber_rounded,
+            LucideIcons.triangleAlert,
             color: colors.error,
             size: 32,
           ),

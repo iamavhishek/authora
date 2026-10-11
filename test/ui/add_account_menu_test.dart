@@ -4,6 +4,7 @@ import 'package:auth_app/ui/features/add_account/views/add_account_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 void main() {
   testWidgets(
@@ -44,12 +45,12 @@ void main() {
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
       expect(find.byType(MenuItemButton), findsNothing);
-      expect(find.byIcon(Icons.photo_library_outlined), findsOneWidget);
-      expect(find.byIcon(Icons.keyboard_alt_outlined), findsOneWidget);
-      expect(find.byIcon(Icons.qr_code_rounded), findsOneWidget);
-      expect(find.byIcon(Icons.close_rounded), findsOneWidget);
+      expect(find.byIcon(LucideIcons.images), findsOneWidget);
+      expect(find.byIcon(LucideIcons.keyboard), findsOneWidget);
+      expect(find.byIcon(LucideIcons.qrCode), findsOneWidget);
+      expect(find.byIcon(LucideIcons.x), findsOneWidget);
       expect(tester.takeException(), isNull);
-      await tester.tap(find.byIcon(Icons.qr_code_rounded));
+      await tester.tap(find.byIcon(LucideIcons.qrCode));
       await tester.pumpAndSettle();
       expect(selected, AddAccountMethod.scan);
     },

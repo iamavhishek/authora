@@ -1,5 +1,6 @@
 import 'package:auth_app/core/l10n/l10n_helpers.dart';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class VaultDecryptingScreen extends StatelessWidget {
   const VaultDecryptingScreen({super.key});
@@ -35,7 +36,7 @@ class VaultDecryptingScreen extends StatelessWidget {
                             color: colors.primaryContainer,
                           ),
                           child: Icon(
-                            Icons.lock_open_rounded,
+                            LucideIcons.lockKeyholeOpen,
                             size: 32,
                             color: colors.onPrimaryContainer,
                           ),

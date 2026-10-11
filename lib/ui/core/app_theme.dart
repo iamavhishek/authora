@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:auth_app/core/branding/accent_palette.dart';
 
 class AppTheme {
@@ -108,6 +109,12 @@ class AppTheme {
       labelSmall: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
     ).apply(fontFamily: 'ClarityCity', bodyColor: ink, displayColor: ink);
     return ThemeData(
+      actionIconTheme: ActionIconThemeData(
+        backButtonIconBuilder: (_) => const Icon(LucideIcons.arrowLeft),
+        closeButtonIconBuilder: (_) => const Icon(LucideIcons.x),
+        drawerButtonIconBuilder: (_) => const Icon(LucideIcons.menu),
+        endDrawerButtonIconBuilder: (_) => const Icon(LucideIcons.menu),
+      ),
       useMaterial3: false,
       fontFamily: 'ClarityCity',
       textTheme: typography,
@@ -203,6 +210,7 @@ class AppTheme {
         ),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
+        selectedIcon: const Icon(LucideIcons.check),
         style: ButtonStyle(
           minimumSize: const WidgetStatePropertyAll(Size(48, 44)),
           shape: WidgetStatePropertyAll(shape),

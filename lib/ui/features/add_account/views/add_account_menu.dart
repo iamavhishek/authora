@@ -1,6 +1,7 @@
 import 'package:auth_app/core/l10n/l10n_helpers.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 enum AddAccountMethod { gallery, manual, scan }
 
@@ -29,17 +30,17 @@ class AddAccountMenu extends StatelessWidget {
                     (
                       method: AddAccountMethod.gallery,
                       label: l10n.addFromGallery,
-                      icon: Icons.photo_library_outlined,
+                      icon: LucideIcons.images,
                     ),
                     (
                       method: AddAccountMethod.manual,
                       label: l10n.enterSetupKey,
-                      icon: Icons.keyboard_alt_outlined,
+                      icon: LucideIcons.keyboard,
                     ),
                     (
                       method: AddAccountMethod.scan,
                       label: l10n.scanQrCode,
-                      icon: Icons.qr_code_rounded,
+                      icon: LucideIcons.qrCode,
                     ),
                   ])
                     Padding(
@@ -93,7 +94,7 @@ class AddAccountMenu extends StatelessWidget {
                   FloatingActionButton.extended(
                     heroTag: null,
                     onPressed: () => context.pop(),
-                    icon: const Icon(Icons.close_rounded),
+                    icon: const Icon(LucideIcons.x),
                     label: Text(l10n.closeAction),
                   ),
                 ],
