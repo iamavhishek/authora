@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:auth_app/core/l10n/l10n_helpers.dart';
 import 'package:auth_app/data/services/app_pin_service.dart';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class AppPinDialog extends StatefulWidget {
   const AppPinDialog({super.key, this.creating = false, this.verify});
@@ -108,7 +109,7 @@ class _AppPinDialogState extends State<AppPinDialog> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
-                  Icons.lock_outline_rounded,
+                  LucideIcons.lockKeyhole,
                   color: colors.primary,
                   size: 24,
                 ),
@@ -208,7 +209,7 @@ class _AppPinDialogState extends State<AppPinDialog> {
                               ),
                             )
                           : null,
-                      icon: const Icon(Icons.backspace_outlined),
+                      icon: const Icon(LucideIcons.delete),
                     ),
                   ],
                 ),

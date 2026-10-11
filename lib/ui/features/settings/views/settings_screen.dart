@@ -15,6 +15,7 @@ import 'package:auth_app/ui/features/security/views/app_pin_setting.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -66,7 +67,7 @@ class SettingsScreen extends StatelessWidget {
                           Row(
                             children: [
                               SettingIcon(
-                                icon: Icons.palette_outlined,
+                                icon: LucideIcons.palette,
                                 color: Theme.of(context).colorScheme.primary,
                               ),
                               const SizedBox(width: 12),
@@ -95,18 +96,18 @@ class SettingsScreen extends StatelessWidget {
                                 ButtonSegment(
                                   value: 'system',
                                   icon: const Icon(
-                                    Icons.brightness_auto_rounded,
+                                    LucideIcons.sunMoon,
                                   ),
                                   label: Text(l10n.themeSystem),
                                 ),
                                 ButtonSegment(
                                   value: 'light',
-                                  icon: const Icon(Icons.light_mode_outlined),
+                                  icon: const Icon(LucideIcons.sun),
                                   label: Text(l10n.themeLight),
                                 ),
                                 ButtonSegment(
                                   value: 'dark',
-                                  icon: const Icon(Icons.dark_mode_outlined),
+                                  icon: const Icon(LucideIcons.moon),
                                   label: Text(l10n.themeDark),
                                 ),
                               ],
@@ -160,12 +161,12 @@ class SettingsScreen extends StatelessWidget {
                                 segments: [
                                   ButtonSegment(
                                     value: false,
-                                    icon: const Icon(Icons.view_list_outlined),
+                                    icon: const Icon(LucideIcons.list),
                                     label: Text(l10n.showListView),
                                   ),
                                   ButtonSegment(
                                     value: true,
-                                    icon: const Icon(Icons.grid_view_rounded),
+                                    icon: const Icon(LucideIcons.layoutGrid),
                                     label: Text(l10n.showGridView),
                                   ),
                                 ],
@@ -202,7 +203,7 @@ class SettingsScreen extends StatelessWidget {
                       Row(
                         children: [
                           SettingIcon(
-                            icon: Icons.language_rounded,
+                            icon: LucideIcons.languages,
                             color: Theme.of(context).colorScheme.primary,
                           ),
                           const SizedBox(width: 12),
@@ -230,17 +231,17 @@ class SettingsScreen extends StatelessWidget {
                           segments: [
                             ButtonSegment(
                               value: 'system',
-                              icon: const Icon(Icons.smartphone_rounded),
+                              icon: const Icon(LucideIcons.smartphone),
                               label: Text(l10n.languageSystem),
                             ),
                             ButtonSegment(
                               value: 'en',
-                              icon: const Icon(Icons.translate_rounded),
+                              icon: const Icon(LucideIcons.languages),
                               label: Text(l10n.languageEnglish),
                             ),
                             ButtonSegment(
                               value: 'ne',
-                              icon: const Icon(Icons.translate_rounded),
+                              icon: const Icon(LucideIcons.languages),
                               label: Text(l10n.languageNepali),
                             ),
                           ],
@@ -266,7 +267,7 @@ class SettingsScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     SettingToggle(
-                      icon: Icons.fingerprint_rounded,
+                      icon: LucideIcons.fingerprint,
                       color: Theme.of(context).colorScheme.primary,
                       title: l10n.requireDeviceAuth,
                       subtitle: l10n.requireDeviceAuthSubtitle,
@@ -291,7 +292,7 @@ class SettingsScreen extends StatelessWidget {
                     ),
                     const Divider(height: 1, indent: 72),
                     SettingToggle(
-                      icon: Icons.visibility_off_rounded,
+                      icon: LucideIcons.eyeOff,
                       color: Theme.of(context).colorScheme.tertiary,
                       title: l10n.screenPrivacy,
                       subtitle: localizedScreenPrivacyDescription(l10n),
@@ -306,7 +307,7 @@ class SettingsScreen extends StatelessWidget {
                     ),
                     const Divider(height: 1, indent: 72),
                     SettingToggle(
-                      icon: Icons.password_rounded,
+                      icon: LucideIcons.keyRound,
                       color: Theme.of(context).colorScheme.secondary,
                       title: l10n.hideCodes,
                       subtitle: l10n.hideCodesSubtitle,
@@ -319,7 +320,7 @@ class SettingsScreen extends StatelessWidget {
                     ),
                     const Divider(height: 1, indent: 72),
                     SettingToggle(
-                      icon: Icons.rotate_90_degrees_cw_rounded,
+                      icon: LucideIcons.rotateCw,
                       color: Theme.of(context).colorScheme.primary,
                       title: l10n.showNextCode,
                       subtitle: l10n.showNextCodeSubtitle,
@@ -332,7 +333,7 @@ class SettingsScreen extends StatelessWidget {
                     ),
                     const Divider(height: 1, indent: 72),
                     SettingToggle(
-                      icon: Icons.copy_rounded,
+                      icon: LucideIcons.copy,
                       color: Theme.of(context).colorScheme.primary,
                       title: l10n.tapToCopySetting,
                       subtitle: l10n.tapToCopySubtitle,
@@ -344,7 +345,7 @@ class SettingsScreen extends StatelessWidget {
                     ),
                     const Divider(height: 1, indent: 72),
                     SettingToggle(
-                      icon: Icons.person_outline_rounded,
+                      icon: LucideIcons.user,
                       color: Theme.of(context).colorScheme.primary,
                       title: l10n.showAccountName,
                       subtitle: l10n.showAccountNameSubtitle,
@@ -368,12 +369,12 @@ class SettingsScreen extends StatelessWidget {
                     vertical: 8,
                   ),
                   leading: SettingIcon(
-                    icon: Icons.sell_outlined,
+                    icon: LucideIcons.tag,
                     color: Theme.of(context).colorScheme.primary,
                   ),
                   title: Text(l10n.manageTags),
                   subtitle: Text(l10n.manageTagsSubtitle),
-                  trailing: const Icon(Icons.chevron_right_rounded),
+                  trailing: const Icon(LucideIcons.chevronRight),
                   onTap: () => context.pushNamed(RouteNames.tags),
                 ),
               ),
@@ -386,7 +387,7 @@ class SettingsScreen extends StatelessWidget {
                     vertical: 8,
                   ),
                   leading: SettingIcon(
-                    icon: Icons.import_export_rounded,
+                    icon: LucideIcons.arrowDownUp,
                     color: Theme.of(context).colorScheme.primary,
                   ),
                   title: Text(
@@ -394,7 +395,7 @@ class SettingsScreen extends StatelessWidget {
                     style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
                   subtitle: Text(l10n.transferSubtitle),
-                  trailing: const Icon(Icons.chevron_right_rounded),
+                  trailing: const Icon(LucideIcons.chevronRight),
                   onTap: () => context.pushNamed(RouteNames.transfer),
                 ),
               ),
@@ -407,7 +408,7 @@ class SettingsScreen extends StatelessWidget {
                     vertical: 8,
                   ),
                   leading: const SettingIcon(
-                    icon: Icons.delete_outline_rounded,
+                    icon: LucideIcons.trash2,
                     color: Color(0xFFDC3F4D),
                   ),
                   title: Text(
@@ -417,7 +418,7 @@ class SettingsScreen extends StatelessWidget {
                   subtitle: Text(
                     l10n.trashSubtitle,
                   ),
-                  trailing: const Icon(Icons.chevron_right_rounded),
+                  trailing: const Icon(LucideIcons.chevronRight),
                   onTap: () => context.pushNamed(RouteNames.trash),
                 ),
               ),
@@ -428,7 +429,7 @@ class SettingsScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     _InfoTile(
-                      icon: Icons.lock_outline_rounded,
+                      icon: LucideIcons.lockKeyhole,
                       title: l10n.localEncryptedStorage,
                       subtitle: l10n.localEncryptedStorageSubtitle,
                     ),
@@ -439,7 +440,7 @@ class SettingsScreen extends StatelessWidget {
                         vertical: 8,
                       ),
                       leading: SettingIcon(
-                        icon: Icons.draw_outlined,
+                        icon: LucideIcons.signature,
                         color: Theme.of(context).colorScheme.primary,
                       ),
                       title: Text(
@@ -452,7 +453,7 @@ class SettingsScreen extends StatelessWidget {
                     ),
                     const Divider(height: 1, indent: 72),
                     _InfoTile(
-                      icon: Icons.info_outline_rounded,
+                      icon: LucideIcons.info,
                       title: l10n.appTitle,
                       subtitle: l10n.versionNumber,
                     ),
@@ -558,7 +559,7 @@ class SettingsScreen extends StatelessWidget {
                         tooltip: MaterialLocalizations.of(overlayContext)
                             .closeButtonTooltip,
                         onPressed: () => overlayContext.pop(),
-                        icon: const Icon(Icons.close_rounded),
+                        icon: const Icon(LucideIcons.x),
                       ),
                     ],
                   ),
@@ -751,7 +752,7 @@ class _AccentChoice extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
               child: Icon(
-                isDevice ? Icons.auto_awesome_rounded : Icons.check_rounded,
+                isDevice ? LucideIcons.sparkles : LucideIcons.check,
                 size: 16,
                 color: selected || isDevice ? Colors.white : Colors.transparent,
               ),

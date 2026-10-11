@@ -23,6 +23,7 @@ import 'package:reactive_forms/reactive_forms.dart';
 import 'package:auth_app/presentation/tags/bloc/query/tag_query_bloc.dart';
 import 'package:auth_app/presentation/tags/bloc/mutation/tag_mutation_bloc.dart';
 import 'package:auth_app/ui/core/account_tag_picker.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class AddAccountSheet extends StatefulWidget {
   const AddAccountSheet({super.key})
@@ -428,7 +429,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                     IconButton(
                       tooltip: context.l10n.closeAction,
                       onPressed: () => context.pop(),
-                      icon: const Icon(Icons.close_rounded),
+                      icon: const Icon(LucideIcons.x),
                     ),
                   ],
                 ),
@@ -621,20 +622,20 @@ class _SecurityStatus extends StatelessWidget {
     final l10n = context.l10n;
     final (icon, color, title, body) = preview.requiresWeakConfirmation
         ? (
-            Icons.warning_amber_rounded,
+            LucideIcons.triangleAlert,
             scheme.error,
             l10n.weakSecret,
             preview.strengthMessage ?? l10n.weakRecommended,
           )
         : preview.isLegacy
         ? (
-            Icons.history_rounded,
+            LucideIcons.history,
             scheme.tertiary,
             l10n.legacyFormat,
             preview.legacyMessage ?? l10n.keptForCompatibility,
           )
         : (
-            Icons.check_circle_outline_rounded,
+            LucideIcons.circleCheck,
             scheme.primary,
             l10n.standardLabel,
             preview.strengthMessage ?? l10n.readyToImport,
@@ -767,7 +768,7 @@ class _ScannerState extends State<_Scanner> with WidgetsBindingObserver {
                     tooltip: MaterialLocalizations.of(context)
                         .backButtonTooltip,
                     onPressed: () => context.pop(),
-                    icon: const Icon(Icons.arrow_back_rounded),
+                    icon: const Icon(LucideIcons.arrowLeft),
                   ),
                   const SizedBox(width: 16),
                   Expanded(
@@ -845,7 +846,7 @@ class _AddMethodChoices extends StatelessWidget {
     return Column(
       children: [
         _MethodTile(
-          icon: Icons.qr_code_scanner_rounded,
+          icon: LucideIcons.scanQrCode,
           title: l10n.scanQrCode,
           subtitle: l10n.scanQrCodeSubtitle,
           onTap: onScan,
@@ -853,7 +854,7 @@ class _AddMethodChoices extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         _MethodTile(
-          icon: Icons.photo_library_outlined,
+          icon: LucideIcons.images,
           title: l10n.addFromGallery,
           subtitle: l10n.addFromGallerySubtitle,
           onTap: importing ? null : onGallery,
@@ -867,7 +868,7 @@ class _AddMethodChoices extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         _MethodTile(
-          icon: Icons.keyboard_alt_outlined,
+          icon: LucideIcons.keyboard,
           title: l10n.enterSetupKey,
           subtitle: l10n.enterSetupKeySubtitle,
           onTap: onManual,
@@ -949,7 +950,7 @@ class _MethodTile extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              trailing ?? const Icon(Icons.chevron_right_rounded),
+              trailing ?? const Icon(LucideIcons.chevronRight),
             ],
           ),
         ),
@@ -1007,6 +1008,7 @@ class _ManualAccountForm extends StatelessWidget {
           const SizedBox(height: 12),
         ],
         ReactiveDropdownField<_ManualKind>(
+          icon: const Icon(LucideIcons.chevronDown),
           formControlName: 'kind',
           onChanged: (control) {
             if (control.value == _ManualKind.hotp) {
@@ -1054,7 +1056,7 @@ class _ManualAccountForm extends StatelessWidget {
           decoration: InputDecoration(
             labelText: l10n.serviceLabel,
             hintText: l10n.serviceHint,
-            prefixIcon: const Icon(Icons.business_rounded),
+            prefixIcon: const Icon(LucideIcons.building2),
           ),
         ),
         const SizedBox(height: 12),
@@ -1067,7 +1069,7 @@ class _ManualAccountForm extends StatelessWidget {
           decoration: InputDecoration(
             labelText: l10n.accountNameLabel,
             hintText: l10n.accountNameHint,
-            prefixIcon: const Icon(Icons.alternate_email_rounded),
+            prefixIcon: const Icon(LucideIcons.atSign),
           ),
         ),
         const SizedBox(height: 12),
@@ -1100,7 +1102,7 @@ class _ManualAccountForm extends StatelessWidget {
           maxLines: 4,
           decoration: InputDecoration(
             labelText: l10n.notesLabel,
-            prefixIcon: const Icon(Icons.notes_rounded),
+            prefixIcon: const Icon(LucideIcons.notebookPen),
           ),
         ),
       ],
@@ -1148,16 +1150,14 @@ class _KindFields extends StatelessWidget {
               _ManualKind.steam => l10n.steamHint,
               _ => l10n.base32Hint,
             },
-            prefixIcon: const Icon(Icons.key_rounded),
+            prefixIcon: const Icon(LucideIcons.keyRound),
             suffixIcon: editing
-                ? const Icon(Icons.lock_outline_rounded)
+                ? const Icon(LucideIcons.lockKeyhole)
                 : IconButton(
                     tooltip: showSecret ? l10n.hideSetupKey : l10n.showSetupKey,
                     onPressed: onToggleSecret,
                     icon: Icon(
-                      showSecret
-                          ? Icons.visibility_off_outlined
-                          : Icons.visibility_outlined,
+                      showSecret ? LucideIcons.eyeOff : LucideIcons.eye,
                     ),
                   ),
           ),
@@ -1168,6 +1168,7 @@ class _KindFields extends StatelessWidget {
             children: [
               Expanded(
                 child: ReactiveDropdownField<HashAlgorithm>(
+                  icon: const Icon(LucideIcons.chevronDown),
                   formControlName: 'algorithm',
                   decoration: InputDecoration(
                     labelText: l10n.algorithmLabel,
@@ -1192,6 +1193,7 @@ class _KindFields extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: ReactiveDropdownField<int>(
+                  icon: const Icon(LucideIcons.chevronDown),
                   formControlName: 'digits',
                   decoration: InputDecoration(
                     labelText: l10n.digitsLabel,
@@ -1247,7 +1249,7 @@ class _KindFields extends StatelessWidget {
               hintText: kind == _ManualKind.yaotp
                   ? l10n.pinHintYandex
                   : l10n.pinHintDefault,
-              prefixIcon: const Icon(Icons.pin_outlined),
+              prefixIcon: const Icon(LucideIcons.hash),
               border: const OutlineInputBorder(),
             ),
           ),
@@ -1287,7 +1289,7 @@ class _LegacyNotice extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Icon(
-          Icons.history_rounded,
+          LucideIcons.history,
           size: 20,
           color: Theme.of(context).colorScheme.onTertiaryContainer,
         ),
@@ -1312,7 +1314,7 @@ class _ErrorBanner extends StatelessWidget {
     child: Row(
       children: [
         Icon(
-          Icons.error_outline_rounded,
+          LucideIcons.circleAlert,
           color: Theme.of(context).colorScheme.onErrorContainer,
         ),
         const SizedBox(width: 10),

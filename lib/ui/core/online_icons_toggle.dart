@@ -1,6 +1,7 @@
 import 'package:auth_app/ui/features/settings/views/setting_toggle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class OnlineIconsToggle extends StatelessWidget {
   const OnlineIconsToggle({
@@ -19,7 +20,7 @@ class OnlineIconsToggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SettingToggle(
     key: const ValueKey('online-service-icons-toggle'),
-    icon: Icons.public_rounded,
+    icon: LucideIcons.globe,
     color: Theme.of(context).colorScheme.primary,
     title: title,
     subtitle: description,

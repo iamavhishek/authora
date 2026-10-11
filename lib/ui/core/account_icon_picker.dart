@@ -3,6 +3,7 @@ import 'package:auth_app/ui/core/account_service_icon.dart';
 import 'package:auth_app/ui/core/the_svg_icon_catalog.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class AccountIconPicker extends StatefulWidget {
   const AccountIconPicker({super.key});
@@ -45,7 +46,7 @@ class _AccountIconPickerState extends State<AccountIconPicker> {
                   IconButton(
                     onPressed: () => context.pop(),
                     tooltip: l10n.closeAction,
-                    icon: const Icon(Icons.close_rounded),
+                    icon: const Icon(LucideIcons.x),
                   ),
                 ],
               ),
@@ -53,7 +54,7 @@ class _AccountIconPickerState extends State<AccountIconPicker> {
                 onChanged: (value) => setState(() => _query = value),
                 decoration: InputDecoration(
                   hintText: l10n.searchIcons,
-                  prefixIcon: const Icon(Icons.search_rounded),
+                  prefixIcon: const Icon(LucideIcons.search),
                 ),
               ),
               const SizedBox(height: 8),

@@ -29,6 +29,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:reactive_forms/reactive_forms.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class _HomeTagFilters extends StatelessWidget {
   const _HomeTagFilters({super.key, required this.selected});
@@ -67,7 +68,7 @@ class _HomeTagFilters extends StatelessWidget {
                   onPressed: () => context.read<TagQueryBloc>().add(
                     const TagQueryEvent.refresh(),
                   ),
-                  icon: const Icon(Icons.refresh_rounded),
+                  icon: const Icon(LucideIcons.refreshCw),
                 ),
             ],
           ),
@@ -185,12 +186,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   IconButton(
                     tooltip: l10n.sortAccounts,
                     onPressed: () => _showSort(context),
-                    icon: const Icon(Icons.filter_list_rounded),
+                    icon: const Icon(LucideIcons.listFilter),
                   ),
                   IconButton(
                     tooltip: l10n.settingsTooltip,
                     onPressed: () => context.pushNamed(RouteNames.settings),
-                    icon: const Icon(Icons.settings_outlined),
+                    icon: const Icon(LucideIcons.settings),
                   ),
                   const SizedBox(width: 8),
                 ],
@@ -240,7 +241,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                           decoration: InputDecoration(
                                             hintText: l10n.searchAccounts,
                                             prefixIcon: const Icon(
-                                              Icons.search_rounded,
+                                              LucideIcons.search,
                                             ),
                                             suffixIcon: IconButton(
                                               key: const ValueKey(
@@ -249,7 +250,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                               tooltip: l10n.closeSearch,
                                               onPressed: _toggleSearch,
                                               icon: const Icon(
-                                                Icons.close_rounded,
+                                                LucideIcons.x,
                                               ),
                                             ),
                                           ),
@@ -266,7 +267,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   key: const ValueKey('toggle-search'),
                                   tooltip: l10n.searchAccounts,
                                   onPressed: _toggleSearch,
-                                  icon: const Icon(Icons.search_rounded),
+                                  icon: const Icon(LucideIcons.search),
                                 ),
                               ],
                             ],
@@ -312,7 +313,7 @@ class _HomeScreenState extends State<HomeScreen> {
               floatingActionButton: FloatingActionButton.extended(
                 onPressed: () => _showAddMenu(context),
                 icon: Icon(
-                  _addMenuOpen ? Icons.close_rounded : Icons.add_rounded,
+                  _addMenuOpen ? LucideIcons.x : LucideIcons.plus,
                 ),
                 label: Text(_addMenuOpen ? l10n.closeAction : l10n.addAccount),
               ),
@@ -421,7 +422,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                           trailing: selected == option.key
                               ? Icon(
-                                  Icons.check_rounded,
+                                  LucideIcons.check,
                                   color: Theme.of(context).colorScheme.primary,
                                 )
                               : null,
@@ -520,22 +521,22 @@ class _CardActions {
                   (
                     id: 'edit',
                     label: l10n.editAccount,
-                    icon: Icons.edit_outlined,
+                    icon: LucideIcons.pencil,
                   ),
                   (
                     id: 'qr',
                     label: l10n.qrCodeAction,
-                    icon: Icons.qr_code_rounded,
+                    icon: LucideIcons.qrCode,
                   ),
                   (
                     id: 'tag',
                     label: l10n.addTagAction,
-                    icon: Icons.sell_outlined,
+                    icon: LucideIcons.tag,
                   ),
                   (
                     id: 'trash',
                     label: l10n.trashTitle,
-                    icon: Icons.delete_outline_rounded,
+                    icon: LucideIcons.trash2,
                   ),
                 ])
                   _AccountActionTile(
@@ -550,7 +551,7 @@ class _CardActions {
             ),
             if (item.kind == 'hotp')
               ListTile(
-                leading: const Icon(Icons.sync_rounded),
+                leading: const Icon(LucideIcons.refreshCw),
                 title: Text(l10n.resyncCounterAction),
                 onTap: () => sheetContext.pop('resync'),
               ),
@@ -739,7 +740,7 @@ class _EmptyState extends StatelessWidget {
               radius: 44,
               backgroundColor: Theme.of(context).colorScheme.primaryContainer,
               child: Icon(
-                Icons.password_rounded,
+                LucideIcons.keyRound,
                 size: 40,
                 color: Theme.of(context).colorScheme.primary,
               ),

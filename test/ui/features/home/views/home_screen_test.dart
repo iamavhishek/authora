@@ -26,6 +26,7 @@ import 'package:auth_app/presentation/tags/bloc/query/tag_query_bloc.dart';
 import 'package:auth_app/presentation/tags/bloc/query/tag_query_event.dart';
 import 'package:auth_app/presentation/tags/bloc/mutation/tag_mutation_bloc.dart';
 import 'package:auth_app/ui/core/account_tag_picker.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class _MockSecureStorage extends Mock implements FlutterSecureStorage {}
 
@@ -473,7 +474,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(AccountTagPicker),
-        matching: find.byIcon(Icons.check_rounded),
+        matching: find.byIcon(LucideIcons.check),
       ),
       findsOneWidget,
     );
@@ -525,7 +526,7 @@ void main() {
     final repository = await _seedRepository({});
     final security = await _pumpHome(tester, repository);
     when(() => security.setAccountSort('nameAsc')).thenAnswer((_) async {});
-    await tester.tap(find.byIcon(Icons.filter_list_rounded));
+    await tester.tap(find.byIcon(LucideIcons.listFilter));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Name · A–Z'), findsOneWidget);

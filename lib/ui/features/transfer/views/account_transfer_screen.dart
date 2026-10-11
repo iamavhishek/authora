@@ -21,6 +21,7 @@ import 'package:flutter/material.dart';
 import 'package:auth_app/ui/features/transfer/views/transfer_password_dialog.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class AccountTransferScreen extends StatefulWidget {
   const AccountTransferScreen({super.key});
@@ -287,7 +288,7 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
                                                       const TransferMutationEvent.confirmImport(),
                                                     ),
                                           icon: const Icon(
-                                            Icons.download_done_rounded,
+                                            LucideIcons.check,
                                           ),
                                           label: Text(l10n.transferConfirm),
                                         ),
@@ -352,7 +353,7 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
                             child: Column(
                               children: [
                                 TransferFormatTile(
-                                  icon: Icons.lock_outline,
+                                  icon: LucideIcons.lockKeyhole,
                                   title: l10n.encryptedTransferTitle,
                                   subtitle: l10n.encryptedTransferHint,
                                   onTap: busy
@@ -364,7 +365,7 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
                                 ),
                                 const Divider(height: 1, indent: 76),
                                 TransferFormatTile(
-                                  icon: Icons.data_object_rounded,
+                                  icon: LucideIcons.braces,
                                   title: l10n.transferJson,
                                   subtitle: l10n.transferJsonHint,
                                   onTap: busy
@@ -376,7 +377,7 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
                                 ),
                                 const Divider(height: 1, indent: 76),
                                 TransferFormatTile(
-                                  icon: Icons.storage_rounded,
+                                  icon: LucideIcons.database,
                                   title: l10n.transferSql,
                                   subtitle: l10n.transferSqlHint,
                                   onTap: busy
@@ -388,7 +389,7 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
                                 ),
                                 const Divider(height: 1, indent: 76),
                                 TransferFormatTile(
-                                  icon: Icons.description_outlined,
+                                  icon: LucideIcons.fileText,
                                   title: l10n.transferText,
                                   subtitle: l10n.transferTextHint,
                                   onTap: busy
@@ -400,7 +401,7 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
                                 ),
                                 const Divider(height: 1, indent: 76),
                                 TransferFormatTile(
-                                  icon: Icons.qr_code_rounded,
+                                  icon: LucideIcons.qrCode,
                                   title: l10n.transferHtml,
                                   subtitle: l10n.transferHtmlHint,
                                   onTap: busy
@@ -430,7 +431,7 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
                                           _password(context, false),
                                     ),
                                   ),
-                            icon: const Icon(Icons.file_open_outlined),
+                            icon: const Icon(LucideIcons.folderOpen),
                             label: Text(l10n.transferChooseFile),
                           ),
                           const SizedBox(height: 28),
@@ -456,7 +457,7 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
                                               demo: true,
                                             ),
                                           ),
-                                icon: const Icon(Icons.download_outlined),
+                                icon: const Icon(LucideIcons.download),
                                 label: Text(l10n.transferDemoJson),
                               ),
                               OutlinedButton.icon(
@@ -470,7 +471,7 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
                                               demo: true,
                                             ),
                                           ),
-                                icon: const Icon(Icons.download_outlined),
+                                icon: const Icon(LucideIcons.download),
                                 label: Text(l10n.transferDemoSql),
                               ),
                             ],

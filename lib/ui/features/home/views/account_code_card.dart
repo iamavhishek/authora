@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:reactive_forms/reactive_forms.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class AccountCodeCard extends StatelessWidget {
   const AccountCodeCard({
@@ -282,7 +283,7 @@ class _HotpGenerateButton extends StatelessWidget {
                     height: 16,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Icon(Icons.refresh_rounded, size: 18),
+                : const Icon(LucideIcons.refreshCw, size: 18),
             label: Text(context.l10n.generateNextCode),
           );
         },
@@ -303,12 +304,12 @@ class _PinActions extends StatelessWidget {
           onPressed: () => context.read<AuthenticatorQueryBloc>().add(
             AuthenticatorQueryEvent.clearPin(accountId),
           ),
-          icon: const Icon(Icons.lock_outline_rounded, size: 16),
+          icon: const Icon(LucideIcons.lockKeyhole, size: 16),
           label: Text(l10n.forgetPin),
         ),
         TextButton.icon(
           onPressed: () => _confirmRemoveSavedPin(context),
-          icon: const Icon(Icons.delete_outline_rounded, size: 16),
+          icon: const Icon(LucideIcons.trash2, size: 16),
           label: Text(l10n.removeSavedPin),
         ),
       ],

@@ -13,6 +13,7 @@ import 'package:auth_app/presentation/auth/bloc/auth_state.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class TrashScreen extends StatelessWidget {
   const TrashScreen({super.key});
@@ -106,7 +107,7 @@ class _TrashCard extends StatelessWidget {
             CircleAvatar(
               backgroundColor: Theme.of(context).colorScheme.errorContainer,
               child: Icon(
-                Icons.delete_outline_rounded,
+                LucideIcons.trash2,
                 color: Theme.of(context).colorScheme.onErrorContainer,
               ),
             ),
@@ -133,13 +134,13 @@ class _TrashCard extends StatelessWidget {
               onPressed: () => context.read<AuthenticatorMutationBloc>().add(
                 AuthenticatorMutationEvent.restore(account.id),
               ),
-              icon: const Icon(Icons.restore_rounded),
+              icon: const Icon(LucideIcons.history),
             ),
             IconButton(
               tooltip: l10n.deletePermanently,
               onPressed: () => _confirmDelete(context),
               icon: Icon(
-                Icons.delete_forever_outlined,
+                LucideIcons.trash2,
                 color: Theme.of(context).colorScheme.error,
               ),
             ),
@@ -196,7 +197,7 @@ class _EmptyTrash extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
-              Icons.delete_sweep_outlined,
+              LucideIcons.trash2,
               size: 56,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
