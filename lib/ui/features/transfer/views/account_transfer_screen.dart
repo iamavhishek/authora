@@ -381,6 +381,18 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
                                 ),
                                 const Divider(height: 1, indent: 76),
                                 TransferFormatTile(
+                                  icon: Icons.description_outlined,
+                                  title: l10n.transferText,
+                                  subtitle: l10n.transferTextHint,
+                                  onTap: busy
+                                      ? null
+                                      : () => _export(
+                                          context,
+                                          TransferFormat.txt,
+                                        ),
+                                ),
+                                const Divider(height: 1, indent: 76),
+                                TransferFormatTile(
                                   icon: Icons.qr_code_rounded,
                                   title: l10n.transferHtml,
                                   subtitle: l10n.transferHtmlHint,

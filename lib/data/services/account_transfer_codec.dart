@@ -87,6 +87,33 @@ class AccountTransferCodec {
         return output.toString();
       case TransferFormat.html:
         return _html(backup.accounts);
+      case TransferFormat.txt:
+        final output = StringBuffer();
+        for (var index = 0; index < backup.accounts.length; index++) {
+          final account = backup.accounts[index];
+          final uri = Uri.parse(
+            AuthenticatorRepository.enrollmentUriForAccount(account),
+          );
+          output.writeln(
+            uri.replace(
+              queryParameters: {
+                ...uri.queryParameters,
+                'codeDisplay': jsonEncode({
+                  'pinned': false,
+                  'trashed': false,
+                  'lastUsedAt': 0,
+                  'tapCount': 0,
+                  'tags': account.tags,
+                  'note': account.notes,
+                  'position': index,
+                  'iconSrc': 'customIcon',
+                  'iconID': '',
+                }),
+              },
+            ),
+          );
+        }
+        return output.toString();
     }
   }
 
@@ -95,7 +122,7 @@ class AccountTransferCodec {
       if (utf8.encode(content).length > maxBytes) {
         throw const FormatException(invalidFile);
       }
-      if (format == TransferFormat.html) {
+      if (format == TransferFormat.html || format == TransferFormat.txt) {
         throw const FormatException(invalidFile);
       }
       final Object? raw = format == TransferFormat.json

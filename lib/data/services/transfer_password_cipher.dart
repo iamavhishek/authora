@@ -2,7 +2,9 @@ import 'dart:convert';
 
 import 'package:cryptography/cryptography.dart';
 
-import 'package:auth_app/data/services/password_key_derivation.dart';
+import 'package:auth_app/data/services/crypto_compute.dart';
+import 'package:cryptography/dart.dart';
+import 'package:flutter/foundation.dart';
 
 class TransferPasswordCipher {
   static const rules =
@@ -33,19 +35,36 @@ class TransferPasswordCipher {
         : rules;
   }
 
-  final _cipher = AesGcm.with256bits();
+  final _cipher = DartAesGcm.with256bits();
   static const _iterations = 600000;
   Future<SecretKey> _key(String password, List<int> salt) =>
-      PasswordKeyDerivation.derive(password, salt, _iterations);
+      derivePasswordKeyInWorker(password, salt, _iterations);
 
-  Future<String> encrypt(String plaintext, String password) async {
+  Future<String> encrypt(String plaintext, String password) => compute(
+    _encryptTransfer,
+    (plaintext: plaintext, password: password),
+    debugLabel: 'backup-encrypt',
+  );
+
+  Future<String> decrypt(String content, String password) => compute(
+    _decryptTransfer,
+    (content: content, password: password),
+    debugLabel: 'backup-decrypt',
+  );
+
+  Future<String> _encrypt(String plaintext, String password) async {
     final error = validate(password);
     if (error != null) throw FormatException(error);
     final salt = SecretKeyData.random(length: 16).bytes;
-    final box = await _cipher.encrypt(
-      utf8.encode(plaintext),
-      secretKey: await _key(password, salt),
-    );
+    final key = await _key(password, salt);
+    final bytes = Uint8List.fromList(utf8.encode(plaintext));
+    final SecretBox box;
+    try {
+      box = await _cipher.encrypt(bytes, secretKey: key);
+    } finally {
+      bytes.fillRange(0, bytes.length, 0);
+      key.destroy();
+    }
     return jsonEncode({
       'format': 'tokn-encrypted',
       'version': 1,
@@ -59,7 +78,7 @@ class TransferPasswordCipher {
     });
   }
 
-  Future<String> decrypt(String content, String password) async {
+  Future<String> _decrypt(String content, String password) async {
     try {
       final raw = jsonDecode(content) as Map<String, dynamic>;
       if (raw['format'] != 'tokn-encrypted' ||
@@ -75,17 +94,35 @@ class TransferPasswordCipher {
       if (salt.length != 16 || nonce.length != 12 || mac.length != 16) {
         throw const FormatException();
       }
-      final bytes = await _cipher.decrypt(
-        SecretBox(
-          base64Decode(raw['ciphertext'] as String),
-          nonce: nonce,
-          mac: Mac(mac),
-        ),
-        secretKey: await _key(password, salt),
-      );
-      return utf8.decode(bytes);
+      final key = await _key(password, salt);
+      try {
+        final bytes = Uint8List.fromList(
+          await _cipher.decrypt(
+            SecretBox(
+              base64Decode(raw['ciphertext'] as String),
+              nonce: nonce,
+              mac: Mac(mac),
+            ),
+            secretKey: key,
+          ),
+        );
+        try {
+          return utf8.decode(bytes);
+        } finally {
+          bytes.fillRange(0, bytes.length, 0);
+        }
+      } finally {
+        key.destroy();
+      }
     } catch (_) {
       throw const FormatException('Incorrect password or damaged .tokn file.');
     }
   }
 }
+
+Future<String> _encryptTransfer(
+  ({String plaintext, String password}) request,
+) => TransferPasswordCipher()._encrypt(request.plaintext, request.password);
+
+Future<String> _decryptTransfer(({String content, String password}) request) =>
+    TransferPasswordCipher()._decrypt(request.content, request.password);

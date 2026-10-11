@@ -1228,4 +1228,11 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get usePin => 'PIN प्रयोग गर्नुहोस्';
+
+  @override
+  String get transferText => 'सादा पाठ (.txt)';
+
+  @override
+  String get transferTextHint =>
+      'प्रत्येक लाइनमा खाताका ट्याग र नोटसहित एउटा otpauth URI';
 }

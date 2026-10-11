@@ -79,7 +79,9 @@ class AccountTransferRepository {
       );
     } else {
       content = codec.encode(backup, format);
-      if (format != TransferFormat.html) codec.decode(content, format);
+      if (format == TransferFormat.json || format == TransferFormat.sql) {
+        codec.decode(content, format);
+      }
     }
     if (!isActive()) return false;
     return files.save(content, format, demo: demo);

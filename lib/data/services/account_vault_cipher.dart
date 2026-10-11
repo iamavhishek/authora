@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:auth_app/data/services/crypto_compute.dart';
+
 import 'package:auth_app/data/services/transfer_password_cipher.dart';
 
 import 'package:cryptography/cryptography.dart';
@@ -163,30 +165,21 @@ class AccountVaultCipher {
     ) as Map<String, dynamic>;
     final quick = record['deviceUnlock'];
     if (quick is! Map<String, dynamic>) return null;
-    final key = SecretKeyData(
-      base64Decode(quick['key'] as String),
-      overwriteWhenDestroyed: true,
-    );
+    final key = base64Decode(quick['key'] as String);
     try {
-      final bytes = Uint8List.fromList(
-        await _algorithm.decrypt(
-          SecretBox(
-            base64Decode(quick['ciphertext'] as String),
-            nonce: base64Decode(quick['nonce'] as String),
-            mac: Mac(base64Decode(quick['mac'] as String)),
-          ),
-          secretKey: key,
-          aad: utf8.encode('tokn-device-unlock-v1:$id'),
+      final result = await CryptoCompute.decrypt(
+        SecretBox(
+          base64Decode(quick['ciphertext'] as String),
+          nonce: base64Decode(quick['nonce'] as String),
+          mac: Mac(base64Decode(quick['mac'] as String)),
         ),
+        key,
+        'tokn-device-unlock-v1:$id',
       );
-      try {
-        if (epoch != _epoch) throw StateError('Account key access expired.');
-        return utf8.decode(bytes);
-      } finally {
-        bytes.fillRange(0, bytes.length, 0);
-      }
+      if (epoch != _epoch) throw StateError('Account key access expired.');
+      return result;
     } finally {
-      key.destroy();
+      key.fillRange(0, key.length, 0);
     }
   }
 
@@ -266,30 +259,14 @@ class AccountVaultCipher {
       nonce: base64Decode(data['nonce'] as String),
       mac: Mac(base64Decode(data['mac'] as String)),
     );
-    final secretKey = SecretKeyData(
-      Uint8List.fromList(key),
-      overwriteWhenDestroyed: true,
+    final epoch = _epoch;
+    final result = await CryptoCompute.decrypt(
+      box,
+      key,
+      "${data['keyId']}:${data['cipherAuthenticated'] ?? data['authenticated']}",
     );
-    final Uint8List bytes;
-    try {
-      // Native crypto may return a read-only view. Own the buffer we wipe.
-      bytes = Uint8List.fromList(
-        await _algorithm.decrypt(
-          box,
-          secretKey: secretKey,
-          aad: utf8.encode(
-            '${data['keyId']}:${data['cipherAuthenticated'] ?? data['authenticated']}',
-          ),
-        ),
-      );
-    } finally {
-      secretKey.destroy();
-    }
-    try {
-      return utf8.decode(bytes);
-    } finally {
-      bytes.fillRange(0, bytes.length, 0);
-    }
+    if (epoch != _epoch) throw StateError('Account key access expired.');
+    return result;
   }
 
   Future<String> encrypt(
@@ -340,22 +317,15 @@ class AccountVaultCipher {
       _keyId = id;
       _authenticated = authenticated;
     }
-    final bytes = utf8.encode(plaintext);
-    final secretKey = SecretKeyData(
-      Uint8List.fromList(_key!),
-      overwriteWhenDestroyed: true,
+    final epoch = _epoch;
+    final keyId = _keyId;
+    final passwordProtected = _password != null;
+    final box = await CryptoCompute.encrypt(
+      plaintext,
+      _key!,
+      '$keyId:$authenticated',
     );
-    final SecretBox box;
-    try {
-      box = await _algorithm.encrypt(
-        bytes,
-        secretKey: secretKey,
-        aad: utf8.encode('$_keyId:$authenticated'),
-      );
-    } finally {
-      bytes.fillRange(0, bytes.length, 0);
-      secretKey.destroy();
-    }
-    return '$prefix${jsonEncode({'keyId': _keyId, 'authenticated': authenticated, if (_password != null) 'passwordProtected': true, 'nonce': base64Encode(box.nonce), 'ciphertext': base64Encode(box.cipherText), 'mac': base64Encode(box.mac.bytes)})}';
+    if (epoch != _epoch) throw StateError('Account key access expired.');
+    return '$prefix${jsonEncode({'keyId': keyId, 'authenticated': authenticated, if (passwordProtected) 'passwordProtected': true, 'nonce': base64Encode(box.nonce), 'ciphertext': base64Encode(box.cipherText), 'mac': base64Encode(box.mac.bytes)})}';
   }
 }

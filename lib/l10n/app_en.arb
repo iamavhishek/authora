@@ -476,5 +476,7 @@
   "decryptingVaultHint": "Preparing your accounts securely.",
   "onlineServiceIcons": "Online service icons",
   "onlineServiceIconsDescription": "Download logos from thesvg.org. This shares service names and your IP address. Off uses initials.",
-  "usePin": "Use PIN"
+  "usePin": "Use PIN",
+  "transferText": "Plain text (.txt)",
+  "transferTextHint": "One otpauth URI per line, with account tags and notes"
 }

@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:auth_app/data/services/crypto_compute.dart';
+
 import 'package:auth_app/core/security/native_interaction_tracker.dart';
 import 'package:auth_app/data/services/password_key_derivation.dart';
 import 'package:cryptography/cryptography.dart';
@@ -38,7 +40,6 @@ class RememberedVaultPassword {
   final FlutterSecureStorage storage;
   final FlutterSecureStorage protectedStorage;
   final NativeInteractionTracker tracker;
-  final _cipher = AesGcm.with256bits();
   static bool get supportsBiometricProtection =>
       !kIsWeb &&
       (defaultTargetPlatform == TargetPlatform.android ||
@@ -89,22 +90,15 @@ class RememberedVaultPassword {
       600000,
     );
     try {
-      final bytes = Uint8List.fromList(
-        await _cipher.decrypt(
-          SecretBox(
-            base64Decode(data['ciphertext'] as String),
-            nonce: base64Decode(data['nonce'] as String),
-            mac: Mac(base64Decode(data['mac'] as String)),
-          ),
-          secretKey: key,
-          aad: utf8.encode('tokn.remembered.pin.v2'),
+      return await CryptoCompute.decrypt(
+        SecretBox(
+          base64Decode(data['ciphertext'] as String),
+          nonce: base64Decode(data['nonce'] as String),
+          mac: Mac(base64Decode(data['mac'] as String)),
         ),
+        await key.extractBytes(),
+        'tokn.remembered.pin.v2',
       );
-      try {
-        return utf8.decode(bytes);
-      } finally {
-        bytes.fillRange(0, bytes.length, 0);
-      }
     } finally {
       key.destroy();
     }
