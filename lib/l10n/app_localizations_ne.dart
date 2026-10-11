@@ -1217,4 +1217,11 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get decryptingVaultHint =>
       'तपाईंका खाताहरू सुरक्षित रूपमा तयार गर्दैछौँ।';
+
+  @override
+  String get onlineServiceIcons => 'अनलाइन सेवाका आइकनहरू';
+
+  @override
+  String get onlineServiceIconsDescription =>
+      'thesvg.org बाट लोगो डाउनलोड गर्नुहोस्। यसले सेवाका नाम र तपाईंको IP ठेगाना साझा गर्छ। बन्द हुँदा नामको पहिलो अक्षर देखिन्छ।';
 }

@@ -473,5 +473,7 @@
   "useBiometricsHint": "Verify your PIN and biometrics to replace the app PIN.",
   "biometricSwitchFailed": "Could not switch. Enroll biometrics in device settings and complete both checks.",
   "decryptingVault": "Decrypting your vault…",
-  "decryptingVaultHint": "Preparing your accounts securely."
+  "decryptingVaultHint": "Preparing your accounts securely.",
+  "onlineServiceIcons": "Online service icons",
+  "onlineServiceIconsDescription": "Download logos from thesvg.org. This shares service names and your IP address. Off uses initials."
 }

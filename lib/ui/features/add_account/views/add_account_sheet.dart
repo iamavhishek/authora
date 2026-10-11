@@ -939,7 +939,7 @@ class _ManualAccountForm extends StatelessWidget {
             formControlName: 'iconSlug',
             builder: (context, control, _) => ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: AccountServiceIcon(
+              leading: ConfiguredAccountServiceIcon(
                 issuer:
                     (ReactiveForm.of(context) as FormGroup)
                             .control('issuer')

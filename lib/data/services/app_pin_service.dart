@@ -28,7 +28,11 @@ class AppPinService {
 
   Future<List<int>> _derive(String pin, List<int> salt) async {
     final key = await PasswordKeyDerivation.derive(pin, salt, 100000);
-    return key.extractBytes();
+    try {
+      return List<int>.from(await key.extractBytes());
+    } finally {
+      key.destroy();
+    }
   }
 
   Future<T> _serialize<T>(Future<T> Function() operation) {

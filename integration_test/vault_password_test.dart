@@ -1,3 +1,5 @@
+import 'package:auth_app/data/services/remembered_vault_password.dart';
+
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -165,16 +167,22 @@ void main() {
       debugPrint(
         'INTEGRATION: device protection, confirmation cancellation, and disable',
       );
-      await tester.tap(find.byType(SwitchListTile));
+      await tester.tap(
+        find.widgetWithText(SwitchListTile, en.requireDeviceAuth),
+      );
       await _waitUntil(tester, () => query.state.appLockEnabled);
       expect(await harness.store.requiresAuthentication(), isFalse);
-      await tester.tap(find.byType(SwitchListTile));
+      await tester.tap(
+        find.widgetWithText(SwitchListTile, en.requireDeviceAuth),
+      );
       await _waitFor(tester, find.text(en.disableDeviceAuthTitle));
       await tester.pump(const Duration(milliseconds: 300));
       await tester.tap(find.text(en.keepProtection));
       await tester.pump(const Duration(milliseconds: 300));
       expect(query.state.appLockEnabled, isTrue);
-      await tester.tap(find.byType(SwitchListTile));
+      await tester.tap(
+        find.widgetWithText(SwitchListTile, en.requireDeviceAuth),
+      );
       await _waitFor(tester, find.text(en.disableDeviceAuthTitle));
       await tester.pump(const Duration(milliseconds: 300));
       await tester.tap(find.text(en.protectionDisable));
@@ -233,7 +241,16 @@ void main() {
       await _waitFor(tester, find.text('Integration service'));
       expect(harness.settingsData['authly.onboarding.complete'], 'true');
       expect(await harness.store.requiresPassword(), isTrue);
-      expect(harness.settingsData['tokn.vault_password.v1'], password);
+      expect(
+        harness.settingsData.containsKey(RememberedVaultPassword.legacyKey),
+        isFalse,
+      );
+      expect(
+        jsonDecode(
+          harness.settingsData[RememberedVaultPassword.recordKey]!,
+        )['password'],
+        password,
+      );
       expect(
         harness.accountData.values.any(
           (value) => value?.contains(TestAppHarness.publicTestSecret) ?? false,
@@ -400,7 +417,10 @@ void main() {
       await _waitUntil(tester, () => query.state.secretsAccessible);
       await _waitFor(tester, find.byType(SettingsScreen));
       expect(harness.guard.isUnlocked, isTrue);
-      expect(harness.settingsReads, contains('tokn.vault_password.v1'));
+      expect(
+        harness.settingsReads,
+        contains(RememberedVaultPassword.recordKey),
+      );
       expect(harness.accountData, encryptedAccounts);
       expect(harness.keyData, encryptedKeys);
 
@@ -418,7 +438,12 @@ void main() {
       expect(await harness.security.canAuthenticate(), isFalse);
       expect(harness.accountData, encryptedAccounts);
       expect(harness.keyData, encryptedKeys);
-      expect(harness.settingsData['tokn.vault_password.v1'], 'Vault123!');
+      expect(
+        jsonDecode(
+          harness.settingsData[RememberedVaultPassword.recordKey]!,
+        )['password'],
+        'Vault123!',
+      );
       debugPrint('INTEGRATION: custom PIN setup, unlock and removal passed');
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());

@@ -1,3 +1,4 @@
+import 'package:auth_app/ui/core/online_icons_toggle.dart';
 import 'package:auth_app/core/l10n/l10n_helpers.dart';
 import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_bloc.dart';
 import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_event.dart';
@@ -410,6 +411,16 @@ class _SecurityStep extends StatelessWidget {
                   ),
                 ),
                 AppPinSetting(enabled: state.appPinEnabled),
+                const Divider(height: 1),
+                OnlineIconsToggle(
+                  title: l10n.onlineServiceIcons,
+                  description: l10n.onlineServiceIconsDescription,
+                  enabled: state.onlineIconsEnabled,
+                  onChanged: (value) =>
+                      context.read<SecurityMutationBloc>().add(
+                        SecurityMutationEvent.setOnlineIcons(value),
+                      ),
+                ),
               ],
             ),
           ),

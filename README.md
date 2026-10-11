@@ -73,16 +73,24 @@ the provider; Tokn does not verify it with a server.
 Keys weaker than 128 bits can be imported only after an explicit warning.
 See [Yandex compatibility notes](docs/yaotp.md) for format details and vectors.
 
+Online service icons are off by default. Enable them during onboarding or in
+Settings → Security & privacy to download logos from thesvg.org. Requests reveal
+service names and your IP address to that provider. With the option off, account
+cards, the editor, and the icon picker use initials without requesting logos.
+The preference is saved locally and is not imported from backups.
+
 ## Account protection
 
 Onboarding requires a confirmed vault password of 8–64 characters containing an
 uppercase letter, a lowercase letter, a number, and a special character. Existing
 installations also complete password setup. The password protects a random
 AES-256-GCM vault key; that key encrypts all stored accounts, including Trash,
-notes, tags, and stored legacy PINs. The password is held only for the unlocked
-session and is never persisted. Passwords cannot be recovered.
+notes, tags, and stored legacy PINs. Session copies are cleared on locking;
+remembered credentials follow the selected app-lock protection described below.
+An export requires its source password.
 
-Tokn requires the vault password at startup and after background locking.
+Tokn restores access at startup and after background locking according to the
+selected app-lock method (see remembered-unlock behavior below).
 Optional device authentication adds OS protection through Android Keystore or
 Apple Keychain. Disabling device authentication preserves password protection.
 Migration verifies the new payload before committing; cached keys and the
@@ -186,12 +194,25 @@ MIME type or an `.tokn` URI with `application/octet-stream`; otherwise use the
 import page's file picker. Install/rebuild the app to register the file handler;
 hot reload alone cannot update operating system associations.
 
-Password setup opens on its own screen after the onboarding pages. Creating a
-password also saves an AES-GCM encrypted local password and key copy in secure
-storage. Device authentication, when enabled, protects access to this record;
-there is no separate biometric-unlock toggle or enrollment password prompt.
-Android/iOS authenticate the protected storage read; macOS authenticates before
-reading the local Keychain record. Without device authentication, the local
-secure-storage record permits automatic unlock. Existing vaults without a saved
-copy require their password once to create it. Imported backups still require
-their source password. Local unlock credentials never appear in exported files.
+Password setup opens on its own screen after the onboarding pages. The vault
+password encrypts the account key and `.tokn` exports. With app lock disabled,
+a local secure-storage credential permits automatic unlock.
+
+With biometric app lock enabled, Android/iOS store the remembered password in
+native authentication-protected storage; retrieving it requires an authenticated
+cryptographic operation. Native protected operations may display an additional
+system authentication prompt. On platforms without supported protected storage
+(including macOS), biometric app lock also requires entering the vault password
+on each unlock; no reusable password is retained on disk in that mode.
+
+With app PIN lock enabled, the remembered password is encrypted with AES-256-GCM
+using a PIN-derived key (PBKDF2-HMAC-SHA256, 600,000 iterations). The entered PIN
+must decrypt it even if the software verification result is bypassed. A six-digit
+PIN has limited entropy; this does not provide the same resistance to offline
+attack as a strong vault password or hardware-protected biometric key.
+
+Existing saved passwords migrate after successful access: the replacement is
+verified before the legacy record is deleted. Failed protected reads never
+fall back to legacy credentials. Changing lock methods rewrites the remembered
+credential under the selected protection. Imported backups still require their
+source password. Local unlock credentials never appear in exported files.

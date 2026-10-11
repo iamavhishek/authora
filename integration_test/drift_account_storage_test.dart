@@ -104,7 +104,9 @@ void main() {
       expect(await security.unlockAccounts(), isFalse);
       expect(database.reads, 0);
       expect(legacyData[DriftAccountPayloadStorage.accountsKey], ciphertext);
-      security.setPinAuthentication(() async => true);
+      security.setPinAuthentication(
+        () async => (await security.verifyAppPin('174829')).verified,
+      );
       expect(await security.unlockAccounts(), isTrue);
       await security.finalizeAccountUnlock();
       expect(
@@ -141,7 +143,10 @@ void main() {
         storage: secureSettings,
         accountStore: store,
         nativeInteractionTracker: tracker,
-      )..setPinAuthentication(() async => true);
+      );
+      security.setPinAuthentication(
+        () async => (await security.verifyAppPin('174829')).verified,
+      );
       expect(await security.unlockAccounts(), isTrue);
       await security.finalizeAccountUnlock();
       final restored = (await store.read()).single;

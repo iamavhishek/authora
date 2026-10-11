@@ -1,6 +1,7 @@
 import 'package:auth_app/core/security/native_interaction_tracker.dart';
 import 'package:auth_app/data/services/secure_account_store.dart';
 import 'package:auth_app/data/services/app_pin_service.dart';
+import 'package:auth_app/data/services/remembered_vault_password.dart';
 import 'package:auth_app/l10n/app_localizations_en.dart';
 import 'package:auth_app/l10n/app_localizations_ne.dart';
 import 'package:flutter/foundation.dart';
@@ -15,6 +16,7 @@ class SecurityService {
           defaultTargetPlatform == TargetPlatform.iOS);
   SecurityService({
     FlutterSecureStorage? storage,
+    RememberedVaultPassword? rememberedPassword,
     LocalAuthentication? localAuthentication,
     NativeInteractionTracker? nativeInteractionTracker,
     this._accountStore,
@@ -33,10 +35,19 @@ class SecurityService {
            ),
        _localAuthentication = localAuthentication ?? LocalAuthentication(),
        _nativeInteractionTracker =
-           nativeInteractionTracker ?? NativeInteractionTracker();
+           nativeInteractionTracker ?? NativeInteractionTracker() {
+    _remembered =
+        rememberedPassword ??
+        RememberedVaultPassword(_storage, _nativeInteractionTracker);
+    _accountStore?.addLockListener(_clearSession);
+  }
 
   static const _appLockKey = 'authly.app_lock.enabled';
-  static const _vaultPasswordKey = 'tokn.vault_password.v1';
+  late final RememberedVaultPassword _remembered;
+  String? _sessionPassword;
+  String? _verifiedPin;
+  int _credentialEpoch = 0;
+  static const _onlineIconsKey = 'tokn.online_icons.enabled';
   static const _screenPrivacyKey = 'authly.screen_privacy.enabled';
   static const _hideCodesKey = 'authly.hide_codes.enabled';
   static const _showNextCodeKey = 'authly.show_next_code.enabled';
@@ -64,10 +75,38 @@ class SecurityService {
       _pinAuthentication = callback;
 
   Future<bool> hasAppPin() => _appPin.isConfigured();
-  Future<PinVerification> verifyAppPin(String pin) => _appPin.verify(pin);
+  Future<PinVerification> verifyAppPin(String pin) async {
+    final epoch = _credentialEpoch;
+    final result = await _appPin.verify(pin);
+    if (epoch != _credentialEpoch) return const PinVerification(false);
+    _verifiedPin = result.verified ? pin : null;
+    return result;
+  }
+
+  Future<RememberedUnlock> _unlockMode() async => !await isAppLockEnabled()
+      ? RememberedUnlock.device
+      : await hasAppPin()
+      ? RememberedUnlock.pin
+      : RememberedUnlock.biometric;
+
+  Future<String?> _passwordForChange() async {
+    if (_sessionPassword != null) return _sessionPassword;
+    final saved = await _remembered.read(
+      await _unlockMode(),
+      pin: _verifiedPin,
+    );
+    if (saved != null || await _remembered.hasRecord()) return saved;
+    return _storage.read(key: RememberedVaultPassword.legacyKey);
+  }
+
   Future<void> setAppPin(String pin) async {
+    final password = await _passwordForChange();
+    if (password != null) {
+      await _remembered.write(password, RememberedUnlock.pin, pin: pin);
+    }
     await _appPin.setPin(pin);
-    await setAppLockEnabled(true);
+    _verifiedPin = pin;
+    await _storage.write(key: _appLockKey, value: 'true');
   }
 
   Future<void> removeAppPin() async {
@@ -79,8 +118,13 @@ class SecurityService {
   Future<bool> switchToBiometrics() async {
     if (!await hasBiometrics() || !await authenticate()) return false;
     if (!await authenticateBiometrics()) return false;
-    await setAppLockEnabled(true);
+    final password = await _passwordForChange();
+    if (password != null) {
+      await _remembered.write(password, RememberedUnlock.biometric);
+    }
+    await _storage.write(key: _appLockKey, value: 'true');
     await _appPin.remove();
+    _verifiedPin = null;
     return true;
   }
 
@@ -120,7 +164,12 @@ class SecurityService {
       throw StateError('Account key access expired.');
     }
     await _accountStore.setVaultPassword(password);
-    await _storage.write(key: _vaultPasswordKey, value: password);
+    await _remembered.write(password, await _unlockMode(), pin: _verifiedPin);
+    if (epoch != _accountStore.accessEpoch) {
+      clearVaultKey();
+      throw StateError('Account key access expired.');
+    }
+    _sessionPassword = password;
     return true;
   }
 
@@ -128,7 +177,7 @@ class SecurityService {
     Future<String?> Function() requestPassword,
   ) async {
     try {
-      _accountStore?.clearVaultKey();
+      clearVaultKey();
       final epoch = _accountStore?.accessEpoch;
       if (await isAppLockEnabled() && !await authenticate()) return false;
       if (epoch != _accountStore?.accessEpoch) return false;
@@ -139,17 +188,19 @@ class SecurityService {
       final password = await requestPassword();
       if (password == null || epoch != store.accessEpoch) return false;
       await store.prepareUnlock(password: password);
-      await _storage.write(key: _vaultPasswordKey, value: password);
+      await _remembered.write(password, await _unlockMode(), pin: _verifiedPin);
+      if (epoch != store.accessEpoch) return false;
+      _sessionPassword = password;
       return true;
     } catch (_) {
-      _accountStore?.clearVaultKey();
+      clearVaultKey();
       return false;
     }
   }
 
   Future<bool> unlockAccounts() async {
     try {
-      _accountStore?.clearVaultKey();
+      clearVaultKey();
       final epoch = _accountStore?.accessEpoch;
       if (await isAppLockEnabled() && !await authenticate()) return false;
       if (epoch != _accountStore?.accessEpoch) return false;
@@ -158,26 +209,45 @@ class SecurityService {
       if (epoch != store.accessEpoch) return false;
       return await _unlockSavedPassword(store, epoch!);
     } catch (_) {
-      _accountStore?.clearVaultKey();
+      clearVaultKey();
       return false;
     }
   }
 
   Future<bool> _unlockSavedPassword(SecureAccountStore store, int epoch) async {
     _vaultUnlockStarted?.call();
-    final saved = await _storage.read(key: _vaultPasswordKey);
+    final mode = await _unlockMode();
+    final saved = await _remembered.read(mode, pin: _verifiedPin);
     if (epoch != store.accessEpoch) return false;
-    final password = saved ?? await store.recoverLegacyPassword();
+    // Legacy records are accepted only for a one-time migration after the
+    // selected app-access challenge. A v2 failure never falls back to v1.
+    final password =
+        saved ??
+        (await _remembered.hasRecord()
+            ? null
+            : await _storage.read(key: RememberedVaultPassword.legacyKey) ??
+                  await store.recoverLegacyPassword());
     if (password == null || epoch != store.accessEpoch) return false;
     await store.prepareUnlock(password: password);
     if (epoch != store.accessEpoch) return false;
     if (saved == null) {
-      await _storage.write(key: _vaultPasswordKey, value: password);
+      await _remembered.write(password, await _unlockMode(), pin: _verifiedPin);
     }
+    if (epoch != store.accessEpoch) return false;
+    _sessionPassword = password;
     return epoch == store.accessEpoch;
   }
 
-  void clearVaultKey() => _accountStore?.clearVaultKey();
+  void _clearSession() {
+    _credentialEpoch++;
+    _sessionPassword = null;
+    _verifiedPin = null;
+  }
+
+  void clearVaultKey() {
+    _clearSession();
+    _accountStore?.clearVaultKey();
+  }
 
   Future<void> finalizeAccountUnlock() async {
     final store = _accountStore;
@@ -192,6 +262,12 @@ class SecurityService {
     final value = await _storage.read(key: _screenPrivacyKey);
     return value == null || value == 'true';
   }
+
+  Future<bool> areOnlineIconsEnabled() async =>
+      await _storage.read(key: _onlineIconsKey) == 'true';
+
+  Future<void> setOnlineIconsEnabled(bool enabled) =>
+      _storage.write(key: _onlineIconsKey, value: enabled.toString());
 
   Future<bool> areCodesHidden() async =>
       await _storage.read(key: _hideCodesKey) == 'true';
@@ -281,6 +357,15 @@ class SecurityService {
   }
 
   Future<void> setAppLockEnabled(bool enabled) async {
+    final password = await _passwordForChange();
+    if (password != null) {
+      final mode = !enabled
+          ? RememberedUnlock.device
+          : await hasAppPin()
+          ? RememberedUnlock.pin
+          : RememberedUnlock.biometric;
+      await _remembered.write(password, mode, pin: _verifiedPin);
+    }
     await _storage.write(key: _appLockKey, value: enabled.toString());
   }
 
