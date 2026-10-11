@@ -200,8 +200,8 @@ a local secure-storage credential permits automatic unlock.
 
 With biometric app lock enabled, Android/iOS store the remembered password in
 native authentication-protected storage; retrieving it requires an authenticated
-cryptographic operation. Native protected operations may display an additional
-system authentication prompt. On platforms without supported protected storage
+cryptographic operation. The protected read supplies the startup authentication
+prompt, so opening the vault does not also trigger a separate biometric prompt. On platforms without supported protected storage
 (including macOS), biometric app lock also requires entering the vault password
 on each unlock; no reusable password is retained on disk in that mode.
 

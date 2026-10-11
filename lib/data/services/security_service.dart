@@ -173,18 +173,41 @@ class SecurityService {
     return true;
   }
 
+  Future<({bool authenticated, String? password})>
+  _authenticateForUnlock() async {
+    if (!await isAppLockEnabled()) {
+      return (authenticated: true, password: null);
+    }
+    if (!await hasAppPin() && await _remembered.hasProtectedBiometricRecord()) {
+      // The OS-protected read authenticates and releases the credential in
+      // one operation. Never precede it with a separate local_auth prompt.
+      final password = await _remembered.read(RememberedUnlock.biometric);
+      return (authenticated: password != null, password: password);
+    }
+    // PIN, legacy migration, and platforms without protected storage still
+    // use their normal app-access challenge.
+    return (authenticated: await authenticate(), password: null);
+  }
+
   Future<bool> unlockWithPassword(
     Future<String?> Function() requestPassword,
   ) async {
     try {
       clearVaultKey();
       final epoch = _accountStore?.accessEpoch;
-      if (await isAppLockEnabled() && !await authenticate()) return false;
+      final access = await _authenticateForUnlock();
+      if (!access.authenticated) return false;
       if (epoch != _accountStore?.accessEpoch) return false;
       if (!await hasVaultPassword()) return true;
       final store = _accountStore!;
       if (epoch != store.accessEpoch) return false;
-      if (await _unlockSavedPassword(store, epoch!)) return true;
+      if (await _unlockSavedPassword(
+        store,
+        epoch!,
+        protectedPassword: access.password,
+      )) {
+        return true;
+      }
       final password = await requestPassword();
       if (password == null || epoch != store.accessEpoch) return false;
       await store.prepareUnlock(password: password);
@@ -202,22 +225,32 @@ class SecurityService {
     try {
       clearVaultKey();
       final epoch = _accountStore?.accessEpoch;
-      if (await isAppLockEnabled() && !await authenticate()) return false;
+      final access = await _authenticateForUnlock();
+      if (!access.authenticated) return false;
       if (epoch != _accountStore?.accessEpoch) return false;
       if (!await hasVaultPassword()) return true;
       final store = _accountStore!;
       if (epoch != store.accessEpoch) return false;
-      return await _unlockSavedPassword(store, epoch!);
+      return await _unlockSavedPassword(
+        store,
+        epoch!,
+        protectedPassword: access.password,
+      );
     } catch (_) {
       clearVaultKey();
       return false;
     }
   }
 
-  Future<bool> _unlockSavedPassword(SecureAccountStore store, int epoch) async {
+  Future<bool> _unlockSavedPassword(
+    SecureAccountStore store,
+    int epoch, {
+    String? protectedPassword,
+  }) async {
     _vaultUnlockStarted?.call();
     final mode = await _unlockMode();
-    final saved = await _remembered.read(mode, pin: _verifiedPin);
+    final saved =
+        protectedPassword ?? await _remembered.read(mode, pin: _verifiedPin);
     if (epoch != store.accessEpoch) return false;
     // Legacy records are accepted only for a one-time migration after the
     // selected app-access challenge. A v2 failure never falls back to v1.

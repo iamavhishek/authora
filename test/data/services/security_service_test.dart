@@ -33,6 +33,7 @@ void main() {
     when(() => remembered.read(any(), pin: any(named: 'pin')))
         .thenAnswer((_) async => null);
     when(remembered.hasRecord).thenAnswer((_) async => false);
+    when(remembered.hasProtectedBiometricRecord).thenAnswer((_) async => false);
     when(() => remembered.write(any(), any(), pin: any(named: 'pin')))
         .thenAnswer((_) async {});
     service = SecurityService(
@@ -461,4 +462,88 @@ void main() {
     }
     verifyNever(challenge);
   });
+  for (final manual in [false, true]) {
+    test(
+      '${manual ? "manual" : "startup"} biometric unlock uses one protected read and no separate prompt',
+      () async {
+        when(() => settings.read(key: 'authly.app_lock.enabled'))
+            .thenAnswer((_) async => 'true');
+        when(remembered.hasProtectedBiometricRecord)
+            .thenAnswer((_) async => true);
+        when(() => remembered.read(RememberedUnlock.biometric))
+            .thenAnswer((_) async => 'Vault123!');
+        when(store.requiresPassword).thenAnswer((_) async => true);
+        when(() => store.prepareUnlock(password: 'Vault123!'))
+            .thenAnswer((_) async {});
+        final unlocked = manual
+            ? await service.unlockWithPassword(
+                () async => throw StateError('Must not prompt'),
+              )
+            : await service.unlockAccounts();
+        expect(unlocked, isTrue);
+        verifyNever(challenge);
+        verifyInOrder([
+          () => remembered.read(RememberedUnlock.biometric),
+          store.requiresPassword,
+          () => store.prepareUnlock(password: 'Vault123!'),
+        ]);
+        verifyNever(() => remembered.read(RememberedUnlock.biometric));
+      },
+    );
+  }
+
+  test('cancelled protected unlock never falls back to software auth or legacy storage', () async {
+    when(() => settings.read(key: 'authly.app_lock.enabled'))
+        .thenAnswer((_) async => 'true');
+    when(remembered.hasProtectedBiometricRecord).thenAnswer((_) async => true);
+    when(() => remembered.read(RememberedUnlock.biometric))
+        .thenThrow(StateError('Canceled'));
+    var requested = false;
+    expect(
+      await service.unlockWithPassword(() async {
+        requested = true;
+        return 'Vault123!';
+      }),
+      isFalse,
+    );
+    expect(requested, isFalse);
+    verifyNever(challenge);
+    verifyNever(store.requiresPassword);
+    verifyNever(() => settings.read(key: RememberedVaultPassword.legacyKey));
+    verifyNever(store.prepareUnlock);
+  });
+
+  test(
+    'missing protected credential cannot unlock without authentication',
+    () async {
+      when(() => settings.read(key: 'authly.app_lock.enabled'))
+          .thenAnswer((_) async => 'true');
+      when(remembered.hasProtectedBiometricRecord)
+          .thenAnswer((_) async => true);
+      expect(await service.unlockAccounts(), isFalse);
+      verifyNever(challenge);
+      verifyNever(store.requiresPassword);
+      verifyNever(store.prepareUnlock);
+    },
+  );
+
+  test(
+    'background lock during protected authentication discards the credential',
+    () async {
+      when(() => settings.read(key: 'authly.app_lock.enabled'))
+          .thenAnswer((_) async => 'true');
+      when(remembered.hasProtectedBiometricRecord)
+          .thenAnswer((_) async => true);
+      var epoch = 1;
+      when(() => store.accessEpoch).thenAnswer((_) => epoch);
+      when(() => remembered.read(RememberedUnlock.biometric))
+          .thenAnswer((_) async {
+            epoch++;
+            return 'Vault123!';
+          });
+      expect(await service.unlockAccounts(), isFalse);
+      verifyNever(store.requiresPassword);
+      verifyNever(store.prepareUnlock);
+    },
+  );
 }

@@ -45,6 +45,14 @@ class RememberedVaultPassword {
 
   Future<bool> hasRecord() async => await storage.read(key: recordKey) != null;
 
+  Future<bool> hasProtectedBiometricRecord() async {
+    if (!supportsBiometricProtection) return false;
+    final raw = await storage.read(key: recordKey);
+    if (raw == null) return false;
+    final data = jsonDecode(raw) as Map<String, dynamic>;
+    return data['mode'] == RememberedUnlock.biometric.name;
+  }
+
   Future<String?> read(RememberedUnlock mode, {String? pin}) async {
     final raw = await storage.read(key: recordKey);
     if (raw == null) return null;
