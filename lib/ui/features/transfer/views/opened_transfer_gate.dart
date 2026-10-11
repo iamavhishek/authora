@@ -45,9 +45,8 @@ class _OpenedTransferGateState extends State<OpenedTransferGate> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      BlocListener<AuthBloc, AuthState>(
-        listener: (_, _) => _route(),
-        child: widget.child,
-      );
+  Widget build(BuildContext context) => BlocListener<AuthBloc, AuthState>(
+    listener: (_, _) => _route(),
+    child: widget.child,
+  );
 }

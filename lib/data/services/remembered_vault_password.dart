@@ -89,14 +89,16 @@ class RememberedVaultPassword {
       600000,
     );
     try {
-      final bytes = await _cipher.decrypt(
-        SecretBox(
-          base64Decode(data['ciphertext'] as String),
-          nonce: base64Decode(data['nonce'] as String),
-          mac: Mac(base64Decode(data['mac'] as String)),
+      final bytes = Uint8List.fromList(
+        await _cipher.decrypt(
+          SecretBox(
+            base64Decode(data['ciphertext'] as String),
+            nonce: base64Decode(data['nonce'] as String),
+            mac: Mac(base64Decode(data['mac'] as String)),
+          ),
+          secretKey: key,
+          aad: utf8.encode('tokn.remembered.pin.v2'),
         ),
-        secretKey: key,
-        aad: utf8.encode('tokn.remembered.pin.v2'),
       );
       try {
         return utf8.decode(bytes);

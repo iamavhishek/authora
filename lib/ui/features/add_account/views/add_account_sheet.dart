@@ -672,7 +672,7 @@ class _SecurityStatus extends StatelessWidget {
   }
 }
 
-class _Scanner extends StatelessWidget {
+class _Scanner extends StatefulWidget {
   const _Scanner({
     super.key,
     required this.controller,
@@ -682,12 +682,53 @@ class _Scanner extends StatelessWidget {
   final ValueChanged<BarcodeCapture> onDetect;
 
   @override
+  State<_Scanner> createState() => _ScannerState();
+}
+
+class _ScannerState extends State<_Scanner> with WidgetsBindingObserver {
+  Future<void> _lifecycleOperation = Future<void>.value();
+  MobileScannerController get controller => widget.controller;
+
+  @override
+  void initState() {
+    super.initState();
+    // MobileScanner only observes lifecycle for its internally owned controller.
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Permission dialogs can interrupt the initial start. Let it finish first.
+    if (!controller.value.hasCameraPermission) return;
+    _lifecycleOperation = _lifecycleOperation.then((_) async {
+      if (!mounted || !controller.value.hasCameraPermission) return;
+      try {
+        if (state == AppLifecycleState.resumed) {
+          if (!controller.value.isRunning && !controller.value.isStarting) {
+            await controller.start();
+          }
+        } else {
+          await controller.stop();
+        }
+      } on MobileScannerException {
+        // The controller exposes start errors to MobileScanner's error UI.
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) => Stack(
     fit: StackFit.expand,
     children: [
       MobileScanner(
         controller: controller,
-        onDetect: onDetect,
+        onDetect: widget.onDetect,
       ),
       const IgnorePointer(
         child: DecoratedBox(
