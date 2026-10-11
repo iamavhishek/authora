@@ -168,14 +168,16 @@ class AccountVaultCipher {
       overwriteWhenDestroyed: true,
     );
     try {
-      final bytes = await _algorithm.decrypt(
-        SecretBox(
-          base64Decode(quick['ciphertext'] as String),
-          nonce: base64Decode(quick['nonce'] as String),
-          mac: Mac(base64Decode(quick['mac'] as String)),
+      final bytes = Uint8List.fromList(
+        await _algorithm.decrypt(
+          SecretBox(
+            base64Decode(quick['ciphertext'] as String),
+            nonce: base64Decode(quick['nonce'] as String),
+            mac: Mac(base64Decode(quick['mac'] as String)),
+          ),
+          secretKey: key,
+          aad: utf8.encode('tokn-device-unlock-v1:$id'),
         ),
-        secretKey: key,
-        aad: utf8.encode('tokn-device-unlock-v1:$id'),
       );
       try {
         if (epoch != _epoch) throw StateError('Account key access expired.');
@@ -268,13 +270,16 @@ class AccountVaultCipher {
       Uint8List.fromList(key),
       overwriteWhenDestroyed: true,
     );
-    final List<int> bytes;
+    final Uint8List bytes;
     try {
-      bytes = await _algorithm.decrypt(
-        box,
-        secretKey: secretKey,
-        aad: utf8.encode(
-          '${data['keyId']}:${data['cipherAuthenticated'] ?? data['authenticated']}',
+      // Native crypto may return a read-only view. Own the buffer we wipe.
+      bytes = Uint8List.fromList(
+        await _algorithm.decrypt(
+          box,
+          secretKey: secretKey,
+          aad: utf8.encode(
+            '${data['keyId']}:${data['cipherAuthenticated'] ?? data['authenticated']}',
+          ),
         ),
       );
     } finally {
