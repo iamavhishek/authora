@@ -71,7 +71,7 @@ the provider; Authora does not verify it with a server.
 - Base32 setup keys can include whitespace and hyphen separators.
 
 Keys weaker than 128 bits can be imported only after an explicit warning.
-See [Yandex compatibility notes](docs/yaotp.md) for format details and vectors.
+Yandex compatibility is covered by the account-engine tests.
 
 Online service icons are off by default. Enable them during onboarding or in
 Settings → Security & privacy to download logos from thesvg.org. Requests reveal
@@ -113,7 +113,7 @@ Encrypted `.authora` exports explicitly request and verify the current vault pas
 one on another device requires the source export password; imported accounts are
 then stored in the destination's own vault. JSON, SQL, and printable HTML exports
 contain unencrypted account keys. Exported backups omit Trash and stored legacy
-PINs. See [the `.authora` format](docs/authora-format.md) for decryption and interoperability.
+PINs. The export and encryption implementations document the version 1 backup envelope.
 
 Screen privacy blocks captures on Android and covers app-switcher previews on
 iOS; it does not guarantee screenshot blocking on iOS. Unsupported platforms
@@ -266,3 +266,32 @@ actual SQLCipher plugin, 100-account persistence, encrypted file contents, raw-k
 reopening, wrong-key rejection and transaction rollback. Host migration tests
 use an injected SQLite executor and do not claim to verify native encryption.
 Android release/device timings must be measured separately.
+
+## Authora website
+
+The static product website and legal pages live in [site/index.html](site/index.html).
+Preview locally:
+
+```sh
+python3 -m http.server 8765 --directory site
+```
+
+Open `http://localhost:8765`. No package installation or build step is needed.
+For GitHub Pages, use a GitHub Actions deployment that uploads the `site` folder
+as the Pages artifact. Branch-based publishing only supports the repository root
+or a folder named `docs`.
+
+Before public release, add verified download URLs, the developer name, and a
+public support email and donation URL to the `release` object in `site/assets/site.js`. For legal
+pages to include contact details even with JavaScript disabled, replace the
+`support-contact` paragraphs in `site/privacy.html` and `site/terms.html` too.
+The website has no analytics or third-party runtime assets. Hosting-provider
+request logs are disclosed in the privacy policy. Keep those disclosures aligned
+with the hosting service you choose.
+
+The product images are unedited native screenshots captured from the iPhone 18 Pro
+iOS simulator. They show fictitious accounts backed by public demonstration keys.
+The website offers Light, Dark, and System appearance, remembers the choice locally,
+and matches the home, security, and backup screenshots to the resolved theme.
+Capture details are in `site/assets/screenshots.json`; no screenshot fixture is
+compiled into the production app.
