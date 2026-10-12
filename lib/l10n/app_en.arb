@@ -473,6 +473,8 @@
   "useBiometricsHint": "Try biometrics first; keep your PIN as a fallback.",
   "biometricSwitchFailed": "Could not switch. Enroll biometrics in device settings and complete both checks.",
   "decryptingVault": "Decrypting your vault…",
+  "securingVault": "Securing your vault…",
+  "securingVaultHint": "Creating your password protection. This may take a few seconds.",
   "decryptingVaultHint": "Preparing your accounts securely.",
   "onlineServiceIcons": "Online service icons",
   "onlineServiceIconsDescription": "Download logos from thesvg.org. This shares service names and your IP address. Off uses initials.",

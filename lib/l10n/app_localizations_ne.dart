@@ -1216,6 +1216,13 @@ class AppLocalizationsNe extends AppLocalizations {
   String get decryptingVault => 'भल्ट डिक्रिप्ट हुँदैछ…';
 
   @override
+  String get securingVault => 'तपाईंको भल्ट सुरक्षित गर्दैछौँ…';
+
+  @override
+  String get securingVaultHint =>
+      'पासवर्ड सुरक्षा तयार गर्दैछौँ। केही सेकेन्ड लाग्न सक्छ।';
+
+  @override
   String get decryptingVaultHint =>
       'तपाईंका खाताहरू सुरक्षित रूपमा तयार गर्दैछौँ।';
 
