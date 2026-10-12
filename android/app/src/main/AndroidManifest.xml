@@ -33,11 +33,22 @@
                 <data android:scheme="content" />
                 <data android:scheme="file" />
                 <data android:mimeType="application/vnd.tokn.backup" />
+                <!-- Document-provider URIs often contain an opaque ID rather
+                     than the filename. Validate DISPLAY_NAME in MainActivity. -->
+                <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="application/unknown" />
+                <data android:mimeType="application/x-tokn" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
-                <data android:scheme="content" android:host="*" android:pathPattern=".*\\.tokn" android:mimeType="application/octet-stream" />
+                <data android:scheme="content" android:host="*" android:pathPattern=".*\\.tokn" android:mimeType="*/*" />
+                <data android:scheme="file" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" android:host="*" android:pathPattern=".*\\.tokn" />
                 <data android:scheme="file" />
             </intent-filter>
             <intent-filter>
