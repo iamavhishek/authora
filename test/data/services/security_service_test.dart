@@ -43,6 +43,8 @@ void main() {
       accountStore: store,
     );
     when(store.requiresPassword).thenAnswer((_) async => false);
+    when(store.usesSqlCipher).thenAnswer((_) async => false);
+    when(store.databaseUnlockCredential).thenAnswer((_) async => null);
     when(() => store.accessEpoch).thenReturn(1);
     when(store.recoverLegacyPassword).thenAnswer((_) async => null);
     when(store.requiresAuthentication).thenAnswer((_) async => true);
@@ -58,7 +60,7 @@ void main() {
     ).thenAnswer((_) async {});
     when(
       () => auth.authenticate(
-        localizedReason: 'Unlock Tokn to view your verification codes',
+        localizedReason: 'Unlock Authora to view your verification codes',
         persistAcrossBackgrounding: true,
         biometricOnly: true,
       ),
@@ -66,7 +68,7 @@ void main() {
   });
 
   Future<bool> challenge() => auth.authenticate(
-    localizedReason: 'Unlock Tokn to view your verification codes',
+    localizedReason: 'Unlock Authora to view your verification codes',
     persistAcrossBackgrounding: true,
     biometricOnly: true,
   );
@@ -141,7 +143,7 @@ void main() {
         await service.unlockWithPassword(() async => 'Wrong123!'),
         isFalse,
       );
-      verify(store.clearVaultKey).called(3);
+      verify(store.clearVaultKey).called(4);
     },
   );
 
@@ -410,7 +412,7 @@ void main() {
     when(() => settings.read(key: 'authly.locale'))
         .thenAnswer((_) async => 'ne');
     Future<bool> nepaliChallenge() => auth.authenticate(
-      localizedReason: 'भेरिफिकेसन कोड हेर्न Tokn खोल्नुहोस्',
+      localizedReason: 'भेरिफिकेसन कोड हेर्न Authora खोल्नुहोस्',
       persistAcrossBackgrounding: true,
       biometricOnly: true,
     );

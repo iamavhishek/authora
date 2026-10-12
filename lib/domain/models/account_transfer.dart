@@ -1,7 +1,7 @@
 import 'package:auth_app/domain/models/authenticator_account.dart';
 
 enum TransferFormat {
-  tokn('tokn', 'application/vnd.tokn.backup'),
+  authora('authora', 'application/vnd.authora.backup'),
   json('json', 'application/json'),
   sql('sql', 'application/sql'),
   txt('txt', 'text/plain'),

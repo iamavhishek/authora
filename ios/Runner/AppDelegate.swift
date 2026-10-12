@@ -13,7 +13,7 @@ import UIKit
   }
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
-    ToknFileOpen.install(engineBridge.applicationRegistrar.messenger())
+    AuthoraFileOpen.install(engineBridge.applicationRegistrar.messenger())
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     let channel = FlutterMethodChannel(
       name: "authly/security",
@@ -45,7 +45,7 @@ import UIKit
 }
 
 // Read while the OS grants access; pass encrypted bytes rather than file paths.
-class ToknFileOpen {
+class AuthoraFileOpen {
   static var channel: FlutterMethodChannel?
   static var ready = false
   static var pending: [String: Any]?
@@ -60,7 +60,7 @@ class ToknFileOpen {
     }
   }
   static func open(_ url: URL) {
-    guard url.pathExtension.lowercased() == "tokn" else { return }
+    guard ["authora", "tokn"].contains(url.pathExtension.lowercased()) else { return }
     let scoped = url.startAccessingSecurityScopedResource()
     defer { if scoped { url.stopAccessingSecurityScopedResource() } }
     var payload: [String: Any] = ["name": url.lastPathComponent]

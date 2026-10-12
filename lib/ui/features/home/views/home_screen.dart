@@ -20,7 +20,7 @@ import 'package:auth_app/presentation/tags/bloc/query/tag_query_state.dart';
 import 'package:auth_app/ui/core/adaptive_card_collection.dart';
 import 'package:auth_app/ui/core/adaptive_popup.dart';
 import 'package:auth_app/ui/core/tag_pill.dart';
-import 'package:auth_app/ui/core/tokn_logo.dart';
+import 'package:auth_app/ui/core/authora_logo.dart';
 import 'package:auth_app/ui/features/add_account/views/add_account_menu.dart';
 import 'package:auth_app/ui/features/home/views/account_code_card.dart';
 import 'package:auth_app/ui/features/home/views/account_details_sheet.dart';
@@ -187,9 +187,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 appBar: AppBar(
                   title: Row(
                     children: [
-                      const ToknLogo(),
+                      const AuthoraLogo(),
                       const SizedBox(width: 10),
-                      Text(l10n.appTitle),
+                      Flexible(
+                        child: Text(
+                          l10n.appTitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
                     ],
                   ),
                   actions: [

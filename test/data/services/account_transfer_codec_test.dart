@@ -13,6 +13,15 @@ void main() {
   const codec = AccountTransferCodec();
   final demo = codec.demo();
 
+  test('Authora extension and legacy Tokn SQL backups remain compatible', () {
+    expect(TransferFormat.authora.extension, 'authora');
+    expect(TransferFormat.authora.mimeType, 'application/vnd.authora.backup');
+    final legacy = codec
+        .encode(demo, TransferFormat.sql)
+        .replaceFirst('-- Authora backup v1', '-- Tokn backup v1');
+    expect(codec.decode(legacy, TransferFormat.sql).accounts, demo.accounts);
+  });
+
   test('text export writes one encoded enrollment URI per account', () {
     final accounts = [
       demo.accounts.single.copyWith(

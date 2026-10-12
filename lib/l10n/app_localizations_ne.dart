@@ -13,11 +13,11 @@ class AppLocalizationsNe extends AppLocalizations {
   String get transferTitle => 'निर्यात र आयात';
 
   @override
-  String get transferSubtitle => 'खाताहरूको ब्याकअप वा Tokn मा आयात';
+  String get transferSubtitle => 'खाताहरूको ब्याकअप वा Authora मा आयात';
 
   @override
   String get transferWarning =>
-      'JSON, SQL, पाठ र HTML निर्यात इन्क्रिप्ट हुँदैनन्। पासवर्डले सुरक्षित ब्याकअपको लागि .tokn छान्नुहोस्। पढ्न मिल्ने निर्यात पाउनेले तपाईंको कोड बनाउन सक्छ। निजी राख्नुहोस्। सुरक्षित PIN र रद्दीटोकरीका खाताहरू निर्यात हुँदैनन्।';
+      'JSON, SQL, पाठ र HTML निर्यात इन्क्रिप्ट हुँदैनन्। पासवर्डले सुरक्षित ब्याकअपको लागि .authora छान्नुहोस्। पढ्न मिल्ने निर्यात पाउनेले तपाईंको कोड बनाउन सक्छ। निजी राख्नुहोस्। सुरक्षित PIN र रद्दीटोकरीका खाताहरू निर्यात हुँदैनन्।';
 
   @override
   String get transferExport => 'खाताहरू निर्यात';
@@ -32,7 +32,8 @@ class AppLocalizationsNe extends AppLocalizations {
   String get transferSql => 'SQL ब्याकअप';
 
   @override
-  String get transferSqlHint => 'नाम, खाता र पुनर्स्थापना डाटासहित Tokn तालिका';
+  String get transferSqlHint =>
+      'नाम, खाता र पुनर्स्थापना डाटासहित Authora तालिका';
 
   @override
   String get transferHtml => 'HTML कागजात';
@@ -46,7 +47,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get transferImportHint =>
-      '.tokn, Tokn JSON वा SQL ब्याकअप आयात गर्नुहोस्। पुराना खाताहरू सुरक्षित रहन्छन्; रद्दीटोकरीसहित दोहोरिएका कुञ्जीहरू छोडिन्छन्।';
+      '.authora, Authora JSON वा SQL ब्याकअप आयात गर्नुहोस्। पुराना खाताहरू सुरक्षित रहन्छन्; रद्दीटोकरीसहित दोहोरिएका कुञ्जीहरू छोडिन्छन्।';
 
   @override
   String get transferChooseFile => 'ब्याकअप फाइल छान्नुहोस्';
@@ -100,7 +101,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get transferInvalid =>
-      'मान्य Tokn JSON वा SQL निर्यात (संस्करण १) प्रयोग गर्नुहोस्।';
+      'मान्य Authora JSON वा SQL निर्यात (संस्करण १) प्रयोग गर्नुहोस्।';
 
   @override
   String get transferTooLarge => 'आयात फाइल ५ MB भन्दा सानो हुनुपर्छ।';
@@ -110,7 +111,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get transferFailed =>
-      'स्थानान्तरण असफल भयो। फाइल अनुमति जाँच्नुहोस्, Tokn अनलक गरी फेरि प्रयास गर्नुहोस्।';
+      'स्थानान्तरण असफल भयो। फाइल अनुमति जाँच्नुहोस्, Authora अनलक गरी फेरि प्रयास गर्नुहोस्।';
 
   @override
   String transferImported(int added, int skipped) {
@@ -118,7 +119,7 @@ class AppLocalizationsNe extends AppLocalizations {
   }
 
   @override
-  String get appTitle => 'Tokn';
+  String get appTitle => 'Authora';
 
   @override
   String get settingsTitle => 'सेटिङ';
@@ -194,7 +195,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get requireDeviceAuthSubtitle =>
-      'Tokn खोल्न बायोमेट्रिक वा एप पिन प्रयोग गर्नुहोस्';
+      'Authora खोल्न बायोमेट्रिक वा एप पिन प्रयोग गर्नुहोस्';
 
   @override
   String get screenPrivacy => 'स्क्रिन गोप्य राख्ने';
@@ -204,7 +205,7 @@ class AppLocalizationsNe extends AppLocalizations {
       'यो फोनमा स्क्रिन गोप्य राख्ने सुविधा छैन';
 
   @override
-  String get screenPrivacyIos => 'एप स्विचरमा Tokn को स्क्रिन नदेखाउने';
+  String get screenPrivacyIos => 'एप स्विचरमा Authora को स्क्रिन नदेखाउने';
 
   @override
   String get screenPrivacyAndroid =>
@@ -538,7 +539,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get makeItYours => 'आफ्नो मनपर्ने बनाउनुहोस्';
 
   @override
-  String get makeItYoursDesc => 'Tokn लाई आफ्नो रुचिअनुसार मिलाउनुहोस्।';
+  String get makeItYoursDesc => 'Authora लाई आफ्नो रुचिअनुसार मिलाउनुहोस्।';
 
   @override
   String get setProtection => 'आफ्ना खाताहरू सुरक्षित राख्नुहोस्';
@@ -549,10 +550,10 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get requireDeviceAuthOnboardingSubtitle =>
-      'Tokn खोल्न बायोमेट्रिक वा एप पिन प्रयोग गर्नुहोस्';
+      'Authora खोल्न बायोमेट्रिक वा एप पिन प्रयोग गर्नुहोस्';
 
   @override
-  String get toknLocked => 'Tokn लक छ';
+  String get authoraLocked => 'Authora लक छ';
 
   @override
   String get verifyIdentity => 'कोड हेर्न आफ्नो पहिचान प्रमाणित गर्नुहोस्।';
@@ -573,7 +574,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get couldNotLoadSecurity => 'सुरक्षा सेटिङ लोड गर्न सकिएन।';
 
   @override
-  String get unlockReason => 'भेरिफिकेसन कोड हेर्न Tokn खोल्नुहोस्';
+  String get unlockReason => 'भेरिफिकेसन कोड हेर्न Authora खोल्नुहोस्';
 
   @override
   String get trashTitle => 'ट्र्यास';
@@ -904,7 +905,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get disableDeviceAuthBody =>
-      'अनलक गरिएको उपकरणमा पहुँच हुने जोकोहीले पहिचान पुष्टि नगरी Tokn खोल्न सक्छन्।';
+      'अनलक गरिएको उपकरणमा पहुँच हुने जोकोहीले पहिचान पुष्टि नगरी Authora खोल्न सक्छन्।';
 
   @override
   String get disableScreenPrivacyIos =>
@@ -920,7 +921,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get showNextBody =>
-      'कोड चल्न सुरु हुनुअघि नै Tokn ले अर्को कोड देखाउँछ। छेउबाट स्क्रिन हेर्ने कसैले त्यो पढेर समय आउँदा चलाउन सक्छ।';
+      'कोड चल्न सुरु हुनुअघि नै Authora ले अर्को कोड देखाउँछ। छेउबाट स्क्रिन हेर्ने कसैले त्यो पढेर समय आउँदा चलाउन सक्छ।';
 
   @override
   String get needVerifyIdentity =>
@@ -1056,7 +1057,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get vaultPasswordOnboardingHint =>
-      'सेटअप पूरा गर्दा भल्ट पासवर्ड बनाउनुहोस्। यसले सबै खाता कुञ्जी र .tokn निर्यात सुरक्षित गर्छ।';
+      'सेटअप पूरा गर्दा भल्ट पासवर्ड बनाउनुहोस्। यसले सबै खाता कुञ्जी र .authora निर्यात सुरक्षित गर्छ।';
 
   @override
   String get vaultPasswordUnlockSubtitle =>
@@ -1095,14 +1096,14 @@ class AppLocalizationsNe extends AppLocalizations {
       'यो निर्यात इन्क्रिप्ट गर्दा प्रयोग गरेको पासवर्ड हाल्नुहोस्।';
 
   @override
-  String get encryptedTransferTitle => 'इन्क्रिप्ट गरिएको .tokn';
+  String get encryptedTransferTitle => 'इन्क्रिप्ट गरिएको .authora';
 
   @override
   String get encryptedTransferHint =>
       'भल्ट पासवर्ड प्रयोग गर्छ; अर्को उपकरणमा आयात गर्न यही पासवर्ड हाल्नुहोस्';
 
   @override
-  String get decryptTransferTitle => '.tokn फाइल डिक्रिप्ट गर्नुहोस्';
+  String get decryptTransferTitle => '.authora फाइल डिक्रिप्ट गर्नुहोस्';
 
   @override
   String get passwordChecklistLength => '८–६४ अक्षर';
@@ -1155,7 +1156,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get pinUnlockHint =>
-      'आफ्नो पहिचान पुष्टि गर्न Tokn पिन प्रयोग गर्नुहोस्।';
+      'आफ्नो पहिचान पुष्टि गर्न Authora पिन प्रयोग गर्नुहोस्।';
 
   @override
   String get pinMismatch => 'पिनहरू मिलेनन्। फेरि प्रयास गर्नुहोस्।';

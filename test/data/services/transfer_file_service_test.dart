@@ -52,7 +52,7 @@ class _Picker extends FilePickerPlatform {
     WebOptions webOptions = const WebOptions(),
   }) async {
     expect(tracker.isActive, isTrue);
-    expect(allowedExtensions, ['tokn', 'json', 'sql']);
+    expect(allowedExtensions, ['authora', 'tokn', 'json', 'sql']);
     return file;
   }
 
@@ -77,6 +77,27 @@ class _Picker extends FilePickerPlatform {
 }
 
 void main() {
+  test(
+    'exports Authora backups and imports both encrypted extensions',
+    () async {
+      final previous = FilePickerPlatform.instance;
+      addTearDown(() => FilePickerPlatform.instance = previous);
+      final tracker = NativeInteractionTracker();
+      addTearDown(tracker.dispose);
+      final picker = _Picker(tracker);
+      FilePickerPlatform.instance = picker;
+      final service = TransferFileService(tracker);
+      expect(await service.save('encrypted', TransferFormat.authora), isTrue);
+      expect(picker.savedName, 'authora-export.authora');
+      expect(picker.savedMime, 'application/vnd.authora.backup');
+      for (final extension in ['authora', 'tokn']) {
+        picker.file = _File('backup.$extension', [
+          Uint8List.fromList(utf8.encode('encrypted')),
+        ]);
+        expect((await service.pick())!.format, TransferFormat.authora);
+      }
+    },
+  );
   test(
     'imports UTF-8 streams using native suspension and extension filtering',
     () async {
@@ -144,7 +165,7 @@ void main() {
       await service.save('नमुना SQL', TransferFormat.sql, demo: true),
       isTrue,
     );
-    expect(picker.savedName, 'tokn-import-demo.sql');
+    expect(picker.savedName, 'authora-import-demo.sql');
     expect(picker.savedMime, 'application/sql');
     expect(utf8.decode(picker.savedBytes!), 'नमुना SQL');
     expect(tracker.isActive, isFalse);

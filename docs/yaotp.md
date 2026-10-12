@@ -10,7 +10,7 @@ clearly named module (`YaotpEngine` + `YaotpPayload`) and is labeled
 Two candidate sources were compared:
 
 1. **KeeYaOtp (C#, GPL-3.0)** — real implementation with unit tests.
-   Used only as behavioral reference; no code copied into Tokn.
+   Used only as behavioral reference; no code copied into Authora.
    Clean-room reimplementation from the documented byte layout.
 2. **Vaultwarden discussion #7302** — proposes a simpler pipeline
    (`SHA-256(PIN || fullBase32DecodedSecret)`, no CRC, no key extraction)
@@ -19,7 +19,7 @@ Two candidate sources were compared:
    truncation widths, base-26 directions). They are treated as unverified
    and are **not** used as acceptance vectors.
 
-Tokn implements the KeeYaOtp-compatible behavior below, verified against
+Authora implements the KeeYaOtp-compatible behavior below, verified against
 its published test vectors.
 
 ## Payload layout (decoded bytes)
@@ -60,9 +60,9 @@ reinterpreted as raw keys. Stored PIN length is enforced during generation.
 
 ## License review
 
-- KeeYaOtp is GPL-3.0. Tokn does not copy its code; the engine is a
+- KeeYaOtp is GPL-3.0. Authora does not copy its code; the engine is a
   clean-room reimplementation from the documented byte layout and verified
-  behavior. Do not import GPL implementation code unless Tokn's licensing
+  behavior. Do not import GPL implementation code unless Authora's licensing
   is intentionally made compatible.
 
 ## Verification (KeeYaOtp test vectors)

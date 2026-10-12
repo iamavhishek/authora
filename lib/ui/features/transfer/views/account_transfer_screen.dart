@@ -85,7 +85,7 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
   Future<void> _export(BuildContext context, TransferFormat format) async {
     final bloc = context.read<TransferMutationBloc>();
     final l10n = context.l10n;
-    if (format == TransferFormat.tokn) {
+    if (format == TransferFormat.authora) {
       bloc.add(
         TransferMutationEvent.export(
           format,
@@ -391,7 +391,7 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
                                       ? null
                                       : () => _export(
                                           context,
-                                          TransferFormat.tokn,
+                                          TransferFormat.authora,
                                         ),
                                 ),
                               ],
@@ -556,7 +556,7 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
         l10n.transferDemoSaved,
       'Authentication is required. Try again to continue.' =>
         l10n.transferAuthRequired,
-      'Use a valid Tokn .tokn, JSON or SQL export (version 1).' =>
+      'Use a valid Authora .authora, JSON or SQL export (version 1).' =>
         l10n.transferInvalid,
       'Import files must be smaller than 5 MB.' => l10n.transferTooLarge,
       'There are no accounts to export.' => l10n.transferNoAccounts,

@@ -38,19 +38,19 @@
 
 	<key>CFBundleDocumentTypes</key>
 	<array><dict>
-		<key>CFBundleTypeName</key><string>Tokn encrypted backup</string>
+		<key>CFBundleTypeName</key><string>Authora encrypted backup</string>
 		<key>CFBundleTypeRole</key><string>Viewer</string>
 		<key>LSHandlerRank</key><string>Owner</string>
-		<key>LSItemContentTypes</key><array><string>np.com.abhishekd.tokn.backup</string></array>
+		<key>LSItemContentTypes</key><array><string>np.com.abhishekd.authora.backup</string></array>
 	</dict></array>
 	<key>UTExportedTypeDeclarations</key>
 	<array><dict>
-		<key>UTTypeIdentifier</key><string>np.com.abhishekd.tokn.backup</string>
-		<key>UTTypeDescription</key><string>Tokn encrypted backup</string>
+		<key>UTTypeIdentifier</key><string>np.com.abhishekd.authora.backup</string>
+		<key>UTTypeDescription</key><string>Authora encrypted backup</string>
 		<key>UTTypeConformsTo</key><array><string>public.data</string></array>
 		<key>UTTypeTagSpecification</key><dict>
-			<key>public.filename-extension</key><array><string>tokn</string></array>
-			<key>public.mime-type</key><string>application/vnd.tokn.backup</string>
+			<key>public.filename-extension</key><array><string>authora</string><string>tokn</string></array>
+			<key>public.mime-type</key><string>application/vnd.authora.backup</string>
 		</dict>
 	</dict></array>
 </dict>

@@ -1,6 +1,10 @@
-# Tokn encrypted export, version 1
+# Authora encrypted export, version 1
 
-The `.tokn` file is a UTF-8 JSON encryption envelope. An importing app must
+Authora uses the `.authora` extension and continues importing legacy `.tokn`
+files. Version 1 retains the `tokn-encrypted` and `tokn-backup` wire identifiers
+for compatibility; encryption and key derivation are unchanged.
+
+The `.authora` file is a UTF-8 JSON encryption envelope. An importing app must
 implement this format; the extension alone does not imply compatibility.
 Exports use the vault password created during onboarding. The destination may
 use a different local vault password after decrypting and importing the file.
@@ -32,7 +36,7 @@ are regenerated on each export.
 
 ## Decrypted payload
 
-The plaintext is UTF-8 Tokn JSON backup version 1:
+The plaintext is UTF-8 Authora JSON backup version 1:
 
 ```json
 {
@@ -51,7 +55,7 @@ counters. Deleted accounts and stored PINs are excluded. Imported mOTP accounts
 always ask for their PIN. Validate the complete payload with
 `AccountTransferCodec` before displaying an import preview or writing accounts.
 
-Tokn accepts import files up to 5 MiB and backups up to 1,000 accounts. Do not
+Authora accepts import files up to 5 MiB and backups up to 1,000 accounts. Do not
 log passwords, decrypted payloads, account keys, or parser errors containing
 untrusted input. The password is not stored in the export; loss of the password
 prevents decryption.

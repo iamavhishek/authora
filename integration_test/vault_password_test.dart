@@ -299,7 +299,7 @@ void main() {
           .element(find.byType(HomeScreen))
           .read<OpenedTransferService>();
       opened.receive({
-        'name': 'backup.tokn',
+        'name': 'backup.authora',
         'bytes': Uint8List.fromList(utf8.encode(exported)),
       });
       await _waitFor(tester, find.byType(AccountTransferScreen));
@@ -315,7 +315,7 @@ void main() {
       expect(find.text(en.transferConfirm), findsOneWidget);
       // Warm opening another file replaces the preview without reopening a picker.
       opened.receive({
-        'name': 'second.tokn',
+        'name': 'second.authora',
         'bytes': Uint8List.fromList(utf8.encode(exported)),
       });
       await _waitFor(

@@ -4,7 +4,7 @@ import FlutterMacOS
 @main
 class AppDelegate: FlutterAppDelegate {
   override func application(_ sender: NSApplication, openFiles filenames: [String]) {
-    for filename in filenames { ToknFileOpen.open(URL(fileURLWithPath: filename)) }
+    for filename in filenames { AuthoraFileOpen.open(URL(fileURLWithPath: filename)) }
     sender.reply(toOpenOrPrint: .success)
   }
 
@@ -18,7 +18,7 @@ class AppDelegate: FlutterAppDelegate {
 }
 
 // Read while the OS grants access; pass encrypted bytes rather than file paths.
-class ToknFileOpen {
+class AuthoraFileOpen {
   static var channel: FlutterMethodChannel?
   static var ready = false
   static var pending: [String: Any]?
@@ -33,7 +33,7 @@ class ToknFileOpen {
     }
   }
   static func open(_ url: URL) {
-    guard url.pathExtension.lowercased() == "tokn" else { return }
+    guard ["authora", "tokn"].contains(url.pathExtension.lowercased()) else { return }
     let scoped = url.startAccessingSecurityScopedResource()
     defer { if scoped { url.stopAccessingSecurityScopedResource() } }
     var payload: [String: Any] = ["name": url.lastPathComponent]

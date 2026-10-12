@@ -1,8 +1,8 @@
-# Tokn Multi-Algorithm Authenticator Plan
+# Authora Multi-Algorithm Authenticator Plan
 
 ## 1. Goal
 
-Extend Tokn from a TOTP-only authenticator into an offline authenticator that supports:
+Extend Authora from a TOTP-only authenticator into an offline authenticator that supports:
 
 - TOTP (time-based): SHA-1, SHA-256, and SHA-512
 - HOTP (counter-based): SHA-1, SHA-256, and SHA-512 where the imported format requests them
@@ -29,7 +29,7 @@ Use these as the source of truth:
 - RFC 6238 for TOTP, time-step calculation, SHA-1/SHA-256/SHA-512, and official vectors.
 - RFC 4648 for canonical Base32 decoding.
 - The Key URI Format conventions for `otpauth://totp` and `otpauth://hotp`. It is a compatibility convention, not an IETF RFC, so test against real exports.
-- A clean-room, documented Steam Guard implementation and published cross-implementation vectors. Do not copy GPL implementation code into Tokn unless Tokn's licensing is intentionally made compatible.
+- A clean-room, documented Steam Guard implementation and published cross-implementation vectors. Do not copy GPL implementation code into Authora unless Authora's licensing is intentionally made compatible.
 - The historical Mobile-OTP algorithm specification and cross-implementation vectors.
 - For legacy YAOTP, use independently documented behavior and verified vectors. There is no stable public IETF specification, so support must stay behind a clearly named compatibility module.
 
@@ -261,7 +261,7 @@ Implement or wrap one audited HOTP primitive:
 6. Reduce modulo `10^digits`.
 7. Left-pad with zeroes.
 
-Even if the existing `otp` dependency remains, place it behind Tokn's own interface and run Tokn-owned RFC vectors. A dependency upgrade should not silently alter behavior.
+Even if the existing `otp` dependency remains, place it behind Authora's own interface and run Authora-owned RFC vectors. A dependency upgrade should not silently alter behavior.
 
 ### 6.2 TOTP
 
@@ -368,7 +368,7 @@ Before implementation, create a focused research spike:
 4. Review source licenses. Reimplement from the specification/observed behavior rather than copying GPL code into a differently licensed app.
 5. Do not release YAOTP until the same vectors pass on Android and iOS release builds.
 
-PIN handling should follow the mOTP policy: prompt by default, optionally store only after an authenticated warning. Clear session PIN state whenever Tokn locks.
+PIN handling should follow the mOTP policy: prompt by default, optionally store only after an authenticated warning. Clear session PIN state whenever Authora locks.
 
 ## 7. Enrollment parsing and validation
 
@@ -623,7 +623,7 @@ Repository/storage:
 - Freeze current behavior with regression tests.
 - Collect RFC vectors and independent Steam/mOTP/YAOTP fixtures.
 - Write algorithm notes and license review.
-- Decide exact URI variants Tokn will accept.
+- Decide exact URI variants Authora will accept.
 
 Exit gate: every planned algorithm has trustworthy vectors; otherwise defer that algorithm.
 

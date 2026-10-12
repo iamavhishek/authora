@@ -1,11 +1,11 @@
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: assets/branding/tokn-launcher.png
+  image_path: assets/branding/authora-launcher.png
   adaptive_icon_background: "#F5F8F6"
-  adaptive_icon_foreground: assets/branding/tokn-foreground.png
+  adaptive_icon_foreground: assets/branding/authora-foreground.png
   adaptive_icon_foreground_inset: 0
-  adaptive_icon_monochrome: assets/branding/tokn-foreground.png
+  adaptive_icon_monochrome: assets/branding/authora-foreground.png
   remove_alpha_ios: true
   background_color_ios: "#F5F8F6"
   web:

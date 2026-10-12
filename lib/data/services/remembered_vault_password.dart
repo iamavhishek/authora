@@ -25,7 +25,7 @@ class RememberedVaultPassword {
                enforceBiometrics: true,
                requireBiometricsPerOperation: true,
                biometricType: AndroidBiometricType.strongBiometricOnly,
-               biometricPromptTitle: 'Unlock Tokn',
+               biometricPromptTitle: 'Unlock Authora',
              ),
              iOptions: IOSOptions(
                accountName: 'tokn.remembered.biometric.v2',

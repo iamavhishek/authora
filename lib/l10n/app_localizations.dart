@@ -107,13 +107,13 @@ abstract class AppLocalizations {
   /// No description provided for @transferSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Back up accounts or bring them into Tokn'**
+  /// **'Back up accounts or bring them into Authora'**
   String get transferSubtitle;
 
   /// No description provided for @transferWarning.
   ///
   /// In en, this message translates to:
-  /// **'JSON, SQL, text and HTML exports are not encrypted. Choose .tokn for password-encrypted backups. Anyone with a readable export can generate your codes. Keep it private. Stored PINs and accounts in Trash are not exported.'**
+  /// **'JSON, SQL, text and HTML exports are not encrypted. Choose .authora for password-encrypted backups. Anyone with a readable export can generate your codes. Keep it private. Stored PINs and accounts in Trash are not exported.'**
   String get transferWarning;
 
   /// No description provided for @transferExport.
@@ -143,7 +143,7 @@ abstract class AppLocalizations {
   /// No description provided for @transferSqlHint.
   ///
   /// In en, this message translates to:
-  /// **'Tokn tables with names, accounts and complete restore data'**
+  /// **'Authora tables with names, accounts and complete restore data'**
   String get transferSqlHint;
 
   /// No description provided for @transferHtml.
@@ -167,7 +167,7 @@ abstract class AppLocalizations {
   /// No description provided for @transferImportHint.
   ///
   /// In en, this message translates to:
-  /// **'Import .tokn, Tokn JSON or SQL backups. Existing accounts are kept; duplicate keys are skipped, including those in Trash.'**
+  /// **'Import .authora, Authora JSON or SQL backups. Existing accounts are kept; duplicate keys are skipped, including those in Trash.'**
   String get transferImportHint;
 
   /// No description provided for @transferChooseFile.
@@ -263,7 +263,7 @@ abstract class AppLocalizations {
   /// No description provided for @transferInvalid.
   ///
   /// In en, this message translates to:
-  /// **'Use a valid Tokn .tokn, JSON or SQL export (version 1).'**
+  /// **'Use a valid Authora .authora, JSON or SQL export (version 1).'**
   String get transferInvalid;
 
   /// No description provided for @transferTooLarge.
@@ -281,7 +281,7 @@ abstract class AppLocalizations {
   /// No description provided for @transferFailed.
   ///
   /// In en, this message translates to:
-  /// **'Transfer failed. Check file permissions, unlock Tokn and try again.'**
+  /// **'Transfer failed. Check file permissions, unlock Authora and try again.'**
   String get transferFailed;
 
   /// No description provided for @transferImported.
@@ -293,7 +293,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'Tokn'**
+  /// **'Authora'**
   String get appTitle;
 
   /// No description provided for @settingsTitle.
@@ -317,7 +317,7 @@ abstract class AppLocalizations {
   /// No description provided for @appThemeSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Choose how Tokn looks'**
+  /// **'Choose how Authora looks'**
   String get appThemeSubtitle;
 
   /// No description provided for @themeSystem.
@@ -443,7 +443,7 @@ abstract class AppLocalizations {
   /// No description provided for @requireDeviceAuthSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Use biometrics or your app PIN to open Tokn'**
+  /// **'Use biometrics or your app PIN to open Authora'**
   String get requireDeviceAuthSubtitle;
 
   /// No description provided for @screenPrivacy.
@@ -461,7 +461,7 @@ abstract class AppLocalizations {
   /// No description provided for @screenPrivacyIos.
   ///
   /// In en, this message translates to:
-  /// **'Hide Tokn in the app switcher'**
+  /// **'Hide Authora in the app switcher'**
   String get screenPrivacyIos;
 
   /// No description provided for @screenPrivacyAndroid.
@@ -1079,7 +1079,7 @@ abstract class AppLocalizations {
   /// No description provided for @makeItYoursDesc.
   ///
   /// In en, this message translates to:
-  /// **'A few preferences to make Tokn feel like yours.'**
+  /// **'A few preferences to make Authora feel like yours.'**
   String get makeItYoursDesc;
 
   /// No description provided for @setProtection.
@@ -1097,14 +1097,14 @@ abstract class AppLocalizations {
   /// No description provided for @requireDeviceAuthOnboardingSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Use biometrics or your app PIN to open Tokn'**
+  /// **'Use biometrics or your app PIN to open Authora'**
   String get requireDeviceAuthOnboardingSubtitle;
 
-  /// No description provided for @toknLocked.
+  /// No description provided for @authoraLocked.
   ///
   /// In en, this message translates to:
-  /// **'Tokn is locked'**
-  String get toknLocked;
+  /// **'Authora is locked'**
+  String get authoraLocked;
 
   /// No description provided for @verifyIdentity.
   ///
@@ -1145,7 +1145,7 @@ abstract class AppLocalizations {
   /// No description provided for @unlockReason.
   ///
   /// In en, this message translates to:
-  /// **'Unlock Tokn to view your verification codes'**
+  /// **'Unlock Authora to view your verification codes'**
   String get unlockReason;
 
   /// No description provided for @trashTitle.
@@ -1775,7 +1775,7 @@ abstract class AppLocalizations {
   /// No description provided for @disableDeviceAuthBody.
   ///
   /// In en, this message translates to:
-  /// **'Anyone with access to your unlocked device could open Tokn without verifying their identity.'**
+  /// **'Anyone with access to your unlocked device could open Authora without verifying their identity.'**
   String get disableDeviceAuthBody;
 
   /// No description provided for @disableScreenPrivacyIos.
@@ -1799,7 +1799,7 @@ abstract class AppLocalizations {
   /// No description provided for @showNextBody.
   ///
   /// In en, this message translates to:
-  /// **'Tokn will preview the upcoming verification code before it becomes active. Someone looking at your screen could read it and use it when its turn begins.'**
+  /// **'Authora will preview the upcoming verification code before it becomes active. Someone looking at your screen could read it and use it when its turn begins.'**
   String get showNextBody;
 
   /// No description provided for @needVerifyIdentity.
@@ -2045,7 +2045,7 @@ abstract class AppLocalizations {
   /// No description provided for @vaultPasswordOnboardingHint.
   ///
   /// In en, this message translates to:
-  /// **'Create a vault password when you finish setup. It protects every account key and your .tokn exports.'**
+  /// **'Create a vault password when you finish setup. It protects every account key and your .authora exports.'**
   String get vaultPasswordOnboardingHint;
 
   /// No description provided for @vaultPasswordUnlockSubtitle.
@@ -2117,7 +2117,7 @@ abstract class AppLocalizations {
   /// No description provided for @encryptedTransferTitle.
   ///
   /// In en, this message translates to:
-  /// **'Encrypted .tokn'**
+  /// **'Encrypted .authora'**
   String get encryptedTransferTitle;
 
   /// No description provided for @encryptedTransferHint.
@@ -2129,7 +2129,7 @@ abstract class AppLocalizations {
   /// No description provided for @decryptTransferTitle.
   ///
   /// In en, this message translates to:
-  /// **'Decrypt .tokn file'**
+  /// **'Decrypt .authora file'**
   String get decryptTransferTitle;
 
   /// No description provided for @passwordChecklistLength.
@@ -2225,7 +2225,7 @@ abstract class AppLocalizations {
   /// No description provided for @pinUnlockHint.
   ///
   /// In en, this message translates to:
-  /// **'Use your Tokn PIN to verify your identity.'**
+  /// **'Use your Authora PIN to verify your identity.'**
   String get pinUnlockHint;
 
   /// No description provided for @pinMismatch.
