@@ -4,12 +4,12 @@ import UIKit
 class SceneDelegate: FlutterSceneDelegate {
   override func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
     super.scene(scene, willConnectTo: session, options: connectionOptions)
-    for context in connectionOptions.urlContexts { ToknFileOpen.open(context.url) }
+    for context in connectionOptions.urlContexts { AuthoraFileOpen.open(context.url) }
   }
 
   override func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
-    let otherURLs = Set(URLContexts.filter { $0.url.pathExtension.lowercased() != "tokn" })
-    for context in URLContexts where context.url.pathExtension.lowercased() == "tokn" { ToknFileOpen.open(context.url) }
+    let otherURLs = Set(URLContexts.filter { !["authora", "tokn"].contains($0.url.pathExtension.lowercased()) })
+    for context in URLContexts where ["authora", "tokn"].contains(context.url.pathExtension.lowercased()) { AuthoraFileOpen.open(context.url) }
     if !otherURLs.isEmpty { super.scene(scene, openURLContexts: otherURLs) }
   }
 

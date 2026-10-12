@@ -110,7 +110,7 @@ class TestAppHarness {
     );
   }
 
-  ToknApp get app => ToknApp(
+  AuthoraApp get app => AuthoraApp(
     authenticatorRepository: accounts,
     securityRepository: security,
     accountAccessGuard: guard,

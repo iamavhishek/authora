@@ -10,8 +10,20 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const channel = MethodChannel('test/file_open');
-  Map<String, Object> payload(String content, {String name = 'backup.tokn'}) =>
-      {'name': name, 'bytes': Uint8List.fromList(utf8.encode(content))};
+
+  test('legacy .tokn backups still open in Authora', () {
+    final opened = OpenedTransferService(channel: channel);
+    addTearDown(opened.dispose);
+    opened.receive({
+      'name': 'backup.TOKN',
+      'bytes': Uint8List.fromList(utf8.encode('legacy')),
+    });
+    expect(opened.take()!.format, TransferFormat.authora);
+  });
+  Map<String, Object> payload(
+    String content, {
+    String name = 'backup.authora',
+  }) => {'name': name, 'bytes': Uint8List.fromList(utf8.encode(content))};
 
   test(
     'cold start retains encrypted file and bypasses the picker once',
@@ -33,7 +45,7 @@ void main() {
         tracker,
         openedFiles: opened,
       ).pick();
-      expect(file!.format, TransferFormat.tokn);
+      expect(file!.format, TransferFormat.authora);
       expect(file.content, 'encrypted envelope');
       expect(opened.hasPending, isFalse);
       expect(opened.take(), isNull);
@@ -65,12 +77,12 @@ void main() {
       addTearDown(opened.dispose);
       for (final invalid in <Object>[
         payload('x', name: 'file.json'),
-        {'name': 'file.tokn'},
+        {'name': 'file.authora'},
         {
-          'name': 'file.tokn',
+          'name': 'file.authora',
           'bytes': Uint8List.fromList([255]),
         },
-        {'name': 'file.tokn', 'bytes': Uint8List(5 * 1024 * 1024 + 1)},
+        {'name': 'file.authora', 'bytes': Uint8List(5 * 1024 * 1024 + 1)},
       ]) {
         opened.receive(invalid);
         expect(opened.hasPending, isTrue);

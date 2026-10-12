@@ -1,7 +1,7 @@
-# Tokn
+# Authora
 
-Tokn is a private, offline authenticator built with Flutter and BLoC.
-Android application ID and Apple bundle ID: `np.com.abhishekd.tokn`.
+Authora is a private, offline authenticator built with Flutter and BLoC.
+Android application ID and Apple bundle ID: `np.com.abhishekd.authora`.
 
 ## Launcher icon generation
 
@@ -9,7 +9,7 @@ Android application ID and Apple bundle ID: `np.com.abhishekd.tokn`.
 dart run flutter_launcher_icons
 ```
 
-This generates the fixed Tokn icon for each supported platform.
+This generates the fixed Authora icon for each supported platform.
 
 ## Offline by design
 
@@ -19,7 +19,7 @@ Clarity City is bundled with the app, not downloaded at runtime.
 
 The Android main manifest does not request Internet permission. Debug/profile
 builds include it for Flutter development tools. Setting up the development
-environment may require Internet access; using Tokn does not. Time-based codes
+environment may require Internet access; using Authora does not. Time-based codes
 rely on the phone's clock being correct.
 
 ## Features
@@ -31,7 +31,7 @@ rely on the phone's clock being correct.
 - Hide verification codes and optionally show the next TOTP code (off by default).
 - Trash with restoration and explicit permanent deletion.
 - Multi-step onboarding with required vault password setup, appearance, and security preferences.
-- Password-encrypted `.tokn` backups with import previews.
+- Password-encrypted `.authora` backups with import previews.
 
 ## Supported account types
 
@@ -52,7 +52,7 @@ confirmations, and market confirmations are not supported.
 mOTP and YAOTP are legacy compatibility formats, not recommended for new
 credentials. Legacy PINs are prompted for and held for the current unlocked
 session unless explicitly saved. Valid PIN syntax does not prove it matches
-the provider; Tokn does not verify it with a server.
+the provider; Authora does not verify it with a server.
 
 ### Import compatibility
 
@@ -92,7 +92,7 @@ perform per-account Dart encryption.
 
 Routine unlock releases the random database key from the selected secure-storage
 credential and passes it to SQLCipher as a raw 256-bit key. It does not run
-PBKDF2. Explicit password unlock and `.tokn` backups still use PBKDF2. SQLCipher
+PBKDF2. Explicit password unlock and `.authora` backups still use PBKDF2. SQLCipher
 is checked at runtime; an ordinary SQLite build is rejected. Locking invalidates
 the session, closes the connection and clears owned key buffers where possible.
 
@@ -102,18 +102,18 @@ Only then does it commit the new database pointer and remove the obsolete
 payloads. A failed migration retains the legacy vault for retry. Unsupported
 platforms keep the previous encrypted-vault backend.
 
-Tokn restores access at startup and after background locking according to the
+Authora restores access at startup and after background locking according to the
 selected app-lock method (see remembered-unlock behavior below).
 Optional device authentication adds OS protection through Android Keystore or
 Apple Keychain. Disabling device authentication preserves password protection.
 Migration verifies the new payload before committing; cached keys and the
 session password are cleared when account access is revoked.
 
-Encrypted `.tokn` exports explicitly request and verify the current vault password. Importing
+Encrypted `.authora` exports explicitly request and verify the current vault password. Importing
 one on another device requires the source export password; imported accounts are
 then stored in the destination's own vault. JSON, SQL, and printable HTML exports
 contain unencrypted account keys. Exported backups omit Trash and stored legacy
-PINs. See [the `.tokn` format](docs/tokn-format.md) for decryption and interoperability.
+PINs. See [the `.authora` format](docs/authora-format.md) for decryption and interoperability.
 
 Screen privacy blocks captures on Android and covers app-switcher previews on
 iOS; it does not guarantee screenshot blocking on iOS. Unsupported platforms
@@ -198,14 +198,19 @@ Brand SVG icons are provided by [The SVG](https://thesvg.org/).
 Opening encrypted backups
 -------------------------
 
-On macOS, iOS, and Android, Tokn registers as a handler for `.tokn` backups.
-Open a backup with Tokn from Finder or your device's file manager. Complete
+On macOS, iOS, and Android, Authora registers as a handler for `.authora` backups.
+Open a backup with Authora from Finder or your device's file manager. Complete
 onboarding or unlock the vault first; the import page then asks for the backup's
 password and shows a preview. Accounts are added only after confirmation.
-On Android, file providers must expose either the `application/vnd.tokn.backup`
-MIME type or an `.tokn` URI with `application/octet-stream`; otherwise use the
-import page's file picker. Install/rebuild the app to register the file handler;
+Android accepts the Authora MIME type, generic binary/unknown document-provider
+URIs, and named `.authora` files. The actual display name is validated before
+import. Legacy `.tokn` files and existing encrypted/JSON/SQL backup formats remain
+importable. Install/rebuild the app to register the file handler;
 hot reload alone cannot update operating system associations.
+
+The package ID changed from `np.com.abhishekd.tokn` to
+`np.com.abhishekd.authora`. Authora installs separately from Tokn and cannot
+read its private vault. Export a backup from Tokn and import it into Authora.
 
 Authentication is coordinated by `AuthBloc`: startup unlock, PIN fallback,
 password setup, and lifecycle locking share one session. `SecurityQueryBloc`
@@ -222,7 +227,7 @@ prompts stay on the root isolate. Existing vault and backup formats remain
 compatible, and background locks invalidate pending crypto results.
 
 Password setup opens on its own screen after the onboarding pages. The vault
-password encrypts the account key and `.tokn` exports. With app lock disabled,
+password encrypts the account key and `.authora` exports. With app lock disabled,
 a local secure-storage credential permits automatic unlock.
 
 With biometric app lock enabled, Android/iOS store the database-key credential in
@@ -232,12 +237,12 @@ prompt, so opening the vault does not also trigger a separate biometric prompt. 
 (including macOS), biometric app lock also requires entering the vault password
 on each unlock; no reusable password is retained on disk in that mode.
 
-With app PIN lock enabled, Tokn verifies the entered PIN against the PIN saved directly
+With app PIN lock enabled, Authora verifies the entered PIN against the PIN saved directly
 in secure storage, including persistent retry limits. After verification,
 it reads the database-key credential from ordinary secure storage. The PIN is
 an app-access check and does not cryptographically bind the database key to the PIN. Biometric
 unlock retains its native authentication-protected storage. Both methods can be
-enabled together: Tokn tries biometrics first, and canceling leaves a Use PIN
+enabled together: Authora tries biometrics first, and canceling leaves a Use PIN
 option on the lock screen. Disabling biometrics keeps the PIN; removing the PIN
 keeps biometric app lock enabled when selected. In dual mode a separate
 secure-storage database-key copy supports the software-gated PIN fallback.

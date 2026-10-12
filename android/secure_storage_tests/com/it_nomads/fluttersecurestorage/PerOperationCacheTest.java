@@ -67,7 +67,7 @@ public class PerOperationCacheTest {
                 .edit().putString("FlutterSecureSAlgorithmKey", "RSA_ECB_OAEPwithSHA_256andMGF1Padding")
                 .putString("FlutterSecureSAlgorithmStorage", "AES_GCM_NoPadding").commit();
         NamespacedConfigSource source = new NamespacedConfigSource(context, config.getEffectiveDataPrefsName());
-        ToknFreshBiometricStorage.prepare(context, config, source);
+        AuthoraFreshBiometricStorage.prepare(context, config, source);
         StorageCipherFactory factory = new StorageCipherFactory(source,
                 config.getPrefOptionKeyCipherAlgorithm(), config.getPrefOptionStorageCipherAlgorithm(), config);
         assertFalse(factory.requiresReEncryption());
@@ -83,7 +83,7 @@ public class PerOperationCacheTest {
         context.getSharedPreferences(config.getEffectiveDataPrefsName(), Context.MODE_PRIVATE)
                 .edit().putString("credential", "existing-encrypted-value").commit();
         NamespacedConfigSource source = new NamespacedConfigSource(context, config.getEffectiveDataPrefsName());
-        ToknFreshBiometricStorage.prepare(context, config, source);
+        AuthoraFreshBiometricStorage.prepare(context, config, source);
         assertTrue(source.getAll().isEmpty());
     }
 }

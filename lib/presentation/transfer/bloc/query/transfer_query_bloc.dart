@@ -64,7 +64,7 @@ class TransferQueryBloc extends Bloc<TransferQueryEvent, TransferQueryState> {
         emit(
           state.copyWith(
             status: TransferQueryStatus.error,
-            errorMessage: 'Transfer failed. Check file permissions, unlock Tokn and try again.',
+            errorMessage: 'Transfer failed. Check file permissions, unlock Authora and try again.',
           ),
         );
       }

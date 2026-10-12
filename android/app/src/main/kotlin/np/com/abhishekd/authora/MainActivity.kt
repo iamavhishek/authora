@@ -1,4 +1,4 @@
-package np.com.abhishekd.tokn
+package np.com.abhishekd.authora
 
 import android.content.Intent
 import android.os.Bundle
@@ -43,9 +43,9 @@ class MainActivity : FlutterFragmentActivity() {
                         if (it.moveToFirst()) name = it.getString(0) ?: name
                     }
                 }
-                if (!name.lowercase().endsWith(".tokn")) {
-                    if ((intent.type ?: contentResolver.getType(uri)) != "application/vnd.tokn.backup") return@Thread
-                    name = "backup.tokn"
+                if (!name.lowercase().endsWith(".authora") && !name.lowercase().endsWith(".tokn")) {
+                    if ((intent.type ?: contentResolver.getType(uri)) !in setOf("application/vnd.authora.backup", "application/vnd.tokn.backup")) return@Thread
+                    name = "backup.authora"
                 }
                 contentResolver.openInputStream(uri)?.use { input ->
                     val output = ByteArrayOutputStream()

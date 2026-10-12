@@ -27,14 +27,14 @@ void main() {
     tester,
   ) async {
     expect(
-      const bool.fromEnvironment('TOKN_INTEGRATION_TEST'),
+      const bool.fromEnvironment('AUTHORA_INTEGRATION_TEST'),
       isTrue,
       reason: 'Run only with an isolated application ID and test opt-in.',
     );
     if (Platform.isAndroid) {
       expect(
         (await getTemporaryDirectory()).path,
-        contains('/np.com.abhishekd.tokn.integrationtest/'),
+        contains('/np.com.abhishekd.authora.integrationtest/'),
         reason: 'Never run fresh-vault setup in the normal Android app.',
       );
     }

@@ -14,11 +14,11 @@ class AccountTransferCodec {
   static const maxBytes = 5 * 1024 * 1024;
   static const maxAccounts = 1000;
   static const _sqlHeader =
-      '-- Tokn backup v1\n'
+      '-- Authora backup v1\n'
       'CREATE TABLE tokn_metadata (format TEXT NOT NULL, version INTEGER NOT NULL, tags_json TEXT NOT NULL);\n'
       'CREATE TABLE tokn_accounts (name TEXT NOT NULL, account TEXT NOT NULL, data_json TEXT NOT NULL);\n';
   static const invalidFile =
-      'Use a valid Tokn .tokn, JSON or SQL export (version 1).';
+      'Use a valid Authora .authora, JSON or SQL export (version 1).';
 
   AccountTransfer demo() => AccountTransfer(
     [
@@ -67,8 +67,10 @@ class AccountTransferCodec {
       'accounts': records,
     };
     switch (format) {
-      case TransferFormat.tokn:
-        throw const FormatException('Use password encryption for .tokn files.');
+      case TransferFormat.authora:
+        throw const FormatException(
+          'Use password encryption for .authora files.',
+        );
       case TransferFormat.json:
         return const JsonEncoder.withIndent('  ').convert(envelope);
       case TransferFormat.sql:
@@ -222,7 +224,12 @@ class AccountTransferCodec {
 
   Map<String, dynamic> _decodeSql(String content) {
     // This parser recognizes only our data statements. No SQL is executed.
-    final source = content.replaceAll('\r\n', '\n');
+    var source = content.replaceAll('\r\n', '\n');
+    // Preserve imports from the previous app name without changing records.
+    if (source.startsWith('-- Tokn backup v1\n')) {
+      source =
+          '-- Authora backup v1\n${source.substring('-- Tokn backup v1\n'.length)}';
+    }
     if (!source.startsWith(_sqlHeader)) {
       throw const FormatException(invalidFile);
     }
@@ -304,7 +311,7 @@ class AccountTransferCodec {
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'">
-<title>Tokn account export</title><style>
+<title>Authora account export</title><style>
 body{font:16px system-ui,sans-serif;margin:0;background:#f3f4f6;color:#17202c}
 main{max-width:960px;margin:auto;padding:32px}h1{font-size:28px}p{overflow-wrap:anywhere}
 .warning{padding:16px;border:1px solid #ab491d;border-radius:12px;background:#fff5eb}
@@ -313,8 +320,8 @@ article{background:white;border:1px solid #dce0e5;border-radius:16px;padding:24p
 h2{font-size:20px;margin:0 0 8px}svg{width:200px;height:200px;max-width:100%;display:block;margin:24px auto}
 .account{color:#45566c;margin:0}.tags{font-size:13px}.notes{white-space:pre-wrap;font-size:14px}
 @media print{body{background:white}main{padding:0}article{border-radius:0}.warning{background:white}}
-</style></head><body><main><h1>Tokn account export</h1>
-<p class="warning">Private backup: these QR codes contain your enrollment keys. Anyone with this file can generate your codes. Keep it safe. Stored PINs are not included. HTML cannot be imported into Tokn.</p>
+</style></head><body><main><h1>Authora account export</h1>
+<p class="warning">Private backup: these QR codes contain your enrollment keys. Anyone with this file can generate your codes. Keep it safe. Stored PINs are not included. HTML cannot be imported into Authora.</p>
 <div class="accounts">''');
     for (final account in accounts) {
       output.write(

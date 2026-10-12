@@ -115,7 +115,7 @@ class TransferPasswordCipher {
         key.destroy();
       }
     } catch (_) {
-      throw const FormatException('Incorrect password or damaged .tokn file.');
+      throw const FormatException('Incorrect password or damaged .authora file.');
     }
   }
 }

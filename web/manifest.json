@@ -1,11 +1,11 @@
 {
-    "name": "Tokn",
-    "short_name": "Tokn",
+    "name": "Authora",
+    "short_name": "Authora",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#F5F8F6",
     "theme_color": "#0B8F64",
-    "description": "Tokn — a private, offline authenticator.",
+    "description": "Authora — a private, offline authenticator.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

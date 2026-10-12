@@ -35,7 +35,10 @@ class OpenedTransferService {
     try {
       if (payload is! Map ||
           payload['name'] is! String ||
-          !(payload['name'] as String).toLowerCase().endsWith('.tokn') ||
+          !['.authora', '.tokn'].any(
+            (extension) =>
+                (payload['name'] as String).toLowerCase().endsWith(extension),
+          ) ||
           payload['bytes'] is! Uint8List) {
         throw const FormatException(AccountTransferCodec.invalidFile);
       }
@@ -43,7 +46,7 @@ class OpenedTransferService {
       if (bytes.length > AccountTransferCodec.maxBytes) {
         throw const FormatException('Import files must be smaller than 5 MB.');
       }
-      _file = TransferFile(utf8.decode(bytes), TransferFormat.tokn);
+      _file = TransferFile(utf8.decode(bytes), TransferFormat.authora);
       _error = null;
     } on FormatException catch (error) {
       _file = null;

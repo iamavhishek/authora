@@ -24,7 +24,7 @@ class AccountVaultCipher {
                resetOnError: false,
                enforceBiometrics: true,
                requireBiometricsPerOperation: true,
-               biometricPromptTitle: 'Unlock Tokn',
+               biometricPromptTitle: 'Unlock Authora',
              ),
              iOptions: IOSOptions(
                accountName: 'authly.authenticated_keys.v1',

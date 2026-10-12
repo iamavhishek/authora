@@ -25,13 +25,13 @@ class TransferFileService {
   Future<TransferFile?> pick() => tracker.run(() async {
     if (openedFiles?.hasPending ?? false) return openedFiles!.take();
     final file = await FilePicker.pickFile(
-      dialogTitle: 'Import Tokn accounts',
+      dialogTitle: 'Import Authora accounts',
       type: FileType.custom,
-      allowedExtensions: ['tokn', 'json', 'sql'],
+      allowedExtensions: ['authora', 'tokn', 'json', 'sql'],
     );
     if (file == null) return null;
     final format = switch (file.extension?.toLowerCase()) {
-      'tokn' => TransferFormat.tokn,
+      'authora' || 'tokn' => TransferFormat.authora,
       'json' => TransferFormat.json,
       'sql' => TransferFormat.sql,
       _ => throw const FormatException(AccountTransferCodec.invalidFile),
@@ -58,10 +58,10 @@ class TransferFileService {
     () async =>
         await FilePicker.saveFile(
           fileName:
-              'tokn-${demo ? 'import-demo' : 'export'}.${format.extension}',
+              'authora-${demo ? 'import-demo' : 'export'}.${format.extension}',
           bytes: Uint8List.fromList(utf8.encode(content)),
           mimeType: format.mimeType,
-          dialogTitle: demo ? 'Save import demo' : 'Save Tokn export',
+          dialogTitle: demo ? 'Save import demo' : 'Save Authora export',
           type: FileType.custom,
           allowedExtensions: [format.extension],
         ) !=

@@ -3,8 +3,8 @@
 // Patch a build-directory copy; never modify the shared pub cache.
 plugins.withId('com.android.library') {
     def originalSources = android.sourceSets.main.java.srcDirs.toList()
-    def patchedSources = layout.buildDirectory.dir('generated/toknSecureStorage/java')
-    def patchTask = tasks.register('prepareToknSecureStorageSources', Sync) {
+    def patchedSources = layout.buildDirectory.dir('generated/authoraSecureStorage/java')
+    def patchTask = tasks.register('prepareAuthoraSecureStorageSources', Sync) {
         from(originalSources)
         from(rootProject.file('secure_storage_java'))
         into(patchedSources)
@@ -23,7 +23,7 @@ plugins.withId('com.android.library') {
                 throw new GradleException('Secure storage initialization patch no longer matches. Review the plugin before building.')
             }
             source.setText(contents.replace(factory,
-                    'ToknFreshBiometricStorage.prepare(context, config, configSource);\n            ' + factory), 'UTF-8')
+                    'AuthoraFreshBiometricStorage.prepare(context, config, configSource);\n            ' + factory), 'UTF-8')
         }
     }
     android.sourceSets.main.java.setSrcDirs([patchedSources])

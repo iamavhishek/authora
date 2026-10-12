@@ -10,9 +10,9 @@ Evidence: `lib/data/services/security_service.dart:123`, `:138`, `:154`, `:168`;
 
 Setup persists the actual vault password in secure storage. Both unlock methods retrieve it automatically. Authentication is conditional on the separate app-lock setting; with that setting off, no password, biometric, or app PIN is requested. The security query bloc automatically invokes unlock on startup and resume. The existing test explicitly verifies that saved-password unlock succeeds without a challenge.
 
-Impact: someone holding an unlocked device can open Tokn and obtain OTP codes when app lock is disabled. This is an acceptable product choice when the device lock is the intended access boundary and app lock is explicitly optional. Password encryption at rest does not imply that every app opening requires password entry. The issue is the conflicting password-entry wording, not automatic unlock itself; the original High rating overstated the risk without establishing a requirement for mandatory vault authentication.
+Impact: someone holding an unlocked device can open Authora and obtain OTP codes when app lock is disabled. This is an acceptable product choice when the device lock is the intended access boundary and app lock is explicitly optional. Password encryption at rest does not imply that every app opening requires password entry. The issue is the conflicting password-entry wording, not automatic unlock itself; the original High rating overstated the risk without establishing a requirement for mandatory vault authentication.
 
-Fix: document that the vault password encrypts storage and exports, that local unlock credentials are retained in secure storage, and that app lock controls whether opening Tokn requires authentication. Update the onboarding/security wording and contradictory README statements. Require a password on every unlock only if the product intends to offer that stronger access boundary; that policy is not necessary merely because the vault is encrypted.
+Fix: document that the vault password encrypts storage and exports, that local unlock credentials are retained in secure storage, and that app lock controls whether opening Authora requires authentication. Update the onboarding/security wording and contradictory README statements. Require a password on every unlock only if the product intends to offer that stronger access boundary; that policy is not necessary merely because the vault is encrypted.
 
 ### 2. Medium — remembered unlock is not cryptographically bound to app authentication
 
@@ -52,7 +52,7 @@ Android marks codes sensitive and schedules clipboard clearing; iOS uses local-o
 
 Impact: codes can remain available to clipboard readers/history tools after vault locking. HOTP codes may remain useful until consumed; TOTP validity is time-limited.
 
-Fix: implement platform-specific expiration and clear only if the clipboard still contains the value Tokn wrote. Explain that third-party clipboard histories cannot be reliably revoked.
+Fix: implement platform-specific expiration and clear only if the clipboard still contains the value Authora wrote. Explain that third-party clipboard histories cannot be reliably revoked.
 
 ## Positive controls observed
 

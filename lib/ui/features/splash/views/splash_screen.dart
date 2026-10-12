@@ -1,5 +1,5 @@
 import 'package:auth_app/core/l10n/l10n_helpers.dart';
-import 'package:auth_app/ui/core/tokn_logo.dart';
+import 'package:auth_app/ui/core/authora_logo.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -97,7 +97,7 @@ class _SplashScreenState extends State<SplashScreen>
                                     color: colors.primaryContainer,
                                     shape: BoxShape.circle,
                                   ),
-                                  child: const ToknLogo(size: 72),
+                                  child: const AuthoraLogo(size: 72),
                                 ),
                               ),
                             ),

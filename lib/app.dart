@@ -30,8 +30,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-class ToknApp extends StatelessWidget {
-  const ToknApp({
+class AuthoraApp extends StatelessWidget {
+  const AuthoraApp({
     super.key,
     required this.authenticatorRepository,
     required this.securityRepository,
@@ -153,7 +153,7 @@ class ToknApp extends StatelessWidget {
                   ? Color(state.deviceAccent!)
                   : null;
               return MaterialApp.router(
-                title: 'Tokn',
+                title: 'Authora',
                 debugShowCheckedModeBanner: false,
                 locale: resolveAppLocale(state.localeCode),
                 localizationsDelegates: AppLocalizations.localizationsDelegates,

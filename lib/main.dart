@@ -26,7 +26,7 @@ void main() {
     ),
   );
   runApp(
-    ToknApp(
+    AuthoraApp(
       accountAccessGuard: accessGuard,
       nativeInteractionTracker: nativeInteractionTracker,
       authenticatorRepository: AuthenticatorRepository(

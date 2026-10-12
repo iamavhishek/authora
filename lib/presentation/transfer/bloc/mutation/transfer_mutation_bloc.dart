@@ -64,7 +64,7 @@ class TransferMutationBloc
         emit(
           const TransferMutationState(
             status: TransferMutationStatus.failure,
-            message: 'Transfer failed. Check file permissions, unlock Tokn and try again.',
+            message: 'Transfer failed. Check file permissions, unlock Authora and try again.',
           ),
         );
       }
@@ -120,7 +120,7 @@ class TransferMutationBloc
         emit(
           const TransferMutationState(
             status: TransferMutationStatus.failure,
-            message: 'Transfer failed. Check file permissions, unlock Tokn and try again.',
+            message: 'Transfer failed. Check file permissions, unlock Authora and try again.',
           ),
         );
       }

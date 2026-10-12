@@ -96,7 +96,7 @@ class _AppPinSettingState extends State<AppPinSetting> {
       ListTile(
         key: const ValueKey('app-pin-setting'),
         leading: Icon(
-          LucideIcons.grid2x2,
+          LucideIcons.keyboard,
           color: Theme.of(context).colorScheme.primary,
         ),
         title: Text(

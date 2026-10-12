@@ -8,7 +8,7 @@ plugins {
 }
 
 android {
-    namespace = "np.com.abhishekd.tokn"
+    namespace = "np.com.abhishekd.authora"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -18,7 +18,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "np.com.abhishekd.tokn"
+        applicationId = "np.com.abhishekd.authora"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

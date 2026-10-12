@@ -30,7 +30,7 @@ void main() {
     expect(completions, 0);
     await tester.pump(const Duration(milliseconds: 700));
     expect(completions, 1);
-    expect(find.text('Tokn'), findsOneWidget);
+    expect(find.text('Authora'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pump(const Duration(seconds: 1));
     expect(completions, 1);

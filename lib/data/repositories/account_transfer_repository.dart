@@ -58,7 +58,7 @@ class AccountTransferRepository {
       }
       backup = codec.demo();
     } else {
-      if (format == TransferFormat.tokn) {
+      if (format == TransferFormat.authora) {
         await waitForAccess();
       } else {
         await _authenticate();
@@ -74,7 +74,7 @@ class AccountTransferRepository {
       backup = AccountTransfer(records, tags);
     }
     String content;
-    if (format == TransferFormat.tokn) {
+    if (format == TransferFormat.authora) {
       final password = await requestPassword?.call();
       if ((requestPassword != null && password == null) || !isActive()) {
         return false;
@@ -100,7 +100,7 @@ class AccountTransferRepository {
     final selected = await files.pick();
     if (selected == null || !isActive()) return null;
     var content = selected.content;
-    if (selected.format == TransferFormat.tokn) {
+    if (selected.format == TransferFormat.authora) {
       final password = await requestPassword?.call();
       if (password == null || !isActive()) return null;
       content = await TransferPasswordCipher().decrypt(content, password);
@@ -108,7 +108,7 @@ class AccountTransferRepository {
     }
     final backup = codec.decode(
       content,
-      selected.format == TransferFormat.tokn
+      selected.format == TransferFormat.authora
           ? TransferFormat.json
           : selected.format,
     );

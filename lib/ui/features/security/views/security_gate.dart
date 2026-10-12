@@ -3,7 +3,7 @@ import 'package:auth_app/data/repositories/security_repository.dart';
 import 'package:auth_app/ui/features/security/views/app_pin_dialog.dart';
 import 'package:auth_app/ui/features/security/views/vault_decrypting_screen.dart';
 import 'package:auth_app/ui/features/transfer/views/transfer_password_dialog.dart';
-import 'package:auth_app/ui/core/tokn_logo.dart';
+import 'package:auth_app/ui/core/authora_logo.dart';
 import 'package:auth_app/ui/features/splash/views/splash_screen.dart';
 
 import 'dart:async';
@@ -186,11 +186,11 @@ class _SecurityGateState extends State<SecurityGate>
                                       backgroundColor: Theme.of(context)
                                           .colorScheme
                                           .primaryContainer,
-                                      child: const ToknLogo(size: 56),
+                                      child: const AuthoraLogo(size: 56),
                                     ),
                                     const SizedBox(height: 24),
                                     Text(
-                                      l10n.toknLocked,
+                                      l10n.authoraLocked,
                                       style: const TextStyle(
                                         fontSize: 26,
                                         fontWeight: FontWeight.w700,

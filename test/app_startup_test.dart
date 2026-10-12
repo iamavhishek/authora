@@ -13,7 +13,7 @@ class _AuthenticatorRepository extends Mock
     implements AuthenticatorRepository {}
 
 void main() {
-  testWidgets('Tokn starts with its native interaction service provided', (
+  testWidgets('Authora starts with its native interaction service provided', (
     tester,
   ) async {
     final security = _SecurityRepository();
@@ -36,7 +36,7 @@ void main() {
     when(accounts.loadAccounts).thenAnswer((_) async => []);
 
     await tester.pumpWidget(
-      ToknApp(
+      AuthoraApp(
         authenticatorRepository: accounts,
         securityRepository: security,
         accountAccessGuard: guard,
@@ -45,7 +45,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.text('Tokn'), findsOneWidget);
+    expect(find.text('Authora'), findsOneWidget);
     expect(guard.isUnlocked, isTrue);
 
     await tracker.run(() async {});

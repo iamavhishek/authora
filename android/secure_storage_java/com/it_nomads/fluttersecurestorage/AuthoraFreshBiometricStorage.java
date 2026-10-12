@@ -3,8 +3,8 @@ package com.it_nomads.fluttersecurestorage;
 import android.content.Context;
 
 /** Avoid migrating an empty protected namespace from legacy RSA defaults. */
-public final class ToknFreshBiometricStorage {
-    private ToknFreshBiometricStorage() {}
+public final class AuthoraFreshBiometricStorage {
+    private AuthoraFreshBiometricStorage() {}
 
     public static void prepare(Context context, FlutterSecureStorageConfig config,
                                NamespacedConfigSource source) {
