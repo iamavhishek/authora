@@ -1283,6 +1283,19 @@ class AppLocalizationsNe extends AppLocalizations {
   String get securitySection => 'सुरक्षा';
 
   @override
+  String get biometricsTitle => 'बायोमेट्रिक्स';
+
+  @override
+  String get biometricsSettingHint =>
+      'Authora खोल्न औँठाछाप वा अनुहार प्रयोग गर्नुहोस्।';
+
+  @override
+  String get appPinTitle => 'एप पिन';
+
+  @override
+  String get pinManageHint => 'आफ्नो एप पिन परिवर्तन वा हटाउनुहोस्।';
+
+  @override
   String get privacySection => 'गोपनीयता';
 
   @override

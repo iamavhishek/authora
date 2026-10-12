@@ -18,6 +18,7 @@ import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.da
 import 'package:auth_app/ui/features/home/views/home_screen.dart';
 import 'package:auth_app/ui/features/settings/views/settings_screen.dart';
 import 'package:auth_app/ui/features/security/views/app_pin_dialog.dart';
+import 'package:auth_app/ui/features/security/views/app_pin_screen.dart';
 import 'package:auth_app/ui/features/onboarding/views/onboarding_screen.dart';
 import 'package:auth_app/ui/features/transfer/views/account_transfer_screen.dart';
 import 'package:auth_app/ui/features/transfer/views/transfer_password_dialog.dart';
@@ -394,6 +395,8 @@ void main() {
       await tester.ensureVisible(find.byKey(const ValueKey('app-pin-setting')));
       await tester.pump(const Duration(milliseconds: 300));
       await tester.tap(find.byKey(const ValueKey('app-pin-setting')));
+      await _waitFor(tester, find.byType(AppPinScreen));
+      await tester.tap(find.byKey(const ValueKey('app-pin-setting')));
       await _waitFor(tester, find.byType(AppPinDialog));
       expect(find.byType(TextField), findsNothing);
       await _pressPin(tester, '174829');
@@ -410,7 +413,7 @@ void main() {
       debugPrint(
         'INTEGRATION: incorrect PIN cannot fetch the saved password or vault',
       );
-      final auth = tester.element(find.byType(SettingsScreen)).read<AuthBloc>();
+      final auth = tester.element(find.byType(AppPinScreen)).read<AuthBloc>();
       auth.add(const AuthEvent.lock());
       await _waitUntil(tester, () => !harness.guard.isUnlocked);
       harness.accountReads.clear();
@@ -426,7 +429,7 @@ void main() {
       expect(harness.settingsReads, isNot(contains('tokn.vault_password.v1')));
       await _pressPin(tester, '174829');
       await _waitUntil(tester, () => auth.state.secretsAccessible);
-      await _waitFor(tester, find.byType(SettingsScreen));
+      await _waitFor(tester, find.byType(AppPinScreen));
       expect(harness.guard.isUnlocked, isTrue);
       expect(
         harness.settingsReads,

@@ -235,13 +235,23 @@ class SettingsScreen extends StatelessWidget {
                                       ),
                                     ),
                                     const SizedBox(height: 2),
-                                    Text(l10n.appLanguageSubtitle),
+                                    Text(
+                                      l10n.appLanguageSubtitle,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall
+                                          ?.copyWith(
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .onSurfaceVariant,
+                                          ),
+                                    ),
                                   ],
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 12),
                           Wrap(
                             spacing: 8,
                             runSpacing: 8,
@@ -250,7 +260,7 @@ class SettingsScreen extends StatelessWidget {
                                 (
                                   code: 'system',
                                   label: l10n.languageSystem,
-                                  icon: LucideIcons.smartphone,
+                                  icon: LucideIcons.globe,
                                 ),
                                 (
                                   code: 'en',
@@ -264,10 +274,62 @@ class SettingsScreen extends StatelessWidget {
                                 ),
                               ])
                                 ChoiceChip(
+                                  key: ValueKey('language-${option.code}'),
                                   label: Text(option.label),
-                                  avatar: Icon(option.icon, size: 18),
+                                  avatar: Icon(
+                                    state.localeCode == option.code
+                                        ? LucideIcons.check
+                                        : option.icon,
+                                    size: 16,
+                                    color: state.localeCode == option.code
+                                        ? Theme.of(context).colorScheme.primary
+                                        : Theme.of(context)
+                                              .colorScheme
+                                              .onSurfaceVariant,
+                                  ),
                                   selected: state.localeCode == option.code,
                                   showCheckmark: false,
+                                  selectedColor: Theme.of(context)
+                                      .colorScheme
+                                      .primary
+                                      .withValues(alpha: .12),
+                                  backgroundColor: Colors.transparent,
+                                  surfaceTintColor: Colors.transparent,
+                                  elevation: 0,
+                                  pressElevation: 0,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 8,
+                                  ),
+                                  labelPadding: const EdgeInsets.symmetric(
+                                    horizontal: 2,
+                                  ),
+                                  labelStyle: Theme.of(context)
+                                      .textTheme
+                                      .labelLarge
+                                      ?.copyWith(
+                                        color: state.localeCode == option.code
+                                            ? Theme.of(context)
+                                                  .colorScheme
+                                                  .primary
+                                            : Theme.of(context)
+                                                  .colorScheme
+                                                  .onSurface,
+                                        fontWeight:
+                                            state.localeCode == option.code
+                                            ? FontWeight.w600
+                                            : FontWeight.w500,
+                                      ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  side: BorderSide(
+                                    color: state.localeCode == option.code
+                                        ? Theme.of(context).colorScheme.primary
+                                        : Theme.of(context)
+                                              .colorScheme
+                                              .outlineVariant,
+                                  ),
                                   onSelected: (_) =>
                                       context.read<SecurityMutationBloc>().add(
                                         SecurityMutationEvent.setLocaleCode(
@@ -288,20 +350,13 @@ class SettingsScreen extends StatelessWidget {
                     clipBehavior: Clip.antiAlias,
                     child: Column(
                       children: [
-                        SettingToggle(
-                          icon: LucideIcons.fingerprint,
-                          color: Theme.of(context).colorScheme.primary,
-                          title: l10n.requireDeviceAuth,
-                          subtitle: l10n.requireDeviceAuthSubtitle,
-                          value: state.appLockEnabled,
-                          onChanged: (value) => changeSecurityProtection(
-                            context,
-                            protection: SecurityProtection.deviceAuthentication,
-                            enabled: value,
-                          ),
-                        ),
+                        const BiometricSetting(),
                         const Divider(height: 1, indent: 72),
-                        AppPinSetting(enabled: state.appPinEnabled),
+                        AppPinSetting(
+                          enabled: state.appPinEnabled,
+                          showBiometrics: false,
+                          onOpen: () => context.pushNamed(RouteNames.appPin),
+                        ),
                       ],
                     ),
                   ),
@@ -405,63 +460,29 @@ class SettingsScreen extends StatelessWidget {
                   const SizedBox(height: 8),
                   Card(
                     clipBehavior: Clip.antiAlias,
-                    child: ListTile(
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
-                      ),
-                      leading: SettingIcon(
-                        icon: LucideIcons.tag,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                      title: Text(l10n.manageTags),
-                      subtitle: Text(l10n.manageTagsSubtitle),
-                      trailing: const Icon(LucideIcons.chevronRight),
-                      onTap: () => context.pushNamed(RouteNames.tags),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Card(
-                    clipBehavior: Clip.antiAlias,
-                    child: ListTile(
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
-                      ),
-                      leading: SettingIcon(
-                        icon: LucideIcons.arrowDownUp,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                      title: Text(
-                        l10n.transferTitle,
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      subtitle: Text(l10n.transferSubtitle),
-                      trailing: const Icon(LucideIcons.chevronRight),
-                      onTap: () => context.pushNamed(RouteNames.transfer),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Card(
-                    clipBehavior: Clip.antiAlias,
-                    child: ListTile(
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
-                      ),
-                      leading: const SettingIcon(
-                        icon: LucideIcons.trash2,
-                        color: Color(0xFFDC3F4D),
-                      ),
-                      title: Text(
-                        l10n.trashTitle,
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      subtitle: Text(
-                        l10n.trashSubtitle,
-                      ),
-                      trailing: const Icon(LucideIcons.chevronRight),
-                      onTap: () => context.pushNamed(RouteNames.trash),
+                    child: Column(
+                      children: [
+                        _SettingsLinkTile(
+                          icon: LucideIcons.tag,
+                          title: l10n.manageTags,
+                          subtitle: l10n.manageTagsSubtitle,
+                          onTap: () => context.pushNamed(RouteNames.tags),
+                        ),
+                        const Divider(height: 1, indent: 72),
+                        _SettingsLinkTile(
+                          icon: LucideIcons.arrowDownUp,
+                          title: l10n.transferTitle,
+                          subtitle: l10n.transferSubtitle,
+                          onTap: () => context.pushNamed(RouteNames.transfer),
+                        ),
+                        const Divider(height: 1, indent: 72),
+                        _SettingsLinkTile(
+                          icon: LucideIcons.trash2,
+                          title: l10n.trashTitle,
+                          subtitle: l10n.trashSubtitle,
+                          onTap: () => context.pushNamed(RouteNames.trash),
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: 24),
@@ -838,5 +859,40 @@ class _InfoTile extends StatelessWidget {
     ),
     title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
     subtitle: Text(subtitle),
+  );
+}
+
+class _SettingsLinkTile extends StatelessWidget {
+  const _SettingsLinkTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    contentPadding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
+    leading: SettingIcon(
+      icon: icon,
+      color: Theme.of(context).colorScheme.primary,
+    ),
+    title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+    subtitle: Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Text(
+        subtitle,
+        style: TextStyle(
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+          height: 1.4,
+        ),
+      ),
+    ),
+    trailing: const Icon(LucideIcons.chevronRight),
+    onTap: onTap,
   );
 }

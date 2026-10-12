@@ -179,12 +179,17 @@ class SecurityService {
   }
 
   Future<bool> disableBiometrics() async {
-    if (!await hasAppPin() || !await authenticate()) return false;
+    final pin = await hasAppPin();
+    if (!await authenticate()) return false;
     final password = await _passwordForChange();
     if (password != null) {
-      await _remembered.write(password, RememberedUnlock.pin);
+      await _remembered.write(
+        password,
+        pin ? RememberedUnlock.pin : RememberedUnlock.device,
+      );
     }
     await _storage.write(key: _biometricKey, value: 'false');
+    if (!pin) await _storage.write(key: _appLockKey, value: 'false');
     return true;
   }
 

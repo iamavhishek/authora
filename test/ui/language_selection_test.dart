@@ -130,7 +130,13 @@ void main() {
     expect(find.text('सेटिङ'), findsOneWidget);
     expect(find.text('एपको भाषा'), findsOneWidget);
     expect(find.text('भेरिफिकेसन कोड'), findsNothing);
-    expect(find.text('एप लक'), findsOneWidget);
+    expect(find.text('बायोमेट्रिक्स'), findsOneWidget);
+    expect(
+      tester
+          .widget<ChoiceChip>(find.byKey(const ValueKey('language-ne')))
+          .selected,
+      isTrue,
+    );
     expect(find.text('ट्र्यास'), findsOneWidget);
   });
 
