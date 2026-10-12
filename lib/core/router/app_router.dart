@@ -16,6 +16,7 @@ import 'package:auth_app/ui/features/add_account/views/add_account_sheet.dart';
 import 'package:auth_app/ui/features/add_account/views/edit_account_page.dart';
 import 'package:auth_app/ui/features/home/views/home_screen.dart';
 import 'package:auth_app/ui/features/settings/views/settings_screen.dart';
+import 'package:auth_app/ui/features/security/views/app_pin_screen.dart';
 import 'package:auth_app/ui/features/tags/views/tags_screen.dart';
 import 'package:auth_app/ui/features/transfer/views/account_transfer_screen.dart';
 import 'package:auth_app/ui/features/trash/views/trash_screen.dart';
@@ -34,6 +35,11 @@ final GoRouter appRouter = GoRouter(
       name: RouteNames.settings,
       path: RoutePaths.settings,
       builder: (context, state) => const SettingsScreen(),
+    ),
+    GoRoute(
+      name: RouteNames.appPin,
+      path: RoutePaths.appPin,
+      builder: (context, state) => const AppPinScreen(),
     ),
     GoRoute(
       name: RouteNames.tags,

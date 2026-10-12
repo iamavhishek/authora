@@ -1,0 +1,130 @@
+import 'package:auth_app/data/repositories/security_repository.dart';
+import 'package:auth_app/l10n/app_localizations.dart';
+import 'package:auth_app/l10n/app_localizations_en.dart';
+import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_bloc.dart';
+import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
+import 'package:auth_app/presentation/security/bloc/query/security_query_event.dart';
+import 'package:auth_app/ui/features/security/views/app_pin_screen.dart';
+import 'package:auth_app/ui/features/settings/views/setting_toggle.dart';
+import 'package:auth_app/ui/features/settings/views/settings_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mocktail/mocktail.dart';
+
+class _Repository extends Mock implements SecurityRepository {}
+
+void main() {
+  testWidgets('security has two rows and PIN actions live on the next page', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    final repository = _Repository();
+    when(() => repository.setScreenPrivacyEnabled(any()))
+        .thenAnswer((_) async {});
+    var biometric = true;
+    var pin = true;
+    when(repository.hasAppPin).thenAnswer((_) async => pin);
+    when(repository.authenticate).thenAnswer((_) async => true);
+    when(repository.removeAppPin).thenAnswer((_) async {
+      pin = false;
+    });
+    when(repository.loadSettings).thenAnswer(
+      (_) async => SecuritySettings(
+        appLockEnabled: true,
+        appPinEnabled: pin,
+        biometricUnlockEnabled: biometric,
+        screenPrivacyEnabled: false,
+        hideCodes: false,
+        showNextCode: false,
+        themeMode: 'system',
+        accentColor: 'emerald',
+        deviceAccent: null,
+        onboardingComplete: true,
+      ),
+    );
+    when(repository.disableBiometrics).thenAnswer((_) async {
+      biometric = false;
+      return true;
+    });
+    final router = GoRouter(
+      initialLocation: '/settings',
+      routes: [
+        GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+        GoRoute(
+          name: 'appPin',
+          path: '/settings/pin',
+          builder: (_, _) => const AppPinScreen(),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      RepositoryProvider<SecurityRepository>.value(
+        value: repository,
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (_) =>
+                  SecurityQueryBloc(repository)
+                    ..add(const SecurityQueryEvent.load()),
+            ),
+            BlocProvider(create: (_) => SecurityMutationBloc(repository)),
+          ],
+          child: MaterialApp.router(
+            routerConfig: router,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final l10n = AppLocalizationsEn();
+    final toggle = find.byKey(const ValueKey('biometric-setting'));
+    await tester.ensureVisible(toggle);
+    expect(tester.widget(toggle), isA<SettingToggle>());
+    expect(find.text(l10n.pinChangeTitle), findsNothing);
+    expect(find.text(l10n.pinRemoveTitle), findsNothing);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    verify(repository.disableBiometrics).called(1);
+    expect(tester.widget<SettingToggle>(toggle).value, isFalse);
+    final pinRow = find.byKey(const ValueKey('app-pin-setting'));
+    expect(
+      find.descendant(of: pinRow, matching: find.byType(VerticalDivider)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: pinRow, matching: find.byType(Switch)),
+      findsOneWidget,
+    );
+    await tester.tap(find.text(l10n.appPinTitle));
+    await tester.pumpAndSettle();
+    expect(find.byType(AppPinScreen), findsOneWidget);
+    expect(find.text(l10n.pinChangeTitle), findsOneWidget);
+    expect(find.text(l10n.pinRemoveTitle), findsOneWidget);
+    expect(find.byKey(const ValueKey('biometric-setting')), findsNothing);
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(find.byType(SettingsScreen), findsOneWidget);
+    await tester.tap(
+      find.descendant(of: pinRow, matching: find.byType(Switch)),
+    );
+    await tester.pumpAndSettle();
+    verify(repository.authenticate).called(1);
+    verify(repository.removeAppPin).called(1);
+    expect(find.byType(AppPinScreen), findsNothing);
+    expect(
+      tester
+          .widget<Switch>(
+            find.descendant(of: pinRow, matching: find.byType(Switch)),
+          )
+          .value,
+      isFalse,
+    );
+  });
+}

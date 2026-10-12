@@ -1278,6 +1278,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get securitySection => 'Security';
 
   @override
+  String get biometricsTitle => 'Biometrics';
+
+  @override
+  String get biometricsSettingHint =>
+      'Use your fingerprint or face to unlock Authora.';
+
+  @override
+  String get appPinTitle => 'App PIN';
+
+  @override
+  String get pinManageHint => 'Change or remove your app PIN.';
+
+  @override
   String get privacySection => 'Privacy';
 
   @override

@@ -10,6 +10,25 @@ import '../../../integration_test/support/test_app.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   test(
+    'biometric-only lock can be disabled without configuring a PIN',
+    () async {
+      final harness = TestAppHarness();
+      await harness.initialize(deviceAuthenticationAvailable: true);
+      addTearDown(harness.dispose);
+      await harness.security.setupVaultPassword(() async => 'Vault123!');
+      expect(await harness.security.switchToBiometrics(), isTrue);
+      expect(await harness.security.disableBiometrics(), isTrue);
+      final settings = await harness.security.loadSettings();
+      expect(settings.biometricUnlockEnabled, isFalse);
+      expect(settings.appPinEnabled, isFalse);
+      expect(settings.appLockEnabled, isFalse);
+      harness.guard.lock();
+      expect(await harness.security.unlockAccounts(), isTrue);
+      await harness.security.finalizeAccountUnlock();
+      expect(await harness.accounts.loadAccounts(), hasLength(1));
+    },
+  );
+  test(
     'app lock toggles leave password encryption and key storage untouched',
     () async {
       final harness = TestAppHarness();

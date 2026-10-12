@@ -2438,6 +2438,30 @@ abstract class AppLocalizations {
   /// **'Security'**
   String get securitySection;
 
+  /// No description provided for @biometricsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Biometrics'**
+  String get biometricsTitle;
+
+  /// No description provided for @biometricsSettingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your fingerprint or face to unlock Authora.'**
+  String get biometricsSettingHint;
+
+  /// No description provided for @appPinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App PIN'**
+  String get appPinTitle;
+
+  /// No description provided for @pinManageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Change or remove your app PIN.'**
+  String get pinManageHint;
+
   /// No description provided for @privacySection.
   ///
   /// In en, this message translates to:
