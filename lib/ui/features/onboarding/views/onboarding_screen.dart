@@ -16,6 +16,7 @@ import 'package:auth_app/ui/features/security/views/security_protection_confirma
 import 'package:auth_app/ui/features/security/views/app_pin_setting.dart';
 import 'package:flutter/material.dart';
 import 'package:auth_app/ui/features/security/views/vault_password_setup_screen.dart';
+import 'package:auth_app/ui/features/security/views/vault_decrypting_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -29,6 +30,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _controller = PageController();
   int _page = 0;
   bool _moving = false;
+  bool _securingVault = false;
   String? _error;
   static const _pageCount = 4;
 
@@ -41,15 +43,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Future<void> _next() async {
     if (_moving) return;
     if (_page == _pageCount - 1) {
+      setState(() => _securingVault = false);
       context.read<AuthBloc>().add(
         AuthEvent.completeOnboarding(
           requestPassword: () async {
             if (!mounted) return null;
-            return Navigator.of(context).push<String>(
+            final password = await Navigator.of(context).push<String>(
               MaterialPageRoute(
                 builder: (_) => const VaultPasswordSetupScreen(),
               ),
             );
+            if (mounted && password != null) {
+              setState(() => _securingVault = true);
+            }
+            return password;
           },
         ),
       );
@@ -124,139 +131,159 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             setState(() => _error = null);
           }
         },
-        child: Scaffold(
-          body: SafeArea(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 560),
-                child: Column(
-                  children: [
-                    Expanded(
-                      child: PageView(
-                        controller: _controller,
-                        physics: const NeverScrollableScrollPhysics(),
-                        onPageChanged: (value) => setState(() => _page = value),
-                        children: const [
-                          _WelcomeStep(),
-                          _PrivacyStep(),
-                          _AppearanceStep(),
-                          _SecurityStep(),
-                        ],
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+        child: _securingVault && settingPassword
+            ? const VaultDecryptingScreen(securing: true)
+            : Scaffold(
+                body: SafeArea(
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 560),
                       child: Column(
                         children: [
-                          Semantics(
-                            label: context.l10n.pageOf(_page + 1, _pageCount),
-                            child: ExcludeSemantics(
-                              child: Row(
-                                children: [
-                                  for (
-                                    var index = 0;
-                                    index < _pageCount;
-                                    index++
-                                  ) ...[
-                                    if (index > 0) const SizedBox(width: 8),
-                                    Expanded(
-                                      child: AnimatedContainer(
-                                        duration:
-                                            MediaQuery.disableAnimationsOf(
-                                              context,
-                                            )
-                                            ? Duration.zero
-                                            : const Duration(milliseconds: 180),
-                                        height: 4,
-                                        decoration: BoxDecoration(
-                                          color: index <= _page
-                                              ? Theme.of(context)
-                                                    .colorScheme
-                                                    .primary
-                                              : Theme.of(context)
-                                                    .colorScheme
-                                                    .outlineVariant,
-                                          borderRadius: BorderRadius.circular(
-                                            4,
+                          Expanded(
+                            child: PageView(
+                              controller: _controller,
+                              physics: const NeverScrollableScrollPhysics(),
+                              onPageChanged: (value) =>
+                                  setState(() => _page = value),
+                              children: const [
+                                _WelcomeStep(),
+                                _PrivacyStep(),
+                                _AppearanceStep(),
+                                _SecurityStep(),
+                              ],
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+                            child: Column(
+                              children: [
+                                Semantics(
+                                  label: context.l10n.pageOf(
+                                    _page + 1,
+                                    _pageCount,
+                                  ),
+                                  child: ExcludeSemantics(
+                                    child: Row(
+                                      children: [
+                                        for (
+                                          var index = 0;
+                                          index < _pageCount;
+                                          index++
+                                        ) ...[
+                                          if (index > 0)
+                                            const SizedBox(width: 8),
+                                          Expanded(
+                                            child: AnimatedContainer(
+                                              duration:
+                                                  MediaQuery.disableAnimationsOf(
+                                                    context,
+                                                  )
+                                                  ? Duration.zero
+                                                  : const Duration(
+                                                      milliseconds: 180,
+                                                    ),
+                                              height: 4,
+                                              decoration: BoxDecoration(
+                                                color: index <= _page
+                                                    ? Theme.of(context)
+                                                          .colorScheme
+                                                          .primary
+                                                    : Theme.of(context)
+                                                          .colorScheme
+                                                          .outlineVariant,
+                                                borderRadius:
+                                                    BorderRadius.circular(
+                                                      4,
+                                                    ),
+                                              ),
+                                            ),
                                           ),
+                                        ],
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 20),
+                                if (_error != null) ...[
+                                  Semantics(
+                                    liveRegion: true,
+                                    child: Text(
+                                      _error!,
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .error,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 12),
+                                ],
+                                Row(
+                                  children: [
+                                    if (_page > 0)
+                                      TextButton(
+                                        onPressed: busy || _moving
+                                            ? null
+                                            : _previous,
+                                        child: Text(context.l10n.back),
+                                      ),
+                                    if (_page > 0) const SizedBox(width: 8),
+                                    Expanded(
+                                      child: FilledButton(
+                                        key: const ValueKey('onboarding-next'),
+                                        onPressed: busy || _moving
+                                            ? null
+                                            : _next,
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            Flexible(
+                                              child: Text(
+                                                _page == _pageCount - 1
+                                                    ? context.l10n.finishSetup
+                                                    : context
+                                                          .l10n
+                                                          .continueAction,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 12),
+                                            if (busy)
+                                              SizedBox(
+                                                width: 18,
+                                                height: 18,
+                                                child:
+                                                    CircularProgressIndicator(
+                                                      strokeWidth: 2,
+                                                      color: Theme.of(context)
+                                                          .colorScheme
+                                                          .onSurfaceVariant,
+                                                    ),
+                                              )
+                                            else
+                                              Icon(
+                                                _page == _pageCount - 1
+                                                    ? LucideIcons.check
+                                                    : LucideIcons.arrowRight,
+                                                size: 20,
+                                              ),
+                                          ],
                                         ),
                                       ),
                                     ),
                                   ],
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
-                          ),
-                          const SizedBox(height: 20),
-                          if (_error != null) ...[
-                            Semantics(
-                              liveRegion: true,
-                              child: Text(
-                                _error!,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  color: Theme.of(context).colorScheme.error,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                          ],
-                          Row(
-                            children: [
-                              if (_page > 0)
-                                TextButton(
-                                  onPressed: busy || _moving ? null : _previous,
-                                  child: Text(context.l10n.back),
-                                ),
-                              if (_page > 0) const SizedBox(width: 8),
-                              Expanded(
-                                child: FilledButton(
-                                  key: const ValueKey('onboarding-next'),
-                                  onPressed: busy || _moving ? null : _next,
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Flexible(
-                                        child: Text(
-                                          _page == _pageCount - 1
-                                              ? context.l10n.finishSetup
-                                              : context.l10n.continueAction,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 12),
-                                      if (busy)
-                                        SizedBox(
-                                          width: 18,
-                                          height: 18,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .onSurfaceVariant,
-                                          ),
-                                        )
-                                      else
-                                        Icon(
-                                          _page == _pageCount - 1
-                                              ? LucideIcons.check
-                                              : LucideIcons.arrowRight,
-                                          size: 20,
-                                        ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
                           ),
                         ],
                       ),
                     ),
-                  ],
+                  ),
                 ),
               ),
-            ),
-          ),
-        ),
       ),
     );
   }

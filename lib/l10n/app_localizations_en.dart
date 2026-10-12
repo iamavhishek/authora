@@ -1213,6 +1213,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get decryptingVault => 'Decrypting your vault…';
 
   @override
+  String get securingVault => 'Securing your vault…';
+
+  @override
+  String get securingVaultHint =>
+      'Creating your password protection. This may take a few seconds.';
+
+  @override
   String get decryptingVaultHint => 'Preparing your accounts securely.';
 
   @override

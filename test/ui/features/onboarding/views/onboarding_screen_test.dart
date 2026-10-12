@@ -152,12 +152,14 @@ void main() {
   ) async {
     final repository = _Repository();
     String? configured;
+    final secured = Completer<void>();
     when(() => repository.setupVaultPassword(any())).thenAnswer((
       invocation,
     ) async {
       final request =
           invocation.positionalArguments.single as Future<String?> Function();
       configured = await request();
+      if (configured != null) await secured.future;
       return configured != null;
     });
     when(repository.setOnboardingComplete).thenAnswer((_) async {});
@@ -185,6 +187,13 @@ void main() {
     expect(find.text(l10n.passwordMismatch), findsOneWidget);
     await tester.enterText(find.byType(TextField).at(1), 'Vault123!');
     await tester.tap(find.text(l10n.createPasswordAction));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text(l10n.securingVault), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.text(l10n.finishSetup), findsNothing);
+    verifyNever(repository.setOnboardingComplete);
+    secured.complete();
     await tester.pumpAndSettle();
     expect(configured, 'Vault123!');
     expect(find.text('Home'), findsOneWidget);

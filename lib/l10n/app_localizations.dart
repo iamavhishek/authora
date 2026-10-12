@@ -2324,6 +2324,18 @@ abstract class AppLocalizations {
   /// **'Decrypting your vault…'**
   String get decryptingVault;
 
+  /// No description provided for @securingVault.
+  ///
+  /// In en, this message translates to:
+  /// **'Securing your vault…'**
+  String get securingVault;
+
+  /// No description provided for @securingVaultHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Creating your password protection. This may take a few seconds.'**
+  String get securingVaultHint;
+
   /// No description provided for @decryptingVaultHint.
   ///
   /// In en, this message translates to:
