@@ -1,0 +1,16 @@
+{
+  "captured_on": "2026-10-12",
+  "device": "iPhone 18 Pro",
+  "runtime": "iOS 27.0 Simulator",
+  "source": "Actual Authora Flutter UI, isolated demonstration data",
+  "account_data": "Fictitious example.com labels and public deterministic demonstration enrollment keys; not real accounts",
+  "files": [
+    "app-home-light.png",
+    "app-home-dark.png",
+    "app-security-dark.png",
+    "app-backups-light.png",
+    "app-security-light.png",
+    "app-backups-dark.png"
+  ],
+  "image_processing": "Unmodified native simctl PNG captures. Website device frames are CSS."
+}
