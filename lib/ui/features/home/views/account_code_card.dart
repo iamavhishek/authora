@@ -41,9 +41,10 @@ class AccountCodeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Card(
+      margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(16),
         side: BorderSide(color: scheme.outlineVariant.withValues(alpha: .7)),
       ),
       elevation: 0,
@@ -54,7 +55,7 @@ class AccountCodeCard extends StatelessWidget {
             onTap: tapToCopyEnabled ? () => _copyCode(context) : null,
             onLongPress: onLongPress,
             child: Padding(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -116,7 +117,7 @@ class AccountCodeCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 8),
                   if (item.pinRequired)
                     _PinPrompt(accountId: item.accountId, kind: item.kind)
                   else if (_isHotp && item.code.isEmpty)
@@ -142,7 +143,7 @@ class AccountCodeCard extends StatelessWidget {
                     _PinActions(accountId: item.accountId),
                   ],
                   if (item.tags.isNotEmpty) ...[
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 8),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,

@@ -8,12 +8,14 @@ class TagPill extends StatelessWidget {
     this.selected = false,
     this.icon,
     this.compact = false,
+    this.minHeight = 48,
     this.onTap,
   });
   final String label;
   final bool selected;
   final IconData? icon;
   final bool compact;
+  final double minHeight;
   final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) {
@@ -34,11 +36,13 @@ class TagPill extends StatelessWidget {
           borderRadius: BorderRadius.circular(40),
           onTap: onTap,
           child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: onTap == null ? 32 : 48),
+            constraints: BoxConstraints(
+              minHeight: onTap == null ? 32 : minHeight,
+            ),
             child: Padding(
               padding: EdgeInsets.symmetric(
-                horizontal: compact ? 16 : 20,
-                vertical: 8,
+                horizontal: compact ? 12 : 20,
+                vertical: compact ? 6 : 8,
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,

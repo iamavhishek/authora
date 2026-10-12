@@ -43,6 +43,7 @@ class _HomeTagFilters extends StatelessWidget {
             children: [
               TagPill(
                 key: const ValueKey('all-tag-filter'),
+                minHeight: 36,
                 label: context.l10n.allTags,
                 compact: true,
                 selected: selected == null,
@@ -54,6 +55,7 @@ class _HomeTagFilters extends StatelessWidget {
                 const SizedBox(width: 8),
                 TagPill(
                   key: ValueKey('tag-filter-$tag'),
+                  minHeight: 36,
                   label: tag,
                   compact: true,
                   selected: selected?.toLowerCase() == tag.toLowerCase(),
