@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class TagPill extends StatelessWidget {
   const TagPill({
@@ -17,41 +18,50 @@ class TagPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final foreground = selected ? colors.onPrimary : Colors.black87;
+    final foreground = selected ? colors.onPrimary : colors.onSurfaceVariant;
     return Semantics(
       button: true,
       selected: selected,
       child: Material(
-        color: selected ? colors.primary : Colors.white,
+        color: selected ? colors.primary : colors.surfaceContainerLow,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(40),
-          side: BorderSide(color: colors.primary),
+          side: BorderSide(
+            color: selected ? colors.primary : colors.outlineVariant,
+          ),
         ),
         child: InkWell(
           borderRadius: BorderRadius.circular(40),
           onTap: onTap,
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: compact ? 20 : 24,
-              vertical: 4,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (icon != null) ...[
-                  Icon(icon, size: 16, color: foreground),
-                  const SizedBox(width: 8),
-                ],
-                Flexible(
-                  child: Text(
-                    label,
-                    style: TextStyle(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: onTap == null ? 32 : 48),
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: compact ? 16 : 20,
+                vertical: 8,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (icon != null || selected) ...[
+                    Icon(
+                      icon ?? LucideIcons.check,
+                      size: 16,
                       color: foreground,
-                      fontWeight: FontWeight.w600,
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                  Flexible(
+                    child: Text(
+                      label,
+                      style: TextStyle(
+                        color: foreground,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

@@ -75,7 +75,11 @@ void main() {
       );
       final row = find.byKey(const ValueKey('accent-color-row'));
       expect(
-        tester.widget<SingleChildScrollView>(row).scrollDirection,
+        tester
+            .widget<ListView>(
+              find.descendant(of: row, matching: find.byType(ListView)),
+            )
+            .scrollDirection,
         Axis.horizontal,
       );
       await tester.drag(row, const Offset(-2400, 0));
@@ -126,7 +130,7 @@ void main() {
     expect(find.text('सेटिङ'), findsOneWidget);
     expect(find.text('एपको भाषा'), findsOneWidget);
     expect(find.text('भेरिफिकेसन कोड'), findsNothing);
-    expect(find.text('खोल्दा फोनको लक चाहिने'), findsOneWidget);
+    expect(find.text('एप लक'), findsOneWidget);
     expect(find.text('ट्र्यास'), findsOneWidget);
   });
 

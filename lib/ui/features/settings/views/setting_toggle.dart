@@ -29,10 +29,16 @@ class SettingToggle extends StatelessWidget {
     child: SwitchListTile(
       contentPadding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
       secondary: SettingIcon(icon: icon, color: color),
-      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
       subtitle: Padding(
         padding: const EdgeInsets.only(top: 4),
-        child: Text(subtitle),
+        child: Text(
+          subtitle,
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+            height: 1.4,
+          ),
+        ),
       ),
       value: value,
       onChanged: onChanged,
@@ -52,6 +58,6 @@ class SettingIcon extends StatelessWidget {
       color: color.withValues(alpha: .12),
       borderRadius: BorderRadius.circular(12),
     ),
-    child: Icon(icon, color: color),
+    child: Icon(icon, color: color, size: 20),
   );
 }

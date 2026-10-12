@@ -16,8 +16,8 @@ class AppTheme {
       _theme(Brightness.dark, deviceAccent ?? accent(accentName));
   static ThemeData _theme(Brightness brightness, Color seed) {
     final dark = brightness == Brightness.dark;
-    final canvas = dark ? const Color(0xFF0C1412) : const Color(0xFFF2F5F4);
-    final panel = dark ? const Color(0xFF191C1F) : Colors.white;
+    final canvas = dark ? const Color(0xFF11151B) : const Color(0xFFF4F6F8);
+    final panel = dark ? const Color(0xFF1A2028) : Colors.white;
     final ink = dark ? const Color(0xFFF2F4F6) : const Color(0xFF171B20);
     final muted = dark ? const Color(0xFFA0A7AF) : const Color(0xFF606A76);
     final line = dark ? const Color(0xFF30363D) : const Color(0xFFE2E6EB);
@@ -119,7 +119,11 @@ class AppTheme {
       fontFamily: 'ClarityCity',
       textTheme: typography,
       colorScheme: scheme,
-      splashFactory: NoSplash.splashFactory,
+      splashFactory: InkRipple.splashFactory,
+      iconTheme: IconThemeData(size: 20, color: muted),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(minimumSize: const Size(48, 48)),
+      ),
       highlightColor: seed.withValues(alpha: .06),
       scaffoldBackgroundColor: scheme.surface,
       visualDensity: VisualDensity.standard,
@@ -131,6 +135,7 @@ class AppTheme {
         foregroundColor: scheme.onSurface,
         surfaceTintColor: Colors.transparent,
         titleTextStyle: TextStyle(
+          fontFamily: 'ClarityCity',
           color: scheme.onSurface,
           fontSize: 22,
           fontWeight: FontWeight.w700,
@@ -139,12 +144,10 @@ class AppTheme {
       ),
       cardTheme: CardThemeData(
         elevation: 0,
-        color: brightness == Brightness.light
-            ? Colors.white
-            : const Color(0xFF191C1F),
+        color: panel,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(20),
           side: BorderSide(color: scheme.outlineVariant.withValues(alpha: .55)),
         ),
       ),
@@ -181,7 +184,10 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
-          textStyle: const TextStyle(fontWeight: FontWeight.w700),
+          textStyle: const TextStyle(
+            fontFamily: 'ClarityCity',
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
@@ -199,7 +205,11 @@ class AppTheme {
           minimumSize: const Size(48, 48),
           side: BorderSide(color: line),
           shape: shape,
-          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(
+            fontFamily: 'ClarityCity',
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
       textButtonTheme: TextButtonThemeData(

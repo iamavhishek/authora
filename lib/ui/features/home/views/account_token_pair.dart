@@ -168,7 +168,7 @@ class _AccountTokenPairState extends State<AccountTokenPair>
                             // Consume disabled taps so the card cannot copy current.
                             onTap: widget.onNextTap ?? () {},
                             child: Opacity(
-                              opacity: .48 * movement,
+                              opacity: movement,
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 mainAxisAlignment: MainAxisAlignment.center,

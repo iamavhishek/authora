@@ -347,11 +347,42 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
                             style: Theme.of(context).textTheme.titleLarge,
                           ),
                           const SizedBox(height: 8),
-                          Text(l10n.transferWarning),
+                          Text(
+                            l10n.transferSubtitle,
+                            style: TextStyle(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
+                            ),
+                          ),
                           const SizedBox(height: 16),
                           Card(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .primaryContainer,
+                            clipBehavior: Clip.antiAlias,
                             child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
+                                Padding(
+                                  padding: const EdgeInsets.fromLTRB(
+                                    16,
+                                    16,
+                                    16,
+                                    0,
+                                  ),
+                                  child: Text(
+                                    l10n.recommendedBackup,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .labelMedium
+                                        ?.copyWith(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onPrimaryContainer,
+                                        ),
+                                  ),
+                                ),
                                 TransferFormatTile(
                                   icon: LucideIcons.lockKeyhole,
                                   title: l10n.encryptedTransferTitle,
@@ -363,7 +394,48 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
                                           TransferFormat.tokn,
                                         ),
                                 ),
-                                const Divider(height: 1, indent: 76),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 28),
+                          Text(
+                            l10n.transferImport,
+                            style: Theme.of(context).textTheme.titleLarge,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(l10n.transferImportHint),
+                          const SizedBox(height: 16),
+                          FilledButton.icon(
+                            onPressed: busy
+                                ? null
+                                : () => context.read<TransferQueryBloc>().add(
+                                    TransferQueryEvent.preview(
+                                      requestPassword: () =>
+                                          _password(context, false),
+                                    ),
+                                  ),
+                            icon: const Icon(LucideIcons.folderOpen),
+                            label: Text(l10n.transferChooseFile),
+                          ),
+                          const SizedBox(height: 24),
+                          Text(
+                            l10n.otherExportFormats,
+                            style: Theme.of(context).textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            l10n.readableExportHint,
+                            style: TextStyle(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
+                              height: 1.4,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                          Card(
+                            child: Column(
+                              children: [
                                 TransferFormatTile(
                                   icon: LucideIcons.braces,
                                   title: l10n.transferJson,
@@ -413,26 +485,6 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
                                 ),
                               ],
                             ),
-                          ),
-                          const SizedBox(height: 28),
-                          Text(
-                            l10n.transferImport,
-                            style: Theme.of(context).textTheme.titleLarge,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(l10n.transferImportHint),
-                          const SizedBox(height: 16),
-                          FilledButton.icon(
-                            onPressed: busy
-                                ? null
-                                : () => context.read<TransferQueryBloc>().add(
-                                    TransferQueryEvent.preview(
-                                      requestPassword: () =>
-                                          _password(context, false),
-                                    ),
-                                  ),
-                            icon: const Icon(LucideIcons.folderOpen),
-                            label: Text(l10n.transferChooseFile),
                           ),
                           const SizedBox(height: 28),
                           Text(

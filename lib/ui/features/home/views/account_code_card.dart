@@ -43,10 +43,10 @@ class AccountCodeCard extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        side: BorderSide(color: scheme.primary.withValues(alpha: .12)),
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: scheme.outlineVariant.withValues(alpha: .7)),
       ),
-      elevation: 2,
-      shadowColor: scheme.primary.withValues(alpha: .12),
+      elevation: 0,
       child: Stack(
         fit: StackFit.passthrough,
         children: [
@@ -54,7 +54,7 @@ class AccountCodeCard extends StatelessWidget {
             onTap: tapToCopyEnabled ? () => _copyCode(context) : null,
             onLongPress: onLongPress,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding: const EdgeInsets.all(20),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -85,6 +85,12 @@ class AccountCodeCard extends StatelessWidget {
                                   ),
                                 ),
                                 _TypeBadge(kind: item.kind),
+                                if (_isTimed &&
+                                    item.secondsRemaining != null &&
+                                    !item.pinRequired) ...[
+                                  const SizedBox(width: 8),
+                                  _CodeExpiry(seconds: item.secondsRemaining!),
+                                ],
                               ],
                             ),
                             if (showAccountName) ...[
@@ -110,7 +116,7 @@ class AccountCodeCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 16),
                   if (item.pinRequired)
                     _PinPrompt(accountId: item.accountId, kind: item.kind)
                   else if (_isHotp && item.code.isEmpty)
@@ -136,7 +142,7 @@ class AccountCodeCard extends StatelessWidget {
                     _PinActions(accountId: item.accountId),
                   ],
                   if (item.tags.isNotEmpty) ...[
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 12),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
@@ -152,7 +158,7 @@ class AccountCodeCard extends StatelessWidget {
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
-                              '#$tag',
+                              tag,
                               style: Theme.of(context).textTheme.labelSmall
                                   ?.copyWith(color: scheme.onSurfaceVariant),
                             ),
@@ -179,22 +185,16 @@ class AccountCodeCard extends StatelessWidget {
                     alignment: Alignment.bottomCenter,
                     child: TweenAnimationBuilder<double>(
                       tween: Tween(end: item.progress ?? 1),
-                      duration: const Duration(seconds: 1),
+                      duration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : const Duration(seconds: 1),
                       builder: (context, value, _) => FractionallySizedBox(
                         heightFactor: value,
                         widthFactor: 1,
                         child: ColoredBox(
-                          color: value > .5
-                              ? Color.lerp(
-                                  const Color(0xFFFF8A00),
-                                  scheme.primary,
-                                  (value - .5) * 2,
-                                )!
-                              : Color.lerp(
-                                  const Color(0xFFFF2D2D),
-                                  const Color(0xFFFF8A00),
-                                  value * 2,
-                                )!,
+                          color: (item.secondsRemaining ?? 30) <= 5
+                              ? scheme.error
+                              : scheme.primary,
                         ),
                       ),
                     ),
@@ -225,6 +225,34 @@ class AccountCodeCard extends StatelessWidget {
     );
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(l10n.codeCopied(item.issuer))),
+    );
+  }
+}
+
+class _CodeExpiry extends StatelessWidget {
+  const _CodeExpiry({required this.seconds});
+  final int seconds;
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final color = seconds <= 5 ? colors.error : colors.onSurfaceVariant;
+    return Semantics(
+      label: context.l10n.codeExpiresIn(seconds),
+      excludeSemantics: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(LucideIcons.timer, size: 14, color: color),
+          const SizedBox(width: 4),
+          Text(
+            context.l10n.secondsShort(seconds),
+            style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              fontFeatures: const [FontFeature.tabularFigures()],
+              color: color,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

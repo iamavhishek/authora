@@ -51,23 +51,176 @@ class SettingsScreen extends StatelessWidget {
         final l10n = context.l10n;
         return Scaffold(
           appBar: AppBar(title: Text(l10n.settingsTitle)),
-          body: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
-            children: [
-              _SectionLabel(l10n.appearanceSection),
-              const SizedBox(height: 8),
-              Card(
-                clipBehavior: Clip.antiAlias,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children:
-                        [
+          body: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 680),
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
+                children: [
+                  _SectionLabel(l10n.appearanceSection),
+                  const SizedBox(height: 8),
+                  Card(
+                    clipBehavior: Clip.antiAlias,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children:
+                            [
+                              Row(
+                                children: [
+                                  SettingIcon(
+                                    icon: LucideIcons.palette,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .primary,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          l10n.appTheme,
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(l10n.appThemeSubtitle),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 16),
+                              SizedBox(
+                                width: double.infinity,
+                                child: SegmentedButton<String>(
+                                  segments: [
+                                    ButtonSegment(
+                                      value: 'system',
+                                      icon: const Icon(
+                                        LucideIcons.sunMoon,
+                                      ),
+                                      label: Text(l10n.themeSystem),
+                                    ),
+                                    ButtonSegment(
+                                      value: 'light',
+                                      icon: const Icon(LucideIcons.sun),
+                                      label: Text(l10n.themeLight),
+                                    ),
+                                    ButtonSegment(
+                                      value: 'dark',
+                                      icon: const Icon(LucideIcons.moon),
+                                      label: Text(l10n.themeDark),
+                                    ),
+                                  ],
+                                  selected: {state.themeMode},
+                                  showSelectedIcon: false,
+                                  onSelectionChanged: (selection) =>
+                                      context.read<SecurityMutationBloc>().add(
+                                        SecurityMutationEvent.setThemeMode(
+                                          selection.first,
+                                        ),
+                                      ),
+                                ),
+                              ),
+                              const SizedBox(height: 20),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      l10n.accentColor,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelLarge,
+                                    ),
+                                  ),
+                                  TextButton(
+                                    onPressed: () => _showAllAccents(context),
+                                    child: Text(l10n.showAllColors),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                              _AccentColorRow(
+                                key: const ValueKey('accent-color-row'),
+                                selectedIndex: state.accentColor == 'system'
+                                    ? 0
+                                    : AppTheme.accentColors.keys
+                                              .toList()
+                                              .indexOf(
+                                                state.accentColor,
+                                              ) +
+                                          1,
+                                choices: _accentChoices(context, state),
+                              ),
+                              if (MediaQuery.sizeOf(context).width >= 600) ...[
+                                const SizedBox(height: 24),
+                                Text(
+                                  l10n.accountLayout,
+                                  style: Theme.of(context).textTheme.labelLarge,
+                                ),
+                                const SizedBox(height: 12),
+                                SizedBox(
+                                  width: double.infinity,
+                                  child: SegmentedButton<bool>(
+                                    key: const ValueKey(
+                                      'account-layout-setting',
+                                    ),
+                                    segments: [
+                                      ButtonSegment(
+                                        value: false,
+                                        icon: const Icon(LucideIcons.list),
+                                        label: Text(l10n.showListView),
+                                      ),
+                                      ButtonSegment(
+                                        value: true,
+                                        icon: const Icon(
+                                          LucideIcons.layoutGrid,
+                                        ),
+                                        label: Text(l10n.showGridView),
+                                      ),
+                                    ],
+                                    selected: {state.gridViewEnabled},
+                                    showSelectedIcon: false,
+                                    onSelectionChanged: (selection) => context
+                                        .read<SecurityMutationBloc>()
+                                        .add(
+                                          SecurityMutationEvent.setGridView(
+                                            selection.first,
+                                          ),
+                                        ),
+                                  ),
+                                ),
+                              ],
+                            ].map((child) {
+                              if (child is _AccentColorRow) return child;
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                ),
+                                child: child,
+                              );
+                            }).toList(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  _SectionLabel(l10n.languageSection),
+                  const SizedBox(height: 8),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
                           Row(
                             children: [
                               SettingIcon(
-                                icon: LucideIcons.palette,
+                                icon: LucideIcons.languages,
                                 color: Theme.of(context).colorScheme.primary,
                               ),
                               const SizedBox(width: 12),
@@ -76,391 +229,282 @@ class SettingsScreen extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      l10n.appTheme,
+                                      l10n.appLanguage,
                                       style: const TextStyle(
                                         fontWeight: FontWeight.w700,
                                       ),
                                     ),
                                     const SizedBox(height: 2),
-                                    Text(l10n.appThemeSubtitle),
+                                    Text(l10n.appLanguageSubtitle),
                                   ],
                                 ),
                               ),
                             ],
                           ),
                           const SizedBox(height: 16),
-                          SizedBox(
-                            width: double.infinity,
-                            child: SegmentedButton<String>(
-                              segments: [
-                                ButtonSegment(
-                                  value: 'system',
-                                  icon: const Icon(
-                                    LucideIcons.sunMoon,
-                                  ),
-                                  label: Text(l10n.themeSystem),
-                                ),
-                                ButtonSegment(
-                                  value: 'light',
-                                  icon: const Icon(LucideIcons.sun),
-                                  label: Text(l10n.themeLight),
-                                ),
-                                ButtonSegment(
-                                  value: 'dark',
-                                  icon: const Icon(LucideIcons.moon),
-                                  label: Text(l10n.themeDark),
-                                ),
-                              ],
-                              selected: {state.themeMode},
-                              showSelectedIcon: false,
-                              onSelectionChanged: (selection) =>
-                                  context.read<SecurityMutationBloc>().add(
-                                    SecurityMutationEvent.setThemeMode(
-                                      selection.first,
-                                    ),
-                                  ),
-                            ),
-                          ),
-                          const SizedBox(height: 20),
-                          Row(
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
                             children: [
-                              Expanded(
-                                child: Text(
-                                  l10n.accentColor,
-                                  style: Theme.of(context).textTheme.labelLarge,
+                              for (final option in [
+                                (
+                                  code: 'system',
+                                  label: l10n.languageSystem,
+                                  icon: LucideIcons.smartphone,
                                 ),
-                              ),
-                              TextButton(
-                                onPressed: () => _showAllAccents(context),
-                                child: Text(l10n.showAllColors),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          _AccentColorRow(
-                            key: const ValueKey('accent-color-row'),
-                            selectedIndex: state.accentColor == 'system'
-                                ? 0
-                                : AppTheme.accentColors.keys.toList().indexOf(
-                                        state.accentColor,
-                                      ) +
-                                      1,
-                            choices: _accentChoices(context, state),
-                          ),
-                          if (MediaQuery.sizeOf(context).width >= 600) ...[
-                            const SizedBox(height: 24),
-                            Text(
-                              l10n.accountLayout,
-                              style: Theme.of(context).textTheme.labelLarge,
-                            ),
-                            const SizedBox(height: 12),
-                            SizedBox(
-                              width: double.infinity,
-                              child: SegmentedButton<bool>(
-                                key: const ValueKey('account-layout-setting'),
-                                segments: [
-                                  ButtonSegment(
-                                    value: false,
-                                    icon: const Icon(LucideIcons.list),
-                                    label: Text(l10n.showListView),
-                                  ),
-                                  ButtonSegment(
-                                    value: true,
-                                    icon: const Icon(LucideIcons.layoutGrid),
-                                    label: Text(l10n.showGridView),
-                                  ),
-                                ],
-                                selected: {state.gridViewEnabled},
-                                showSelectedIcon: false,
-                                onSelectionChanged: (selection) =>
-                                    context.read<SecurityMutationBloc>().add(
-                                      SecurityMutationEvent.setGridView(
-                                        selection.first,
+                                (
+                                  code: 'en',
+                                  label: l10n.languageEnglish,
+                                  icon: LucideIcons.languages,
+                                ),
+                                (
+                                  code: 'ne',
+                                  label: l10n.languageNepali,
+                                  icon: LucideIcons.languages,
+                                ),
+                              ])
+                                ChoiceChip(
+                                  label: Text(option.label),
+                                  avatar: Icon(option.icon, size: 18),
+                                  selected: state.localeCode == option.code,
+                                  showCheckmark: false,
+                                  onSelected: (_) =>
+                                      context.read<SecurityMutationBloc>().add(
+                                        SecurityMutationEvent.setLocaleCode(
+                                          option.code,
+                                        ),
                                       ),
-                                    ),
-                              ),
-                            ),
-                          ],
-                        ].map((child) {
-                          if (child is _AccentColorRow) return child;
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: child,
-                          );
-                        }).toList(),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 24),
-              _SectionLabel(l10n.languageSection),
-              const SizedBox(height: 8),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          SettingIcon(
-                            icon: LucideIcons.languages,
-                            color: Theme.of(context).colorScheme.primary,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  l10n.appLanguage,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                  ),
                                 ),
-                                const SizedBox(height: 2),
-                                Text(l10n.appLanguageSubtitle),
-                              ],
-                            ),
+                            ],
                           ),
                         ],
                       ),
-                      const SizedBox(height: 16),
-                      SizedBox(
-                        width: double.infinity,
-                        child: SegmentedButton<String>(
-                          segments: [
-                            ButtonSegment(
-                              value: 'system',
-                              icon: const Icon(LucideIcons.smartphone),
-                              label: Text(l10n.languageSystem),
-                            ),
-                            ButtonSegment(
-                              value: 'en',
-                              icon: const Icon(LucideIcons.languages),
-                              label: Text(l10n.languageEnglish),
-                            ),
-                            ButtonSegment(
-                              value: 'ne',
-                              icon: const Icon(LucideIcons.languages),
-                              label: Text(l10n.languageNepali),
-                            ),
-                          ],
-                          selected: {state.localeCode},
-                          showSelectedIcon: false,
-                          onSelectionChanged: (selection) =>
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  _SectionLabel(l10n.securitySection),
+                  const SizedBox(height: 8),
+                  Card(
+                    clipBehavior: Clip.antiAlias,
+                    child: Column(
+                      children: [
+                        SettingToggle(
+                          icon: LucideIcons.fingerprint,
+                          color: Theme.of(context).colorScheme.primary,
+                          title: l10n.requireDeviceAuth,
+                          subtitle: l10n.requireDeviceAuthSubtitle,
+                          value: state.appLockEnabled,
+                          onChanged: (value) => changeSecurityProtection(
+                            context,
+                            protection: SecurityProtection.deviceAuthentication,
+                            enabled: value,
+                          ),
+                        ),
+                        const Divider(height: 1, indent: 72),
+                        AppPinSetting(enabled: state.appPinEnabled),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  _SectionLabel(l10n.privacySection),
+                  const SizedBox(height: 8),
+                  Card(
+                    clipBehavior: Clip.antiAlias,
+                    child: Column(
+                      children: [
+                        OnlineIconsToggle(
+                          title: l10n.onlineServiceIcons,
+                          description: l10n.onlineServiceIconsDescription,
+                          enabled: state.onlineIconsEnabled,
+                          onChanged: (value) =>
                               context.read<SecurityMutationBloc>().add(
-                                SecurityMutationEvent.setLocaleCode(
-                                  selection.first,
+                                SecurityMutationEvent.setOnlineIcons(value),
+                              ),
+                        ),
+                        const Divider(height: 1, indent: 72),
+                        SettingToggle(
+                          icon: LucideIcons.eyeOff,
+                          color: Theme.of(context).colorScheme.tertiary,
+                          title: l10n.screenPrivacy,
+                          subtitle: localizedScreenPrivacyDescription(l10n),
+                          value: state.screenPrivacyEnabled,
+                          onChanged: !SecurityService.supportsScreenPrivacy
+                              ? null
+                              : (value) => changeSecurityProtection(
+                                  context,
+                                  protection: SecurityProtection.screenPrivacy,
+                                  enabled: value,
+                                ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  _SectionLabel(l10n.codesDisplaySection),
+                  const SizedBox(height: 8),
+                  Card(
+                    clipBehavior: Clip.antiAlias,
+                    child: Column(
+                      children: [
+                        SettingToggle(
+                          icon: LucideIcons.keyRound,
+                          color: Theme.of(context).colorScheme.secondary,
+                          title: l10n.hideCodes,
+                          subtitle: l10n.hideCodesSubtitle,
+                          value: state.hideCodes,
+                          onChanged: (value) => changeSecurityProtection(
+                            context,
+                            protection: SecurityProtection.hiddenCodes,
+                            enabled: value,
+                          ),
+                        ),
+                        const Divider(height: 1, indent: 72),
+                        SettingToggle(
+                          icon: LucideIcons.rotateCw,
+                          color: Theme.of(context).colorScheme.primary,
+                          title: l10n.showNextCode,
+                          subtitle: l10n.showNextCodeSubtitle,
+                          value: state.showNextCode,
+                          onChanged: (value) => changeSecurityProtection(
+                            context,
+                            protection: SecurityProtection.nextCode,
+                            enabled: value,
+                          ),
+                        ),
+                        const Divider(height: 1, indent: 72),
+                        SettingToggle(
+                          icon: LucideIcons.copy,
+                          color: Theme.of(context).colorScheme.primary,
+                          title: l10n.tapToCopySetting,
+                          subtitle: l10n.tapToCopySubtitle,
+                          value: state.tapToCopyEnabled,
+                          onChanged: (value) =>
+                              context.read<SecurityMutationBloc>().add(
+                                SecurityMutationEvent.setTapToCopy(value),
+                              ),
+                        ),
+                        const Divider(height: 1, indent: 72),
+                        SettingToggle(
+                          icon: LucideIcons.user,
+                          color: Theme.of(context).colorScheme.primary,
+                          title: l10n.showAccountName,
+                          subtitle: l10n.showAccountNameSubtitle,
+                          value: state.showAccountName,
+                          onChanged: (value) =>
+                              context.read<SecurityMutationBloc>().add(
+                                SecurityMutationEvent.setAccountNameShown(
+                                  value,
                                 ),
                               ),
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 24),
-              _SectionLabel(l10n.securityPrivacySection),
-              const SizedBox(height: 8),
-              Card(
-                clipBehavior: Clip.antiAlias,
-                child: Column(
-                  children: [
-                    SettingToggle(
-                      icon: LucideIcons.fingerprint,
-                      color: Theme.of(context).colorScheme.primary,
-                      title: l10n.requireDeviceAuth,
-                      subtitle: l10n.requireDeviceAuthSubtitle,
-                      value: state.appLockEnabled,
-                      onChanged: (value) => changeSecurityProtection(
-                        context,
-                        protection: SecurityProtection.deviceAuthentication,
-                        enabled: value,
-                      ),
+                      ],
                     ),
-                    const Divider(height: 1, indent: 72),
-                    AppPinSetting(enabled: state.appPinEnabled),
-                    const Divider(height: 1, indent: 72),
-                    OnlineIconsToggle(
-                      title: l10n.onlineServiceIcons,
-                      description: l10n.onlineServiceIconsDescription,
-                      enabled: state.onlineIconsEnabled,
-                      onChanged: (value) =>
-                          context.read<SecurityMutationBloc>().add(
-                            SecurityMutationEvent.setOnlineIcons(value),
-                          ),
-                    ),
-                    const Divider(height: 1, indent: 72),
-                    SettingToggle(
-                      icon: LucideIcons.eyeOff,
-                      color: Theme.of(context).colorScheme.tertiary,
-                      title: l10n.screenPrivacy,
-                      subtitle: localizedScreenPrivacyDescription(l10n),
-                      value: state.screenPrivacyEnabled,
-                      onChanged: !SecurityService.supportsScreenPrivacy
-                          ? null
-                          : (value) => changeSecurityProtection(
-                              context,
-                              protection: SecurityProtection.screenPrivacy,
-                              enabled: value,
-                            ),
-                    ),
-                    const Divider(height: 1, indent: 72),
-                    SettingToggle(
-                      icon: LucideIcons.keyRound,
-                      color: Theme.of(context).colorScheme.secondary,
-                      title: l10n.hideCodes,
-                      subtitle: l10n.hideCodesSubtitle,
-                      value: state.hideCodes,
-                      onChanged: (value) => changeSecurityProtection(
-                        context,
-                        protection: SecurityProtection.hiddenCodes,
-                        enabled: value,
-                      ),
-                    ),
-                    const Divider(height: 1, indent: 72),
-                    SettingToggle(
-                      icon: LucideIcons.rotateCw,
-                      color: Theme.of(context).colorScheme.primary,
-                      title: l10n.showNextCode,
-                      subtitle: l10n.showNextCodeSubtitle,
-                      value: state.showNextCode,
-                      onChanged: (value) => changeSecurityProtection(
-                        context,
-                        protection: SecurityProtection.nextCode,
-                        enabled: value,
-                      ),
-                    ),
-                    const Divider(height: 1, indent: 72),
-                    SettingToggle(
-                      icon: LucideIcons.copy,
-                      color: Theme.of(context).colorScheme.primary,
-                      title: l10n.tapToCopySetting,
-                      subtitle: l10n.tapToCopySubtitle,
-                      value: state.tapToCopyEnabled,
-                      onChanged: (value) =>
-                          context.read<SecurityMutationBloc>().add(
-                            SecurityMutationEvent.setTapToCopy(value),
-                          ),
-                    ),
-                    const Divider(height: 1, indent: 72),
-                    SettingToggle(
-                      icon: LucideIcons.user,
-                      color: Theme.of(context).colorScheme.primary,
-                      title: l10n.showAccountName,
-                      subtitle: l10n.showAccountNameSubtitle,
-                      value: state.showAccountName,
-                      onChanged: (value) =>
-                          context.read<SecurityMutationBloc>().add(
-                            SecurityMutationEvent.setAccountNameShown(value),
-                          ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 24),
-              _SectionLabel(l10n.dataSection),
-              const SizedBox(height: 8),
-              Card(
-                clipBehavior: Clip.antiAlias,
-                child: ListTile(
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
                   ),
-                  leading: SettingIcon(
-                    icon: LucideIcons.tag,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                  title: Text(l10n.manageTags),
-                  subtitle: Text(l10n.manageTagsSubtitle),
-                  trailing: const Icon(LucideIcons.chevronRight),
-                  onTap: () => context.pushNamed(RouteNames.tags),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Card(
-                clipBehavior: Clip.antiAlias,
-                child: ListTile(
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
-                  leading: SettingIcon(
-                    icon: LucideIcons.arrowDownUp,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                  title: Text(
-                    l10n.transferTitle,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: Text(l10n.transferSubtitle),
-                  trailing: const Icon(LucideIcons.chevronRight),
-                  onTap: () => context.pushNamed(RouteNames.transfer),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Card(
-                clipBehavior: Clip.antiAlias,
-                child: ListTile(
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
-                  leading: const SettingIcon(
-                    icon: LucideIcons.trash2,
-                    color: Color(0xFFDC3F4D),
-                  ),
-                  title: Text(
-                    l10n.trashTitle,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: Text(
-                    l10n.trashSubtitle,
-                  ),
-                  trailing: const Icon(LucideIcons.chevronRight),
-                  onTap: () => context.pushNamed(RouteNames.trash),
-                ),
-              ),
-              const SizedBox(height: 24),
-              _SectionLabel(l10n.aboutSection),
-              const SizedBox(height: 8),
-              Card(
-                child: Column(
-                  children: [
-                    _InfoTile(
-                      icon: LucideIcons.lockKeyhole,
-                      title: l10n.localEncryptedStorage,
-                      subtitle: l10n.localEncryptedStorageSubtitle,
-                    ),
-                    const Divider(height: 1, indent: 72),
-                    ListTile(
+                  const SizedBox(height: 24),
+                  _SectionLabel(l10n.dataSection),
+                  const SizedBox(height: 8),
+                  Card(
+                    clipBehavior: Clip.antiAlias,
+                    child: ListTile(
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 16,
                         vertical: 8,
                       ),
                       leading: SettingIcon(
-                        icon: LucideIcons.signature,
+                        icon: LucideIcons.tag,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      title: Text(l10n.manageTags),
+                      subtitle: Text(l10n.manageTagsSubtitle),
+                      trailing: const Icon(LucideIcons.chevronRight),
+                      onTap: () => context.pushNamed(RouteNames.tags),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Card(
+                    clipBehavior: Clip.antiAlias,
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      leading: SettingIcon(
+                        icon: LucideIcons.arrowDownUp,
                         color: Theme.of(context).colorScheme.primary,
                       ),
                       title: Text(
-                        l10n.brandIconsCredit,
+                        l10n.transferTitle,
                         style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
-                      subtitle: const SelectableText(
-                        'The SVG · https://thesvg.org/',
+                      subtitle: Text(l10n.transferSubtitle),
+                      trailing: const Icon(LucideIcons.chevronRight),
+                      onTap: () => context.pushNamed(RouteNames.transfer),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Card(
+                    clipBehavior: Clip.antiAlias,
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
                       ),
+                      leading: const SettingIcon(
+                        icon: LucideIcons.trash2,
+                        color: Color(0xFFDC3F4D),
+                      ),
+                      title: Text(
+                        l10n.trashTitle,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      subtitle: Text(
+                        l10n.trashSubtitle,
+                      ),
+                      trailing: const Icon(LucideIcons.chevronRight),
+                      onTap: () => context.pushNamed(RouteNames.trash),
                     ),
-                    const Divider(height: 1, indent: 72),
-                    _InfoTile(
-                      icon: LucideIcons.info,
-                      title: l10n.appTitle,
-                      subtitle: l10n.versionNumber,
+                  ),
+                  const SizedBox(height: 24),
+                  _SectionLabel(l10n.aboutSection),
+                  const SizedBox(height: 8),
+                  Card(
+                    child: Column(
+                      children: [
+                        _InfoTile(
+                          icon: LucideIcons.lockKeyhole,
+                          title: l10n.localEncryptedStorage,
+                          subtitle: l10n.localEncryptedStorageSubtitle,
+                        ),
+                        const Divider(height: 1, indent: 72),
+                        ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
+                          leading: SettingIcon(
+                            icon: LucideIcons.signature,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                          title: Text(
+                            l10n.brandIconsCredit,
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                          subtitle: const SelectableText(
+                            'The SVG · https://thesvg.org/',
+                          ),
+                        ),
+                        const Divider(height: 1, indent: 72),
+                        _InfoTile(
+                          icon: LucideIcons.info,
+                          title: l10n.appTitle,
+                          subtitle: l10n.versionNumber,
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         );
       },
@@ -558,7 +602,7 @@ class SettingsScreen extends StatelessWidget {
                       IconButton(
                         tooltip: MaterialLocalizations.of(overlayContext)
                             .closeButtonTooltip,
-                        onPressed: () => overlayContext.pop(),
+                        onPressed: () => Navigator.of(overlayContext).pop(),
                         icon: const Icon(LucideIcons.x),
                       ),
                     ],
@@ -572,7 +616,7 @@ class SettingsScreen extends StatelessWidget {
                         children: _accentChoices(
                           context,
                           state,
-                          onSelected: () => overlayContext.pop(),
+                          onSelected: () => Navigator.of(overlayContext).pop(),
                         ),
                       ),
                     ),
@@ -674,7 +718,7 @@ class _AccentColorRowState extends State<_AccentColorRow> {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: 64 + MediaQuery.textScalerOf(context).scale(11) * 3,
+    height: 64 + MediaQuery.textScalerOf(context).scale(11) * 4.2,
     child: ListView.separated(
       controller: _controller,
       scrollDirection: Axis.horizontal,

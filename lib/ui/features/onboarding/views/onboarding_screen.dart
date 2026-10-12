@@ -68,6 +68,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (mounted) setState(() => _moving = false);
   }
 
+  Future<void> _previous() async {
+    if (_moving || _page == 0) return;
+    setState(() => _moving = true);
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.jumpToPage(_page - 1);
+    } else {
+      await _controller.previousPage(
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeOut,
+      );
+    }
+    if (mounted) setState(() => _moving = false);
+  }
+
   @override
   Widget build(
     BuildContext context,
@@ -134,6 +148,46 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
                       child: Column(
                         children: [
+                          Semantics(
+                            label: context.l10n.pageOf(_page + 1, _pageCount),
+                            child: ExcludeSemantics(
+                              child: Row(
+                                children: [
+                                  for (
+                                    var index = 0;
+                                    index < _pageCount;
+                                    index++
+                                  ) ...[
+                                    if (index > 0) const SizedBox(width: 8),
+                                    Expanded(
+                                      child: AnimatedContainer(
+                                        duration:
+                                            MediaQuery.disableAnimationsOf(
+                                              context,
+                                            )
+                                            ? Duration.zero
+                                            : const Duration(milliseconds: 180),
+                                        height: 4,
+                                        decoration: BoxDecoration(
+                                          color: index <= _page
+                                              ? Theme.of(context)
+                                                    .colorScheme
+                                                    .primary
+                                              : Theme.of(context)
+                                                    .colorScheme
+                                                    .outlineVariant,
+                                          borderRadius: BorderRadius.circular(
+                                            4,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 20),
                           if (_error != null) ...[
                             Semantics(
                               liveRegion: true,
@@ -151,22 +205,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             children: [
                               if (_page > 0)
                                 TextButton(
-                                  onPressed: busy || _moving
-                                      ? null
-                                      : () {
-                                          if (MediaQuery.disableAnimationsOf(
-                                            context,
-                                          )) {
-                                            _controller.jumpToPage(_page - 1);
-                                          } else {
-                                            _controller.previousPage(
-                                              duration: const Duration(
-                                                milliseconds: 280,
-                                              ),
-                                              curve: Curves.easeOut,
-                                            );
-                                          }
-                                        },
+                                  onPressed: busy || _moving ? null : _previous,
                                   child: Text(context.l10n.back),
                                 ),
                               if (_page > 0) const SizedBox(width: 8),

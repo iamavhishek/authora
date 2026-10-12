@@ -47,10 +47,10 @@ void main() {
       expect(find.byType(MenuItemButton), findsNothing);
       expect(find.byIcon(LucideIcons.images), findsOneWidget);
       expect(find.byIcon(LucideIcons.keyboard), findsOneWidget);
-      expect(find.byIcon(LucideIcons.qrCode), findsOneWidget);
+      expect(find.byIcon(LucideIcons.scanQrCode), findsOneWidget);
       expect(find.byIcon(LucideIcons.x), findsOneWidget);
       expect(tester.takeException(), isNull);
-      await tester.tap(find.byIcon(LucideIcons.qrCode));
+      await tester.tap(find.byIcon(LucideIcons.scanQrCode));
       await tester.pumpAndSettle();
       expect(selected, AddAccountMethod.scan);
     },

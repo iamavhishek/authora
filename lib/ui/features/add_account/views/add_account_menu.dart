@@ -12,92 +12,91 @@ class AddAccountMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    final background = theme.cardTheme.color ?? theme.colorScheme.surface;
-    final foreground = theme.colorScheme.onSurface;
+    final colors = theme.colorScheme;
     return SafeArea(
       child: Align(
-        alignment: Alignment.bottomRight,
+        alignment: Alignment.bottomCenter,
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 360),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  for (final action in [
-                    (
-                      method: AddAccountMethod.gallery,
-                      label: l10n.addFromGallery,
-                      icon: LucideIcons.images,
-                    ),
-                    (
-                      method: AddAccountMethod.manual,
-                      label: l10n.enterSetupKey,
-                      icon: LucideIcons.keyboard,
-                    ),
-                    (
-                      method: AddAccountMethod.scan,
-                      label: l10n.scanQrCode,
-                      icon: LucideIcons.qrCode,
-                    ),
-                  ])
+            constraints: const BoxConstraints(maxWidth: 440),
+            child: Material(
+              color: colors.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(24),
+              clipBehavior: Clip.antiAlias,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
+                      padding: const EdgeInsets.fromLTRB(20, 12, 8, 8),
                       child: Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
                         children: [
-                          SizedBox(
-                            width: 48,
-                            height: 48,
-                            child: Material(
-                              color: background,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              clipBehavior: Clip.antiAlias,
-                              child: IconButton(
-                                tooltip: action.label,
-                                onPressed: () => context.pop(action.method),
-                                color: foreground,
-                                icon: Icon(action.icon, size: 24),
-                              ),
+                          Expanded(
+                            child: Text(
+                              l10n.addAccount,
+                              style: theme.textTheme.titleLarge,
                             ),
                           ),
-                          const SizedBox(width: 10),
-                          Flexible(
-                            child: TextButton(
-                              onPressed: () => context.pop(action.method),
-                              style: TextButton.styleFrom(
-                                backgroundColor: background,
-                                foregroundColor: foreground,
-                                minimumSize: const Size(0, 48),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 12,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                textStyle: theme.textTheme.labelLarge,
-                              ),
-                              child: Text(
-                                action.label,
-                                textAlign: TextAlign.center,
-                              ),
-                            ),
+                          IconButton(
+                            tooltip: l10n.closeAction,
+                            onPressed: () => context.pop(),
+                            icon: const Icon(LucideIcons.x),
                           ),
                         ],
                       ),
                     ),
-                  FloatingActionButton.extended(
-                    heroTag: null,
-                    onPressed: () => context.pop(),
-                    icon: const Icon(LucideIcons.x),
-                    label: Text(l10n.closeAction),
-                  ),
-                ],
+                    for (final action in [
+                      (
+                        method: AddAccountMethod.scan,
+                        label: l10n.scanQrCode,
+                        hint: l10n.scanQrHint,
+                        icon: LucideIcons.scanQrCode,
+                      ),
+                      (
+                        method: AddAccountMethod.gallery,
+                        label: l10n.addFromGallery,
+                        hint: l10n.galleryQrHint,
+                        icon: LucideIcons.images,
+                      ),
+                      (
+                        method: AddAccountMethod.manual,
+                        label: l10n.enterSetupKey,
+                        hint: l10n.manualKeyHint,
+                        icon: LucideIcons.keyboard,
+                      ),
+                    ])
+                      ListTile(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 8,
+                        ),
+                        leading: Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: colors.primaryContainer,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(
+                            action.icon,
+                            color: colors.primary,
+                            size: 22,
+                          ),
+                        ),
+                        title: Text(
+                          action.label,
+                          style: theme.textTheme.titleSmall,
+                        ),
+                        subtitle: Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Text(action.hint),
+                        ),
+                        onTap: () => context.pop(action.method),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),

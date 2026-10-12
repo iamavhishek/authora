@@ -119,11 +119,16 @@ void main() {
     },
   );
 
-  testWidgets('locked router app can open its password dialog and unlock', (
+  testWidgets('password recovery survives replacement of the locked screen', (
     tester,
   ) async {
     final repository = _Repository();
     String? entered;
+    VoidCallback? vaultStarted;
+    when(() => repository.setVaultUnlockStarted(any()))
+        .thenAnswer((invocation) {
+          vaultStarted = invocation.positionalArguments.single as VoidCallback?;
+        });
     when(repository.loadSettings).thenAnswer(
       (_) async => const SecuritySettings(
         appLockEnabled: false,
@@ -145,6 +150,8 @@ void main() {
     ) async {
       final request =
           invocation.positionalArguments.single as Future<String?> Function();
+      vaultStarted?.call();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
       entered = await request();
       return entered == 'Vault123!';
     });
@@ -198,6 +205,8 @@ void main() {
     await tester.pumpAndSettle();
     final l10n = AppLocalizationsEn();
     await tester.tap(find.text(l10n.unlock));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(AlertDialog), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'Vault123!');
