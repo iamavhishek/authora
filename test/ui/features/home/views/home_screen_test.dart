@@ -239,7 +239,16 @@ void main() {
     expect(tester.getTopLeft(current).dx, lessThan(tester.getTopLeft(next).dx));
     expect(
       tester.getBottomLeft(current).dy,
-      lessThan(tester.getTopLeft(find.text('#Work')).dy),
+      lessThan(
+        tester
+            .getTopLeft(
+              find.descendant(
+                of: find.byType(Card).first,
+                matching: find.text('Work'),
+              ),
+            )
+            .dy,
+      ),
     );
     expect(
       tester.widget<Text>(current).style!.fontSize,
@@ -315,7 +324,12 @@ void main() {
           size: Size(config.width, 2400),
           textScale: config.scale,
         );
-        expect(find.byKey(const ValueKey('account-grid')), findsOneWidget);
+        expect(
+          find.byKey(
+            ValueKey(config.width >= 600 ? 'account-grid' : 'account-list'),
+          ),
+          findsOneWidget,
+        );
         expect(tester.takeException(), isNull);
         await tester.ensureVisible(
           find.byKey(const ValueKey('tag-filter-Work')),
@@ -324,7 +338,12 @@ void main() {
         await tester.pump();
         expect(find.text('GitHub'), findsOneWidget);
         expect(find.text('Bank'), findsNothing);
-        expect(find.byKey(const ValueKey('account-grid')), findsOneWidget);
+        expect(
+          find.byKey(
+            ValueKey(config.width >= 600 ? 'account-grid' : 'account-list'),
+          ),
+          findsOneWidget,
+        );
         await tester.longPress(find.text('GitHub'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
@@ -335,7 +354,7 @@ void main() {
   }
 
   testWidgets(
-    'tags replace search and filter exactly; search expands and closes',
+    'search and tags stay visible, combine, and clear independently',
     (tester) async {
       final repository = await _seedRepository({});
       final accounts = await repository.loadAccounts();
@@ -345,35 +364,34 @@ void main() {
       await repository.updateDetails(id: bank.id, tags: ['Workplace']);
       await TagRepository(repository).createTag('Unused');
       await _pumpHome(tester, repository);
-      expect(find.byKey(const ValueKey('home-search')), findsNothing);
-      expect(find.text('Verification Codes'), findsNothing);
-      expect(find.text('Tap to copy'), findsNothing);
-      expect(
-        tester.getTopLeft(find.byKey(const ValueKey('all-tag-filter'))).dx,
-        16,
-      );
+      expect(find.byKey(const ValueKey('home-search')), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-tags')), findsOneWidget);
       expect(find.byKey(const ValueKey('tag-filter-Work')), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('tag-filter-Work')));
       await tester.pump();
       expect(find.text('GitHub'), findsOneWidget);
       expect(find.text('Bank'), findsNothing);
-      await tester.tap(find.byKey(const ValueKey('toggle-search')));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 250));
-      expect(find.byKey(const ValueKey('home-search')), findsOneWidget);
       await tester.enterText(find.byKey(const ValueKey('home-search')), 'Bank');
       await tester.pump();
-      expect(find.byKey(ValueKey(bank.id)), findsOneWidget);
-      expect(find.text('GitHub'), findsNothing);
-      await tester.tap(find.byKey(const ValueKey('toggle-search')));
+      expect(find.text('No matching accounts'), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-tags')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('clear-search')));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 250));
-      expect(find.byKey(const ValueKey('home-search')), findsNothing);
       expect(find.text('GitHub'), findsOneWidget);
-      expect(find.text('Bank'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('all-tag-filter')));
+      expect(find.text('Bank'), findsNothing);
+      await tester.enterText(find.byKey(const ValueKey('home-search')), 'Bank');
+      await tester.pump();
+      await tester.tap(find.text('Clear filters'));
       await tester.pump();
       expect(find.text('Bank'), findsOneWidget);
+      expect(find.text('GitHub'), findsOneWidget);
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const ValueKey('home-search')))
+            .controller!
+            .text,
+        isEmpty,
+      );
       await tester.tap(find.byKey(const ValueKey('tag-filter-Unused')));
       await tester.pump();
       expect(find.text('No matching accounts'), findsOneWidget);
@@ -492,7 +510,10 @@ void main() {
       await TagRepository(repository).loadTags(),
       containsAll(['Work', 'Personal']),
     );
-    expect(find.text('#Work'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(Card), matching: find.text('Work')),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -552,7 +573,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
   testWidgets(
-    'next preview is disabled while card background copies current',
+    'next preview copies next while card background copies current',
     (tester) async {
       final repository = await _seedRepository({});
       final security = await _pumpHome(tester, repository, showNextCode: true);
@@ -566,7 +587,7 @@ void main() {
         find.text('${next.substring(0, middle)} ${next.substring(middle)}'),
       );
       await tester.pump();
-      verifyNever(() => security.copySensitiveCode(next));
+      verify(() => security.copySensitiveCode(next)).called(1);
       verifyNever(() => security.copySensitiveCode(item.code));
       await tester.tap(find.text('GitHub'));
       await tester.pump();

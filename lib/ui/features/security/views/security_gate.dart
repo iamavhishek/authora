@@ -82,6 +82,18 @@ class _SecurityGateState extends State<SecurityGate>
     }
   }
 
+  Future<String?> _requestVaultPassword() async {
+    final overlay = _pinNavigator.currentState?.overlay;
+    if (!mounted || overlay == null) return null;
+    // This navigator survives lock-screen/decryption transitions.
+    return showDialog<String>(
+      context: overlay.context,
+      useRootNavigator: false,
+      builder: (_) =>
+          const TransferPasswordDialog(creating: false, vault: true),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -158,129 +170,115 @@ class _SecurityGateState extends State<SecurityGate>
                     builder: (context) => Scaffold(
                       body: SafeArea(
                         child: Center(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 32,
-                            ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                CircleAvatar(
-                                  radius: 44,
-                                  backgroundColor: Theme.of(context)
-                                      .colorScheme
-                                      .primaryContainer,
-                                  child: const ToknLogo(size: 56),
+                          child: SingleChildScrollView(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 400),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 32,
                                 ),
-                                const SizedBox(height: 24),
-                                Text(
-                                  l10n.toknLocked,
-                                  style: const TextStyle(
-                                    fontSize: 26,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  state.appPinEnabled &&
-                                          !state.biometricUnlockEnabled
-                                      ? l10n.pinUnlockHint
-                                      : state.vaultPasswordEnabled &&
-                                            !state.appLockEnabled
-                                      ? l10n.vaultPasswordUnlockSubtitle
-                                      : l10n.verifyIdentity,
-                                  textAlign: TextAlign.center,
-                                ),
-                                if (state.errorMessage != null) ...[
-                                  const SizedBox(height: 16),
-                                  Text(
-                                    localizeMessage(l10n, state.errorMessage),
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      color: Theme.of(context)
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    CircleAvatar(
+                                      radius: 44,
+                                      backgroundColor: Theme.of(context)
                                           .colorScheme
-                                          .error,
+                                          .primaryContainer,
+                                      child: const ToknLogo(size: 56),
                                     ),
-                                  ),
-                                ],
-                                const SizedBox(height: 24),
-                                FilledButton.icon(
-                                  key: const ValueKey('vault-unlock'),
-                                  onPressed:
-                                      state.status == AuthStatus.authenticating
-                                      ? null
-                                      : () => context.read<AuthBloc>().add(
-                                          state.status == AuthStatus.error
-                                              ? const AuthEvent.load()
-                                              : AuthEvent.unlock(
+                                    const SizedBox(height: 24),
+                                    Text(
+                                      l10n.toknLocked,
+                                      style: const TextStyle(
+                                        fontSize: 26,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      state.appPinEnabled &&
+                                              !state.biometricUnlockEnabled
+                                          ? l10n.pinUnlockHint
+                                          : state.vaultPasswordEnabled &&
+                                                !state.appLockEnabled
+                                          ? l10n.vaultPasswordUnlockSubtitle
+                                          : l10n.verifyIdentity,
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    if (state.errorMessage != null) ...[
+                                      const SizedBox(height: 16),
+                                      Text(
+                                        localizeMessage(
+                                          l10n,
+                                          state.errorMessage,
+                                        ),
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .error,
+                                        ),
+                                      ),
+                                    ],
+                                    const SizedBox(height: 24),
+                                    FilledButton.icon(
+                                      key: const ValueKey('vault-unlock'),
+                                      onPressed:
+                                          state.status ==
+                                              AuthStatus.authenticating
+                                          ? null
+                                          : () => context.read<AuthBloc>().add(
+                                              state.status == AuthStatus.error
+                                                  ? const AuthEvent.load()
+                                                  : AuthEvent.unlock(
+                                                      requestPassword:
+                                                          state
+                                                              .vaultPasswordEnabled
+                                                          ? _requestVaultPassword
+                                                          : null,
+                                                    ),
+                                            ),
+                                      icon: Icon(
+                                        state.appPinEnabled &&
+                                                !state.biometricUnlockEnabled
+                                            ? LucideIcons.grid2x2
+                                            : LucideIcons.fingerprint,
+                                      ),
+                                      label: Text(
+                                        state.status ==
+                                                AuthStatus.authenticating
+                                            ? l10n.authenticating
+                                            : state.status == AuthStatus.error
+                                            ? l10n.retry
+                                            : l10n.unlock,
+                                      ),
+                                    ),
+                                    if (state.appPinEnabled &&
+                                        state.appLockEnabled &&
+                                        state.biometricUnlockEnabled)
+                                      TextButton.icon(
+                                        key: const ValueKey('vault-use-pin'),
+                                        onPressed:
+                                            state.status ==
+                                                AuthStatus.authenticating
+                                            ? null
+                                            : () => context.read<AuthBloc>().add(
+                                                AuthEvent.unlock(
+                                                  usePin: true,
                                                   requestPassword:
                                                       state.vaultPasswordEnabled
-                                                      ? () async {
-                                                          if (!mounted) {
-                                                            return null;
-                                                          }
-                                                          return showDialog<
-                                                            String
-                                                          >(
-                                                            context: context,
-                                                            useRootNavigator:
-                                                                false,
-                                                            builder: (_) =>
-                                                                const TransferPasswordDialog(
-                                                                  creating:
-                                                                      false,
-                                                                  vault: true,
-                                                                ),
-                                                          );
-                                                        }
+                                                      ? _requestVaultPassword
                                                       : null,
                                                 ),
-                                        ),
-                                  icon: Icon(
-                                    state.appPinEnabled &&
-                                            !state.biometricUnlockEnabled
-                                        ? LucideIcons.grid2x2
-                                        : LucideIcons.fingerprint,
-                                  ),
-                                  label: Text(
-                                    state.status == AuthStatus.authenticating
-                                        ? l10n.authenticating
-                                        : state.status == AuthStatus.error
-                                        ? l10n.retry
-                                        : l10n.unlock,
-                                  ),
+                                              ),
+                                        icon: const Icon(LucideIcons.grid2x2),
+                                        label: Text(l10n.usePin),
+                                      ),
+                                  ],
                                 ),
-                                if (state.appPinEnabled &&
-                                    state.appLockEnabled &&
-                                    state.biometricUnlockEnabled)
-                                  TextButton.icon(
-                                    key: const ValueKey('vault-use-pin'),
-                                    onPressed:
-                                        state.status ==
-                                            AuthStatus.authenticating
-                                        ? null
-                                        : () => context.read<AuthBloc>().add(
-                                            AuthEvent.unlock(
-                                              usePin: true,
-                                              requestPassword:
-                                                  state.vaultPasswordEnabled
-                                                  ? () => showDialog<String>(
-                                                      context: context,
-                                                      useRootNavigator: false,
-                                                      builder: (_) =>
-                                                          const TransferPasswordDialog(
-                                                            creating: false,
-                                                            vault: true,
-                                                          ),
-                                                    )
-                                                  : null,
-                                            ),
-                                          ),
-                                    icon: const Icon(LucideIcons.grid2x2),
-                                    label: Text(l10n.usePin),
-                                  ),
-                              ],
+                              ),
                             ),
                           ),
                         ),

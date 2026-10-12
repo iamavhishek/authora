@@ -113,7 +113,7 @@ abstract class AppLocalizations {
   /// No description provided for @transferWarning.
   ///
   /// In en, this message translates to:
-  /// **'JSON, SQL and HTML exports are not encrypted. Choose .tokn for password-encrypted exports. They contain your enrollment keys, so anyone with the file can generate your codes. Keep them private. Stored PINs and accounts in Trash are not exported.'**
+  /// **'JSON, SQL, text and HTML exports are not encrypted. Choose .tokn for password-encrypted backups. Anyone with a readable export can generate your codes. Keep it private. Stored PINs and accounts in Trash are not exported.'**
   String get transferWarning;
 
   /// No description provided for @transferExport.
@@ -167,13 +167,13 @@ abstract class AppLocalizations {
   /// No description provided for @transferImportHint.
   ///
   /// In en, this message translates to:
-  /// **'Only Tokn JSON and SQL version 1 files. Existing accounts are kept; duplicate keys are skipped, including those in Trash.'**
+  /// **'Import .tokn, Tokn JSON or SQL backups. Existing accounts are kept; duplicate keys are skipped, including those in Trash.'**
   String get transferImportHint;
 
   /// No description provided for @transferChooseFile.
   ///
   /// In en, this message translates to:
-  /// **'Choose JSON or SQL file'**
+  /// **'Choose a backup file'**
   String get transferChooseFile;
 
   /// No description provided for @transferDemo.
@@ -2359,6 +2359,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'One otpauth URI per line, with account tags and notes'**
   String get transferTextHint;
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearSearch;
+
+  /// No description provided for @clearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get clearFilters;
+
+  /// No description provided for @noMatchingAccountsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another name or clear your search and tags.'**
+  String get noMatchingAccountsHint;
+
+  /// No description provided for @accountsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load accounts'**
+  String get accountsLoadFailed;
+
+  /// No description provided for @accountsLoadFailedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again to open your vault.'**
+  String get accountsLoadFailedHint;
+
+  /// No description provided for @codeExpiresIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Refreshes in {seconds} seconds'**
+  String codeExpiresIn(int seconds);
+
+  /// No description provided for @secondsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds}s'**
+  String secondsShort(int seconds);
+
+  /// No description provided for @scanQrHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the QR code shown by your service.'**
+  String get scanQrHint;
+
+  /// No description provided for @galleryQrHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a saved QR code or screenshot.'**
+  String get galleryQrHint;
+
+  /// No description provided for @manualKeyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type or paste a setup key.'**
+  String get manualKeyHint;
+
+  /// No description provided for @securitySection.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get securitySection;
+
+  /// No description provided for @privacySection.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get privacySection;
+
+  /// No description provided for @codesDisplaySection.
+  ///
+  /// In en, this message translates to:
+  /// **'Codes & display'**
+  String get codesDisplaySection;
+
+  /// No description provided for @recommendedBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended for backups'**
+  String get recommendedBackup;
+
+  /// No description provided for @otherExportFormats.
+  ///
+  /// In en, this message translates to:
+  /// **'Other export formats'**
+  String get otherExportFormats;
+
+  /// No description provided for @readableExportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'These files are readable without a password. Keep them private.'**
+  String get readableExportHint;
 }
 
 class _AppLocalizationsDelegate

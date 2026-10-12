@@ -1008,6 +1008,17 @@ class _ManualAccountForm extends StatelessWidget {
           const SizedBox(height: 12),
         ],
         ReactiveDropdownField<_ManualKind>(
+          isExpanded: true,
+          selectedItemBuilder: (_) => [
+            for (final label in [
+              l10n.totpLabel,
+              l10n.hotpLabel,
+              l10n.steamLabel,
+              l10n.motpLabel,
+              l10n.yaotpLabel,
+            ])
+              Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+          ],
           icon: const Icon(LucideIcons.chevronDown),
           formControlName: 'kind',
           onChanged: (control) {
@@ -1049,6 +1060,7 @@ class _ManualAccountForm extends StatelessWidget {
         const SizedBox(height: 12),
         ReactiveTextField<String>(
           formControlName: 'issuer',
+          textInputAction: TextInputAction.next,
           textCapitalization: TextCapitalization.words,
           validationMessages: {
             ValidationMessage.required: (_) => l10n.enterServiceName,
@@ -1062,6 +1074,7 @@ class _ManualAccountForm extends StatelessWidget {
         const SizedBox(height: 12),
         ReactiveTextField<String>(
           formControlName: 'label',
+          textInputAction: TextInputAction.next,
           keyboardType: TextInputType.emailAddress,
           validationMessages: {
             ValidationMessage.required: (_) => l10n.enterAccountName,
@@ -1129,6 +1142,7 @@ class _KindFields extends StatelessWidget {
       children: [
         ReactiveTextField<String>(
           formControlName: 'secret',
+          textInputAction: TextInputAction.next,
           autocorrect: false,
           obscureText: !showSecret,
           textCapitalization:
@@ -1164,58 +1178,54 @@ class _KindFields extends StatelessWidget {
         ),
         if (kind == _ManualKind.totp || kind == _ManualKind.hotp) ...[
           const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: ReactiveDropdownField<HashAlgorithm>(
-                  icon: const Icon(LucideIcons.chevronDown),
-                  formControlName: 'algorithm',
-                  decoration: InputDecoration(
-                    labelText: l10n.algorithmLabel,
-                    border: const OutlineInputBorder(),
-                  ),
-                  items: const [
-                    DropdownMenuItem(
-                      value: HashAlgorithm.sha1,
-                      child: Text('SHA-1'),
-                    ),
-                    DropdownMenuItem(
-                      value: HashAlgorithm.sha256,
-                      child: Text('SHA-256'),
-                    ),
-                    DropdownMenuItem(
-                      value: HashAlgorithm.sha512,
-                      child: Text('SHA-512'),
-                    ),
-                  ],
-                ),
+          _ResponsiveFieldPair(
+            first: ReactiveDropdownField<HashAlgorithm>(
+              isExpanded: true,
+              icon: const Icon(LucideIcons.chevronDown),
+              formControlName: 'algorithm',
+              decoration: InputDecoration(
+                labelText: l10n.algorithmLabel,
+                border: const OutlineInputBorder(),
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: ReactiveDropdownField<int>(
-                  icon: const Icon(LucideIcons.chevronDown),
-                  formControlName: 'digits',
-                  decoration: InputDecoration(
-                    labelText: l10n.digitsLabel,
-                    border: const OutlineInputBorder(),
-                  ),
-                  items: [
-                    for (
-                      var digits = 6;
-                      digits <= (kind == _ManualKind.totp ? 10 : 8);
-                      digits++
-                    )
-                      DropdownMenuItem(value: digits, child: Text('$digits')),
-                  ],
+              items: const [
+                DropdownMenuItem(
+                  value: HashAlgorithm.sha1,
+                  child: Text('SHA-1'),
                 ),
+                DropdownMenuItem(
+                  value: HashAlgorithm.sha256,
+                  child: Text('SHA-256'),
+                ),
+                DropdownMenuItem(
+                  value: HashAlgorithm.sha512,
+                  child: Text('SHA-512'),
+                ),
+              ],
+            ),
+            second: ReactiveDropdownField<int>(
+              isExpanded: true,
+              icon: const Icon(LucideIcons.chevronDown),
+              formControlName: 'digits',
+              decoration: InputDecoration(
+                labelText: l10n.digitsLabel,
+                border: const OutlineInputBorder(),
               ),
-            ],
+              items: [
+                for (
+                  var digits = 6;
+                  digits <= (kind == _ManualKind.totp ? 10 : 8);
+                  digits++
+                )
+                  DropdownMenuItem(value: digits, child: Text('$digits')),
+              ],
+            ),
           ),
         ],
         if (kind == _ManualKind.totp) ...[
           const SizedBox(height: 12),
           ReactiveTextField<String>(
             formControlName: 'period',
+            textInputAction: TextInputAction.next,
             keyboardType: TextInputType.number,
             decoration: InputDecoration(
               labelText: l10n.periodSeconds,
@@ -1228,6 +1238,7 @@ class _KindFields extends StatelessWidget {
           const SizedBox(height: 12),
           ReactiveTextField<String>(
             formControlName: 'counter',
+            textInputAction: TextInputAction.next,
             keyboardType: TextInputType.number,
             decoration: InputDecoration(
               labelText: l10n.initialCounter,
@@ -1328,5 +1339,29 @@ class _ErrorBanner extends StatelessWidget {
         ),
       ],
     ),
+  );
+}
+
+class _ResponsiveFieldPair extends StatelessWidget {
+  const _ResponsiveFieldPair({required this.first, required this.second});
+  final Widget first, second;
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final largeText = MediaQuery.textScalerOf(context).scale(16) > 24;
+      if (constraints.maxWidth < 400 || largeText) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [first, const SizedBox(height: 12), second],
+        );
+      }
+      return Row(
+        children: [
+          Expanded(child: first),
+          const SizedBox(width: 12),
+          Expanded(child: second),
+        ],
+      );
+    },
   );
 }

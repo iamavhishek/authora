@@ -83,7 +83,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  bool _searchExpanded = false;
   bool _addMenuOpen = false;
   final _searchController = TextEditingController();
   final _searchFocus = FocusNode();
@@ -94,20 +93,19 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  void _toggleSearch() {
-    setState(() => _searchExpanded = !_searchExpanded);
-    if (_searchExpanded) {
-      context.read<AuthenticatorQueryBloc>().add(
-        const AuthenticatorQueryEvent.filterTag(null),
-      );
-      _searchFocus.requestFocus();
-    } else {
-      _searchFocus.unfocus();
-      _searchController.clear();
-      context.read<AuthenticatorQueryBloc>().add(
-        const AuthenticatorQueryEvent.search(''),
-      );
-    }
+  void _clearSearch() {
+    _searchController.clear();
+    context.read<AuthenticatorQueryBloc>().add(
+      const AuthenticatorQueryEvent.search(''),
+    );
+  }
+
+  void _clearFilters() {
+    _clearSearch();
+    _searchFocus.unfocus();
+    context.read<AuthenticatorQueryBloc>().add(
+      const AuthenticatorQueryEvent.filterTag(null),
+    );
   }
 
   @override
@@ -127,198 +125,231 @@ class _HomeScreenState extends State<HomeScreen> {
     final gridView = context.select(
       (SecurityQueryBloc bloc) => bloc.state.gridViewEnabled,
     );
-    return BlocListener<TagMutationBloc, TagMutationState>(
+    return BlocListener<SecurityMutationBloc, SecurityMutationState>(
       listener: (context, mutation) {
-        if (mutation.status == TagMutationStatus.success &&
-            mutation.accountId != null) {
-          context.read<AuthenticatorQueryBloc>().add(
-            const AuthenticatorQueryEvent.refresh(),
+        // Silent preference saves need a refresh; clipboard operations do not.
+        if (mutation.status == SecurityMutationStatus.success &&
+            mutation.message == null) {
+          context.read<SecurityQueryBloc>().add(
+            const SecurityQueryEvent.load(),
           );
-          context.read<TagQueryBloc>().add(const TagQueryEvent.refresh());
         }
       },
-      child: BlocListener<AuthenticatorMutationBloc, AuthenticatorMutationState>(
+      child: BlocListener<TagMutationBloc, TagMutationState>(
         listener: (context, mutation) {
-          final l10n = context.l10n;
-          if (mutation.status == AuthenticatorMutationStatus.success) {
+          if (mutation.status == TagMutationStatus.success &&
+              mutation.accountId != null) {
+            context.read<AuthenticatorQueryBloc>().add(
+              const AuthenticatorQueryEvent.refresh(),
+            );
             context.read<TagQueryBloc>().add(const TagQueryEvent.refresh());
-            final hotpCode = mutation.hotpCode;
-            if (hotpCode != null) {
-              // Consume the one-shot HOTP result into display state.
-              context.read<AuthenticatorQueryBloc>().add(
-                AuthenticatorQueryEvent.hotpRevealed(hotpCode),
-              );
-            } else {
-              context.read<AuthenticatorQueryBloc>().add(
-                const AuthenticatorQueryEvent.refresh(),
-              );
-            }
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(localizeMessage(l10n, mutation.message)),
-              ),
-            );
-          } else if (mutation.status == AuthenticatorMutationStatus.failure) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  mutation.message == null
-                      ? l10n.couldNotUpdateAccount
-                      : localizeMessage(l10n, mutation.message),
-                ),
-              ),
-            );
           }
         },
-        child: BlocBuilder<AuthenticatorQueryBloc, AuthenticatorQueryState>(
-          builder: (context, state) {
+        child: BlocListener<AuthenticatorMutationBloc, AuthenticatorMutationState>(
+          listener: (context, mutation) {
             final l10n = context.l10n;
-            return Scaffold(
-              appBar: AppBar(
-                title: Row(
-                  children: [
-                    const ToknLogo(),
-                    const SizedBox(width: 10),
-                    Text(l10n.appTitle),
+            if (mutation.status == AuthenticatorMutationStatus.success) {
+              context.read<TagQueryBloc>().add(const TagQueryEvent.refresh());
+              final hotpCode = mutation.hotpCode;
+              if (hotpCode != null) {
+                // Consume the one-shot HOTP result into display state.
+                context.read<AuthenticatorQueryBloc>().add(
+                  AuthenticatorQueryEvent.hotpRevealed(hotpCode),
+                );
+              } else {
+                context.read<AuthenticatorQueryBloc>().add(
+                  const AuthenticatorQueryEvent.refresh(),
+                );
+              }
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(localizeMessage(l10n, mutation.message)),
+                ),
+              );
+            } else if (mutation.status == AuthenticatorMutationStatus.failure) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    mutation.message == null
+                        ? l10n.couldNotUpdateAccount
+                        : localizeMessage(l10n, mutation.message),
+                  ),
+                ),
+              );
+            }
+          },
+          child: BlocBuilder<AuthenticatorQueryBloc, AuthenticatorQueryState>(
+            builder: (context, state) {
+              final l10n = context.l10n;
+              return Scaffold(
+                appBar: AppBar(
+                  title: Row(
+                    children: [
+                      const ToknLogo(),
+                      const SizedBox(width: 10),
+                      Text(l10n.appTitle),
+                    ],
+                  ),
+                  actions: [
+                    if (MediaQuery.sizeOf(context).width >= 600)
+                      IconButton(
+                        key: const ValueKey('toggle-card-layout'),
+                        tooltip: gridView
+                            ? l10n.showListView
+                            : l10n.showGridView,
+                        onPressed: () =>
+                            context.read<SecurityMutationBloc>().add(
+                              SecurityMutationEvent.setGridView(
+                                !gridView,
+                              ),
+                            ),
+                        icon: Icon(
+                          gridView ? LucideIcons.list : LucideIcons.layoutGrid,
+                        ),
+                      ),
+                    IconButton(
+                      tooltip: l10n.sortAccounts,
+                      onPressed: () => _showSort(context),
+                      icon: const Icon(LucideIcons.listFilter),
+                    ),
+                    IconButton(
+                      tooltip: l10n.settingsTooltip,
+                      onPressed: () => context.pushNamed(RouteNames.settings),
+                      icon: const Icon(LucideIcons.settings),
+                    ),
+                    const SizedBox(width: 8),
                   ],
                 ),
-                actions: [
-                  IconButton(
-                    tooltip: l10n.sortAccounts,
-                    onPressed: () => _showSort(context),
-                    icon: const Icon(LucideIcons.listFilter),
-                  ),
-                  IconButton(
-                    tooltip: l10n.settingsTooltip,
-                    onPressed: () => context.pushNamed(RouteNames.settings),
-                    icon: const Icon(LucideIcons.settings),
-                  ),
-                  const SizedBox(width: 8),
-                ],
-              ),
-              body:
-                  state.status == AuthenticatorQueryStatus.loading ||
-                      state.status == AuthenticatorQueryStatus.initial
-                  ? const Center(child: CircularProgressIndicator())
-                  : Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: AnimatedSwitcher(
-                                  duration: const Duration(milliseconds: 200),
-                                  layoutBuilder: (current, previous) => Stack(
-                                    alignment: Alignment.centerLeft,
-                                    children: [
-                                      ...previous,
-                                      ?current,
-                                    ],
-                                  ),
-                                  child: _searchExpanded
-                                      ? TextField(
-                                          key: const ValueKey('home-search'),
-                                          controller: _searchController,
-                                          focusNode: _searchFocus,
-                                          onTapOutside: (_) {
-                                            _searchFocus.unfocus();
-                                            if (_searchExpanded &&
-                                                _searchController.text
-                                                    .trim()
-                                                    .isEmpty) {
-                                              _toggleSearch();
-                                            }
-                                          },
-                                          onChanged: (value) => context
-                                              .read<AuthenticatorQueryBloc>()
-                                              .add(
-                                                AuthenticatorQueryEvent.search(
-                                                  value,
-                                                ),
-                                              ),
-                                          decoration: InputDecoration(
-                                            hintText: l10n.searchAccounts,
-                                            prefixIcon: const Icon(
-                                              LucideIcons.search,
-                                            ),
-                                            suffixIcon: IconButton(
+                body: SafeArea(
+                  top: false,
+                  bottom: false,
+                  child:
+                      state.status == AuthenticatorQueryStatus.loading ||
+                          state.status == AuthenticatorQueryStatus.initial
+                      ? const Center(child: CircularProgressIndicator())
+                      : Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 1040),
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  TextField(
+                                    key: const ValueKey('home-search'),
+                                    controller: _searchController,
+                                    focusNode: _searchFocus,
+                                    onTapOutside: (_) => _searchFocus.unfocus(),
+                                    textInputAction: TextInputAction.search,
+                                    onChanged: (value) => context
+                                        .read<AuthenticatorQueryBloc>()
+                                        .add(
+                                          AuthenticatorQueryEvent.search(value),
+                                        ),
+                                    decoration: InputDecoration(
+                                      hintText: l10n.searchAccounts,
+                                      prefixIcon: const Icon(
+                                        LucideIcons.search,
+                                        size: 20,
+                                      ),
+                                      suffixIcon: state.query.isEmpty
+                                          ? null
+                                          : IconButton(
                                               key: const ValueKey(
-                                                'close-search',
+                                                'clear-search',
                                               ),
-                                              tooltip: l10n.closeSearch,
-                                              onPressed: _toggleSearch,
+                                              tooltip: l10n.clearSearch,
+                                              onPressed: _clearSearch,
                                               icon: const Icon(
                                                 LucideIcons.x,
+                                                size: 20,
                                               ),
                                             ),
-                                          ),
-                                        )
-                                      : _HomeTagFilters(
-                                          key: const ValueKey('home-tags'),
-                                          selected: state.selectedTag,
-                                        ),
-                                ),
-                              ),
-                              if (!_searchExpanded) ...[
-                                const SizedBox(width: 8),
-                                IconButton(
-                                  key: const ValueKey('toggle-search'),
-                                  tooltip: l10n.searchAccounts,
-                                  onPressed: _toggleSearch,
-                                  icon: const Icon(LucideIcons.search),
-                                ),
-                              ],
-                            ],
-                          ),
-                          const SizedBox(height: 16),
-                          Expanded(
-                            child: state.codes.isEmpty
-                                ? state.selectedTag != null ||
-                                          state.query.isNotEmpty
-                                      ? Center(
-                                          child: Text(
-                                            l10n.noMatchingAccounts,
-                                          ),
-                                        )
-                                      : const _EmptyState()
-                                : AdaptiveCardCollection(
-                                    padding: EdgeInsets.only(
-                                      bottom:
-                                          96 +
-                                          MediaQuery.paddingOf(context).bottom,
                                     ),
-                                    grid: gridView,
-                                    itemCount: state.codes.length,
-                                    itemBuilder: (context, index) =>
-                                        AccountCodeCard(
-                                          key: ValueKey(
-                                            state.codes[index].accountId,
-                                          ),
-                                          item: state.codes[index],
-                                          hideCode: hideCodes,
-                                          showNextCode: showNextCode,
-                                          tapToCopyEnabled: tapToCopyEnabled,
-                                          showAccountName: showAccountName,
-                                          onLongPress: () => _CardActions(
-                                            item: state.codes[index],
-                                          ).show(context),
-                                        ),
                                   ),
+                                  const SizedBox(height: 12),
+                                  _HomeTagFilters(
+                                    key: const ValueKey('home-tags'),
+                                    selected: state.selectedTag,
+                                  ),
+                                  const SizedBox(height: 16),
+                                  Expanded(
+                                    child:
+                                        state.status ==
+                                            AuthenticatorQueryStatus.error
+                                        ? _HomeStatePanel(
+                                            icon: LucideIcons.circleAlert,
+                                            title: l10n.accountsLoadFailed,
+                                            body: l10n.accountsLoadFailedHint,
+                                            action: l10n.retry,
+                                            onAction: () => context
+                                                .read<AuthenticatorQueryBloc>()
+                                                .add(
+                                                  const AuthenticatorQueryEvent.load(),
+                                                ),
+                                          )
+                                        : state.codes.isEmpty
+                                        ? state.selectedTag != null ||
+                                                  state.query.isNotEmpty
+                                              ? _HomeStatePanel(
+                                                  icon: LucideIcons.search,
+                                                  title:
+                                                      l10n.noMatchingAccounts,
+                                                  body: l10n
+                                                      .noMatchingAccountsHint,
+                                                  action: l10n.clearFilters,
+                                                  onAction: _clearFilters,
+                                                )
+                                              : const _EmptyState()
+                                        : AdaptiveCardCollection(
+                                            padding: EdgeInsets.only(
+                                              bottom:
+                                                  96 +
+                                                  MediaQuery.paddingOf(context)
+                                                      .bottom,
+                                            ),
+                                            grid: gridView,
+                                            itemCount: state.codes.length,
+                                            itemBuilder: (context, index) =>
+                                                AccountCodeCard(
+                                                  key: ValueKey(
+                                                    state
+                                                        .codes[index]
+                                                        .accountId,
+                                                  ),
+                                                  item: state.codes[index],
+                                                  hideCode: hideCodes,
+                                                  showNextCode: showNextCode,
+                                                  tapToCopyEnabled:
+                                                      tapToCopyEnabled,
+                                                  showAccountName:
+                                                      showAccountName,
+                                                  onLongPress: () =>
+                                                      _CardActions(
+                                                        item:
+                                                            state.codes[index],
+                                                      ).show(context),
+                                                ),
+                                          ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
-                        ],
-                      ),
-                    ),
-              floatingActionButton: FloatingActionButton.extended(
-                onPressed: () => _showAddMenu(context),
-                icon: Icon(
-                  _addMenuOpen ? LucideIcons.x : LucideIcons.plus,
+                        ),
                 ),
-                label: Text(_addMenuOpen ? l10n.closeAction : l10n.addAccount),
-              ),
-            );
-          },
+                floatingActionButton: FloatingActionButton.extended(
+                  onPressed: () => _showAddMenu(context),
+                  icon: Icon(
+                    _addMenuOpen ? LucideIcons.x : LucideIcons.plus,
+                  ),
+                  label: Text(
+                    _addMenuOpen ? l10n.closeAction : l10n.addAccount,
+                  ),
+                ),
+              );
+            },
+          ),
         ),
       ),
     );
@@ -760,4 +791,49 @@ class _EmptyState extends StatelessWidget {
       ),
     );
   }
+}
+
+class _HomeStatePanel extends StatelessWidget {
+  const _HomeStatePanel({
+    required this.icon,
+    required this.title,
+    required this.body,
+    required this.action,
+    required this.onAction,
+  });
+  final IconData icon;
+  final String title, body, action;
+  final VoidCallback onAction;
+  @override
+  Widget build(BuildContext context) => Center(
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(24, 24, 24, 96),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            icon,
+            size: 32,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+          const SizedBox(height: 16),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            body,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 20),
+          OutlinedButton(onPressed: onAction, child: Text(action)),
+        ],
+      ),
+    ),
+  );
 }

@@ -17,7 +17,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get transferWarning =>
-      'निर्यात गरिएका फाइलहरू इन्क्रिप्ट हुँदैनन्। तिनमा गोप्य कुञ्जी हुन्छन्, त्यसैले फाइल पाउनेले तपाईंको कोड बनाउन सक्छ। सुरक्षित राख्नुहोस्। सुरक्षित PIN र रद्दीटोकरीका खाताहरू निर्यात हुँदैनन्।';
+      'JSON, SQL, पाठ र HTML निर्यात इन्क्रिप्ट हुँदैनन्। पासवर्डले सुरक्षित ब्याकअपको लागि .tokn छान्नुहोस्। पढ्न मिल्ने निर्यात पाउनेले तपाईंको कोड बनाउन सक्छ। निजी राख्नुहोस्। सुरक्षित PIN र रद्दीटोकरीका खाताहरू निर्यात हुँदैनन्।';
 
   @override
   String get transferExport => 'खाताहरू निर्यात';
@@ -46,10 +46,10 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get transferImportHint =>
-      'Tokn JSON र SQL संस्करण १ मात्र। पुराना खाताहरू सुरक्षित रहन्छन्; रद्दीटोकरीसहित दोहोरिएका कुञ्जीहरू छोडिन्छन्।';
+      '.tokn, Tokn JSON वा SQL ब्याकअप आयात गर्नुहोस्। पुराना खाताहरू सुरक्षित रहन्छन्; रद्दीटोकरीसहित दोहोरिएका कुञ्जीहरू छोडिन्छन्।';
 
   @override
-  String get transferChooseFile => 'JSON वा SQL फाइल छान्नुहोस्';
+  String get transferChooseFile => 'ब्याकअप फाइल छान्नुहोस्';
 
   @override
   String get transferDemo => 'आयात नमुना';
@@ -1235,4 +1235,58 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get transferTextHint =>
       'प्रत्येक लाइनमा खाताका ट्याग र नोटसहित एउटा otpauth URI';
+
+  @override
+  String get clearSearch => 'खोज हटाउनुहोस्';
+
+  @override
+  String get clearFilters => 'फिल्टर हटाउनुहोस्';
+
+  @override
+  String get noMatchingAccountsHint =>
+      'अर्को नाम खोज्नुहोस् वा खोज र ट्याग हटाउनुहोस्।';
+
+  @override
+  String get accountsLoadFailed => 'खाताहरू लोड भएनन्';
+
+  @override
+  String get accountsLoadFailedHint => 'भल्ट खोल्न फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String codeExpiresIn(int seconds) {
+    return '$seconds सेकेन्डमा नयाँ कोड आउँछ';
+  }
+
+  @override
+  String secondsShort(int seconds) {
+    return '$seconds से.';
+  }
+
+  @override
+  String get scanQrHint => 'सेवाले देखाएको QR कोड स्क्यान गर्नुहोस्।';
+
+  @override
+  String get galleryQrHint => 'सुरक्षित QR कोड वा स्क्रिनसट छान्नुहोस्।';
+
+  @override
+  String get manualKeyHint => 'सेटअप कुञ्जी लेख्नुहोस् वा टाँस्नुहोस्।';
+
+  @override
+  String get securitySection => 'सुरक्षा';
+
+  @override
+  String get privacySection => 'गोपनीयता';
+
+  @override
+  String get codesDisplaySection => 'कोड र प्रदर्शन';
+
+  @override
+  String get recommendedBackup => 'ब्याकअपको लागि सिफारिस';
+
+  @override
+  String get otherExportFormats => 'अन्य निर्यात ढाँचा';
+
+  @override
+  String get readableExportHint =>
+      'यी फाइलहरू पासवर्डबिना पढ्न मिल्छ। निजी राख्नुहोस्।';
 }

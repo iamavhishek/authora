@@ -28,9 +28,18 @@ class TransferFormatTile extends StatelessWidget {
       ),
       child: Icon(icon, color: Theme.of(context).colorScheme.primary),
     ),
-    title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-    subtitle: Text(subtitle),
-    trailing: const Icon(LucideIcons.chevronRight),
+    title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+    subtitle: Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Text(
+        subtitle,
+        style: TextStyle(
+          height: 1.4,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+      ),
+    ),
+    trailing: const Icon(LucideIcons.chevronRight, size: 18),
     onTap: onTap,
     enabled: onTap != null,
   );

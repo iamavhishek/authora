@@ -17,7 +17,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transferWarning =>
-      'JSON, SQL and HTML exports are not encrypted. Choose .tokn for password-encrypted exports. They contain your enrollment keys, so anyone with the file can generate your codes. Keep them private. Stored PINs and accounts in Trash are not exported.';
+      'JSON, SQL, text and HTML exports are not encrypted. Choose .tokn for password-encrypted backups. Anyone with a readable export can generate your codes. Keep it private. Stored PINs and accounts in Trash are not exported.';
 
   @override
   String get transferExport => 'Export accounts';
@@ -48,10 +48,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transferImportHint =>
-      'Only Tokn JSON and SQL version 1 files. Existing accounts are kept; duplicate keys are skipped, including those in Trash.';
+      'Import .tokn, Tokn JSON or SQL backups. Existing accounts are kept; duplicate keys are skipped, including those in Trash.';
 
   @override
-  String get transferChooseFile => 'Choose JSON or SQL file';
+  String get transferChooseFile => 'Choose a backup file';
 
   @override
   String get transferDemo => 'Import demos';
@@ -1231,4 +1231,58 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get transferTextHint =>
       'One otpauth URI per line, with account tags and notes';
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
+  String get clearFilters => 'Clear filters';
+
+  @override
+  String get noMatchingAccountsHint =>
+      'Try another name or clear your search and tags.';
+
+  @override
+  String get accountsLoadFailed => 'Could not load accounts';
+
+  @override
+  String get accountsLoadFailedHint => 'Try again to open your vault.';
+
+  @override
+  String codeExpiresIn(int seconds) {
+    return 'Refreshes in $seconds seconds';
+  }
+
+  @override
+  String secondsShort(int seconds) {
+    return '${seconds}s';
+  }
+
+  @override
+  String get scanQrHint => 'Scan the QR code shown by your service.';
+
+  @override
+  String get galleryQrHint => 'Choose a saved QR code or screenshot.';
+
+  @override
+  String get manualKeyHint => 'Type or paste a setup key.';
+
+  @override
+  String get securitySection => 'Security';
+
+  @override
+  String get privacySection => 'Privacy';
+
+  @override
+  String get codesDisplaySection => 'Codes & display';
+
+  @override
+  String get recommendedBackup => 'Recommended for backups';
+
+  @override
+  String get otherExportFormats => 'Other export formats';
+
+  @override
+  String get readableExportHint =>
+      'These files are readable without a password. Keep them private.';
 }

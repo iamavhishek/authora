@@ -45,7 +45,7 @@ Widget _withTags(Widget child) {
 class _MockAuthenticatorRepository extends Mock
     implements AuthenticatorRepository {}
 
-Future<void> _pumpSheet(WidgetTester tester) async {
+Future<void> _pumpSheet(WidgetTester tester, {double textScale = 1}) async {
   final repository = _MockAuthenticatorRepository();
   await tester.pumpWidget(
     RepositoryProvider<AuthenticatorRepository>.value(
@@ -56,6 +56,11 @@ Future<void> _pumpSheet(WidgetTester tester) async {
         // screen navigates via pushNamed exactly as in the app.
         child: _withTags(
           MaterialApp.router(
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(textScale)),
+              child: child!,
+            ),
             routerConfig: GoRouter(
               routes: [
                 GoRoute(
@@ -84,6 +89,8 @@ Future<void> _pumpSheet(WidgetTester tester) async {
   );
   await tester.pump();
   // Open the manual form.
+  await tester.ensureVisible(find.text('Enter setup key'));
+  await tester.pump();
   await tester.tap(find.text('Enter setup key'));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 300));
@@ -224,6 +231,37 @@ void main() {
     expect(find.text('Service'), findsOneWidget);
     expect(find.text('Algorithm'), findsOneWidget);
     expect(find.text('Period (seconds)'), findsOneWidget);
+  });
+
+  testWidgets('manual entry stays usable on a narrow phone with large text', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await _pumpSheet(tester, textScale: 2);
+    await tester.scrollUntilVisible(
+      find.text('Algorithm'),
+      160,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.scrollUntilVisible(
+      find.text('Digits'),
+      160,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.scrollUntilVisible(
+      find.text('Period (seconds)'),
+      160,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(tester.takeException(), isNull);
+    final form = tester
+        .widget<ReactiveForm>(find.byType(ReactiveForm))
+        .formGroup;
+    expect(form.control('digits').value, 6);
+    expect(form.control('period').value, '30');
   });
 
   testWidgets('HOTP form reveals the counter field', (tester) async {

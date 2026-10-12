@@ -269,15 +269,28 @@ class SecurityService {
       if (!await hasVaultPassword()) return true;
       final store = _accountStore!;
       if (epoch != store.accessEpoch) return false;
-      if (await _unlockSavedPassword(
-        store,
-        epoch!,
-        protectedPassword: access.password,
-      )) {
+      var rememberedUnlocked = false;
+      try {
+        rememberedUnlocked = await _unlockSavedPassword(
+          store,
+          epoch!,
+          protectedPassword: access.password,
+        );
+      } catch (_) {
+        // A stale convenience credential must not block password recovery.
+        // The selected app-access challenge above has already succeeded.
+        if (epoch != store.accessEpoch) return false;
+      }
+      if (rememberedUnlocked) {
         return true;
       }
+      if (epoch != store.accessEpoch) return false;
       final password = await requestPassword();
-      if (password == null || epoch != store.accessEpoch) return false;
+      if (password == null || epoch != store.accessEpoch) {
+        clearVaultKey();
+        return false;
+      }
+      _vaultUnlockStarted?.call();
       await store.prepareUnlock(password: password);
       await _rememberPassword(password);
       if (epoch != store.accessEpoch) return false;
@@ -315,10 +328,11 @@ class SecurityService {
     int epoch, {
     String? protectedPassword,
   }) async {
-    _vaultUnlockStarted?.call();
     final mode = await _unlockMode();
+
     final saved =
         protectedPassword ?? await _remembered.read(mode, pin: _verifiedPin);
+
     if (epoch != store.accessEpoch) return false;
     // Legacy records are accepted only for a one-time migration after the
     // selected app-access challenge. A v2 failure never falls back to v1.
@@ -329,14 +343,17 @@ class SecurityService {
             : await _storage.read(key: RememberedVaultPassword.legacyKey) ??
                   await store.recoverLegacyPassword());
     if (password == null || epoch != store.accessEpoch) return false;
+    _vaultUnlockStarted?.call();
     if (password.startsWith(SecureAccountStore.databaseCredentialPrefix)) {
       await store.prepareDatabaseUnlock(password);
+
       if (epoch != store.accessEpoch) return false;
       _sessionPassword = null;
       _databaseCredentialRemembered = true;
       return true;
     }
     await store.prepareUnlock(password: password);
+
     if (epoch != store.accessEpoch) return false;
     if (await store.usesSqlCipher() ||
         saved == null ||

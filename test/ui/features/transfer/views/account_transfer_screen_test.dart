@@ -138,6 +138,7 @@ void main() {
       ),
     ).thenAnswer((_) async => true);
     await tester.ensureVisible(find.text('HTML document'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('HTML document'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Authenticate & save'));
@@ -161,8 +162,8 @@ void main() {
         requestPassword: any(named: 'requestPassword'),
       ),
     ).thenAnswer((_) async => demo);
-    await tester.scrollUntilVisible(find.text('Choose JSON or SQL file'), 200);
-    await tester.tap(find.text('Choose JSON or SQL file'));
+    await tester.scrollUntilVisible(find.text('Choose a backup file'), 200);
+    await tester.tap(find.text('Choose a backup file'));
     await tester.pumpAndSettle();
     expect(find.text('Example service'), findsOneWidget);
     expect(find.text('you@example.com'), findsOneWidget);
@@ -184,10 +185,10 @@ void main() {
         requestPassword: any(named: 'requestPassword'),
       ),
     ).thenAnswer((_) => completer.future);
-    await tester.scrollUntilVisible(find.text('Choose JSON or SQL file'), 200);
-    await tester.tap(find.text('Choose JSON or SQL file'));
+    await tester.scrollUntilVisible(find.text('Choose a backup file'), 200);
+    await tester.tap(find.text('Choose a backup file'));
     await tester.pump();
-    await tester.tap(find.text('Choose JSON or SQL file'));
+    await tester.tap(find.text('Choose a backup file'));
     await tester.pump();
     verify(
       () => h.repository.preview(

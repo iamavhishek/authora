@@ -131,6 +131,33 @@ void main() {
     expect(app.keyReads, isEmpty);
   });
 
+  test('a stale remembered database key allows explicit password recovery', () async {
+    await app.security.setupVaultPassword(() async => 'Vault123!');
+    final original = await app.store.read();
+    final saved = jsonDecode(
+      app.settingsData[RememberedVaultPassword.recordKey]!,
+    ) as Map<String, dynamic>;
+    saved['password'] =
+        '${SecureAccountStore.databaseCredentialPrefix}${jsonEncode({'keyId': 'obsolete-vault', 'key': base64Encode(List.filled(32, 1))})}';
+    app.settingsData[RememberedVaultPassword.recordKey] = jsonEncode(saved);
+    app.guard.lock();
+    var prompts = 0;
+    expect(
+      await app.security.unlockWithPassword(() async {
+        prompts++;
+        return 'Vault123!';
+      }),
+      isTrue,
+    );
+    expect(prompts, 1);
+    await app.security.finalizeAccountUnlock();
+    expect(await app.store.read(), original);
+    app.guard.lock();
+    expect(await app.security.unlockAccounts(), isTrue);
+    await app.security.finalizeAccountUnlock();
+    expect(await app.store.read(), original);
+  });
+
   test('100 ordinary database rows preserve order, notes, tags and updates across locking', () async {
     await app.security.setupVaultPassword(() async => 'Vault123!');
     final sample = (await app.store.read()).single;
