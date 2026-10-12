@@ -33,11 +33,11 @@ class AdaptiveCardCollection extends StatelessWidget {
         padding: padding,
         key: ValueKey(useGrid ? 'account-grid' : 'account-list'),
         itemCount: (itemCount / columns).ceil(),
-        separatorBuilder: (_, _) => const SizedBox(height: 12),
+        separatorBuilder: (_, _) => const SizedBox(height: 8),
         itemBuilder: (context, row) => _EqualHeightRow(
           children: [
             for (var column = 0; column < columns; column++) ...[
-              if (column > 0) const SizedBox(width: 12),
+              if (column > 0) const SizedBox(width: 8),
               Expanded(
                 child: row * columns + column < itemCount
                     ? itemBuilder(context, row * columns + column)
