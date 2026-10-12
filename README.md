@@ -285,6 +285,11 @@ Before public release, add verified download URLs, the developer name, and a
 public support email and donation URL to the `release` object in `site/assets/site.js`. For legal
 pages to include contact details even with JavaScript disabled, replace the
 `support-contact` paragraphs in `site/privacy.html` and `site/terms.html` too.
+Once the public website URL is confirmed, add absolute canonical and Open Graph
+URLs, make social image URLs absolute, and generate the sitemap for that domain.
+Page titles, descriptions, crawler directives, and social-card metadata are
+already included in each HTML page.
+
 The website has no analytics or third-party runtime assets. Hosting-provider
 request logs are disclosed in the privacy policy. Keep those disclosures aligned
 with the hosting service you choose.
