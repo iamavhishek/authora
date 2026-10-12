@@ -38,11 +38,13 @@ class MainActivity : FlutterFragmentActivity() {
             var name = uri.lastPathSegment ?: ""
             var bytes: ByteArray? = null
             try {
-                contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
-                    if (it.moveToFirst()) name = it.getString(0) ?: name
+                if (uri.scheme == "content") {
+                    contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+                        if (it.moveToFirst()) name = it.getString(0) ?: name
+                    }
                 }
                 if (!name.lowercase().endsWith(".tokn")) {
-                    if (contentResolver.getType(uri) != "application/vnd.tokn.backup") return@Thread
+                    if ((intent.type ?: contentResolver.getType(uri)) != "application/vnd.tokn.backup") return@Thread
                     name = "backup.tokn"
                 }
                 contentResolver.openInputStream(uri)?.use { input ->
