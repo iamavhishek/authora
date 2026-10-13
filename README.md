@@ -1,7 +1,32 @@
+<p align="center">
+  <img src="sore_assets/ios/app-icon-1024.png" width="112" height="112" alt="Authora app icon">
+</p>
+
 # Authora
 
 Authora is a private, offline authenticator built with Flutter and BLoC.
 Android application ID and Apple bundle ID: `np.com.abhishekd.authora`.
+
+## Screenshots
+
+Real app screens captured in the iOS simulator, with fictitious accounts and
+public demonstration keys.
+
+<p align="center">
+  <img src="sore_assets/ios/screenshots/01-home-light.png" width="30%" alt="Authora in light mode showing authenticator codes">
+  <img src="sore_assets/ios/screenshots/02-security-light.png" width="30%" alt="Authora security settings with biometrics and app PIN">
+  <img src="sore_assets/ios/screenshots/03-backups-light.png" width="30%" alt="Authora encrypted backups and account transfer options">
+</p>
+<p align="center">
+  <img src="sore_assets/ios/screenshots/04-home-dark.png" width="30%" alt="Authora in dark mode showing authenticator codes">
+  <img src="sore_assets/ios/screenshots/05-security-dark.png" width="30%" alt="Authora security settings in dark mode">
+  <img src="sore_assets/ios/screenshots/06-backups-dark.png" width="30%" alt="Authora encrypted backups in dark mode">
+</p>
+
+Store graphics and original captures are in [sore_assets](sore_assets/README.md),
+separated into [iOS](sore_assets/ios) and [Android](sore_assets/android).
+The Android folder contains the Play Store icon and feature graphic; Android
+screenshots have not yet been captured.
 
 ## Launcher icon generation
 
@@ -29,6 +54,8 @@ rely on the phone's clock being correct.
 - Optional device authentication and screen privacy.
 - Light/dark/system appearance, selectable colors, and supported device accents.
 - Hide verification codes and optionally show the next TOTP code (off by default).
+- Optional copying while codes are hidden, with authentication required to enable it.
+- Sort accounts by name or added date, newest or oldest first.
 - Trash with restoration and explicit permanent deletion.
 - Multi-step onboarding with required vault password setup, appearance, and security preferences.
 - Password-encrypted `.authora` backups with import previews.
@@ -277,6 +304,9 @@ python3 -m http.server 8765 --directory site
 ```
 
 Open `http://localhost:8765`. No package installation or build step is needed.
+For Vercel, use the repository root as the project Root Directory. The
+[Vercel configuration](vercel.json) serves `site` and skips builds when that
+folder has no changes in the latest commit.
 For GitHub Pages, use a GitHub Actions deployment that uploads the `site` folder
 as the Pages artifact. Branch-based publishing only supports the repository root
 or a folder named `docs`.
