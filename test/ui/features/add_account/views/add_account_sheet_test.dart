@@ -52,8 +52,6 @@ Future<void> _pumpSheet(WidgetTester tester, {double textScale = 1}) async {
       value: repository,
       child: BlocProvider(
         create: (_) => AuthenticatorMutationBloc(repository),
-        // Test router mirroring the production routes so the choices
-        // screen navigates via pushNamed exactly as in the app.
         child: _withTags(
           MaterialApp.router(
             builder: (context, child) => MediaQuery(
@@ -88,12 +86,6 @@ Future<void> _pumpSheet(WidgetTester tester, {double textScale = 1}) async {
     ),
   );
   await tester.pump();
-  // Open the manual form.
-  await tester.ensureVisible(find.text('Enter setup key'));
-  await tester.pump();
-  await tester.tap(find.text('Enter setup key'));
-  await tester.pump();
-  await tester.pump(const Duration(milliseconds: 300));
 }
 
 Future<void> _selectKind(WidgetTester tester, String label) async {

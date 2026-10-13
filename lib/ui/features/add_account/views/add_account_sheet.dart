@@ -6,7 +6,6 @@ import 'package:auth_app/domain/models/authenticator_config.dart';
 import 'dart:async';
 
 import 'package:auth_app/core/l10n/l10n_helpers.dart';
-import 'package:auth_app/core/router/route_names.dart';
 import 'package:auth_app/data/services/temporary_file_cleanup.dart';
 import 'package:auth_app/core/security/native_interaction_tracker.dart';
 import 'package:auth_app/domain/models/enrollment_preview.dart';
@@ -27,33 +26,38 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class AddAccountSheet extends StatefulWidget {
   const AddAccountSheet({super.key})
-    : _initialMode = _AddMode.choices,
+    : _initialMode = _AddMode.manual,
       _pickGallery = false,
+      galleryImagePath = null,
       account = null;
   const AddAccountSheet.scan({super.key})
     : _initialMode = _AddMode.scan,
       _pickGallery = false,
+      galleryImagePath = null,
       account = null;
   const AddAccountSheet.manual({super.key})
     : _initialMode = _AddMode.manual,
       _pickGallery = false,
+      galleryImagePath = null,
       account = null;
-  const AddAccountSheet.gallery({super.key})
-    : _initialMode = _AddMode.choices,
+  const AddAccountSheet.gallery({super.key, this.galleryImagePath})
+    : _initialMode = _AddMode.loading,
       _pickGallery = true,
       account = null;
   const AddAccountSheet.edit({super.key, required this.account})
     : _initialMode = _AddMode.manual,
-      _pickGallery = false;
+      _pickGallery = false,
+      galleryImagePath = null;
   final AccountEditorDetails? account;
   final bool _pickGallery;
+  final String? galleryImagePath;
 
   final _AddMode _initialMode;
   @override
   State<AddAccountSheet> createState() => _AddAccountSheetState();
 }
 
-enum _AddMode { choices, scan, manual, review }
+enum _AddMode { loading, scan, manual, review }
 
 enum _ManualKind { totp, hotp, steam, motp, yaotp }
 
@@ -61,7 +65,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
   late final FormGroup form;
   final MobileScannerController _scannerController = MobileScannerController();
   final ImagePicker _imagePicker = ImagePicker();
-  _AddMode _mode = _AddMode.choices;
+  _AddMode _mode = _AddMode.loading;
   bool _captured = false;
   bool _showSecret = false;
   bool _importing = false;
@@ -129,7 +133,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
     }
     if (widget._pickGallery) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _pickFromGallery();
+        if (mounted) _pickFromGallery(imagePath: widget.galleryImagePath);
       });
     }
   }
@@ -152,14 +156,6 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
   }
 
   Widget _surface({required PreferredSizeWidget appBar, required Widget body}) {
-    if (widget._initialMode == _AddMode.choices && !widget._pickGallery) {
-      return Material(
-        color: Theme.of(context).bottomSheetTheme.backgroundColor,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        clipBehavior: Clip.antiAlias,
-        child: SafeArea(top: false, child: body),
-      );
-    }
     if (_mode == _AddMode.scan) {
       return Scaffold(
         backgroundColor: Colors.black,
@@ -211,33 +207,20 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
     );
   }
 
-  Future<void> _openPage(_AddMode mode) async {
-    context.read<AuthenticatorMutationBloc>().add(
-      const AuthenticatorMutationEvent.reset(),
-    );
-    final saved = await context.pushNamed<bool>(
-      RouteNames.addAccount,
-      queryParameters: {'mode': mode == _AddMode.scan ? 'scan' : 'manual'},
-    );
-    if (!mounted) return;
-    if (saved == true) {
-      context.pop(true);
-    } else {
-      context.read<AuthenticatorMutationBloc>().add(
-        const AuthenticatorMutationEvent.reset(),
-      );
-    }
-  }
-
-  Future<void> _pickFromGallery() async {
+  Future<void> _pickFromGallery({String? imagePath}) async {
     if (_importing) return;
     setState(() => _importing = true);
     XFile? image;
     try {
-      image = await context.read<NativeInteractionTracker>().run(
-        () => _imagePicker.pickImage(source: ImageSource.gallery),
-      );
-      if (image == null) return;
+      image = imagePath != null
+          ? XFile(imagePath)
+          : await context.read<NativeInteractionTracker>().run(
+              () => _imagePicker.pickImage(source: ImageSource.gallery),
+            );
+      if (image == null) {
+        if (mounted && widget._pickGallery) context.pop();
+        return;
+      }
       final capture = await _scannerController.analyzeImage(image.path);
       final value = capture?.barcodes.firstOrNull?.rawValue;
       if (value == null) {
@@ -245,6 +228,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(context.l10n.noQrInImage)),
           );
+          if (widget._pickGallery) context.pop();
         }
         return;
       }
@@ -371,6 +355,15 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
         // Close enrollment after the account is saved.
         context.pop(true);
       } else if (state.status == AuthenticatorMutationStatus.failure) {
+        if (widget._pickGallery && _mode == _AddMode.loading) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(localizeMessage(context.l10n, state.message)),
+            ),
+          );
+          context.pop();
+          return;
+        }
         if (_mode == _AddMode.scan) {
           setState(() => _captured = false);
         }
@@ -387,7 +380,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
       appBar: AppBar(
         leading: BackButton(
           onPressed: () {
-            if (_mode == _AddMode.review) {
+            if (_mode == _AddMode.review && !widget._pickGallery) {
               _setMode(widget._initialMode);
             } else {
               context.pop();
@@ -417,34 +410,11 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (_mode == _AddMode.choices) ...[
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        context.l10n.addAnAccount,
-                        style: Theme.of(context).textTheme.headlineSmall,
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: context.l10n.closeAction,
-                      onPressed: () => context.pop(),
-                      icon: const Icon(LucideIcons.x),
-                    ),
-                  ],
-                ),
-                Text(context.l10n.secretStaysEncrypted),
-                const SizedBox(height: 24),
-              ],
               AnimatedSwitcher(
                 duration: const Duration(milliseconds: 220),
                 child: switch (_mode) {
-                  _AddMode.choices => _AddMethodChoices(
-                    key: const ValueKey('choices'),
-                    importing: _importing,
-                    onScan: () => _openPage(_AddMode.scan),
-                    onGallery: _pickFromGallery,
-                    onManual: () => _openPage(_AddMode.manual),
+                  _AddMode.loading => const Center(
+                    child: CircularProgressIndicator(),
                   ),
                   _AddMode.manual => _ManualAccountForm(
                     key: const ValueKey('manual'),
@@ -460,7 +430,9 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
                   ),
                   _AddMode.review => _ReviewScreen(
                     key: const ValueKey('review'),
-                    onBack: () => _setMode(widget._initialMode),
+                    onBack: () => widget._pickGallery
+                        ? context.pop()
+                        : _setMode(widget._initialMode),
                   ),
                 },
               ),
@@ -825,138 +797,6 @@ class _ScannerState extends State<_Scanner> with WidgetsBindingObserver {
       ),
     ],
   );
-}
-
-class _AddMethodChoices extends StatelessWidget {
-  const _AddMethodChoices({
-    super.key,
-    required this.importing,
-    required this.onScan,
-    required this.onGallery,
-    required this.onManual,
-  });
-  final bool importing;
-  final VoidCallback onScan;
-  final VoidCallback onGallery;
-  final VoidCallback onManual;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return Column(
-      children: [
-        _MethodTile(
-          icon: LucideIcons.scanQrCode,
-          title: l10n.scanQrCode,
-          subtitle: l10n.scanQrCodeSubtitle,
-          onTap: onScan,
-          emphasized: true,
-        ),
-        const SizedBox(height: 10),
-        _MethodTile(
-          icon: LucideIcons.images,
-          title: l10n.addFromGallery,
-          subtitle: l10n.addFromGallerySubtitle,
-          onTap: importing ? null : onGallery,
-          trailing: importing
-              ? const SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : null,
-        ),
-        const SizedBox(height: 10),
-        _MethodTile(
-          icon: LucideIcons.keyboard,
-          title: l10n.enterSetupKey,
-          subtitle: l10n.enterSetupKeySubtitle,
-          onTap: onManual,
-        ),
-      ],
-    );
-  }
-}
-
-class _MethodTile extends StatelessWidget {
-  const _MethodTile({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-    this.trailing,
-    this.emphasized = false,
-  });
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback? onTap;
-  final Widget? trailing;
-  final bool emphasized;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Material(
-      color: emphasized
-          ? scheme.primaryContainer.withValues(alpha: .6)
-          : scheme.surfaceContainerLow,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
-        side: BorderSide(
-          color: emphasized
-              ? scheme.primary.withValues(alpha: .25)
-              : scheme.outlineVariant,
-        ),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(24),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: emphasized
-                      ? scheme.primary
-                      : scheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(13),
-                ),
-                child: Icon(
-                  icon,
-                  color: emphasized
-                      ? scheme.onPrimary
-                      : scheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      subtitle,
-                      style: TextStyle(color: scheme.onSurfaceVariant),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              trailing ?? const Icon(LucideIcons.chevronRight),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class _ManualAccountForm extends StatelessWidget {

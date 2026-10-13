@@ -98,7 +98,10 @@ final GoRouter appRouter = GoRouter(
       builder: (context, state) => switch (state.uri.queryParameters['mode']) {
         'scan' => const AddAccountSheet.scan(),
         'manual' => const AddAccountSheet.manual(),
-        _ => const AddAccountSheet.gallery(),
+        'gallery' => AddAccountSheet.gallery(
+          galleryImagePath: state.extra as String?,
+        ),
+        _ => const AddAccountSheet.manual(),
       },
     ),
     GoRoute(

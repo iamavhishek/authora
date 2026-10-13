@@ -1,3 +1,6 @@
+import 'package:auth_app/core/security/native_interaction_tracker.dart';
+import 'package:auth_app/data/services/temporary_file_cleanup.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:auth_app/core/l10n/l10n_helpers.dart';
 import 'package:auth_app/core/router/route_names.dart';
 import 'package:auth_app/domain/models/generated_code.dart';
@@ -375,6 +378,18 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!mounted) return;
     setState(() => _addMenuOpen = false);
     if (action == null || !context.mounted) return;
+    if (action == AddAccountMethod.gallery) {
+      final image = await context.read<NativeInteractionTracker>().run(
+        () => ImagePicker().pickImage(source: ImageSource.gallery),
+      );
+      if (image == null) return;
+      if (!context.mounted) {
+        await deleteTemporaryPickedImage(image.path);
+        return;
+      }
+      _showAdd(context, 'gallery', imagePath: image.path);
+      return;
+    }
     _showAdd(context, switch (action) {
       AddAccountMethod.gallery => 'gallery',
       AddAccountMethod.manual => 'manual',
@@ -382,13 +397,14 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  void _showAdd(BuildContext context, String mode) {
+  void _showAdd(BuildContext context, String mode, {String? imagePath}) {
     context.read<AuthenticatorMutationBloc>().add(
       const AuthenticatorMutationEvent.reset(),
     );
     context.pushNamed(
       RouteNames.addAccount,
       queryParameters: {'mode': mode},
+      extra: imagePath,
     );
   }
 
