@@ -84,6 +84,55 @@ void main() {
     });
   }
 
+  for (final date in <DateTime?>[null, DateTime.utc(2026)]) {
+    test('date sorting reverses stored order for tied dates ($date)', () async {
+      when(repository.loadAccounts).thenAnswer(
+        (_) async => [
+          for (final id in ['first', 'second', 'third'])
+            AuthenticatorAccount(
+              id: id,
+              issuer: id,
+              label: id,
+              secret: 'JBSWY3DPEHPK3PXP',
+              createdAt: date,
+              config: const HotpConfig(
+                algorithm: HashAlgorithm.sha1,
+                digits: 6,
+                counter: 0,
+              ),
+            ),
+        ],
+      );
+      final bloc = AuthenticatorQueryBloc(repository);
+      addTearDown(bloc.close);
+      final loaded = bloc.stream.firstWhere(
+        (state) => state.status == AuthenticatorQueryStatus.loaded,
+      );
+      bloc.add(const AuthenticatorQueryEvent.load());
+      await loaded;
+      final newest = bloc.stream.firstWhere(
+        (state) => state.codes.first.accountId == 'third',
+      );
+      bloc.add(const AuthenticatorQueryEvent.setSort('newest'));
+      await newest;
+      expect(bloc.state.codes.map((code) => code.accountId), [
+        'third',
+        'second',
+        'first',
+      ]);
+      final oldest = bloc.stream.firstWhere(
+        (state) => state.codes.first.accountId == 'first',
+      );
+      bloc.add(const AuthenticatorQueryEvent.setSort('oldest'));
+      await oldest;
+      expect(bloc.state.codes.map((code) => code.accountId), [
+        'first',
+        'second',
+        'third',
+      ]);
+    });
+  }
+
   blocTest<AuthenticatorQueryBloc, AuthenticatorQueryState>(
     'does not expose accounts when a pending load completes after clear',
     build: () {

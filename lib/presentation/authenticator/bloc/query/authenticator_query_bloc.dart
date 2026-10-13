@@ -181,9 +181,11 @@ class AuthenticatorQueryBloc
         comparison = aDate.compareTo(bDate);
         if (_sort == 'newest') comparison = -comparison;
       }
-      return comparison == 0
-          ? positions[a.id]!.compareTo(positions[b.id]!)
-          : comparison;
+      if (comparison == 0) {
+        comparison = positions[a.id]!.compareTo(positions[b.id]!);
+        if (_sort == 'newest') comparison = -comparison;
+      }
+      return comparison;
     });
     for (final account in accounts) {
       final tag = state.selectedTag?.toLowerCase();

@@ -60,6 +60,24 @@ const _hotpUri =
 
 void main() {
   test(
+    'adding an account persists its added date through metadata edits',
+    () async {
+      final harness = makeHarness();
+      final before = DateTime.now().toUtc();
+      await harness.repository.addFromUri(_hotpUri, confirmWeak: true);
+      final account = (await harness.repository.loadAccounts()).single;
+      expect(account.createdAt, isNotNull);
+      expect(account.createdAt!.isBefore(before), isFalse);
+      expect(account.createdAt!.isAfter(DateTime.now().toUtc()), isFalse);
+      await harness.repository.updateDetails(id: account.id, issuer: 'Renamed');
+      final restored = (await AuthenticatorRepository(
+        store: harness.store,
+      ).loadAccounts()).single;
+      expect(restored.createdAt, account.createdAt);
+    },
+  );
+
+  test(
     '2FAS QR imports after weak-key confirmation and generates TOTP',
     () async {
       final harness = makeHarness();
