@@ -300,3 +300,9 @@ The website offers Light, Dark, and System appearance, remembers the choice loca
 and matches the home, security, and backup screenshots to the resolved theme.
 Capture details are in `site/assets/screenshots.json`; no screenshot fixture is
 compiled into the production app.
+
+## License
+
+Authora is licensed under the [MIT License](LICENSE).
+Third-party assets retain their respective licenses, including the
+[website icons](site/assets/LICENSE-icons.txt).
