@@ -10,6 +10,17 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get copyWhenHidden => 'Copy when hidden';
+
+  @override
+  String get copyWhenHiddenSubtitle =>
+      'Allow copying codes while hidden. Enabling requires authentication.';
+
+  @override
+  String get msgAuthCopyWhenHidden =>
+      'Authenticate to enable copying hidden codes.';
+
+  @override
   String get transferTitle => 'Export & import';
 
   @override

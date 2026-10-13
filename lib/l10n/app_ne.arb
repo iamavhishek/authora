@@ -1,4 +1,8 @@
 {
+  "copyWhenHidden": "लुकाइएको बेला कपी गर्नुहोस्",
+  "copyWhenHiddenSubtitle": "लुकाइएका कोड कपी गर्न अनुमति दिनुहोस्। सक्षम गर्न प्रमाणीकरण आवश्यक छ।",
+  "msgAuthCopyWhenHidden": "लुकाइएका कोड कपी गर्न सक्षम बनाउन प्रमाणीकरण गर्नुहोस्।",
+
   "@@locale": "ne",
   "transferTitle": "निर्यात र आयात",
   "transferSubtitle": "खाताहरूको ब्याकअप वा Authora मा आयात",

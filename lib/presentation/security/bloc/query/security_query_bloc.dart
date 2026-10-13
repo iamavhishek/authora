@@ -25,6 +25,7 @@ class SecurityQueryBloc extends Bloc<SecurityQueryEvent, SecurityQueryState> {
           appPinEnabled: settings.appPinEnabled,
           screenPrivacyEnabled: settings.screenPrivacyEnabled,
           hideCodes: settings.hideCodes,
+          copyWhenHiddenEnabled: settings.copyWhenHiddenEnabled,
           showNextCode: settings.showNextCode,
           tapToCopyEnabled: settings.tapToCopyEnabled,
           onlineIconsEnabled: settings.onlineIconsEnabled,

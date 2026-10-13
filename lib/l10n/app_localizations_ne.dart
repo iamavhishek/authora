@@ -10,6 +10,17 @@ class AppLocalizationsNe extends AppLocalizations {
   AppLocalizationsNe([String locale = 'ne']) : super(locale);
 
   @override
+  String get copyWhenHidden => 'लुकाइएको बेला कपी गर्नुहोस्';
+
+  @override
+  String get copyWhenHiddenSubtitle =>
+      'लुकाइएका कोड कपी गर्न अनुमति दिनुहोस्। सक्षम गर्न प्रमाणीकरण आवश्यक छ।';
+
+  @override
+  String get msgAuthCopyWhenHidden =>
+      'लुकाइएका कोड कपी गर्न सक्षम बनाउन प्रमाणीकरण गर्नुहोस्।';
+
+  @override
   String get transferTitle => 'निर्यात र आयात';
 
   @override

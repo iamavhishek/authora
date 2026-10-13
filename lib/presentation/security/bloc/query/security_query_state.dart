@@ -19,6 +19,7 @@ abstract class SecurityQueryState with _$SecurityQueryState {
     @Default(false) bool appPinEnabled,
     @Default(true) bool screenPrivacyEnabled,
     @Default(false) bool hideCodes,
+    @Default(false) bool copyWhenHiddenEnabled,
     @Default(false) bool showNextCode,
     @Default(false) bool tapToCopyEnabled,
     @Default(false) bool onlineIconsEnabled,

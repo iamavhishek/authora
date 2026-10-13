@@ -414,6 +414,22 @@ class SettingsScreen extends StatelessWidget {
                           ),
                         ),
                         const Divider(height: 1, indent: 72),
+                        if (state.hideCodes) ...[
+                          SettingToggle(
+                            icon: LucideIcons.copy,
+                            color: Theme.of(context).colorScheme.primary,
+                            title: l10n.copyWhenHidden,
+                            subtitle: l10n.copyWhenHiddenSubtitle,
+                            value: state.copyWhenHiddenEnabled,
+                            onChanged: (value) =>
+                                context.read<SecurityMutationBloc>().add(
+                                  SecurityMutationEvent.setCopyWhenHidden(
+                                    value,
+                                  ),
+                                ),
+                          ),
+                          const Divider(height: 1, indent: 72),
+                        ],
                         SettingToggle(
                           icon: LucideIcons.rotateCw,
                           color: Theme.of(context).colorScheme.primary,

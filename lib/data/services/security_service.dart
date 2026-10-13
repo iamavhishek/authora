@@ -53,6 +53,7 @@ class SecurityService {
   int _credentialEpoch = 0;
   static const _onlineIconsKey = 'tokn.online_icons.enabled';
   static const _screenPrivacyKey = 'authly.screen_privacy.enabled';
+  static const _copyWhenHiddenKey = 'authly.copy_when_hidden.enabled';
   static const _hideCodesKey = 'authly.hide_codes.enabled';
   static const _showNextCodeKey = 'authly.show_next_code.enabled';
   static const _tapToCopyKey = 'authly.tap_to_copy.enabled';
@@ -405,6 +406,12 @@ class SecurityService {
 
   Future<void> setOnlineIconsEnabled(bool enabled) =>
       _storage.write(key: _onlineIconsKey, value: enabled.toString());
+
+  Future<bool> isCopyWhenHiddenEnabled() async =>
+      await _storage.read(key: _copyWhenHiddenKey) == 'true';
+
+  Future<void> setCopyWhenHiddenEnabled(bool enabled) =>
+      _storage.write(key: _copyWhenHiddenKey, value: enabled.toString());
 
   Future<bool> areCodesHidden() async =>
       await _storage.read(key: _hideCodesKey) == 'true';

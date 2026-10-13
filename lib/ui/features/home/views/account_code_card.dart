@@ -1,3 +1,4 @@
+import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
 import 'package:auth_app/core/l10n/l10n_helpers.dart';
 import 'package:auth_app/domain/models/generated_code.dart';
 import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_bloc.dart';
@@ -210,7 +211,8 @@ class AccountCodeCard extends StatelessWidget {
 
   void _copyCode(BuildContext context, {String? code}) {
     final l10n = context.l10n;
-    if (hideCode) {
+    if (hideCode &&
+        !context.read<SecurityQueryBloc>().state.copyWhenHiddenEnabled) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(l10n.showCodesInSettings),
