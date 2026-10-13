@@ -310,6 +310,19 @@ void main() {
   });
 
   test(
+    'copy when hidden is off by default and reads an explicit saved choice',
+    () async {
+      expect(await service.isCopyWhenHiddenEnabled(), isFalse);
+      when(() => settings.read(key: 'authly.copy_when_hidden.enabled'))
+          .thenAnswer((_) async => 'true');
+      expect(await service.isCopyWhenHiddenEnabled(), isTrue);
+      await service.setCopyWhenHiddenEnabled(false);
+      verify(
+        () => settings.write(key: 'authly.copy_when_hidden.enabled', value: 'false'),
+      ).called(1);
+    },
+  );
+  test(
     'tap to copy is off by default and reads an explicit saved choice',
     () async {
       expect(await service.isTapToCopyEnabled(), isFalse);

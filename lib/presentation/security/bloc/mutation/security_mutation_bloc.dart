@@ -22,6 +22,44 @@ class SecurityMutationBloc
         null,
       );
     });
+    on<SecurityMutationSetCopyWhenHidden>((event, emit) async {
+      emit(state.copyWith(status: SecurityMutationStatus.inProgress));
+      if (event.enabled) {
+        try {
+          if (!await _repository.canAuthenticate()) {
+            emit(
+              state.copyWith(
+                status: SecurityMutationStatus.failure,
+                message: 'Set an app PIN or enroll biometrics first.',
+              ),
+            );
+            return;
+          }
+          if (!await _repository.authenticate()) {
+            emit(
+              state.copyWith(
+                status: SecurityMutationStatus.failure,
+                message: 'Authenticate to enable copying hidden codes.',
+              ),
+            );
+            return;
+          }
+        } catch (_) {
+          emit(
+            state.copyWith(
+              status: SecurityMutationStatus.failure,
+              message: 'Authenticate to enable copying hidden codes.',
+            ),
+          );
+          return;
+        }
+      }
+      await _save(
+        emit,
+        () => _repository.setCopyWhenHiddenEnabled(event.enabled),
+        null,
+      );
+    });
     on<SecurityMutationSetTapToCopy>((event, emit) async {
       emit(state.copyWith(status: SecurityMutationStatus.inProgress));
       if (event.enabled) {

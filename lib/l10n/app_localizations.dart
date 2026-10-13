@@ -98,6 +98,24 @@ abstract class AppLocalizations {
     Locale('ne'),
   ];
 
+  /// No description provided for @copyWhenHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy when hidden'**
+  String get copyWhenHidden;
+
+  /// No description provided for @copyWhenHiddenSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow copying codes while hidden. Enabling requires authentication.'**
+  String get copyWhenHiddenSubtitle;
+
+  /// No description provided for @msgAuthCopyWhenHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticate to enable copying hidden codes.'**
+  String get msgAuthCopyWhenHidden;
+
   /// No description provided for @transferTitle.
   ///
   /// In en, this message translates to:

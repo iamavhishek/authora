@@ -1,4 +1,8 @@
 {
+  "copyWhenHidden": "Copy when hidden",
+  "copyWhenHiddenSubtitle": "Allow copying codes while hidden. Enabling requires authentication.",
+  "msgAuthCopyWhenHidden": "Authenticate to enable copying hidden codes.",
+
   "@@locale": "en",
   "transferTitle": "Export & import",
   "transferSubtitle": "Back up accounts or bring them into Authora",

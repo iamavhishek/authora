@@ -16,6 +16,7 @@ class SecuritySettings {
     this.appPinEnabled = false,
     this.localeCode = 'system',
     this.tapToCopyEnabled = false,
+    this.copyWhenHiddenEnabled = false,
     this.onlineIconsEnabled = false,
     this.showAccountName = true,
     this.accountSort = 'oldest',
@@ -29,6 +30,7 @@ class SecuritySettings {
   final bool hideCodes;
   final bool showNextCode;
   final bool tapToCopyEnabled;
+  final bool copyWhenHiddenEnabled;
   final bool onlineIconsEnabled;
   final bool showAccountName;
   final String accountSort;
@@ -57,6 +59,7 @@ class SecurityRepository {
       screenPrivacyEnabled: await _service.isScreenPrivacyEnabled(),
       hideCodes: await _service.areCodesHidden(),
       showNextCode: await _service.isNextCodeShown(),
+      copyWhenHiddenEnabled: await _service.isCopyWhenHiddenEnabled(),
       tapToCopyEnabled: await _service.isTapToCopyEnabled(),
       onlineIconsEnabled: await _service.areOnlineIconsEnabled(),
       showAccountName: await _service.isAccountNameShown(),
@@ -106,6 +109,8 @@ class SecurityRepository {
       _service.setScreenPrivacyEnabled(enabled);
   Future<void> setOnlineIconsEnabled(bool enabled) =>
       _service.setOnlineIconsEnabled(enabled);
+  Future<void> setCopyWhenHiddenEnabled(bool enabled) =>
+      _service.setCopyWhenHiddenEnabled(enabled);
   Future<void> setCodesHidden(bool hidden) => _service.setCodesHidden(hidden);
   Future<void> setNextCodeShown(bool shown) => _service.setNextCodeShown(shown);
   Future<void> setTapToCopyEnabled(bool enabled) =>
