@@ -214,7 +214,10 @@ class AuthenticatorRepository {
         'That account already exists, including in Trash.',
       );
     }
-    await saveAccounts([...accounts, account]);
+    await saveAccounts([
+      ...accounts,
+      account.copyWith(createdAt: DateTime.now().toUtc()),
+    ]);
   }
 
   Future<({int added, int skipped})> importAccounts(
@@ -241,7 +244,13 @@ class AuthenticatorRepository {
       while (accounts.any((item) => item.id == id)) {
         id = '${account.id}-import-${suffix++}';
       }
-      accounts.add(account.copyWith(id: id, clearDeletedAt: true));
+      accounts.add(
+        account.copyWith(
+          id: id,
+          createdAt: account.createdAt ?? DateTime.now().toUtc(),
+          clearDeletedAt: true,
+        ),
+      );
       added++;
     }
     await store.writeWithTags(accounts, tags);
