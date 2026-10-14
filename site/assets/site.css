@@ -162,11 +162,12 @@ code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size
 .legal-date { margin-top: 24px; font-size: 11px; color: var(--muted); }
 .legal-date > time { font-weight: 600; color: var(--ink); margin-left: 8px; }
 .legal-layout { display: grid; grid-template-columns: 250px minmax(0, 720px); gap: 70px; }
-.legal-sidebar { position: sticky; top: 118px; align-self: start; max-height: calc(100vh - 140px); overflow-y: auto; scrollbar-width: thin; padding-right: 14px; }
+.legal-sidebar { position: sticky; top: 118px; align-self: start; max-height: calc(100vh - 140px); overflow-y: auto; scrollbar-width: thin; padding: 24px 20px; background: var(--mint); border: 1px solid var(--line); border-radius: 14px; }
 .legal-sidebar .eyebrow { color: var(--muted); font-size: 9px; margin-bottom: 18px; }
 .legal-sidebar > nav { display: flex; flex-direction: column; border-left: 1px solid var(--line); }
 .legal-sidebar nav > a { display: block; text-decoration: none; color: var(--muted); font-size: 12px; line-height: 1.6; padding: 8px 0 8px 16px; border-left: 2px solid transparent; margin-left: -1px; }
 .legal-sidebar nav > a:hover, .legal-sidebar nav > a:focus { color: var(--accent); border-left-color: var(--accent); }
+.legal-sidebar nav > a[aria-current="location"] { color: var(--accent-dark); background: var(--paper); border-left-color: var(--accent); font-weight: 600; }
 .other-policy { display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 550; text-decoration: none; margin-top: 25px; }
 .other-policy .icon { width: 16px; height: 16px; }
 .legal-summary { display: flex; align-items: flex-start; gap: 18px; background: var(--mint); border: 1px solid #d0e3d7; border-radius: 16px; padding: 24px; margin-bottom: 36px; }

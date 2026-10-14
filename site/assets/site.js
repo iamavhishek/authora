@@ -77,6 +77,48 @@ document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
 window.addEventListener('authora-theme-change', updateAppearance);
 updateAppearance();
 
+// Follow the section passing below the sticky header, including deep links.
+const contentsLinks = [...document.querySelectorAll('.legal-sidebar nav > a')];
+const contentsSections = contentsLinks.map((link) => document.getElementById(link.hash.slice(1)));
+if (contentsLinks.length && contentsSections.every(Boolean)) {
+  let activeLink = null;
+  let scrollScheduled = false;
+  function updateContents() {
+    scrollScheduled = false;
+    const readingLine = (document.querySelector('.site-header')?.getBoundingClientRect().bottom || 0) + 40;
+    let current = 0;
+    contentsSections.forEach((section, index) => {
+      if (section.getBoundingClientRect().top <= readingLine) current = index;
+    });
+    if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+      current = contentsSections.length - 1;
+    }
+    const link = contentsLinks[current];
+    if (link === activeLink) return;
+    activeLink?.removeAttribute('aria-current');
+    link.setAttribute('aria-current', 'location');
+    activeLink = link;
+    // Keep the selected item visible within a tall desktop contents panel.
+    const sidebar = link.closest('.legal-sidebar');
+    if (getComputedStyle(sidebar).position === 'sticky') {
+      const panel = sidebar.getBoundingClientRect();
+      const item = link.getBoundingClientRect();
+      if (item.top < panel.top + 20) sidebar.scrollTop -= panel.top + 20 - item.top;
+      else if (item.bottom > panel.bottom - 20) sidebar.scrollTop += item.bottom - panel.bottom + 20;
+    }
+  }
+  function scheduleContentsUpdate() {
+    if (scrollScheduled) return;
+    scrollScheduled = true;
+    requestAnimationFrame(updateContents);
+  }
+  window.addEventListener('scroll', scheduleContentsUpdate, { passive: true });
+  window.addEventListener('resize', scheduleContentsUpdate);
+  window.addEventListener('load', scheduleContentsUpdate);
+  document.fonts?.ready.then(scheduleContentsUpdate);
+  updateContents();
+}
+
 if (release.supportEmail) {
   document.querySelectorAll(".support-contact").forEach((element) => {
     element.replaceChildren(document.createTextNode("Contact "));
