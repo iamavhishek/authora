@@ -2,7 +2,7 @@
 
 // Public release information. Add verified links/contact details before publishing.
 const release = Object.freeze({
-  supportEmail: "",
+  supportEmail: "ping@abhishekd.com.np",
   developerName: "",
   androidUrl: "",
   iosUrl: "",
