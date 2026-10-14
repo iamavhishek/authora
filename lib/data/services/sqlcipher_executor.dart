@@ -1,6 +1,8 @@
-import 'package:drift/backends.dart';
+import 'dart:io';
+
 import 'package:drift/drift.dart';
-import 'package:sqflite_sqlcipher/sqflite.dart' as sql;
+import 'package:drift/native.dart';
+import 'package:sqlite3/sqlite3.dart' as ffi;
 
 class SqlCipherStorageException implements Exception {
   const SqlCipherStorageException();
@@ -8,124 +10,110 @@ class SqlCipherStorageException implements Exception {
   String toString() => 'Encrypted database access failed.';
 }
 
-/// Drift adapter for the native SQLCipher plugin. Statement logging stays off.
-class SqlCipherExecutor extends DelegatedDatabase {
-  SqlCipherExecutor(String path, Uint8List key)
-    : super(_CipherDelegate(path, key), logStatements: false);
-  @override
-  bool get isSequential => true;
-}
-
-class _CipherDelegate extends DatabaseDelegate {
-  _CipherDelegate(this.path, Uint8List key) : key = Uint8List.fromList(key) {
-    if (key.length != 32) {
-      throw ArgumentError('A 256-bit database key is required.');
-    }
+/// Opens Drift over bundled SQLCipher, with statement logging disabled.
+QueryExecutor createSqlCipherExecutor(String path, Uint8List key) {
+  if (key.length != 32) {
+    throw ArgumentError('A 256-bit database key is required.');
   }
-  final String path;
-  final Uint8List key;
-  sql.Database? _database;
-  @override
-  bool get isOpen => _database != null;
-  @override
-  late final DbVersionDelegate versionDelegate = _Version(this);
-  @override
-  TransactionDelegate get transactionDelegate => const NoTransactionDelegate();
-  sql.Database get database => _database!;
-  @override
-  Future<void> open(QueryExecutorUser user) async {
-    try {
-      // SQLCipher interprets this exact blob-literal form as a raw 32-byte
-      // key, avoiding password derivation on each database open.
-      final hex = key
-          .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
-          .join();
-      final db = await sql.openDatabase(
-        path,
-        password: "x'$hex'",
-        singleInstance: false,
-      );
+  final copy = Uint8List.fromList(key);
+  return NativeDatabase(
+    File(path),
+    setup: (database) {
       try {
-        final version = await db.rawQuery('PRAGMA cipher_version');
+        // Preserve the existing SQLCipher raw-key format, without a password KDF.
+        final hex = copy
+            .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
+            .join();
+        database.execute("PRAGMA key = \"x'$hex'\"");
+        final version = database.select('PRAGMA cipher_version');
         final value = version.length == 1 && version.single.length == 1
             ? version.single.values.single
             : null;
-        if (version.isEmpty ||
-            value is! String ||
-            !RegExp(r'^\d+\.\d+').hasMatch(value)) {
-          throw StateError('SQLCipher is unavailable.');
+        if (value is! String || !RegExp(r'^\d+\.\d+').hasMatch(value)) {
+          throw const SqlCipherStorageException();
         }
-        await db.rawQuery('SELECT count(*) FROM sqlite_master');
-        await db.execute('PRAGMA cipher_memory_security = ON');
-        _database = db;
+        database.select('SELECT count(*) FROM sqlite_master');
+        database.execute('PRAGMA cipher_memory_security = ON');
       } catch (_) {
-        await db.close();
-        rethrow;
+        throw const SqlCipherStorageException();
+      } finally {
+        copy.fillRange(0, copy.length, 0);
       }
-    } catch (_) {
+    },
+  ).interceptWith(_CipherErrors(copy));
+}
+
+// Native SQLite errors can contain SQL or bound values. Sanitize these while
+// preserving application exceptions used to cancel and roll back transactions.
+class _CipherErrors extends QueryInterceptor {
+  _CipherErrors(this.key);
+  final Uint8List key;
+
+  Future<T> _safe<T>(Future<T> Function() operation) async {
+    try {
+      return await operation();
+    } on ffi.SqliteException {
       throw const SqlCipherStorageException();
+    }
+  }
+
+  @override
+  Future<bool> ensureOpen(
+    QueryExecutor executor,
+    QueryExecutorUser user,
+  ) async {
+    try {
+      return await _safe(() => executor.ensureOpen(user));
     } finally {
       key.fillRange(0, key.length, 0);
     }
   }
 
   @override
-  Future<void> close() async {
+  Future<void> close(QueryExecutor inner) async {
     key.fillRange(0, key.length, 0);
-    final db = _database;
-    _database = null;
-    await db?.close();
+    await _safe(inner.close);
   }
 
   @override
-  Future<void> runCustom(String statement, List<Object?> args) =>
-      _safe(() => database.execute(statement, args));
+  Future<void> commitTransaction(TransactionExecutor inner) =>
+      _safe(inner.send);
   @override
-  Future<int> runInsert(String statement, List<Object?> args) =>
-      _safe(() => database.rawInsert(statement, args));
+  Future<void> rollbackTransaction(TransactionExecutor inner) =>
+      _safe(inner.rollback);
   @override
-  Future<QueryResult> runSelect(String statement, List<Object?> args) async =>
-      _safe(
-        () async =>
-            QueryResult.fromRows(await database.rawQuery(statement, args)),
-      );
+  Future<void> runBatched(
+    QueryExecutor executor,
+    BatchedStatements statements,
+  ) => _safe(() => executor.runBatched(statements));
   @override
-  Future<int> runUpdate(String statement, List<Object?> args) =>
-      _safe(() => database.rawUpdate(statement, args));
-
-  Future<T> _safe<T>(Future<T> Function() operation) async {
-    try {
-      return await operation();
-    } catch (_) {
-      throw const SqlCipherStorageException();
-    }
-  }
-
+  Future<void> runCustom(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) => _safe(() => executor.runCustom(statement, args));
   @override
-  Future<void> runBatched(BatchedStatements statements) async {
-    final batch = database.batch();
-    for (final application in statements.arguments) {
-      batch.execute(
-        statements.statements[application.statementIndex],
-        application.arguments,
-      );
-    }
-    // Drift owns the surrounding transaction; apply sends one native call.
-    await _safe(() => batch.apply(noResult: true));
-  }
-}
-
-class _Version extends DynamicVersionDelegate {
-  _Version(this.delegate);
-  final _CipherDelegate delegate;
+  Future<int> runInsert(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) => _safe(() => executor.runInsert(statement, args));
   @override
-  Future<int> get schemaVersion async =>
-      (await delegate.database.rawQuery('PRAGMA user_version'))
-              .single
-              .values
-              .single
-          as int;
+  Future<int> runUpdate(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) => _safe(() => executor.runUpdate(statement, args));
   @override
-  Future<void> setSchemaVersion(int version) =>
-      delegate.database.execute('PRAGMA user_version = $version');
+  Future<int> runDelete(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) => _safe(() => executor.runDelete(statement, args));
+  @override
+  Future<List<Map<String, Object?>>> runSelect(
+    QueryExecutor executor,
+    String statement,
+    List<Object?> args,
+  ) => _safe(() => executor.runSelect(statement, args));
 }

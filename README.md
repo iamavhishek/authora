@@ -112,7 +112,7 @@ Onboarding requires a confirmed vault password of 8–64 characters containing a
 uppercase letter, a lowercase letter, a number, and a special character. Existing
 installations also complete password setup. The password protects a random
 database key, wrapped with AES-256-GCM and PBKDF2 (600,000 rounds). On
-Android, iOS and macOS, native SQLCipher encrypts the entire account database,
+Android, iOS, macOS, Linux and Windows, native SQLCipher encrypts the entire account database,
 including Trash, notes, tags, order and stored legacy PINs. Drift exposes normal
 account rows within that encrypted database; routine reads and updates do not
 perform per-account Dart encryption.
@@ -289,10 +289,12 @@ source password. Local unlock credentials never appear in exported files.
 ### SQLCipher native storage verification
 
 `flutter test integration_test/sqlcipher_storage_test.dart -d macos` checks the
-actual SQLCipher plugin, 100-account persistence, encrypted file contents, raw-key
+actual bundled SQLCipher engine, 100-account persistence, encrypted file contents, raw-key
 reopening, wrong-key rejection and transaction rollback. Host migration tests
 use an injected SQLite executor and do not claim to verify native encryption.
-Android release/device timings must be measured separately.
+`flutter test test/data/services/sqlcipher_executor_test.dart` also verifies
+real encryption through the same Drift executor on the host platform.
+Release/device timings must be measured separately.
 
 ## Authora website
 
@@ -336,3 +338,43 @@ compiled into the production app.
 Authora is licensed under the [MIT License](LICENSE).
 Third-party assets retain their respective licenses, including the
 [website icons](site/assets/LICENSE-icons.txt).
+
+## Linux and Windows encrypted builds
+
+The account vault uses Drift NativeDatabase with bundled SQLCipher on Android,
+iOS, macOS, Linux, and Windows through the
+`sqlite3` native-assets hook in `pubspec.yaml`. Keep that hook configuration:
+plain system SQLite cannot open the encrypted vault. The initial build needs
+network access to fetch the package's checksum-verified native binary; installed
+apps run offline and require no separate SQLCipher installation.
+
+Build on the matching operating system with Flutter's desktop prerequisites.
+Linux also needs the development packages used by `flutter_secure_storage`
+(on Ubuntu: `libsecret-1-dev`, in addition to Flutter's GTK build dependencies).
+
+On Linux:
+
+```sh
+flutter pub get
+flutter test integration_test/sqlcipher_storage_test.dart -d linux
+flutter build linux --release
+```
+
+On Windows (with Visual Studio's Desktop development with C++ workload):
+
+```powershell
+flutter pub get
+flutter test integration_test/sqlcipher_storage_test.dart -d windows
+flutter build windows --release
+```
+
+The native integration test checks encrypted file contents, correct-key reopen,
+wrong-key rejection, transaction rollback, and account-store migration/unlock.
+Run it on each target before distribution.
+
+Distribute the **entire** Linux `build/linux/<architecture>/release/bundle/`
+or Windows `build/windows/<architecture>/runner/Release/` directory, including
+native libraries and `data/`, rather than only the executable. Include the
+SQLCipher and OpenSSL license notices with your distribution alongside Flutter's
+third-party notices.
+Linux users need a working desktop keyring for secure credential storage.
