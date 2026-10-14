@@ -1,4 +1,4 @@
-import 'package:auth_app/domain/models/authenticator_account.dart';
+import 'package:authora/domain/models/authenticator_account.dart';
 
 /// Safe list-view model for trashed accounts. Carries no secrets or PINs.
 class AccountSummary {

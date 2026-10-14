@@ -1,8 +1,7 @@
 import 'dart:convert';
 
+import 'package:authora/data/services/crypto_compute.dart';
 import 'package:cryptography/cryptography.dart';
-
-import 'package:auth_app/data/services/crypto_compute.dart';
 import 'package:cryptography/dart.dart';
 import 'package:flutter/foundation.dart';
 
@@ -115,7 +114,9 @@ class TransferPasswordCipher {
         key.destroy();
       }
     } catch (_) {
-      throw const FormatException('Incorrect password or damaged .authora file.');
+      throw const FormatException(
+        'Incorrect password or damaged .authora file.',
+      );
     }
   }
 }

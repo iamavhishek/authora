@@ -1,4 +1,4 @@
-import 'package:auth_app/data/services/otp/motp_engine.dart';
+import 'package:authora/data/services/otp/motp_engine.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// mOTP compatibility vectors, cross-checked against the python-mOTP

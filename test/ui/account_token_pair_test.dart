@@ -1,4 +1,4 @@
-import 'package:auth_app/ui/features/home/views/account_token_pair.dart';
+import 'package:authora/ui/features/home/views/account_token_pair.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

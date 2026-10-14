@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:auth_app/data/repositories/authenticator_repository.dart';
-import 'package:auth_app/domain/models/authenticator_account.dart';
-import 'package:auth_app/domain/models/authenticator_config.dart';
-import 'package:auth_app/domain/models/hash_algorithm.dart';
-import 'package:auth_app/presentation/authenticator/bloc/query/account_details_query_bloc.dart';
+import 'package:authora/data/repositories/authenticator_repository.dart';
+import 'package:authora/domain/models/authenticator_account.dart';
+import 'package:authora/domain/models/authenticator_config.dart';
+import 'package:authora/domain/models/hash_algorithm.dart';
+import 'package:authora/presentation/authenticator/bloc/query/account_details_query_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 

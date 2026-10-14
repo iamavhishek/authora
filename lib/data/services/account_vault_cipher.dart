@@ -1,14 +1,11 @@
 import 'dart:convert';
 
-import 'package:auth_app/data/services/crypto_compute.dart';
-
-import 'package:auth_app/data/services/transfer_password_cipher.dart';
-
+import 'package:authora/core/security/native_interaction_tracker.dart';
+import 'package:authora/data/services/crypto_compute.dart';
+import 'package:authora/data/services/transfer_password_cipher.dart';
 import 'package:cryptography/cryptography.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter/foundation.dart';
-
-import 'package:auth_app/core/security/native_interaction_tracker.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class AccountVaultCipher {
   AccountVaultCipher({

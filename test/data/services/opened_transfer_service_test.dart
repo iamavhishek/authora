@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:auth_app/data/services/opened_transfer_service.dart';
-import 'package:auth_app/data/services/transfer_file_service.dart';
-import 'package:auth_app/core/security/native_interaction_tracker.dart';
-import 'package:auth_app/domain/models/account_transfer.dart';
+import 'package:authora/core/security/native_interaction_tracker.dart';
+import 'package:authora/data/services/opened_transfer_service.dart';
+import 'package:authora/data/services/transfer_file_service.dart';
+import 'package:authora/domain/models/account_transfer.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

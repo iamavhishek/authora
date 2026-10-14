@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:auth_app/data/repositories/tag_repository.dart';
-import 'package:auth_app/presentation/tags/bloc/query/tag_query_bloc.dart';
-import 'package:auth_app/presentation/tags/bloc/query/tag_query_event.dart';
-import 'package:auth_app/presentation/tags/bloc/query/tag_query_state.dart';
+import 'package:authora/data/repositories/tag_repository.dart';
+import 'package:authora/presentation/tags/bloc/query/tag_query_bloc.dart';
+import 'package:authora/presentation/tags/bloc/query/tag_query_event.dart';
+import 'package:authora/presentation/tags/bloc/query/tag_query_state.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';

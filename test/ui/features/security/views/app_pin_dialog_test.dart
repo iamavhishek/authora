@@ -1,5 +1,5 @@
-import 'package:auth_app/data/services/app_pin_service.dart';
-import 'package:auth_app/ui/features/security/views/app_pin_dialog.dart';
+import 'package:authora/data/services/app_pin_service.dart';
+import 'package:authora/ui/features/security/views/app_pin_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

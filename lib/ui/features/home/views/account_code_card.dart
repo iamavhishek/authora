@@ -1,20 +1,20 @@
-import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
-import 'package:auth_app/core/l10n/l10n_helpers.dart';
-import 'package:auth_app/domain/models/generated_code.dart';
-import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_bloc.dart';
-import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_event.dart';
-import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_state.dart';
-import 'package:auth_app/presentation/authenticator/bloc/query/authenticator_query_bloc.dart';
-import 'package:auth_app/presentation/authenticator/bloc/query/authenticator_query_event.dart';
-import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_bloc.dart';
-import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_event.dart';
-import 'package:auth_app/ui/core/account_service_icon.dart';
-import 'package:auth_app/ui/features/home/views/account_token_pair.dart';
+import 'package:authora/core/l10n/l10n_helpers.dart';
+import 'package:authora/domain/models/generated_code.dart';
+import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_bloc.dart';
+import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_event.dart';
+import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_state.dart';
+import 'package:authora/presentation/authenticator/bloc/query/authenticator_query_bloc.dart';
+import 'package:authora/presentation/authenticator/bloc/query/authenticator_query_event.dart';
+import 'package:authora/presentation/security/bloc/mutation/security_mutation_bloc.dart';
+import 'package:authora/presentation/security/bloc/mutation/security_mutation_event.dart';
+import 'package:authora/presentation/security/bloc/query/security_query_bloc.dart';
+import 'package:authora/ui/core/account_service_icon.dart';
+import 'package:authora/ui/features/home/views/account_token_pair.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:reactive_forms/reactive_forms.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:reactive_forms/reactive_forms.dart';
 
 class AccountCodeCard extends StatelessWidget {
   const AccountCodeCard({

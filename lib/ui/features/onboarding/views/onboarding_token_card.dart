@@ -1,6 +1,6 @@
-import 'package:auth_app/domain/models/generated_code.dart';
-import 'package:auth_app/ui/features/home/views/account_code_card.dart';
-import 'package:auth_app/ui/core/app_theme.dart';
+import 'package:authora/domain/models/generated_code.dart';
+import 'package:authora/ui/core/app_theme.dart';
+import 'package:authora/ui/features/home/views/account_code_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 

@@ -1,10 +1,10 @@
 import 'dart:convert';
 
+import 'package:authora/data/services/account_transfer_codec.dart';
+import 'package:authora/data/services/transfer_file_service.dart';
+import 'package:authora/domain/models/account_transfer.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:auth_app/data/services/account_transfer_codec.dart';
-import 'package:auth_app/data/services/transfer_file_service.dart';
-import 'package:auth_app/domain/models/account_transfer.dart';
 
 /// Holds only the encrypted file until onboarding and unlocking finish.
 class OpenedTransferService {

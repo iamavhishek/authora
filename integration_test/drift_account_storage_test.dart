@@ -1,12 +1,12 @@
 import 'dart:convert';
 
-import 'package:auth_app/core/security/native_interaction_tracker.dart';
-import 'package:auth_app/data/services/account_access_guard.dart';
-import 'package:auth_app/data/services/account_payload_database.dart';
-import 'package:auth_app/data/services/account_payload_storage.dart';
-import 'package:auth_app/data/services/account_vault_cipher.dart';
-import 'package:auth_app/data/services/secure_account_store.dart';
-import 'package:auth_app/data/services/security_service.dart';
+import 'package:authora/core/security/native_interaction_tracker.dart';
+import 'package:authora/data/services/account_access_guard.dart';
+import 'package:authora/data/services/account_payload_database.dart';
+import 'package:authora/data/services/account_payload_storage.dart';
+import 'package:authora/data/services/account_vault_cipher.dart';
+import 'package:authora/data/services/secure_account_store.dart';
+import 'package:authora/data/services/security_service.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,5 +1,5 @@
-import 'package:auth_app/data/repositories/authenticator_repository.dart';
-import 'package:auth_app/domain/models/account_editor_details.dart';
+import 'package:authora/data/repositories/authenticator_repository.dart';
+import 'package:authora/domain/models/account_editor_details.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AccountDetailsRequested {

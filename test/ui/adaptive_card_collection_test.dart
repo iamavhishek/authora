@@ -1,4 +1,4 @@
-import 'package:auth_app/ui/core/adaptive_card_collection.dart';
+import 'package:authora/ui/core/adaptive_card_collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

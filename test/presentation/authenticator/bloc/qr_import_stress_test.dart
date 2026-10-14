@@ -1,18 +1,18 @@
 import 'dart:io';
 
-import 'package:auth_app/core/security/native_interaction_tracker.dart';
-import 'package:auth_app/data/repositories/authenticator_repository.dart';
-import 'package:auth_app/data/services/account_access_guard.dart';
-import 'package:auth_app/data/services/account_payload_database.dart';
-import 'package:auth_app/data/services/account_payload_storage.dart';
-import 'package:auth_app/data/services/account_vault_cipher.dart';
-import 'package:auth_app/data/services/secure_account_store.dart';
-import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_bloc.dart';
-import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_event.dart';
-import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_state.dart';
+import 'package:authora/core/security/native_interaction_tracker.dart';
+import 'package:authora/data/repositories/authenticator_repository.dart';
+import 'package:authora/data/services/account_access_guard.dart';
+import 'package:authora/data/services/account_payload_database.dart';
+import 'package:authora/data/services/account_payload_storage.dart';
+import 'package:authora/data/services/account_vault_cipher.dart';
+import 'package:authora/data/services/secure_account_store.dart';
+import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_bloc.dart';
+import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_event.dart';
+import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_state.dart';
 import 'package:drift/native.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 import '../../../support/qr_stress_fixture.dart';
 

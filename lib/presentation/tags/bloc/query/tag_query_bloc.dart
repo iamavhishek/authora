@@ -1,6 +1,6 @@
-import 'package:auth_app/data/repositories/tag_repository.dart';
-import 'package:auth_app/presentation/tags/bloc/query/tag_query_event.dart';
-import 'package:auth_app/presentation/tags/bloc/query/tag_query_state.dart';
+import 'package:authora/data/repositories/tag_repository.dart';
+import 'package:authora/presentation/tags/bloc/query/tag_query_event.dart';
+import 'package:authora/presentation/tags/bloc/query/tag_query_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class TagQueryBloc extends Bloc<TagQueryEvent, TagQueryState> {

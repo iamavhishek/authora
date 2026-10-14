@@ -1,6 +1,6 @@
-import 'package:auth_app/data/repositories/authenticator_repository.dart';
-import 'package:auth_app/presentation/trash/bloc/query/trash_query_event.dart';
-import 'package:auth_app/presentation/trash/bloc/query/trash_query_state.dart';
+import 'package:authora/data/repositories/authenticator_repository.dart';
+import 'package:authora/presentation/trash/bloc/query/trash_query_event.dart';
+import 'package:authora/presentation/trash/bloc/query/trash_query_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class TrashQueryBloc extends Bloc<TrashQueryEvent, TrashQueryState> {

@@ -1,5 +1,5 @@
-import 'package:auth_app/l10n/app_localizations.dart';
-import 'package:auth_app/ui/features/home/views/trash_confirmation.dart';
+import 'package:authora/l10n/app_localizations.dart';
+import 'package:authora/ui/features/home/views/trash_confirmation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';

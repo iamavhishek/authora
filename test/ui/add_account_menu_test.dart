@@ -1,6 +1,6 @@
-import 'package:auth_app/l10n/app_localizations.dart';
-import 'package:auth_app/ui/core/app_theme.dart';
-import 'package:auth_app/ui/features/add_account/views/add_account_menu.dart';
+import 'package:authora/l10n/app_localizations.dart';
+import 'package:authora/ui/core/app_theme.dart';
+import 'package:authora/ui/features/add_account/views/add_account_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';

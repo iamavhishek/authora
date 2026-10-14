@@ -1,7 +1,7 @@
-import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_bloc.dart';
-import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_event.dart';
-import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_state.dart';
-import 'package:auth_app/ui/features/security/views/security_protection_confirmation.dart';
+import 'package:authora/presentation/security/bloc/mutation/security_mutation_bloc.dart';
+import 'package:authora/presentation/security/bloc/mutation/security_mutation_event.dart';
+import 'package:authora/presentation/security/bloc/mutation/security_mutation_state.dart';
+import 'package:authora/ui/features/security/views/security_protection_confirmation.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

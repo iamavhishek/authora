@@ -1,4 +1,4 @@
-import 'package:auth_app/domain/models/authenticator_config.dart';
+import 'package:authora/domain/models/authenticator_config.dart';
 
 /// Versioned account model for the v2 encrypted vault.
 ///

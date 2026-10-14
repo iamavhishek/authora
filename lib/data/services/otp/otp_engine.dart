@@ -1,11 +1,11 @@
-import 'package:auth_app/data/services/otp/hotp_engine.dart';
-import 'package:auth_app/data/services/otp/motp_engine.dart';
-import 'package:auth_app/data/services/otp/steam_engine.dart';
-import 'package:auth_app/data/services/otp/totp_engine.dart';
-import 'package:auth_app/data/services/otp/yaotp_engine.dart';
-import 'package:auth_app/domain/models/authenticator_account.dart';
-import 'package:auth_app/domain/models/authenticator_config.dart';
-import 'package:auth_app/domain/models/generated_code.dart';
+import 'package:authora/data/services/otp/hotp_engine.dart';
+import 'package:authora/data/services/otp/motp_engine.dart';
+import 'package:authora/data/services/otp/steam_engine.dart';
+import 'package:authora/data/services/otp/totp_engine.dart';
+import 'package:authora/data/services/otp/yaotp_engine.dart';
+import 'package:authora/domain/models/authenticator_account.dart';
+import 'package:authora/domain/models/authenticator_config.dart';
+import 'package:authora/domain/models/generated_code.dart';
 
 /// Pure registry selecting the correct engine via an exhaustive switch.
 /// Adding a new [AuthenticatorConfig] subtype fails compilation here.

@@ -2,22 +2,21 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:auth_app/data/services/sqlcipher_account_vault.dart';
-
-import 'package:auth_app/data/services/account_access_guard.dart';
-import 'package:auth_app/data/services/account_payload_storage.dart';
-import 'package:auth_app/data/services/account_row_vault.dart';
-import 'package:auth_app/data/services/account_vault_cipher.dart';
-import 'package:auth_app/data/services/otp/base32_codec.dart';
-import 'package:auth_app/data/services/otp/motp_engine.dart';
-import 'package:auth_app/data/services/otp/steam_engine.dart';
-import 'package:auth_app/data/services/otp/yaotp_engine.dart';
-import 'package:auth_app/data/services/transfer_password_cipher.dart';
-import 'package:auth_app/domain/models/auth_account.dart';
-import 'package:auth_app/domain/models/authenticator_account.dart';
-import 'package:auth_app/domain/models/authenticator_config.dart';
-import 'package:auth_app/domain/models/hash_algorithm.dart';
-import 'package:auth_app/domain/models/tag_names.dart';
+import 'package:authora/data/services/account_access_guard.dart';
+import 'package:authora/data/services/account_payload_storage.dart';
+import 'package:authora/data/services/account_row_vault.dart';
+import 'package:authora/data/services/account_vault_cipher.dart';
+import 'package:authora/data/services/otp/base32_codec.dart';
+import 'package:authora/data/services/otp/motp_engine.dart';
+import 'package:authora/data/services/otp/steam_engine.dart';
+import 'package:authora/data/services/otp/yaotp_engine.dart';
+import 'package:authora/data/services/sqlcipher_account_vault.dart';
+import 'package:authora/data/services/transfer_password_cipher.dart';
+import 'package:authora/domain/models/auth_account.dart';
+import 'package:authora/domain/models/authenticator_account.dart';
+import 'package:authora/domain/models/authenticator_config.dart';
+import 'package:authora/domain/models/hash_algorithm.dart';
+import 'package:authora/domain/models/tag_names.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class SecureAccountStore {

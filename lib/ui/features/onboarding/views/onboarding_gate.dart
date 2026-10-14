@@ -1,6 +1,6 @@
-import 'package:auth_app/presentation/auth/bloc/auth_bloc.dart';
-import 'package:auth_app/presentation/auth/bloc/auth_state.dart';
-import 'package:auth_app/ui/features/onboarding/views/onboarding_screen.dart';
+import 'package:authora/presentation/auth/bloc/auth_bloc.dart';
+import 'package:authora/presentation/auth/bloc/auth_state.dart';
+import 'package:authora/ui/features/onboarding/views/onboarding_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 

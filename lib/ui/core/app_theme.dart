@@ -1,6 +1,6 @@
+import 'package:authora/core/branding/accent_palette.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:auth_app/core/branding/accent_palette.dart';
 
 class AppTheme {
   static final accentColors = AccentPalette.colors.map(

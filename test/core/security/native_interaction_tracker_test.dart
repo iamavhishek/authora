@@ -1,4 +1,4 @@
-import 'package:auth_app/core/security/native_interaction_tracker.dart';
+import 'package:authora/core/security/native_interaction_tracker.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

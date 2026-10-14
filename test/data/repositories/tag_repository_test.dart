@@ -1,5 +1,5 @@
-import 'package:auth_app/data/repositories/tag_repository.dart';
-import 'package:auth_app/data/repositories/authenticator_repository.dart';
+import 'package:authora/data/repositories/authenticator_repository.dart';
+import 'package:authora/data/repositories/tag_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'authenticator_repository_test.dart' show makeHarness;

@@ -1,26 +1,26 @@
-import 'package:auth_app/data/repositories/security_repository.dart';
-import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
-import 'package:auth_app/core/router/route_names.dart';
-import 'package:auth_app/domain/models/account_editor_details.dart';
-import 'package:auth_app/data/repositories/authenticator_repository.dart';
-import 'package:auth_app/data/services/enrollment_parser.dart';
-import 'package:auth_app/domain/models/authenticator_account.dart';
-import 'package:auth_app/domain/models/authenticator_config.dart';
-import 'package:auth_app/domain/models/enrollment_preview.dart';
-import 'package:auth_app/domain/models/hash_algorithm.dart';
-import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_bloc.dart';
-import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_event.dart';
-import 'package:auth_app/ui/features/add_account/views/add_account_sheet.dart';
+import 'package:authora/core/router/route_names.dart';
+import 'package:authora/data/repositories/authenticator_repository.dart';
+import 'package:authora/data/repositories/security_repository.dart';
+import 'package:authora/data/repositories/tag_repository.dart';
+import 'package:authora/data/services/enrollment_parser.dart';
+import 'package:authora/domain/models/account_editor_details.dart';
+import 'package:authora/domain/models/authenticator_account.dart';
+import 'package:authora/domain/models/authenticator_config.dart';
+import 'package:authora/domain/models/enrollment_preview.dart';
+import 'package:authora/domain/models/hash_algorithm.dart';
+import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_bloc.dart';
+import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_event.dart';
+import 'package:authora/presentation/security/bloc/query/security_query_bloc.dart';
+import 'package:authora/presentation/tags/bloc/mutation/tag_mutation_bloc.dart';
+import 'package:authora/presentation/tags/bloc/query/tag_query_bloc.dart';
+import 'package:authora/presentation/tags/bloc/query/tag_query_event.dart';
+import 'package:authora/ui/features/add_account/views/add_account_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:reactive_forms/reactive_forms.dart';
-import 'package:auth_app/data/repositories/tag_repository.dart';
-import 'package:auth_app/presentation/tags/bloc/query/tag_query_bloc.dart';
-import 'package:auth_app/presentation/tags/bloc/query/tag_query_event.dart';
-import 'package:auth_app/presentation/tags/bloc/mutation/tag_mutation_bloc.dart';
 
 class _MockSecurityRepository extends Mock implements SecurityRepository {}
 

@@ -1,6 +1,6 @@
-import 'package:auth_app/data/services/enrollment_parser.dart';
-import 'package:auth_app/domain/models/authenticator_config.dart';
-import 'package:auth_app/domain/models/hash_algorithm.dart';
+import 'package:authora/data/services/enrollment_parser.dart';
+import 'package:authora/domain/models/authenticator_config.dart';
+import 'package:authora/domain/models/hash_algorithm.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/two_fas_fixture.dart';

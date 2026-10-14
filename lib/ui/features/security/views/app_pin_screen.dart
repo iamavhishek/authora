@@ -1,7 +1,7 @@
-import 'package:auth_app/core/l10n/l10n_helpers.dart';
-import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
-import 'package:auth_app/presentation/security/bloc/query/security_query_state.dart';
-import 'package:auth_app/ui/features/security/views/app_pin_setting.dart';
+import 'package:authora/core/l10n/l10n_helpers.dart';
+import 'package:authora/presentation/security/bloc/query/security_query_bloc.dart';
+import 'package:authora/presentation/security/bloc/query/security_query_state.dart';
+import 'package:authora/ui/features/security/views/app_pin_setting.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 

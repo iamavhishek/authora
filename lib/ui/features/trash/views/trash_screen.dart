@@ -1,18 +1,18 @@
-import 'package:auth_app/core/l10n/l10n_helpers.dart';
-import 'package:auth_app/domain/models/account_summary.dart';
-import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_bloc.dart';
-import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_event.dart';
-import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_state.dart';
-import 'package:auth_app/presentation/authenticator/bloc/query/authenticator_query_bloc.dart';
-import 'package:auth_app/presentation/authenticator/bloc/query/authenticator_query_event.dart';
-import 'package:auth_app/presentation/trash/bloc/query/trash_query_bloc.dart';
-import 'package:auth_app/presentation/trash/bloc/query/trash_query_event.dart';
-import 'package:auth_app/presentation/trash/bloc/query/trash_query_state.dart';
-import 'package:auth_app/presentation/auth/bloc/auth_bloc.dart';
-import 'package:auth_app/presentation/auth/bloc/auth_state.dart';
+import 'package:authora/core/l10n/l10n_helpers.dart';
+import 'package:authora/domain/models/account_summary.dart';
+import 'package:authora/presentation/auth/bloc/auth_bloc.dart';
+import 'package:authora/presentation/auth/bloc/auth_state.dart';
+import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_bloc.dart';
+import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_event.dart';
+import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_state.dart';
+import 'package:authora/presentation/authenticator/bloc/query/authenticator_query_bloc.dart';
+import 'package:authora/presentation/authenticator/bloc/query/authenticator_query_event.dart';
+import 'package:authora/presentation/trash/bloc/query/trash_query_bloc.dart';
+import 'package:authora/presentation/trash/bloc/query/trash_query_event.dart';
+import 'package:authora/presentation/trash/bloc/query/trash_query_state.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class TrashScreen extends StatelessWidget {

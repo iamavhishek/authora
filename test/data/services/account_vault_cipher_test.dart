@@ -1,20 +1,18 @@
 import 'dart:convert';
 
+import 'package:authora/core/security/native_interaction_tracker.dart';
+import 'package:authora/data/services/account_access_guard.dart';
+import 'package:authora/data/services/account_vault_cipher.dart';
+import 'package:authora/data/services/secure_account_store.dart';
+import 'package:authora/data/services/transfer_password_cipher.dart';
+import 'package:authora/domain/models/auth_account.dart';
+import 'package:authora/domain/models/authenticator_account.dart';
+import 'package:authora/domain/models/authenticator_config.dart';
+import 'package:authora/domain/models/hash_algorithm.dart';
 import 'package:cryptography/cryptography.dart' hide HashAlgorithm;
-
-import 'package:auth_app/data/services/transfer_password_cipher.dart';
-
-import 'package:auth_app/core/security/native_interaction_tracker.dart';
-import 'package:auth_app/data/services/account_access_guard.dart';
-import 'package:auth_app/data/services/account_vault_cipher.dart';
-import 'package:auth_app/data/services/secure_account_store.dart';
-import 'package:auth_app/domain/models/auth_account.dart';
-import 'package:auth_app/domain/models/authenticator_account.dart';
-import 'package:auth_app/domain/models/authenticator_config.dart';
-import 'package:auth_app/domain/models/hash_algorithm.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter/foundation.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _Storage extends Mock implements FlutterSecureStorage {}

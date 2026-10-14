@@ -1,4 +1,4 @@
-import 'package:auth_app/data/services/otp/yaotp_engine.dart';
+import 'package:authora/data/services/otp/yaotp_engine.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// YAOTP vectors from the independently published KeeYaOtp test suite

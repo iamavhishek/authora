@@ -1,8 +1,8 @@
-import 'package:auth_app/app.dart';
-import 'package:auth_app/core/security/native_interaction_tracker.dart';
-import 'package:auth_app/data/repositories/authenticator_repository.dart';
-import 'package:auth_app/data/repositories/security_repository.dart';
-import 'package:auth_app/data/services/account_access_guard.dart';
+import 'package:authora/app.dart';
+import 'package:authora/core/security/native_interaction_tracker.dart';
+import 'package:authora/data/repositories/authenticator_repository.dart';
+import 'package:authora/data/repositories/security_repository.dart';
+import 'package:authora/data/services/account_access_guard.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';

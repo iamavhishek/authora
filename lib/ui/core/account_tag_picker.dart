@@ -1,15 +1,15 @@
-import 'package:auth_app/core/l10n/l10n_helpers.dart';
-import 'package:auth_app/domain/models/tag_names.dart';
-import 'package:auth_app/presentation/tags/bloc/query/tag_query_bloc.dart';
-import 'package:auth_app/presentation/tags/bloc/query/tag_query_event.dart';
-import 'package:auth_app/presentation/tags/bloc/query/tag_query_state.dart';
-import 'package:auth_app/presentation/tags/bloc/mutation/tag_mutation_bloc.dart';
-import 'package:auth_app/presentation/tags/bloc/mutation/tag_mutation_event.dart';
-import 'package:auth_app/presentation/tags/bloc/mutation/tag_mutation_state.dart';
-import 'package:auth_app/ui/core/tag_pill.dart';
+import 'package:authora/core/l10n/l10n_helpers.dart';
+import 'package:authora/domain/models/tag_names.dart';
+import 'package:authora/presentation/tags/bloc/mutation/tag_mutation_bloc.dart';
+import 'package:authora/presentation/tags/bloc/mutation/tag_mutation_event.dart';
+import 'package:authora/presentation/tags/bloc/mutation/tag_mutation_state.dart';
+import 'package:authora/presentation/tags/bloc/query/tag_query_bloc.dart';
+import 'package:authora/presentation/tags/bloc/query/tag_query_event.dart';
+import 'package:authora/presentation/tags/bloc/query/tag_query_state.dart';
+import 'package:authora/ui/core/tag_pill.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class AccountTagPicker extends StatelessWidget {

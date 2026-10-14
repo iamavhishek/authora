@@ -1,7 +1,7 @@
-import 'package:auth_app/data/repositories/security_repository.dart';
-import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
-import 'package:auth_app/presentation/security/bloc/query/security_query_event.dart';
-import 'package:auth_app/presentation/security/bloc/query/security_query_state.dart';
+import 'package:authora/data/repositories/security_repository.dart';
+import 'package:authora/presentation/security/bloc/query/security_query_bloc.dart';
+import 'package:authora/presentation/security/bloc/query/security_query_event.dart';
+import 'package:authora/presentation/security/bloc/query/security_query_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 

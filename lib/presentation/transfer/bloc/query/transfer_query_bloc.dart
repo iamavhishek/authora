@@ -1,7 +1,7 @@
-import 'package:auth_app/data/repositories/account_transfer_repository.dart';
-import 'package:auth_app/domain/models/account_summary.dart';
-import 'package:auth_app/presentation/transfer/bloc/query/transfer_query_event.dart';
-import 'package:auth_app/presentation/transfer/bloc/query/transfer_query_state.dart';
+import 'package:authora/data/repositories/account_transfer_repository.dart';
+import 'package:authora/domain/models/account_summary.dart';
+import 'package:authora/presentation/transfer/bloc/query/transfer_query_event.dart';
+import 'package:authora/presentation/transfer/bloc/query/transfer_query_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Read-only side of transfer: previews an import file and exposes only

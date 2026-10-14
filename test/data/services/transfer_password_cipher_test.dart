@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:auth_app/data/services/transfer_password_cipher.dart';
+import 'package:authora/data/services/transfer_password_cipher.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

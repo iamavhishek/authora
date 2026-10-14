@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:auth_app/data/services/otp/base32_codec.dart';
+import 'package:authora/data/services/otp/base32_codec.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

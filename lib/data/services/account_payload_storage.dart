@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:auth_app/data/services/account_payload_database.dart';
-import 'package:auth_app/data/services/account_vault_cipher.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:authora/data/services/account_payload_database.dart';
+import 'package:authora/data/services/account_vault_cipher.dart';
 import 'package:drift/drift.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 abstract interface class AccountPayloadStorage {
   Future<String?> read({required String key});

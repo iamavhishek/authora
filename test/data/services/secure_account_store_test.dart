@@ -1,10 +1,10 @@
 import 'dart:convert';
 
-import 'package:auth_app/data/services/account_access_guard.dart';
-import 'package:auth_app/data/services/secure_account_store.dart';
-import 'package:auth_app/domain/models/authenticator_account.dart';
-import 'package:auth_app/domain/models/authenticator_config.dart';
-import 'package:auth_app/domain/models/hash_algorithm.dart';
+import 'package:authora/data/services/account_access_guard.dart';
+import 'package:authora/data/services/secure_account_store.dart';
+import 'package:authora/domain/models/authenticator_account.dart';
+import 'package:authora/domain/models/authenticator_config.dart';
+import 'package:authora/domain/models/hash_algorithm.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';

@@ -1,4 +1,4 @@
-import 'package:auth_app/ui/core/app_theme.dart';
+import 'package:authora/ui/core/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';

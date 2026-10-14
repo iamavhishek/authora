@@ -1,5 +1,5 @@
-import 'package:auth_app/domain/models/authenticator_config.dart';
-import 'package:auth_app/domain/models/hash_algorithm.dart';
+import 'package:authora/domain/models/authenticator_config.dart';
+import 'package:authora/domain/models/hash_algorithm.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'authenticator_mutation_event.freezed.dart';

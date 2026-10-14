@@ -1,5 +1,5 @@
-import 'package:auth_app/l10n/app_localizations.dart';
-import 'package:auth_app/ui/features/transfer/views/transfer_password_dialog.dart';
+import 'package:authora/l10n/app_localizations.dart';
+import 'package:authora/ui/features/transfer/views/transfer_password_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reactive_forms/reactive_forms.dart';

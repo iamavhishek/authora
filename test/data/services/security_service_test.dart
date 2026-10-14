@@ -1,9 +1,9 @@
-import 'package:auth_app/data/services/remembered_vault_password.dart';
-import 'package:auth_app/data/services/secure_account_store.dart';
-import 'package:auth_app/data/services/security_service.dart';
+import 'package:authora/data/services/remembered_vault_password.dart';
+import 'package:authora/data/services/secure_account_store.dart';
+import 'package:authora/data/services/security_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter/foundation.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -318,7 +318,10 @@ void main() {
       expect(await service.isCopyWhenHiddenEnabled(), isTrue);
       await service.setCopyWhenHiddenEnabled(false);
       verify(
-        () => settings.write(key: 'authly.copy_when_hidden.enabled', value: 'false'),
+        () => settings.write(
+          key: 'authly.copy_when_hidden.enabled',
+          value: 'false',
+        ),
       ).called(1);
     },
   );

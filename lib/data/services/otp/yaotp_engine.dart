@@ -1,8 +1,7 @@
 import 'dart:typed_data';
 
+import 'package:authora/data/services/otp/base32_codec.dart';
 import 'package:crypto/crypto.dart' as crypto;
-
-import 'package:auth_app/data/services/otp/base32_codec.dart';
 
 /// Legacy Yandex Key (YAOTP) compatibility engine.
 ///

@@ -1,4 +1,4 @@
-import 'package:auth_app/data/repositories/authenticator_repository.dart';
+import 'package:authora/data/repositories/authenticator_repository.dart';
 
 class TagRepository {
   TagRepository(this._accounts);

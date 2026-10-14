@@ -1,5 +1,5 @@
-import 'package:auth_app/data/services/otp/hotp_engine.dart';
-import 'package:auth_app/domain/models/hash_algorithm.dart';
+import 'package:authora/data/services/otp/hotp_engine.dart';
+import 'package:authora/domain/models/hash_algorithm.dart';
 
 /// RFC 6238 TOTP engine (T0 = 0).
 class TotpEngine {

@@ -1,28 +1,27 @@
-import 'package:auth_app/ui/core/account_icon_picker.dart';
-import 'package:auth_app/ui/core/account_service_icon.dart';
-import 'package:auth_app/domain/models/account_editor_details.dart';
-import 'package:auth_app/domain/models/authenticator_config.dart';
-
 import 'dart:async';
 
-import 'package:auth_app/core/l10n/l10n_helpers.dart';
-import 'package:auth_app/data/services/temporary_file_cleanup.dart';
-import 'package:auth_app/core/security/native_interaction_tracker.dart';
-import 'package:auth_app/domain/models/enrollment_preview.dart';
-import 'package:auth_app/domain/models/hash_algorithm.dart';
-import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_bloc.dart';
-import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_event.dart';
-import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_state.dart';
+import 'package:authora/core/l10n/l10n_helpers.dart';
+import 'package:authora/core/security/native_interaction_tracker.dart';
+import 'package:authora/data/services/temporary_file_cleanup.dart';
+import 'package:authora/domain/models/account_editor_details.dart';
+import 'package:authora/domain/models/authenticator_config.dart';
+import 'package:authora/domain/models/enrollment_preview.dart';
+import 'package:authora/domain/models/hash_algorithm.dart';
+import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_bloc.dart';
+import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_event.dart';
+import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_state.dart';
+import 'package:authora/presentation/tags/bloc/mutation/tag_mutation_bloc.dart';
+import 'package:authora/presentation/tags/bloc/query/tag_query_bloc.dart';
+import 'package:authora/ui/core/account_icon_picker.dart';
+import 'package:authora/ui/core/account_service_icon.dart';
+import 'package:authora/ui/core/account_tag_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:reactive_forms/reactive_forms.dart';
-import 'package:auth_app/presentation/tags/bloc/query/tag_query_bloc.dart';
-import 'package:auth_app/presentation/tags/bloc/mutation/tag_mutation_bloc.dart';
-import 'package:auth_app/ui/core/account_tag_picker.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class AddAccountSheet extends StatefulWidget {
   const AddAccountSheet({super.key})

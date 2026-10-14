@@ -1,4 +1,4 @@
-import 'package:auth_app/domain/models/authenticator_account.dart';
+import 'package:authora/domain/models/authenticator_account.dart';
 
 enum TransferFormat {
   authora('authora', 'application/vnd.authora.backup'),
