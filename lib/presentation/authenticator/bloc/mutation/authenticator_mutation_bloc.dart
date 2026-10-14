@@ -1,9 +1,9 @@
-import 'package:auth_app/data/repositories/authenticator_repository.dart';
-import 'package:auth_app/data/services/enrollment_parser.dart';
-import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_event.dart';
-import 'package:auth_app/presentation/authenticator/bloc/mutation/authenticator_mutation_state.dart';
+import 'package:authora/data/repositories/authenticator_repository.dart';
+import 'package:authora/data/services/enrollment_parser.dart';
+import 'package:authora/domain/models/tag_names.dart';
+import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_event.dart';
+import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:auth_app/domain/models/tag_names.dart';
 
 class AuthenticatorMutationBloc
     extends Bloc<AuthenticatorMutationEvent, AuthenticatorMutationState> {

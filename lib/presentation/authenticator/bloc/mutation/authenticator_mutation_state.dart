@@ -1,5 +1,5 @@
-import 'package:auth_app/domain/models/enrollment_preview.dart';
-import 'package:auth_app/domain/models/generated_code.dart';
+import 'package:authora/domain/models/enrollment_preview.dart';
+import 'package:authora/domain/models/generated_code.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'authenticator_mutation_state.freezed.dart';

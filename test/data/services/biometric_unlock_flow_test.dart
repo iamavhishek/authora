@@ -1,8 +1,7 @@
-import 'package:cryptography/cryptography.dart';
-
 import 'dart:convert';
 
-import 'package:auth_app/data/services/remembered_vault_password.dart';
+import 'package:authora/data/services/remembered_vault_password.dart';
+import 'package:cryptography/cryptography.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../integration_test/support/test_app.dart';

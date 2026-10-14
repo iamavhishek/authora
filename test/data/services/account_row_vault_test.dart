@@ -1,17 +1,17 @@
 import 'dart:convert';
 
-import 'package:auth_app/core/security/native_interaction_tracker.dart';
-import 'package:auth_app/data/services/account_access_guard.dart';
-import 'package:auth_app/data/services/account_payload_database.dart';
-import 'package:auth_app/data/services/account_payload_storage.dart';
-import 'package:auth_app/data/services/account_transfer_codec.dart';
-import 'package:auth_app/data/services/account_vault_cipher.dart';
-import 'package:auth_app/data/services/secure_account_store.dart';
-import 'package:auth_app/domain/models/account_transfer.dart';
+import 'package:authora/core/security/native_interaction_tracker.dart';
+import 'package:authora/data/services/account_access_guard.dart';
+import 'package:authora/data/services/account_payload_database.dart';
+import 'package:authora/data/services/account_payload_storage.dart';
+import 'package:authora/data/services/account_transfer_codec.dart';
+import 'package:authora/data/services/account_vault_cipher.dart';
+import 'package:authora/data/services/secure_account_store.dart';
+import 'package:authora/domain/models/account_transfer.dart';
 import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter/foundation.dart';
 
 import '../../support/qr_stress_fixture.dart';
 

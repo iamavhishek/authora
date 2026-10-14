@@ -1,7 +1,6 @@
 import 'dart:convert';
 
-import 'package:auth_app/data/services/password_key_derivation.dart';
-
+import 'package:authora/data/services/password_key_derivation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class PinVerification {

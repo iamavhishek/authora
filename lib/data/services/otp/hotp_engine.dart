@@ -1,9 +1,8 @@
 import 'dart:typed_data';
 
+import 'package:authora/data/services/otp/base32_codec.dart';
+import 'package:authora/domain/models/hash_algorithm.dart';
 import 'package:crypto/crypto.dart' as crypto;
-
-import 'package:auth_app/data/services/otp/base32_codec.dart';
-import 'package:auth_app/domain/models/hash_algorithm.dart';
 
 /// Shared RFC 4226 HOTP primitive (dynamic truncation, §5.3–§5.4).
 ///

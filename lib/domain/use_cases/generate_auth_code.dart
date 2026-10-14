@@ -1,6 +1,6 @@
-import 'package:auth_app/data/services/otp/otp_engine.dart';
-import 'package:auth_app/domain/models/authenticator_account.dart';
-import 'package:auth_app/domain/models/generated_code.dart';
+import 'package:authora/data/services/otp/otp_engine.dart';
+import 'package:authora/domain/models/authenticator_account.dart';
+import 'package:authora/domain/models/generated_code.dart';
 
 /// Pure use case: generate a display code for [account] at [now].
 class GenerateAuthCode {

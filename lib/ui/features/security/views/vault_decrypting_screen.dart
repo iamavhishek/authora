@@ -1,4 +1,4 @@
-import 'package:auth_app/core/l10n/l10n_helpers.dart';
+import 'package:authora/core/l10n/l10n_helpers.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

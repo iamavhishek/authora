@@ -1,16 +1,15 @@
 import 'dart:async';
 
-import 'package:auth_app/domain/models/tag_names.dart';
-
-import 'package:auth_app/data/services/enrollment_parser.dart';
-import 'package:auth_app/data/services/secure_account_store.dart';
-import 'package:auth_app/domain/models/account_summary.dart';
-import 'package:auth_app/domain/models/authenticator_account.dart';
-import 'package:auth_app/domain/models/authenticator_config.dart';
-import 'package:auth_app/domain/models/enrollment_preview.dart';
-import 'package:auth_app/domain/models/generated_code.dart';
-import 'package:auth_app/domain/models/hash_algorithm.dart';
-import 'package:auth_app/domain/use_cases/generate_auth_code.dart';
+import 'package:authora/data/services/enrollment_parser.dart';
+import 'package:authora/data/services/secure_account_store.dart';
+import 'package:authora/domain/models/account_summary.dart';
+import 'package:authora/domain/models/authenticator_account.dart';
+import 'package:authora/domain/models/authenticator_config.dart';
+import 'package:authora/domain/models/enrollment_preview.dart';
+import 'package:authora/domain/models/generated_code.dart';
+import 'package:authora/domain/models/hash_algorithm.dart';
+import 'package:authora/domain/models/tag_names.dart';
+import 'package:authora/domain/use_cases/generate_auth_code.dart';
 
 /// Owns encrypted persistence and atomic state changes for authenticator
 /// accounts. Returns plain models, never BLoC state. Throws typed

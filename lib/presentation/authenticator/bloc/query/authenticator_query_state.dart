@@ -1,6 +1,5 @@
+import 'package:authora/domain/models/generated_code.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-
-import 'package:auth_app/domain/models/generated_code.dart';
 
 part 'authenticator_query_state.freezed.dart';
 

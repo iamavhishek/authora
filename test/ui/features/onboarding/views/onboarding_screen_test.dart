@@ -1,25 +1,23 @@
-import 'package:auth_app/presentation/auth/bloc/auth_bloc.dart';
-import 'package:auth_app/presentation/auth/bloc/auth_event.dart';
-import 'package:auth_app/ui/features/security/views/vault_password_setup_screen.dart';
-
 import 'dart:async';
 
-import 'package:go_router/go_router.dart';
-import 'package:auth_app/ui/features/onboarding/views/onboarding_gate.dart';
-
-import 'package:auth_app/data/repositories/security_repository.dart';
-import 'package:auth_app/l10n/app_localizations.dart';
-import 'package:auth_app/l10n/app_localizations_en.dart';
-import 'package:auth_app/l10n/app_localizations_ne.dart';
-import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_bloc.dart';
-import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
-import 'package:auth_app/presentation/security/bloc/query/security_query_event.dart';
-import 'package:auth_app/ui/core/app_theme.dart';
-import 'package:auth_app/ui/features/onboarding/views/onboarding_screen.dart';
-import 'package:auth_app/ui/features/onboarding/views/onboarding_token_card.dart';
+import 'package:authora/data/repositories/security_repository.dart';
+import 'package:authora/l10n/app_localizations.dart';
+import 'package:authora/l10n/app_localizations_en.dart';
+import 'package:authora/l10n/app_localizations_ne.dart';
+import 'package:authora/presentation/auth/bloc/auth_bloc.dart';
+import 'package:authora/presentation/auth/bloc/auth_event.dart';
+import 'package:authora/presentation/security/bloc/mutation/security_mutation_bloc.dart';
+import 'package:authora/presentation/security/bloc/query/security_query_bloc.dart';
+import 'package:authora/presentation/security/bloc/query/security_query_event.dart';
+import 'package:authora/ui/core/app_theme.dart';
+import 'package:authora/ui/features/onboarding/views/onboarding_gate.dart';
+import 'package:authora/ui/features/onboarding/views/onboarding_screen.dart';
+import 'package:authora/ui/features/onboarding/views/onboarding_token_card.dart';
+import 'package:authora/ui/features/security/views/vault_password_setup_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _Repository extends Mock implements SecurityRepository {}

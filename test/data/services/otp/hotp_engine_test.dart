@@ -1,6 +1,6 @@
-import 'package:auth_app/data/services/otp/base32_codec.dart';
-import 'package:auth_app/data/services/otp/hotp_engine.dart';
-import 'package:auth_app/domain/models/hash_algorithm.dart';
+import 'package:authora/data/services/otp/base32_codec.dart';
+import 'package:authora/data/services/otp/hotp_engine.dart';
+import 'package:authora/domain/models/hash_algorithm.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// RFC 4226 Appendix D vectors.

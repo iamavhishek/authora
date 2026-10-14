@@ -1,7 +1,7 @@
-import 'package:auth_app/data/repositories/tag_repository.dart';
-import 'package:auth_app/presentation/authenticator/bloc/query/authenticator_query_bloc.dart';
-import 'package:auth_app/presentation/tags/bloc/query/tag_query_bloc.dart';
-import 'package:auth_app/ui/features/tags/views/tags_screen.dart';
+import 'package:authora/data/repositories/tag_repository.dart';
+import 'package:authora/presentation/authenticator/bloc/query/authenticator_query_bloc.dart';
+import 'package:authora/presentation/tags/bloc/query/tag_query_bloc.dart';
+import 'package:authora/ui/features/tags/views/tags_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';

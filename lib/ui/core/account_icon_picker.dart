@@ -1,6 +1,6 @@
-import 'package:auth_app/core/l10n/l10n_helpers.dart';
-import 'package:auth_app/ui/core/account_service_icon.dart';
-import 'package:auth_app/ui/core/the_svg_icon_catalog.dart';
+import 'package:authora/core/l10n/l10n_helpers.dart';
+import 'package:authora/ui/core/account_service_icon.dart';
+import 'package:authora/ui/core/the_svg_icon_catalog.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';

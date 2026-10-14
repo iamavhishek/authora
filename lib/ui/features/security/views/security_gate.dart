@@ -1,20 +1,18 @@
-import 'package:flutter/material.dart';
-import 'package:auth_app/data/repositories/security_repository.dart';
-import 'package:auth_app/ui/features/security/views/app_pin_dialog.dart';
-import 'package:auth_app/ui/features/security/views/vault_decrypting_screen.dart';
-import 'package:auth_app/ui/features/transfer/views/transfer_password_dialog.dart';
-import 'package:auth_app/ui/core/authora_logo.dart';
-import 'package:auth_app/ui/features/splash/views/splash_screen.dart';
-
 import 'dart:async';
 
+import 'package:authora/core/l10n/l10n_helpers.dart';
+import 'package:authora/core/security/native_interaction_tracker.dart';
+import 'package:authora/data/repositories/security_repository.dart';
+import 'package:authora/presentation/auth/bloc/auth_bloc.dart';
+import 'package:authora/presentation/auth/bloc/auth_event.dart';
+import 'package:authora/presentation/auth/bloc/auth_state.dart';
+import 'package:authora/ui/core/authora_logo.dart';
+import 'package:authora/ui/features/security/views/app_pin_dialog.dart';
+import 'package:authora/ui/features/security/views/vault_decrypting_screen.dart';
+import 'package:authora/ui/features/splash/views/splash_screen.dart';
+import 'package:authora/ui/features/transfer/views/transfer_password_dialog.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
-import 'package:auth_app/core/l10n/l10n_helpers.dart';
-import 'package:auth_app/core/security/native_interaction_tracker.dart';
-import 'package:auth_app/presentation/auth/bloc/auth_bloc.dart';
-import 'package:auth_app/presentation/auth/bloc/auth_event.dart';
-import 'package:auth_app/presentation/auth/bloc/auth_state.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class SecurityGate extends StatefulWidget {

@@ -1,20 +1,19 @@
-import 'package:auth_app/data/services/opened_transfer_service.dart';
-
 import 'dart:async';
 
-import 'package:auth_app/core/security/native_interaction_tracker.dart';
-import 'package:auth_app/data/repositories/account_transfer_repository.dart';
-import 'package:auth_app/data/services/account_transfer_codec.dart';
-import 'package:auth_app/domain/models/account_transfer.dart';
-import 'package:auth_app/presentation/auth/bloc/auth_bloc.dart';
-import 'package:auth_app/presentation/auth/bloc/auth_event.dart';
-import 'package:auth_app/presentation/auth/bloc/auth_state.dart';
-import 'package:auth_app/presentation/transfer/bloc/mutation/transfer_mutation_bloc.dart';
-import 'package:auth_app/presentation/transfer/bloc/mutation/transfer_mutation_state.dart';
-import 'package:auth_app/presentation/transfer/bloc/query/transfer_query_bloc.dart';
-import 'package:auth_app/presentation/transfer/bloc/query/transfer_query_state.dart';
-import 'package:auth_app/ui/core/app_theme.dart';
-import 'package:auth_app/ui/features/transfer/views/account_transfer_screen.dart';
+import 'package:authora/core/security/native_interaction_tracker.dart';
+import 'package:authora/data/repositories/account_transfer_repository.dart';
+import 'package:authora/data/services/account_transfer_codec.dart';
+import 'package:authora/data/services/opened_transfer_service.dart';
+import 'package:authora/domain/models/account_transfer.dart';
+import 'package:authora/presentation/auth/bloc/auth_bloc.dart';
+import 'package:authora/presentation/auth/bloc/auth_event.dart';
+import 'package:authora/presentation/auth/bloc/auth_state.dart';
+import 'package:authora/presentation/transfer/bloc/mutation/transfer_mutation_bloc.dart';
+import 'package:authora/presentation/transfer/bloc/mutation/transfer_mutation_state.dart';
+import 'package:authora/presentation/transfer/bloc/query/transfer_query_bloc.dart';
+import 'package:authora/presentation/transfer/bloc/query/transfer_query_state.dart';
+import 'package:authora/ui/core/app_theme.dart';
+import 'package:authora/ui/features/transfer/views/account_transfer_screen.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

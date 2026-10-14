@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:auth_app/data/services/account_payload_database.dart';
-import 'package:auth_app/data/services/account_payload_storage.dart';
+import 'package:authora/data/services/account_payload_database.dart';
+import 'package:authora/data/services/account_payload_storage.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';

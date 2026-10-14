@@ -1,11 +1,11 @@
 import 'dart:io';
 
-import 'package:auth_app/data/services/account_transfer_codec.dart';
-import 'package:auth_app/data/services/sqlcipher_account_database.dart';
-import 'package:auth_app/data/services/sqlcipher_executor.dart';
-import 'package:auth_app/data/services/sqlcipher_account_vault.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:authora/data/services/account_transfer_codec.dart';
+import 'package:authora/data/services/sqlcipher_account_database.dart';
+import 'package:authora/data/services/sqlcipher_account_vault.dart';
+import 'package:authora/data/services/sqlcipher_executor.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';

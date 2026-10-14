@@ -1,27 +1,25 @@
-import 'package:auth_app/presentation/auth/bloc/auth_bloc.dart';
-import 'package:auth_app/presentation/auth/bloc/auth_event.dart';
-import 'package:auth_app/data/services/remembered_vault_password.dart';
-
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:auth_app/data/services/password_key_derivation.dart';
-
-import 'package:auth_app/core/router/app_router.dart';
-import 'package:auth_app/data/services/account_transfer_codec.dart';
-import 'package:auth_app/data/services/opened_transfer_service.dart';
-import 'package:auth_app/data/services/transfer_password_cipher.dart';
-import 'package:auth_app/domain/models/account_transfer.dart';
-import 'package:auth_app/l10n/app_localizations_en.dart';
-import 'package:auth_app/l10n/app_localizations_ne.dart';
-import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
-import 'package:auth_app/ui/features/home/views/home_screen.dart';
-import 'package:auth_app/ui/features/settings/views/settings_screen.dart';
-import 'package:auth_app/ui/features/security/views/app_pin_dialog.dart';
-import 'package:auth_app/ui/features/security/views/app_pin_screen.dart';
-import 'package:auth_app/ui/features/onboarding/views/onboarding_screen.dart';
-import 'package:auth_app/ui/features/transfer/views/account_transfer_screen.dart';
-import 'package:auth_app/ui/features/transfer/views/transfer_password_dialog.dart';
+import 'package:authora/core/router/app_router.dart';
+import 'package:authora/data/services/account_transfer_codec.dart';
+import 'package:authora/data/services/opened_transfer_service.dart';
+import 'package:authora/data/services/password_key_derivation.dart';
+import 'package:authora/data/services/remembered_vault_password.dart';
+import 'package:authora/data/services/transfer_password_cipher.dart';
+import 'package:authora/domain/models/account_transfer.dart';
+import 'package:authora/l10n/app_localizations_en.dart';
+import 'package:authora/l10n/app_localizations_ne.dart';
+import 'package:authora/presentation/auth/bloc/auth_bloc.dart';
+import 'package:authora/presentation/auth/bloc/auth_event.dart';
+import 'package:authora/presentation/security/bloc/query/security_query_bloc.dart';
+import 'package:authora/ui/features/home/views/home_screen.dart';
+import 'package:authora/ui/features/onboarding/views/onboarding_screen.dart';
+import 'package:authora/ui/features/security/views/app_pin_dialog.dart';
+import 'package:authora/ui/features/security/views/app_pin_screen.dart';
+import 'package:authora/ui/features/settings/views/settings_screen.dart';
+import 'package:authora/ui/features/transfer/views/account_transfer_screen.dart';
+import 'package:authora/ui/features/transfer/views/transfer_password_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';

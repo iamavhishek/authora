@@ -1,6 +1,6 @@
-import 'package:auth_app/data/services/otp/base32_codec.dart';
-import 'package:auth_app/domain/models/hash_algorithm.dart';
-import 'package:auth_app/domain/models/secret_strength.dart';
+import 'package:authora/data/services/otp/base32_codec.dart';
+import 'package:authora/domain/models/hash_algorithm.dart';
+import 'package:authora/domain/models/secret_strength.dart';
 
 /// Strength assessment over decoded bytes (never Base32 text length).
 class AssessSecretStrength {

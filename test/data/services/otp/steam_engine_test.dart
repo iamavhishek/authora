@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:auth_app/data/services/otp/steam_engine.dart';
+import 'package:authora/data/services/otp/steam_engine.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Steam Guard offline-code regression vectors.

@@ -1,9 +1,9 @@
-import 'package:auth_app/data/repositories/authenticator_repository.dart';
-import 'package:auth_app/data/repositories/security_repository.dart';
-import 'package:auth_app/data/services/account_transfer_codec.dart';
-import 'package:auth_app/data/services/transfer_password_cipher.dart';
-import 'package:auth_app/data/services/transfer_file_service.dart';
-import 'package:auth_app/domain/models/account_transfer.dart';
+import 'package:authora/data/repositories/authenticator_repository.dart';
+import 'package:authora/data/repositories/security_repository.dart';
+import 'package:authora/data/services/account_transfer_codec.dart';
+import 'package:authora/data/services/transfer_file_service.dart';
+import 'package:authora/data/services/transfer_password_cipher.dart';
+import 'package:authora/domain/models/account_transfer.dart';
 
 class AccountTransferRepository {
   AccountTransferRepository({

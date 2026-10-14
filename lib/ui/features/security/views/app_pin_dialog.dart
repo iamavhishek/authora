@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:auth_app/core/l10n/l10n_helpers.dart';
-import 'package:auth_app/data/services/app_pin_service.dart';
+import 'package:authora/core/l10n/l10n_helpers.dart';
+import 'package:authora/data/services/app_pin_service.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

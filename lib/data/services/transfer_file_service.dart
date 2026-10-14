@@ -1,11 +1,10 @@
-import 'package:auth_app/data/services/opened_transfer_service.dart';
-
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:auth_app/core/security/native_interaction_tracker.dart';
-import 'package:auth_app/data/services/account_transfer_codec.dart';
-import 'package:auth_app/domain/models/account_transfer.dart';
+import 'package:authora/core/security/native_interaction_tracker.dart';
+import 'package:authora/data/services/account_transfer_codec.dart';
+import 'package:authora/data/services/opened_transfer_service.dart';
+import 'package:authora/domain/models/account_transfer.dart';
 import 'package:file_picker/file_picker.dart';
 
 class TransferFile {

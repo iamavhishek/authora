@@ -1,5 +1,5 @@
-import 'package:auth_app/data/services/security_service.dart';
-import 'package:auth_app/data/services/app_pin_service.dart';
+import 'package:authora/data/services/app_pin_service.dart';
+import 'package:authora/data/services/security_service.dart';
 
 class SecuritySettings {
   const SecuritySettings({

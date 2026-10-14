@@ -1,8 +1,7 @@
+import 'package:authora/data/repositories/security_repository.dart';
+import 'package:authora/presentation/auth/bloc/auth_event.dart';
+import 'package:authora/presentation/auth/bloc/auth_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
-import 'package:auth_app/data/repositories/security_repository.dart';
-import 'package:auth_app/presentation/auth/bloc/auth_event.dart';
-import 'package:auth_app/presentation/auth/bloc/auth_state.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   AuthBloc(this._repository) : super(const AuthState()) {

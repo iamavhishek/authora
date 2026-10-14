@@ -1,10 +1,10 @@
 import 'dart:io';
 
-import 'package:auth_app/main.dart' as app;
-import 'package:auth_app/data/repositories/authenticator_repository.dart';
-import 'package:auth_app/data/repositories/security_repository.dart';
-import 'package:auth_app/ui/features/home/views/home_screen.dart';
-import 'package:auth_app/ui/features/onboarding/views/onboarding_screen.dart';
+import 'package:authora/data/repositories/authenticator_repository.dart';
+import 'package:authora/data/repositories/security_repository.dart';
+import 'package:authora/main.dart' as app;
+import 'package:authora/ui/features/home/views/home_screen.dart';
+import 'package:authora/ui/features/onboarding/views/onboarding_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';

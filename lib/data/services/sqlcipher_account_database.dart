@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:auth_app/domain/models/authenticator_account.dart';
+import 'package:authora/domain/models/authenticator_account.dart';
 import 'package:drift/drift.dart';
 
 part 'sqlcipher_account_database.g.dart';

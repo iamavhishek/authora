@@ -1,15 +1,15 @@
-import 'dart:math';
 import 'dart:convert';
+import 'dart:math';
 
-import 'package:auth_app/data/services/otp/base32_codec.dart';
-import 'package:auth_app/data/services/otp/motp_engine.dart';
-import 'package:auth_app/data/services/otp/steam_engine.dart';
-import 'package:auth_app/data/services/otp/yaotp_engine.dart';
-import 'package:auth_app/domain/models/authenticator_account.dart';
-import 'package:auth_app/domain/models/authenticator_config.dart';
-import 'package:auth_app/domain/models/hash_algorithm.dart';
-import 'package:auth_app/domain/models/secret_strength.dart';
-import 'package:auth_app/domain/use_cases/assess_secret_strength.dart';
+import 'package:authora/data/services/otp/base32_codec.dart';
+import 'package:authora/data/services/otp/motp_engine.dart';
+import 'package:authora/data/services/otp/steam_engine.dart';
+import 'package:authora/data/services/otp/yaotp_engine.dart';
+import 'package:authora/domain/models/authenticator_account.dart';
+import 'package:authora/domain/models/authenticator_config.dart';
+import 'package:authora/domain/models/hash_algorithm.dart';
+import 'package:authora/domain/models/secret_strength.dart';
+import 'package:authora/domain/use_cases/assess_secret_strength.dart';
 
 enum EnrollmentFailureKind {
   unsupportedType,

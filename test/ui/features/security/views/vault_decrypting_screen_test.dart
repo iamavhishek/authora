@@ -1,5 +1,5 @@
-import 'package:auth_app/l10n/app_localizations.dart';
-import 'package:auth_app/ui/features/security/views/vault_decrypting_screen.dart';
+import 'package:authora/l10n/app_localizations.dart';
+import 'package:authora/ui/features/security/views/vault_decrypting_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

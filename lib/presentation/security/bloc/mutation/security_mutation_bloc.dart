@@ -1,9 +1,8 @@
+import 'package:authora/data/repositories/security_repository.dart';
+import 'package:authora/presentation/security/bloc/mutation/security_mutation_event.dart';
+import 'package:authora/presentation/security/bloc/mutation/security_mutation_state.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
-import 'package:auth_app/data/repositories/security_repository.dart';
-import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_event.dart';
-import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_state.dart';
 
 class SecurityMutationBloc
     extends Bloc<SecurityMutationEvent, SecurityMutationState> {

@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:auth_app/data/repositories/account_transfer_repository.dart';
-import 'package:auth_app/data/services/account_transfer_codec.dart';
-import 'package:auth_app/domain/models/account_transfer.dart';
-import 'package:auth_app/presentation/transfer/bloc/mutation/transfer_mutation_bloc.dart';
-import 'package:auth_app/presentation/transfer/bloc/mutation/transfer_mutation_event.dart';
-import 'package:auth_app/presentation/transfer/bloc/mutation/transfer_mutation_state.dart';
+import 'package:authora/data/repositories/account_transfer_repository.dart';
+import 'package:authora/data/services/account_transfer_codec.dart';
+import 'package:authora/domain/models/account_transfer.dart';
+import 'package:authora/presentation/transfer/bloc/mutation/transfer_mutation_bloc.dart';
+import 'package:authora/presentation/transfer/bloc/mutation/transfer_mutation_event.dart';
+import 'package:authora/presentation/transfer/bloc/mutation/transfer_mutation_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 

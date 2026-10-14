@@ -1,10 +1,10 @@
+import 'package:authora/core/router/app_router.dart';
+import 'package:authora/core/router/route_paths.dart';
+import 'package:authora/data/services/opened_transfer_service.dart';
+import 'package:authora/presentation/auth/bloc/auth_bloc.dart';
+import 'package:authora/presentation/auth/bloc/auth_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:auth_app/core/router/app_router.dart';
-import 'package:auth_app/core/router/route_paths.dart';
-import 'package:auth_app/data/services/opened_transfer_service.dart';
-import 'package:auth_app/presentation/auth/bloc/auth_bloc.dart';
-import 'package:auth_app/presentation/auth/bloc/auth_state.dart';
 
 class OpenedTransferGate extends StatefulWidget {
   const OpenedTransferGate({required this.child, super.key});

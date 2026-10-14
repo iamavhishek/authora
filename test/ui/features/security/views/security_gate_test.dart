@@ -1,10 +1,10 @@
-import 'package:auth_app/core/security/native_interaction_tracker.dart';
-import 'package:auth_app/data/repositories/security_repository.dart';
-import 'package:auth_app/l10n/app_localizations.dart';
-import 'package:auth_app/l10n/app_localizations_en.dart';
-import 'package:auth_app/presentation/auth/bloc/auth_bloc.dart';
-import 'package:auth_app/presentation/auth/bloc/auth_event.dart';
-import 'package:auth_app/ui/features/security/views/security_gate.dart';
+import 'package:authora/core/security/native_interaction_tracker.dart';
+import 'package:authora/data/repositories/security_repository.dart';
+import 'package:authora/l10n/app_localizations.dart';
+import 'package:authora/l10n/app_localizations_en.dart';
+import 'package:authora/presentation/auth/bloc/auth_bloc.dart';
+import 'package:authora/presentation/auth/bloc/auth_event.dart';
+import 'package:authora/ui/features/security/views/security_gate.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';

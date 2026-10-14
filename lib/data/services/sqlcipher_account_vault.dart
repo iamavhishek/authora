@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:auth_app/data/services/sqlcipher_account_database.dart';
-import 'package:auth_app/data/services/sqlcipher_executor.dart';
+import 'package:authora/data/services/sqlcipher_account_database.dart';
+import 'package:authora/data/services/sqlcipher_executor.dart';
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
-import 'package:flutter/foundation.dart';
 
 /// Owns the encrypted connection. Its database file is separate from the
 /// legacy vault so migration can be verified before switching the pointer.

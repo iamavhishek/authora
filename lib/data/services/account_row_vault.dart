@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:math';
 
-import 'package:auth_app/data/services/account_payload_storage.dart';
-import 'package:auth_app/data/services/account_vault_cipher.dart';
-import 'package:auth_app/domain/models/authenticator_account.dart';
+import 'package:authora/data/services/account_payload_storage.dart';
+import 'package:authora/data/services/account_vault_cipher.dart';
+import 'package:authora/domain/models/authenticator_account.dart';
 import 'package:crypto/crypto.dart';
 
 class AccountRowVault {

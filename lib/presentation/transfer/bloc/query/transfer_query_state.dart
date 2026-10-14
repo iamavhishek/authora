@@ -1,4 +1,4 @@
-import 'package:auth_app/domain/models/account_summary.dart';
+import 'package:authora/domain/models/account_summary.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'transfer_query_state.freezed.dart';

@@ -1,8 +1,8 @@
+import 'package:authora/core/l10n/l10n_helpers.dart';
+import 'package:authora/data/services/transfer_password_cipher.dart';
 import 'package:flutter/material.dart';
-import 'package:reactive_forms/reactive_forms.dart';
-import 'package:auth_app/core/l10n/l10n_helpers.dart';
-import 'package:auth_app/data/services/transfer_password_cipher.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:reactive_forms/reactive_forms.dart';
 
 class TransferPasswordDialog extends StatefulWidget {
   const TransferPasswordDialog({

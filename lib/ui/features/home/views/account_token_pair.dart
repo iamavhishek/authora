@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:auth_app/ui/core/app_theme.dart';
+import 'package:authora/ui/core/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widget_previews.dart';
 

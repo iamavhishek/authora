@@ -1,11 +1,11 @@
 import 'dart:convert';
 
-import 'package:auth_app/data/repositories/authenticator_repository.dart';
-import 'package:auth_app/data/services/secure_account_store.dart';
-import 'package:auth_app/domain/models/account_transfer.dart';
-import 'package:auth_app/domain/models/authenticator_account.dart';
-import 'package:auth_app/domain/models/authenticator_config.dart';
-import 'package:auth_app/domain/models/hash_algorithm.dart';
+import 'package:authora/data/repositories/authenticator_repository.dart';
+import 'package:authora/data/services/secure_account_store.dart';
+import 'package:authora/domain/models/account_transfer.dart';
+import 'package:authora/domain/models/authenticator_account.dart';
+import 'package:authora/domain/models/authenticator_config.dart';
+import 'package:authora/domain/models/hash_algorithm.dart';
 import 'package:qr/qr.dart';
 
 class AccountTransferCodec {

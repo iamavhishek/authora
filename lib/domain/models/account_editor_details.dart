@@ -1,6 +1,6 @@
-import 'package:auth_app/domain/models/authenticator_account.dart';
-import 'package:auth_app/domain/models/authenticator_config.dart';
-import 'package:auth_app/domain/models/account_summary.dart';
+import 'package:authora/domain/models/account_summary.dart';
+import 'package:authora/domain/models/authenticator_account.dart';
+import 'package:authora/domain/models/authenticator_config.dart';
 
 /// Editable metadata and immutable configuration, without secrets or PINs.
 class AccountEditorDetails {

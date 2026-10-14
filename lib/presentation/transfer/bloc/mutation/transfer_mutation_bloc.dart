@@ -1,6 +1,6 @@
-import 'package:auth_app/data/repositories/account_transfer_repository.dart';
-import 'package:auth_app/presentation/transfer/bloc/mutation/transfer_mutation_event.dart';
-import 'package:auth_app/presentation/transfer/bloc/mutation/transfer_mutation_state.dart';
+import 'package:authora/data/repositories/account_transfer_repository.dart';
+import 'package:authora/presentation/transfer/bloc/mutation/transfer_mutation_event.dart';
+import 'package:authora/presentation/transfer/bloc/mutation/transfer_mutation_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Write-only side of transfer: exports backups and confirms staged

@@ -1,7 +1,7 @@
+import 'package:authora/data/repositories/security_repository.dart';
+import 'package:authora/presentation/security/bloc/query/security_query_event.dart';
+import 'package:authora/presentation/security/bloc/query/security_query_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:auth_app/data/repositories/security_repository.dart';
-import 'package:auth_app/presentation/security/bloc/query/security_query_event.dart';
-import 'package:auth_app/presentation/security/bloc/query/security_query_state.dart';
 
 class SecurityQueryBloc extends Bloc<SecurityQueryEvent, SecurityQueryState> {
   SecurityQueryBloc(this._repository) : super(const SecurityQueryState()) {

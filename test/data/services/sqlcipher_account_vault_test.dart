@@ -1,17 +1,17 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:auth_app/data/services/remembered_vault_password.dart';
-import 'package:auth_app/data/services/account_payload_database.dart';
-import 'package:auth_app/data/services/account_payload_storage.dart';
-import 'package:auth_app/data/services/account_vault_cipher.dart';
-import 'package:auth_app/data/services/secure_account_store.dart';
-import 'package:auth_app/data/services/sqlcipher_account_database.dart';
-import 'package:auth_app/data/services/sqlcipher_account_vault.dart';
-import 'package:auth_app/data/services/transfer_password_cipher.dart';
+import 'package:authora/data/services/account_payload_database.dart';
+import 'package:authora/data/services/account_payload_storage.dart';
+import 'package:authora/data/services/account_vault_cipher.dart';
+import 'package:authora/data/services/remembered_vault_password.dart';
+import 'package:authora/data/services/secure_account_store.dart';
+import 'package:authora/data/services/sqlcipher_account_database.dart';
+import 'package:authora/data/services/sqlcipher_account_vault.dart';
+import 'package:authora/data/services/transfer_password_cipher.dart';
+import 'package:authora/domain/models/authenticator_account.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:auth_app/domain/models/authenticator_account.dart';
 
 import '../../../integration_test/support/test_app.dart';
 import '../../support/qr_stress_fixture.dart';

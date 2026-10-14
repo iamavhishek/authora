@@ -1,9 +1,9 @@
-import 'package:auth_app/data/repositories/security_repository.dart';
-import 'package:auth_app/l10n/app_localizations.dart';
-import 'package:auth_app/presentation/security/bloc/mutation/security_mutation_bloc.dart';
-import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
-import 'package:auth_app/presentation/security/bloc/query/security_query_event.dart';
-import 'package:auth_app/ui/features/settings/views/settings_screen.dart';
+import 'package:authora/data/repositories/security_repository.dart';
+import 'package:authora/l10n/app_localizations.dart';
+import 'package:authora/presentation/security/bloc/mutation/security_mutation_bloc.dart';
+import 'package:authora/presentation/security/bloc/query/security_query_bloc.dart';
+import 'package:authora/presentation/security/bloc/query/security_query_event.dart';
+import 'package:authora/ui/features/settings/views/settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,8 +1,8 @@
 import 'dart:typed_data';
 
-import 'package:auth_app/data/services/otp/base32_codec.dart';
-import 'package:auth_app/data/services/otp/totp_engine.dart';
-import 'package:auth_app/domain/models/hash_algorithm.dart';
+import 'package:authora/data/services/otp/base32_codec.dart';
+import 'package:authora/data/services/otp/totp_engine.dart';
+import 'package:authora/domain/models/hash_algorithm.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// RFC 6238 Appendix B vectors (8 digits, T0 = 0, period 30).

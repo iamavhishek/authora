@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:auth_app/core/security/native_interaction_tracker.dart';
-import 'package:auth_app/data/services/remembered_vault_password.dart';
+import 'package:authora/core/security/native_interaction_tracker.dart';
+import 'package:authora/data/services/remembered_vault_password.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';

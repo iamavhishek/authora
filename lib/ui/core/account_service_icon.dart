@@ -1,10 +1,10 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:auth_app/presentation/security/bloc/query/security_query_bloc.dart';
-import 'package:auth_app/presentation/security/bloc/query/security_query_state.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:auth_app/data/services/service_icon_loader.dart';
+import 'package:authora/data/services/service_icon_loader.dart';
+import 'package:authora/presentation/security/bloc/query/security_query_bloc.dart';
+import 'package:authora/presentation/security/bloc/query/security_query_state.dart';
+import 'package:authora/ui/core/the_svg_icon_catalog.dart';
 import 'package:flutter/material.dart';
-import 'package:auth_app/ui/core/the_svg_icon_catalog.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 class AccountServiceIcon extends StatelessWidget {
   const AccountServiceIcon({

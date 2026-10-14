@@ -1,4 +1,4 @@
-import 'package:auth_app/domain/models/hash_algorithm.dart';
+import 'package:authora/domain/models/hash_algorithm.dart';
 
 /// Typed per-kind configuration for an [AuthenticatorAccount].
 ///
