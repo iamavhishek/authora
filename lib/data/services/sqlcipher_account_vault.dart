@@ -15,6 +15,8 @@ class SqlCipherAccountVault {
         TargetPlatform.android,
         TargetPlatform.iOS,
         TargetPlatform.macOS,
+        TargetPlatform.linux,
+        TargetPlatform.windows,
       }.contains(defaultTargetPlatform);
   SqlCipherAccountVault({
     Future<SqlCipherAccountDatabase> Function(Uint8List)? open,
@@ -27,7 +29,7 @@ class SqlCipherAccountVault {
   static Future<SqlCipherAccountDatabase> _openNative(Uint8List key) async {
     final folder = await getApplicationSupportDirectory();
     return SqlCipherAccountDatabase(
-      SqlCipherExecutor(path.join(folder.path, 'tokn_sqlcipher.db'), key),
+      createSqlCipherExecutor(path.join(folder.path, 'tokn_sqlcipher.db'), key),
     );
   }
 

@@ -25,7 +25,9 @@ void main() {
         ),
       );
       final key = Uint8List.fromList(List.generate(32, (index) => index + 1));
-      var db = SqlCipherAccountDatabase(SqlCipherExecutor(file.path, key));
+      var db = SqlCipherAccountDatabase(
+        createSqlCipherExecutor(file.path, key),
+      );
       final sample = const AccountTransferCodec().demo().accounts.single;
       final accounts = List.generate(
         100,
@@ -62,17 +64,19 @@ void main() {
           isNot(contains('sqlcipher-private-0')),
         );
         expect(String.fromCharCodes(bytes), isNot(contains(sample.secret)));
-        db = SqlCipherAccountDatabase(SqlCipherExecutor(file.path, key));
+        db = SqlCipherAccountDatabase(createSqlCipherExecutor(file.path, key));
         final opening = Stopwatch()..start();
         expect((await db.readVault()).accounts, accounts);
         opening.stop();
-        // Timings include plugin, Drift and queries, not a simulated cipher.
+        // Timings include native SQLCipher, Drift and queries.
         debugPrint(
           'SQLCipher native 100 accounts: write ${timer.elapsedMilliseconds}ms, reopen/read ${opening.elapsedMilliseconds}ms',
         );
         await db.close();
         final wrong = Uint8List.fromList(key)..[0] ^= 1;
-        db = SqlCipherAccountDatabase(SqlCipherExecutor(file.path, wrong));
+        db = SqlCipherAccountDatabase(
+          createSqlCipherExecutor(file.path, wrong),
+        );
         await expectLater(db.readVault(), throwsA(isA<Exception>()));
       } finally {
         await db.close();
@@ -97,7 +101,7 @@ void main() {
       );
       final vault = SqlCipherAccountVault(
         open: (key) async =>
-            SqlCipherAccountDatabase(SqlCipherExecutor(file.path, key)),
+            SqlCipherAccountDatabase(createSqlCipherExecutor(file.path, key)),
       );
       final app = TestAppHarness();
       try {
