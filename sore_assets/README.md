@@ -5,8 +5,15 @@
 - `android/app-icon-512.png`: Google Play icon, 512 × 512, 32-bit RGBA PNG.
 - `android/feature-graphic-1024x500.png`: feature graphic, 1024 × 500, 24-bit RGB PNG.
 
-Android screenshots are not included: the requested captures came from the iOS
-simulator. iOS captures are kept separate rather than labelled as Android screens.
+- `android/screenshots/`: four 1080 × 1920 Google Play graphics showing offline
+  codes, security controls, encrypted backups, and dark appearance.
+- `android/source/android-*.png`: original 1080 × 2340 captures from a Samsung
+  Galaxy S25 Ultra (SM-S938B), using the real Flutter screens with fictional
+  example.com accounts and public test secrets. Online service icons are off.
+- `android/preview.png`: contact sheet of the four Android graphics.
+
+The capture-only entry point is `tool/store_capture.dart`; it uses the existing
+test harness and in-memory demo data, without changing the production entry point.
 
 ## iOS
 
