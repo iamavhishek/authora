@@ -40,7 +40,11 @@ class SecurityService {
            nativeInteractionTracker ?? NativeInteractionTracker() {
     _remembered =
         rememberedPassword ??
-        RememberedVaultPassword(_storage, _nativeInteractionTracker);
+        RememberedVaultPassword(
+          _storage,
+          _nativeInteractionTracker,
+          localAuthentication: _localAuthentication,
+        );
     _accountStore?.addLockListener(_clearSession);
   }
 
@@ -335,6 +339,7 @@ class SecurityService {
     String? protectedPassword,
   }) async {
     final mode = await _unlockMode();
+    if (!await _remembered.canRememberFor(mode)) return false;
 
     final saved =
         protectedPassword ?? await _remembered.read(mode, pin: _verifiedPin);

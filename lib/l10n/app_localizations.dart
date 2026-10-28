@@ -2051,7 +2051,7 @@ abstract class AppLocalizations {
   /// No description provided for @vaultPasswordSetupHint.
   ///
   /// In en, this message translates to:
-  /// **'This password protects all your account keys and encrypted exports. Keep it safe: it cannot be recovered.'**
+  /// **'This password protects all your account keys and encrypted exports. Keep it safe: it cannot be recovered. On Android phones without a secure screen lock, enter it each time you unlock the vault.'**
   String get vaultPasswordSetupHint;
 
   /// No description provided for @vaultPasswordUnlockHint.

@@ -5,9 +5,12 @@ import 'package:authora/data/services/remembered_vault_password.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:local_auth/local_auth.dart';
 import 'package:mocktail/mocktail.dart';
 
 class _Storage extends Mock implements FlutterSecureStorage {}
+
+class _Authentication extends Mock implements LocalAuthentication {}
 
 void main() {
   late _Storage storage;
@@ -15,6 +18,7 @@ void main() {
   late Map<String, String> values;
   late Map<String, String> protectedValues;
   late RememberedVaultPassword remembered;
+  late _Authentication authentication;
 
   void bind(_Storage target, Map<String, String> data) {
     when(() => target.read(key: any(named: 'key')))
@@ -44,13 +48,59 @@ void main() {
     protectedValues = {};
     bind(storage, values);
     bind(protected, protectedValues);
+    authentication = _Authentication();
+    when(authentication.isDeviceSupported).thenAnswer((_) async => true);
     remembered = RememberedVaultPassword(
       storage,
       NativeInteractionTracker(),
       protectedStorage: protected,
+      localAuthentication: authentication,
     );
   });
   tearDown(() => debugDefaultTargetPlatformOverride = null);
+
+  test(
+    'Android without a screen lock retains no convenience credential',
+    () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      when(authentication.isDeviceSupported).thenAnswer((_) async => false);
+      await remembered.write('Vault123!', RememberedUnlock.device);
+      expect(values, isEmpty);
+      expect(await remembered.read(RememberedUnlock.device), isNull);
+      verifyZeroInteractions(protected);
+    },
+  );
+
+  test('Android without a screen lock retains an app PIN credential', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    when(authentication.isDeviceSupported).thenAnswer((_) async => false);
+    await remembered.write('Vault123!', RememberedUnlock.pin);
+    expect(
+      await remembered.read(RememberedUnlock.pin, pin: '174829'),
+      'Vault123!',
+    );
+    verifyZeroInteractions(protected);
+  });
+
+  test('first device-mode save never initializes biometric storage', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    await remembered.write('Vault123!', RememberedUnlock.device);
+    expect(await remembered.read(RememberedUnlock.device), 'Vault123!');
+    verifyZeroInteractions(protected);
+  });
+
+  test(
+    'removing the phone lock prevents reading an existing shortcut',
+    () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      await remembered.write('Vault123!', RememberedUnlock.device);
+      when(authentication.isDeviceSupported).thenAnswer((_) async => false);
+      expect(await remembered.read(RememberedUnlock.device), isNull);
+      await remembered.write('Vault123!', RememberedUnlock.device);
+      expect(values, isEmpty);
+      verifyZeroInteractions(protected);
+    },
+  );
 
   test('biometric record contains no password and every read uses protected storage', () async {
     await remembered.write('Vault123!', RememberedUnlock.biometric);

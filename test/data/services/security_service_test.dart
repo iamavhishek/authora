@@ -30,6 +30,7 @@ void main() {
     settings = _Storage();
     remembered = _Remembered();
     registerFallbackValue(RememberedUnlock.device);
+    when(() => remembered.canRememberFor(any())).thenAnswer((_) async => true);
     when(() => remembered.read(any(), pin: any(named: 'pin')))
         .thenAnswer((_) async => null);
     when(remembered.hasRecord).thenAnswer((_) async => false);
@@ -79,6 +80,52 @@ void main() {
     verifyNever(store.prepareUnlock);
     verifyNever(challenge);
   });
+
+  test('password-only mode never tries a saved or legacy credential', () async {
+    when(store.requiresPassword).thenAnswer((_) async => true);
+    when(
+      () => remembered.canRememberFor(RememberedUnlock.device),
+    ).thenAnswer((_) async => false);
+    expect(await service.unlockAccounts(), isFalse);
+    verifyNever(() => remembered.read(any(), pin: any(named: 'pin')));
+    verifyNever(store.recoverLegacyPassword);
+    verifyNever(store.prepareUnlock);
+  });
+
+  test(
+    'Android onboarding and manual unlock work without a phone lock',
+    () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      when(auth.isDeviceSupported).thenAnswer((_) async => false);
+      when(() => settings.delete(key: any(named: 'key')))
+          .thenAnswer((_) async {});
+      when(() => store.setVaultPassword('Vault123!')).thenAnswer((_) async {});
+      when(() => store.prepareUnlock(password: 'Vault123!'))
+          .thenAnswer((_) async {});
+      // Exercise the real shortcut store rather than a mock that could hide
+      // accidental biometric storage calls on the password-only path.
+      service = SecurityService(
+        storage: settings,
+        localAuthentication: auth,
+        accountStore: store,
+      );
+      expect(await service.setupVaultPassword(() async => 'Vault123!'), isTrue);
+      verify(() => store.setVaultPassword('Vault123!')).called(1);
+      when(store.requiresPassword).thenAnswer((_) async => true);
+      service.clearVaultKey();
+      expect(await service.unlockAccounts(), isFalse);
+      expect(await service.unlockWithPassword(() async => 'Vault123!'), isTrue);
+      verify(() => store.prepareUnlock(password: 'Vault123!')).called(1);
+      verifyNever(
+        () => settings.write(
+          key: RememberedVaultPassword.recordKey,
+          value: any(named: 'value'),
+        ),
+      );
+      verifyNever(challenge);
+    },
+  );
 
   test(
     'password unlock without app lock never authenticates the device',

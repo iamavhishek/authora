@@ -63,6 +63,7 @@ class TestAppHarness {
 
   Future<void> initialize({
     bool deviceAuthenticationAvailable = false,
+    bool secureScreenLock = true,
     SqlCipherAccountVault? sqlCipherVault,
   }) async {
     final keys = _memoryStorage(keyData, onRead: keyReads.add);
@@ -82,8 +83,9 @@ class TestAppHarness {
       (_) async =>
           deviceAuthenticationAvailable ? [BiometricType.fingerprint] : [],
     );
-    when(deviceAuthentication.isDeviceSupported)
-        .thenAnswer((_) async => deviceAuthenticationAvailable);
+    when(deviceAuthentication.isDeviceSupported).thenAnswer(
+      (_) async => secureScreenLock || deviceAuthenticationAvailable,
+    );
     when(
       () => deviceAuthentication.authenticate(
         localizedReason: any(named: 'localizedReason'),
@@ -99,6 +101,7 @@ class TestAppHarness {
           settings,
           tracker,
           protectedStorage: _memoryStorage(rememberedData),
+          localAuthentication: deviceAuthentication,
         ),
         localAuthentication: deviceAuthentication,
         nativeInteractionTracker: tracker,

@@ -6,6 +6,7 @@ import 'package:authora/data/services/password_key_derivation.dart';
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:local_auth/local_auth.dart';
 
 enum RememberedUnlock { device, pin, biometric }
 
@@ -15,7 +16,9 @@ class RememberedVaultPassword {
     this.storage,
     this.tracker, {
     FlutterSecureStorage? protectedStorage,
-  }) : protectedStorage =
+    LocalAuthentication? localAuthentication,
+  }) : _localAuthentication = localAuthentication ?? LocalAuthentication(),
+       protectedStorage =
            protectedStorage ??
            const FlutterSecureStorage(
              aOptions: AndroidOptions.biometric(
@@ -39,6 +42,20 @@ class RememberedVaultPassword {
   final FlutterSecureStorage storage;
   final FlutterSecureStorage protectedStorage;
   final NativeInteractionTracker tracker;
+  final LocalAuthentication _localAuthentication;
+
+  Future<bool> canRemember() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return true;
+    try {
+      return await _localAuthentication.isDeviceSupported();
+    } on Exception {
+      return false;
+    }
+  }
+
+  Future<bool> canRememberFor(RememberedUnlock mode) async =>
+      mode == RememberedUnlock.pin || await canRemember();
+
   static bool get supportsBiometricProtection =>
       !kIsWeb &&
       (defaultTargetPlatform == TargetPlatform.android ||
@@ -63,6 +80,7 @@ class RememberedVaultPassword {
   }
 
   Future<String?> read(RememberedUnlock mode, {String? pin}) async {
+    if (!await canRememberFor(mode)) return null;
     final raw = await storage.read(key: recordKey);
     if (raw == null) return null;
     final data = jsonDecode(raw) as Map<String, dynamic>;
@@ -108,6 +126,14 @@ class RememberedVaultPassword {
     RememberedUnlock mode, {
     bool pinFallback = false,
   }) async {
+    if (!await canRememberFor(mode)) {
+      // Keep only the password-wrapped vault key on phones without a lock.
+      // Do not initialize the authentication-bound store, even for deletion.
+      await storage.delete(key: recordKey);
+      await storage.delete(key: legacyKey);
+      return;
+    }
+    final hadProtectedRecord = await hasProtectedBiometricRecord();
     final data = <String, dynamic>{'mode': mode.name};
     if (mode == RememberedUnlock.biometric && pinFallback) {
       data['pinFallback'] = true;
@@ -140,7 +166,7 @@ class RememberedVaultPassword {
       throw StateError('Remembered unlock verification failed.');
     }
     await storage.delete(key: legacyKey);
-    if (mode != RememberedUnlock.biometric && supportsBiometricProtection) {
+    if (mode != RememberedUnlock.biometric && hadProtectedRecord) {
       await tracker.run(() => protectedStorage.delete(key: recordKey));
     }
   }
