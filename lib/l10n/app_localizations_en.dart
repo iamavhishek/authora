@@ -1057,7 +1057,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vaultPasswordSetupHint =>
-      'This password protects all your account keys and encrypted exports. Keep it safe: it cannot be recovered.';
+      'This password protects all your account keys and encrypted exports. Keep it safe: it cannot be recovered. On Android phones without a secure screen lock, enter it each time you unlock the vault.';
 
   @override
   String get vaultPasswordUnlockHint =>

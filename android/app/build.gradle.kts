@@ -18,7 +18,12 @@ android {
     }
 
     defaultConfig {
-        applicationId = "np.com.abhishekd.authora"
+        // Run device tests beside the installed app without touching its vault.
+        applicationId = if (providers.gradleProperty("authoraIntegrationTest").orNull == "true") {
+            "np.com.abhishekd.authora.integrationtest"
+        } else {
+            "np.com.abhishekd.authora"
+        }
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

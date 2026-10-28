@@ -414,7 +414,7 @@
   "brandIconsCredit": "Brand icons",
   "vaultPasswordTitle": "Create your vault password",
   "vaultPasswordRules": "Use 8–64 characters with an uppercase letter, a lowercase letter, a number, and a special character.",
-  "vaultPasswordSetupHint": "This password protects all your account keys and encrypted exports. Keep it safe: it cannot be recovered.",
+  "vaultPasswordSetupHint": "This password protects all your account keys and encrypted exports. Keep it safe: it cannot be recovered. On Android phones without a secure screen lock, enter it each time you unlock the vault.",
   "vaultPasswordUnlockHint": "Enter the vault password you created during setup.",
   "vaultPasswordOnboardingHint": "Create a vault password when you finish setup. It protects every account key and your .authora exports.",
   "vaultPasswordUnlockSubtitle": "Enter your vault password to unlock your account keys.",

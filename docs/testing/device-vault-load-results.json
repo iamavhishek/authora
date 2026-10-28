@@ -1,0 +1,59 @@
+{
+  "vault_load_results": [
+    {
+      "keys": 1,
+      "samples": 3,
+      "setup_ms": 15695.778,
+      "write_ms": 15.866,
+      "update_ms": 10.567,
+      "warm_read_median_ms": 3.787,
+      "password_unlock_median_ms": 12241.797,
+      "post_unlock_read_median_ms": 3.481,
+      "database_bytes": 20480
+    },
+    {
+      "keys": 10,
+      "samples": 3,
+      "setup_ms": 13988.856,
+      "write_ms": 29.666,
+      "update_ms": 21.459,
+      "warm_read_median_ms": 4.951,
+      "password_unlock_median_ms": 12015.83,
+      "post_unlock_read_median_ms": 3.457,
+      "database_bytes": 20480
+    },
+    {
+      "keys": 100,
+      "samples": 3,
+      "setup_ms": 14369.688,
+      "write_ms": 46.153,
+      "update_ms": 21.63,
+      "warm_read_median_ms": 7.603,
+      "password_unlock_median_ms": 11999.974,
+      "post_unlock_read_median_ms": 8.197,
+      "database_bytes": 61440
+    },
+    {
+      "keys": 1000,
+      "samples": 3,
+      "setup_ms": 14081.208,
+      "write_ms": 141.47,
+      "update_ms": 92.706,
+      "warm_read_median_ms": 42.988,
+      "password_unlock_median_ms": 12010.997,
+      "post_unlock_read_median_ms": 55.65,
+      "database_bytes": 450560
+    },
+    {
+      "keys": 10000,
+      "samples": 3,
+      "setup_ms": 14845.935,
+      "write_ms": 832.375,
+      "update_ms": 996.77,
+      "warm_read_median_ms": 476.548,
+      "password_unlock_median_ms": 12012.811,
+      "post_unlock_read_median_ms": 489.981,
+      "database_bytes": 4317184
+    }
+  ]
+}
