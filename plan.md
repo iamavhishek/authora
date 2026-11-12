@@ -1,5 +1,10 @@
 # Authora Multi-Algorithm Authenticator Plan
 
+> **Status update (2026-11-12):** Mobile-OTP (mOTP) and legacy Yandex Key
+> (YAOTP) support was removed. Existing rows are deleted on the first vault
+> read; new imports are rejected. The mOTP/YAOTP sections below are historical
+> design notes only.
+
 ## 1. Goal
 
 Extend Authora from a TOTP-only authenticator into an offline authenticator that supports:
