@@ -2,9 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:authora/data/services/otp/base32_codec.dart';
-import 'package:authora/data/services/otp/motp_engine.dart';
 import 'package:authora/data/services/otp/steam_engine.dart';
-import 'package:authora/data/services/otp/yaotp_engine.dart';
 import 'package:authora/domain/models/authenticator_account.dart';
 import 'package:authora/domain/models/authenticator_config.dart';
 import 'package:authora/domain/models/hash_algorithm.dart';
@@ -19,8 +17,6 @@ enum EnrollmentFailureKind {
   unsupportedHash,
   unsupportedDigitsOrPeriod,
   weakSecret,
-  legacyWarning,
-  invalidYaotp,
   duplicate,
 }
 
@@ -78,12 +74,15 @@ class EnrollmentParser {
         ),
       );
     }
-    // Native mOTP puts Issuer:account in the authority. Dart treats the
-    // account as a port, so normalize to a path before standard URI parsing.
-    final normalizedUri = trimmed.startsWith('motp://')
-        ? 'otpauth://motp/${trimmed.substring('motp://'.length)}'
-        : trimmed;
-    final uri = Uri.tryParse(normalizedUri);
+    if (trimmed.toLowerCase().startsWith('motp://')) {
+      return EnrollmentResult.failure(
+        const EnrollmentFailure(
+          EnrollmentFailureKind.unsupportedType,
+          'This enrollment type is not supported.',
+        ),
+      );
+    }
+    final uri = Uri.tryParse(trimmed);
     if (uri == null) {
       return EnrollmentResult.failure(
         const EnrollmentFailure(
@@ -99,7 +98,7 @@ class EnrollmentParser {
           'Duplicate enrollment parameters are not supported.',
         );
       }
-      if (uri.scheme != 'otpauth' && uri.scheme != 'motp') {
+      if (uri.scheme != 'otpauth') {
         return EnrollmentResult.failure(
           const EnrollmentFailure(
             EnrollmentFailureKind.unsupportedType,
@@ -115,13 +114,7 @@ class EnrollmentParser {
           return _parseHotp(uri);
         case 'steam':
           return _parseSteam(uri);
-        case 'motp':
-          return _parseMotp(uri);
-        case 'yaotp':
-          return _parseYaotp(uri);
         default:
-          // `motp://...` uses scheme as type.
-          if (uri.scheme == 'motp') return _parseMotp(uri);
           return EnrollmentResult.failure(
             const EnrollmentFailure(
               EnrollmentFailureKind.unsupportedType,
@@ -295,146 +288,6 @@ class EnrollmentParser {
     }
   }
 
-  EnrollmentResult _parseMotp(Uri uri) {
-    final params = uri.queryParameters;
-    final secretRaw = params['secret'] ?? params['initsecret'];
-    if (secretRaw == null || secretRaw.trim().isEmpty) {
-      throw const EnrollmentFailure(
-        EnrollmentFailureKind.malformedSecret,
-        'The Mobile-OTP secret is missing.',
-      );
-    }
-    final secret = secretRaw.trim().replaceAll(RegExp(r'\s+'), '');
-    try {
-      MotpEngine.validateInitSecret(secret);
-    } on FormatException catch (e) {
-      throw EnrollmentFailure(EnrollmentFailureKind.malformedSecret, e.message);
-    }
-    final labelParts = _labelParts(uri);
-    // PIN is optional at import (ask-every-time default). Validate if present.
-    final pin = params['pin']?.trim();
-    if (pin != null && pin.isNotEmpty) {
-      try {
-        MotpEngine.validatePin(pin);
-      } on FormatException catch (e) {
-        throw EnrollmentFailure(
-          EnrollmentFailureKind.malformedSecret,
-          e.message,
-        );
-      }
-    }
-    final account = AuthenticatorAccount(
-      id: _secureId(),
-      issuer: labelParts.issuer,
-      label: labelParts.label,
-      secret: secret,
-      config: const MotpConfig(
-        pinPolicy: MotpPinPolicy.askEveryTime,
-      ),
-    );
-    return EnrollmentResult.success(
-      EnrollmentDraft(
-        account: account,
-        legacyMessage: 'Mobile-OTP is a legacy MD5-based format. Prefer TOTP for new credentials.',
-        secretStrength: AssessSecretStrength.legacy(
-          'Mobile-OTP is a legacy format (MD5, 64-bit secret) kept for '
-          'compatibility. Prefer TOTP for new credentials.',
-        ),
-      ),
-    );
-  }
-
-  EnrollmentResult _parseYaotp(Uri uri) {
-    final params = uri.queryParameters;
-    final secretRaw = params['secret'];
-    if (secretRaw == null || secretRaw.trim().isEmpty) {
-      throw const EnrollmentFailure(
-        EnrollmentFailureKind.invalidYaotp,
-        'The Yandex payload is missing.',
-      );
-    }
-    final secret = secretRaw
-        .trim()
-        .replaceAll(RegExp(r'\s+'), '')
-        .toUpperCase();
-    final int embeddedPinLength;
-    try {
-      final payload = YaotpPayload.parse(secret);
-      embeddedPinLength = payload.pinLength == 0
-          ? int.tryParse(
-                  (params['pin_length'] ?? params['pinLength'] ?? '').trim(),
-                ) ??
-                (params['pin']?.trim().length ?? 0)
-          : payload.pinLength;
-      payload.dispose();
-    } on FormatException catch (e) {
-      throw EnrollmentFailure(EnrollmentFailureKind.invalidYaotp, e.message);
-    }
-    if (embeddedPinLength < 4 || embeddedPinLength > 16) {
-      throw const EnrollmentFailure(
-        EnrollmentFailureKind.invalidYaotp,
-        'Raw Yandex keys require pin_length (4–16), or a PIN to specify its length.',
-      );
-    }
-    final pin = params['pin']?.trim() ?? '';
-    if (pin.isNotEmpty) {
-      try {
-        YaotpEngine.validatePin(pin);
-      } on FormatException catch (e) {
-        throw EnrollmentFailure(EnrollmentFailureKind.invalidYaotp, e.message);
-      }
-      if (pin.length != embeddedPinLength) {
-        throw const EnrollmentFailure(
-          EnrollmentFailureKind.invalidYaotp,
-          'The Yandex PIN length does not match the payload.',
-        );
-      }
-    }
-    final pinLengthRaw = params['pin_length'] ?? params['pinLength'];
-    if (pinLengthRaw != null) {
-      final expectedLen = int.tryParse(pinLengthRaw.trim());
-      if (expectedLen != embeddedPinLength) {
-        throw const EnrollmentFailure(
-          EnrollmentFailureKind.invalidYaotp,
-          'The Yandex PIN length does not match pin_length.',
-        );
-      }
-    }
-    final lengthRaw = params['length'];
-    if (lengthRaw != null && lengthRaw.trim() != '8') {
-      throw const EnrollmentFailure(
-        EnrollmentFailureKind.invalidYaotp,
-        'Only 8-character Yandex codes are supported.',
-      );
-    }
-    final chars = params['chars']?.trim().toLowerCase();
-    if (chars != null && chars != 'alpha') {
-      throw const EnrollmentFailure(
-        EnrollmentFailureKind.invalidYaotp,
-        'Only alphabetic Yandex codes are supported.',
-      );
-    }
-    final label = _labelParts(uri, allowEmptyLabel: true);
-    final account = AuthenticatorAccount(
-      id: _secureId(),
-      issuer: label.issuer.isEmpty ? 'Yandex' : label.issuer,
-      label: label.label.isEmpty ? 'Yandex' : label.label,
-      secret: secret,
-      config: YaotpConfig(pinLength: embeddedPinLength),
-    );
-    return EnrollmentResult.success(
-      EnrollmentDraft(
-        account: account,
-        legacyMessage:
-            'Legacy Yandex Key format. Enter your PIN when revealing a code.',
-        secretStrength: AssessSecretStrength.legacy(
-          'Yandex Key legacy format kept for compatibility. '
-          'Prefer standard TOTP for new credentials.',
-        ),
-      ),
-    );
-  }
-
   // ---- helpers ----
 
   String _secret(Uri uri) {
@@ -474,9 +327,7 @@ class EnrollmentParser {
     bool allowEmptyLabel = false,
   }) {
     // Percent-decode once via Uri parsing (pathSegments are decoded).
-    final decodedLabel = uri.scheme == 'motp'
-        ? Uri.decodeComponent(uri.authority)
-        : uri.pathSegments.join('/');
+    final decodedLabel = uri.pathSegments.join('/');
     final separator = decodedLabel.indexOf(':');
     final issuerParam = uri.queryParameters['issuer'];
     var issuer = issuerParam ?? '';

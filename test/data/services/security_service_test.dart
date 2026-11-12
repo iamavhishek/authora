@@ -37,6 +37,13 @@ void main() {
     when(remembered.needsPinMigration).thenAnswer((_) async => false);
     when(remembered.hasProtectedBiometricRecord).thenAnswer((_) async => false);
     when(() => remembered.write(any(), any())).thenAnswer((_) async {});
+    when(
+      () => remembered.write(
+        any(),
+        any(),
+        pinFallback: any(named: 'pinFallback'),
+      ),
+    ).thenAnswer((_) async {});
     service = SecurityService(
       rememberedPassword: remembered,
       storage: settings,
@@ -50,15 +57,24 @@ void main() {
     when(store.recoverLegacyPassword).thenAnswer((_) async => null);
     when(store.requiresAuthentication).thenAnswer((_) async => true);
     when(store.prepareUnlock).thenAnswer((_) async {});
+    final settingsValues = <String, String>{};
     when(
       () => settings.read(key: any(named: 'key')),
-    ).thenAnswer((_) async => null);
+    ).thenAnswer((call) async => settingsValues[call.namedArguments[#key]]);
     when(
       () => settings.write(
         key: any(named: 'key'),
         value: any(named: 'value'),
       ),
-    ).thenAnswer((_) async {});
+    ).thenAnswer((call) async {
+      settingsValues[call.namedArguments[#key] as String] =
+          call.namedArguments[#value] as String;
+    });
+    when(() => settings.delete(key: any(named: 'key'))).thenAnswer((
+      call,
+    ) async {
+      settingsValues.remove(call.namedArguments[#key]);
+    });
     when(
       () => auth.authenticate(
         localizedReason: 'Unlock Authora to view your verification codes',
@@ -98,11 +114,10 @@ void main() {
       debugDefaultTargetPlatformOverride = TargetPlatform.android;
       addTearDown(() => debugDefaultTargetPlatformOverride = null);
       when(auth.isDeviceSupported).thenAnswer((_) async => false);
-      when(() => settings.delete(key: any(named: 'key')))
-          .thenAnswer((_) async {});
       when(() => store.setVaultPassword('Vault123!')).thenAnswer((_) async {});
-      when(() => store.prepareUnlock(password: 'Vault123!'))
-          .thenAnswer((_) async {});
+      when(
+        () => store.prepareUnlock(password: any(named: 'password')),
+      ).thenAnswer((_) async {});
       // Exercise the real shortcut store rather than a mock that could hide
       // accidental biometric storage calls on the password-only path.
       service = SecurityService(
@@ -112,17 +127,17 @@ void main() {
       );
       expect(await service.setupVaultPassword(() async => 'Vault123!'), isTrue);
       verify(() => store.setVaultPassword('Vault123!')).called(1);
-      when(store.requiresPassword).thenAnswer((_) async => true);
-      service.clearVaultKey();
-      expect(await service.unlockAccounts(), isFalse);
-      expect(await service.unlockWithPassword(() async => 'Vault123!'), isTrue);
-      verify(() => store.prepareUnlock(password: 'Vault123!')).called(1);
       verifyNever(
         () => settings.write(
           key: RememberedVaultPassword.recordKey,
           value: any(named: 'value'),
         ),
       );
+      when(store.requiresPassword).thenAnswer((_) async => true);
+      service.clearVaultKey();
+      expect(await service.unlockAccounts(), isFalse);
+      expect(await service.unlockWithPassword(() async => 'Vault123!'), isTrue);
+      verify(() => store.prepareUnlock(password: 'Vault123!')).called(1);
       verifyNever(challenge);
     },
   );

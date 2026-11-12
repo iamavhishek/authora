@@ -179,7 +179,7 @@ return reset();case _:
 
 class TransferMutationExport implements TransferMutationEvent {
   const TransferMutationExport(this.format, {this.demo = false, this.requestPassword});
-
+  
 
  final  TransferFormat format;
 @JsonKey() final  bool demo;
@@ -247,7 +247,7 @@ as Future<String?> Function()?,
 
 class TransferMutationConfirmImport implements TransferMutationEvent {
   const TransferMutationConfirmImport();
-
+  
 
 
 
@@ -275,7 +275,7 @@ int get hashCode => runtimeType.hashCode;
 
 class TransferMutationReset implements TransferMutationEvent {
   const TransferMutationReset();
-
+  
 
 
 

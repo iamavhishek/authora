@@ -25,13 +25,26 @@ sealed class AuthenticatorConfig {
       case 'steam':
         return SteamConfig.fromJson(json);
       case 'motp':
-        return MotpConfig.fromJson(json);
       case 'yaotp':
-        return YaotpConfig.fromJson(json);
+        // Parsed only so a one-time migration can identify and delete these
+        // unsupported legacy accounts. They are never generated or imported.
+        return LegacyConfig(type);
       default:
         throw FormatException('Unsupported authenticator type "$type".');
     }
   }
+}
+
+/// Marker for removed legacy kinds. Existing rows are deleted during the
+/// first vault read; new enrollments are rejected by [EnrollmentParser].
+class LegacyConfig extends AuthenticatorConfig {
+  const LegacyConfig(this.type);
+
+  @override
+  final String type;
+
+  @override
+  Map<String, dynamic> toJson() => {'type': type};
 }
 
 class TotpConfig extends AuthenticatorConfig {
@@ -127,68 +140,5 @@ class SteamConfig extends AuthenticatorConfig {
     if (period == null) return const SteamConfig();
     if (period is! int) throw const FormatException('Invalid Steam config.');
     return SteamConfig(periodSeconds: period);
-  }
-}
-
-enum MotpPinPolicy { askEveryTime, stored }
-
-class MotpConfig extends AuthenticatorConfig {
-  const MotpConfig({
-    this.periodSeconds = 10,
-    required this.pinPolicy,
-    this.hasStoredPin = false,
-  });
-
-  final int periodSeconds;
-  final MotpPinPolicy pinPolicy;
-  final bool hasStoredPin;
-
-  @override
-  String get type => 'motp';
-
-  @override
-  Map<String, dynamic> toJson() => {
-    'type': type,
-    'periodSeconds': periodSeconds,
-    'pinPolicy': pinPolicy.name,
-    'hasStoredPin': hasStoredPin,
-  };
-
-  static MotpConfig fromJson(Map<String, dynamic> json) {
-    final period = (json['periodSeconds'] as num?)?.toInt() ?? 10;
-    final policyRaw = json['pinPolicy'] as String? ?? 'askEveryTime';
-    final policy = MotpPinPolicy.values.firstWhere(
-      (v) => v.name == policyRaw,
-      orElse: () => MotpPinPolicy.askEveryTime,
-    );
-    return MotpConfig(
-      periodSeconds: period,
-      pinPolicy: policy,
-      hasStoredPin: json['hasStoredPin'] == true,
-    );
-  }
-}
-
-class YaotpConfig extends AuthenticatorConfig {
-  const YaotpConfig({required this.pinLength, this.periodSeconds = 30});
-
-  final int pinLength;
-  final int periodSeconds;
-
-  @override
-  String get type => 'yaotp';
-
-  @override
-  Map<String, dynamic> toJson() => {
-    'type': type,
-    'pinLength': pinLength,
-    'periodSeconds': periodSeconds,
-  };
-
-  static YaotpConfig fromJson(Map<String, dynamic> json) {
-    final pinLength = json['pinLength'];
-    final period = (json['periodSeconds'] as num?)?.toInt() ?? 30;
-    if (pinLength is! int) throw const FormatException('Invalid YAOTP config.');
-    return YaotpConfig(pinLength: pinLength, periodSeconds: period);
   }
 }

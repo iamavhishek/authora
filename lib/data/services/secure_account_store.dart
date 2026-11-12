@@ -7,9 +7,7 @@ import 'package:authora/data/services/account_payload_storage.dart';
 import 'package:authora/data/services/account_row_vault.dart';
 import 'package:authora/data/services/account_vault_cipher.dart';
 import 'package:authora/data/services/otp/base32_codec.dart';
-import 'package:authora/data/services/otp/motp_engine.dart';
 import 'package:authora/data/services/otp/steam_engine.dart';
-import 'package:authora/data/services/otp/yaotp_engine.dart';
 import 'package:authora/data/services/sqlcipher_account_vault.dart';
 import 'package:authora/data/services/transfer_password_cipher.dart';
 import 'package:authora/domain/models/auth_account.dart';
@@ -67,6 +65,8 @@ class SecureAccountStore {
   final AccountVaultCipher? _vaultCipher;
   final SqlCipherAccountVault? _sqlVault;
   static const _sqlRootKey = 'tokn.sqlcipher.key-envelope.v1';
+  static const sqlRootStorageKey = _sqlRootKey;
+  static const passwordProtectionKey = 'tokn.vault.password_protected';
   static const databaseCredentialPrefix = 'tokn-sqlcipher-key-v1:';
 
   Future<String?> _sqlRoot() => _sqlVault == null
@@ -258,9 +258,14 @@ class SecureAccountStore {
   }
 
   Future<bool?> passwordProtectionStatus() async {
-    final value = await _storage.read(key: 'tokn.vault.password_protected');
+    final value = await _storage.read(key: passwordProtectionKey);
     return value == null ? null : value == 'true';
   }
+
+  bool passwordProtectedFromRoot(String? root) =>
+      root != null &&
+      _vaultCipher != null &&
+      _vaultCipher.envelope(root)['passwordProtected'] == true;
 
   Future<void> setVaultPassword(String password) => _serialize(() async {
     final error = TransferPasswordCipher.validate(password);
@@ -319,8 +324,9 @@ class SecureAccountStore {
     final root = await _sqlRoot();
     if (root != null) {
       final epoch = accessEpoch;
-      await _vaultCipher!.prepare(root);
-      final key = _vaultCipher.copyUnlockedKey(root);
+      final cipher = _vaultCipher!;
+      await cipher.prepare(root);
+      final key = cipher.copyUnlockedKey(root);
       try {
         await _sqlVault!.open(key);
         await _verifySqlInitialized();
@@ -328,7 +334,7 @@ class SecureAccountStore {
           throw StateError('Account authentication expired.');
         }
       } catch (_) {
-        _vaultCipher.clear();
+        cipher.clear();
         _sqlVault?.lock();
         rethrow;
       } finally {
@@ -551,8 +557,9 @@ class SecureAccountStore {
     _requireSession(epoch);
     if (root != null) {
       if (!_sqlVault!.isOpen) {
-        await _vaultCipher!.prepare(root);
-        final key = _vaultCipher.copyUnlockedKey(root);
+        final cipher = _vaultCipher!;
+        await cipher.prepare(root);
+        final key = cipher.copyUnlockedKey(root);
         try {
           await _sqlVault.open(key);
           await _verifySqlInitialized();
@@ -781,13 +788,25 @@ class SecureAccountStore {
         previousRaw,
         () => _requireSession(epoch),
       );
-      for (final account in accounts) {
+      final kept = accounts
+          .where((account) => account.config is! LegacyConfig)
+          .toList(growable: false);
+      if (kept.length != accounts.length) {
+        await _rows.write(
+          kept,
+          tags.cast<String>(),
+          previousRaw,
+          () => _requireSession(epoch),
+        );
+        _requireSession(epoch);
+      }
+      for (final account in kept) {
         validateAccount(account);
       }
       _requireSession(epoch);
       _tagCatalog = TagNames.normalize(tags.cast<String>());
       _lastEncoded = null;
-      return accounts;
+      return kept;
     }
     if (decoded is List<dynamic>) {
       _tagCatalog = const [];
@@ -809,17 +828,35 @@ class SecureAccountStore {
               ))) {
         throw const FormatException('Invalid tag catalog.');
       }
-      final accounts = (decoded['accounts'] as List<dynamic>)
+      final parsed = (decoded['accounts'] as List<dynamic>)
           .map((value) {
             if (value is! Map<String, dynamic>) {
               throw const FormatException('Invalid account entry.');
             }
-            final account = AuthenticatorAccount.fromJson(value);
-            validateAccount(account);
-            return account;
+            return AuthenticatorAccount.fromJson(value);
           })
           .toList(growable: false);
-      _lastEncoded = null;
+      final accounts = parsed
+          .where((account) => account.config is! LegacyConfig)
+          .toList(growable: false);
+      if (accounts.length != parsed.length) {
+        final tagList = (tags as List?)?.cast<String>() ?? const <String>[];
+        var encoded = _encodeEnvelope(accounts, tags: tagList);
+        if (previousRaw.startsWith(AccountVaultCipher.prefix)) {
+          final cipher = _vaultCipher!;
+          await cipher.prepare(previousRaw);
+          encoded = await cipher.encrypt(
+            encoded,
+            authenticated:
+                cipher.envelope(previousRaw)['authenticated'] as bool,
+          );
+        }
+        await _commit(encoded: encoded, epoch: epoch);
+        _lastEncoded = encoded;
+      }
+      for (final account in accounts) {
+        validateAccount(account);
+      }
       _tagCatalog = TagNames.normalize(
         (tags as List?)?.cast<String>() ?? const [],
       );
@@ -946,7 +983,6 @@ class SecureAccountStore {
         account.label.length > 128) {
       throw const FormatException('Incomplete account entry.');
     }
-    final storedPin = account.storedPin;
     final config = account.config;
     switch (config) {
       case TotpConfig(:final digits, :final periodSeconds):
@@ -970,54 +1006,8 @@ class SecureAccountStore {
           sharedSecret: account.secret,
           now: DateTime.fromMillisecondsSinceEpoch(0),
         );
-      case MotpConfig(:final periodSeconds):
-        try {
-          MotpEngine.validateInitSecret(account.secret);
-        } on FormatException {
-          throw const FormatException('Incomplete account entry.');
-        }
-        if (periodSeconds != 10) {
-          throw const FormatException('Incomplete account entry.');
-        }
-      case YaotpConfig(:final pinLength):
-        if (config.periodSeconds != 30) {
-          throw const FormatException('Invalid Yandex period.');
-        }
-        if (pinLength < 4 || pinLength > 16) {
-          throw const FormatException('Incomplete account entry.');
-        }
-        try {
-          final payload = YaotpPayload.parse(account.secret);
-          try {
-            if (payload.pinLength != 0 && payload.pinLength != pinLength) {
-              throw const FormatException('Incomplete account entry.');
-            }
-          } finally {
-            payload.dispose();
-          }
-        } on FormatException {
-          throw const FormatException('Incomplete account entry.');
-        }
-    }
-    // A stored PIN is equivalent to another secret: allowed only for the
-    // legacy PIN-based kinds and never longer than 16 digits.
-    if (storedPin != null) {
-      if (config is! MotpConfig && config is! YaotpConfig) {
-        throw const FormatException('Incomplete account entry.');
-      }
-      if (!RegExp(r'^\d{4,16}$').hasMatch(storedPin)) {
-        throw const FormatException('Incomplete account entry.');
-      }
-      if (config is YaotpConfig && storedPin.length != config.pinLength) {
-        throw const FormatException('Incomplete account entry.');
-      }
-      if (config is MotpConfig) {
-        try {
-          MotpEngine.validatePin(storedPin);
-        } on FormatException {
-          throw const FormatException('Incomplete account entry.');
-        }
-      }
+      case LegacyConfig():
+        throw const FormatException('Unsupported legacy account.');
     }
   }
 

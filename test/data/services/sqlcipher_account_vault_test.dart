@@ -51,6 +51,54 @@ void main() {
     await app.initialize(sqlCipherVault: vault);
   });
 
+  test('legacy mOTP/Yandex rows are deleted on read', () async {
+    final db = SqlCipherAccountDatabase(
+      NativeDatabase(File('${folder.path}/legacy-rows.db')),
+    );
+    addTearDown(db.close);
+    await db
+        .into(db.vaultAccounts)
+        .insert(
+          VaultAccountsCompanion.insert(
+            id: 'legacy-yaotp',
+            record: jsonEncode({
+              'schemaVersion': 2,
+              'id': 'legacy-yaotp',
+              'issuer': 'Yandex',
+              'label': 'user',
+              'secret': 'LA2V6KMCGYMWWVEW64RNP3JA3IAAAAAAHTSG4HRZPI',
+              'config': {'type': 'yaotp', 'pinLength': 4, 'periodSeconds': 30},
+            }),
+            position: 0,
+          ),
+        );
+    await db
+        .into(db.vaultAccounts)
+        .insert(
+          VaultAccountsCompanion.insert(
+            id: 'keep-totp',
+            record: jsonEncode({
+              'schemaVersion': 2,
+              'id': 'keep-totp',
+              'issuer': 'Example',
+              'label': 'user',
+              'secret': 'JBSWY3DPEHPK3PXP',
+              'config': {
+                'type': 'totp',
+                'algorithm': 'SHA1',
+                'digits': 6,
+                'periodSeconds': 30,
+              },
+            }),
+            position: 1,
+          ),
+        );
+    final result = await db.readVault();
+    expect(result.accounts.map((account) => account.id), ['keep-totp']);
+    final remaining = await db.select(db.vaultAccounts).get();
+    expect(remaining.map((row) => row.id), ['keep-totp']);
+  });
+
   test('migration failure retains the legacy vault and can be retried with the password', () async {
     failWrites = true;
     await expectLater(

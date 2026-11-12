@@ -12,12 +12,10 @@ class GenerateAuthCode {
   GeneratedCode call(
     AuthenticatorAccount account, {
     required DateTime now,
-    String? pin,
     int? counterOverride,
   }) => _registry.generate(
     account: account,
     now: now,
-    pin: pin,
     counterOverride: counterOverride,
   );
 }

@@ -67,19 +67,12 @@ rely on the phone's clock being correct.
 | TOTP | SHA-1, SHA-256, SHA-512 | 6–10 digits | Configurable 15–300 seconds |
 | HOTP | SHA-1, SHA-256, SHA-512 | 6–8 digits | Explicit counter advance |
 | Steam Guard | SHA-1 | 5 characters | 30 seconds |
-| Mobile-OTP (mOTP) | MD5 | 6 hexadecimal characters | 10 seconds |
-| Yandex Key (YAOTP) | SHA-256 | 8 lowercase letters | 30 seconds |
 
 HOTP counters advance only on an explicit generation action, not refreshes or
 timer ticks. The updated counter is saved before its code is revealed.
 
 Steam support is limited to offline login codes. Server enrollment, trade
 confirmations, and market confirmations are not supported.
-
-mOTP and YAOTP are legacy compatibility formats, not recommended for new
-credentials. Legacy PINs are prompted for and held for the current unlocked
-session unless explicitly saved. Valid PIN syntax does not prove it matches
-the provider; Authora does not verify it with a server.
 
 ### Import compatibility
 
@@ -88,17 +81,9 @@ the provider; Authora does not verify it with a server.
 - Steam TOTP URIs identified by `encoder=steam`, a `steam` parameter, or the
   Steam issuer. Review the detected type before importing. These use Base32
   secrets; direct Steam/manual enrollment accepts Base64 shared secrets.
-- Native `motp://Issuer:account?secret=…` and `otpauth://motp/…` imports.
-  mOTP secrets are case-sensitive printable ASCII, 16–1024 characters;
-  PINs must contain exactly four digits.
-- Yandex full payloads with checksum validation, plus raw keys containing
-  exactly 16 decoded bytes. Raw-key enrollment requires `pin_length=4..16`
-  or a supplied PIN to establish its length. Importing a PIN does not save it.
-  Ordinary Yandex TOTP credentials use the standard TOTP type.
 - Base32 setup keys can include whitespace and hyphen separators.
 
 Keys weaker than 128 bits can be imported only after an explicit warning.
-Yandex compatibility is covered by the account-engine tests.
 
 Online service icons are off by default. Enable them during onboarding or in
 Settings → Security & privacy to download logos from thesvg.org. Requests reveal

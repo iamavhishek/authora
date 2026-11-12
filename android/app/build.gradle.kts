@@ -9,8 +9,8 @@ plugins {
 
 android {
     namespace = "np.com.abhishekd.authora"
-    compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    compileSdk = 37
+    ndkVersion = "29.0.14206865"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -76,6 +76,7 @@ android {
             }
         }
     }
+    compileSdkMinor = 0
 }
 
 kotlin {

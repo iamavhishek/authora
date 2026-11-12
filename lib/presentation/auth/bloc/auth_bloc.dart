@@ -45,7 +45,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }) async {
     try {
       final settings = await _repository.loadSettings();
-
       emit(
         state.copyWith(
           status: _authenticationActive ? state.status : AuthStatus.loaded,
@@ -213,6 +212,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         isLocked: !authenticated,
         secretsAccessible: authenticated,
         errorMessage: authenticated
+            ? null
+            : state.vaultPasswordEnabled && !state.appLockEnabled
             ? null
             : 'Authentication was not completed.',
       ),

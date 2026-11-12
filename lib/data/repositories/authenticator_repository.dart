@@ -96,10 +96,8 @@ class AuthenticatorRepository {
         });
       case SteamConfig():
         break;
-      case MotpConfig():
-        break;
-      case YaotpConfig():
-        break;
+      case LegacyConfig():
+        throw const FormatException('Unsupported legacy account.');
     }
     return Uri(
       scheme: 'otpauth',
@@ -109,14 +107,9 @@ class AuthenticatorRepository {
     ).toString();
   }
 
-  GeneratedCode codeFor(
-    AuthenticatorAccount account,
-    DateTime now, {
-    String? pin,
-  }) => _generate(
+  GeneratedCode codeFor(AuthenticatorAccount account, DateTime now) => _generate(
     account,
     now: now,
-    pin: pin ?? account.storedPin,
   ).copyWith(tags: account.tags, iconSlug: account.iconSlug);
 
   /// Parses [uri] without persisting. Throws [EnrollmentFailure] on invalid
@@ -178,10 +171,8 @@ class AuthenticatorRepository {
         counter = hotpCounter;
       case SteamConfig(periodSeconds: final steamPeriod):
         period = steamPeriod;
-      case MotpConfig(periodSeconds: final motpPeriod):
-        period = motpPeriod;
-      case YaotpConfig(periodSeconds: final yaotpPeriod):
-        period = yaotpPeriod;
+      case LegacyConfig():
+        throw const FormatException('Unsupported legacy account.');
     }
     return (
       EnrollmentPreview(
@@ -318,28 +309,6 @@ class AuthenticatorRepository {
     ).toString(),
   );
 
-  Future<void> addManualMotp({
-    required String issuer,
-    required String label,
-    required String initSecret,
-    String? pin,
-  }) => _serializeMutation(() async {
-    final result = _parser.parse(
-      Uri(
-        scheme: 'otpauth',
-        host: 'motp',
-        path: '$issuer:$label',
-        queryParameters: {
-          'secret': initSecret,
-          'issuer': issuer,
-          if (pin != null && pin.isNotEmpty) 'pin': pin,
-        },
-      ).toString(),
-    );
-    if (result.failure != null) throw result.failure!;
-    await _insert(result.draft!.account);
-  });
-
   /// The single explicit HOTP state transition. The imported counter is the
   /// next counter to use: returns the code for it and atomically persists
   /// `counter + 1`. Never triggered by rebuilds, refreshes, or timer ticks —
@@ -437,47 +406,6 @@ class AuthenticatorRepository {
     await saveAccounts(updated);
   });
 
-  /// Stores a legacy PIN inside the encrypted vault. Callers must have
-  /// authenticated the user and shown the possession warning first.
-  Future<void> setStoredPin(String accountId, String pin) =>
-      _serializeMutation(() async {
-        final accounts = await store.read();
-        final index = accounts.indexWhere((a) => a.id == accountId);
-        if (index == -1) throw const FormatException('Account not found.');
-        final account = accounts[index];
-        if (account.config is! MotpConfig && account.config is! YaotpConfig) {
-          throw const FormatException('This account does not use a PIN.');
-        }
-        final config = account.config;
-        final candidate = account.copyWith(
-          storedPin: pin,
-          config: config is MotpConfig
-              ? const MotpConfig(
-                  pinPolicy: MotpPinPolicy.stored,
-                  hasStoredPin: true,
-                )
-              : config,
-        );
-        SecureAccountStore.validateAccount(candidate);
-        final updated = List<AuthenticatorAccount>.from(accounts)
-          ..[index] = candidate;
-        await saveAccounts(updated);
-      });
-
-  Future<void> clearStoredPin(String accountId) => _serializeMutation(() async {
-    final accounts = await store.read();
-    final index = accounts.indexWhere((a) => a.id == accountId);
-    if (index == -1) throw const FormatException('Account not found.');
-    final updated = List<AuthenticatorAccount>.from(accounts)
-      ..[index] = accounts[index].copyWith(
-        clearStoredPin: true,
-        config: accounts[index].config is MotpConfig
-            ? const MotpConfig(pinPolicy: MotpPinPolicy.askEveryTime)
-            : accounts[index].config,
-      );
-    await saveAccounts(updated);
-  });
-
   Future<void> remove(String id) => _serializeMutation(() async {
     final accounts = await store.read();
     await saveAccounts(
@@ -541,7 +469,6 @@ extension on GeneratedCode {
     counter: counter,
     secondsRemaining: secondsRemaining,
     progress: progress,
-    pinRequired: pinRequired,
     tags: tags,
     iconSlug: iconSlug,
   );

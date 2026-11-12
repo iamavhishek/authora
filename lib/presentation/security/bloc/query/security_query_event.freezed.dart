@@ -173,7 +173,7 @@ return refresh();case _:
 
 class SecurityQueryLoad implements SecurityQueryEvent {
   const SecurityQueryLoad();
-
+  
 
 
 
@@ -201,7 +201,7 @@ int get hashCode => runtimeType.hashCode;
 
 class SecurityQueryRefresh implements SecurityQueryEvent {
   const SecurityQueryRefresh();
-
+  
 
 
 

@@ -10,7 +10,6 @@ class GeneratedCode {
     this.counter,
     this.secondsRemaining,
     this.progress,
-    this.pinRequired = false,
     this.tags = const [],
     this.iconSlug = '',
   });
@@ -24,7 +23,6 @@ class GeneratedCode {
   final int? counter;
   final int? secondsRemaining;
   final double? progress;
-  final bool pinRequired;
   final List<String> tags;
   final String iconSlug;
 
@@ -43,7 +41,6 @@ class GeneratedCode {
     counter: counter,
     secondsRemaining: secondsRemaining,
     progress: progress,
-    pinRequired: pinRequired,
     tags: tags ?? this.tags,
     iconSlug: iconSlug ?? this.iconSlug,
   );
@@ -51,7 +48,7 @@ class GeneratedCode {
   @override
   String toString() =>
       'GeneratedCode(accountId: $accountId, kind: $kind, '
-      'counter: $counter, pinRequired: $pinRequired)';
+      'counter: $counter)';
 
   // Display equality: countdown position participates so time-based cards
   // re-render every tick (smooth rail), while HOTP cards (no countdown
@@ -70,8 +67,7 @@ class GeneratedCode {
           other.code == code &&
           other.nextCode == nextCode &&
           other.counter == counter &&
-          other.secondsRemaining == secondsRemaining &&
-          other.pinRequired == pinRequired);
+          other.secondsRemaining == secondsRemaining);
 
   @override
   int get hashCode => Object.hash(
@@ -84,6 +80,5 @@ class GeneratedCode {
     nextCode,
     counter,
     secondsRemaining,
-    pinRequired,
   );
 }

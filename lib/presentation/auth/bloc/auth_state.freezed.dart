@@ -222,7 +222,7 @@ return $default(_that.status,_that.appLockEnabled,_that.vaultPasswordEnabled,_th
 
 class _AuthState implements AuthState {
   const _AuthState({this.status = AuthStatus.initial, this.appLockEnabled = false, this.vaultPasswordEnabled = false, this.biometricUnlockEnabled = false, this.appPinEnabled = false, this.onboardingComplete = false, this.isLocked = false, this.secretsAccessible = false, this.nativeSuspended = false, this.errorMessage});
-
+  
 
 @override@JsonKey() final  AuthStatus status;
 @override@JsonKey() final  bool appLockEnabled;

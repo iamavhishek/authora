@@ -31,8 +31,6 @@ class EnrollmentPreview {
     'totp' => 'Time-based (TOTP)',
     'hotp' => 'Counter-based (HOTP)',
     'steam' => 'Steam Guard',
-    'motp' => 'Mobile-OTP (Legacy)',
-    'yaotp' => 'Yandex Key (Legacy)',
     _ => kind,
   };
 

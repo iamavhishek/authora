@@ -798,12 +798,6 @@ class AppLocalizationsNe extends AppLocalizations {
   String get steamLabel => 'Steam Guard';
 
   @override
-  String get motpLabel => 'Mobile-OTP (पुरानो)';
-
-  @override
-  String get yaotpLabel => 'Yandex Key (पुरानो)';
-
-  @override
   String get enterServiceName => 'सेवाको नाम लेख्नुहोस्';
 
   @override
@@ -828,16 +822,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get sharedSecret => 'साझा गोप्य कुञ्जी';
 
   @override
-  String get initSecret => 'सुरुको गोप्य कुञ्जी (कम्तीमा १६ अक्षर)';
-
-  @override
-  String get yandexPayload => 'Yandex पेलोड वा कच्चा कुञ्जी';
-
-  @override
   String get setupKeyLabel => 'सेटअप कुञ्जी';
-
-  @override
-  String get motpHint => 'ठूलो/सानो अक्षर फरक पर्छ; कम्तीमा १६ अक्षर';
 
   @override
   String get steamHint => 'Steam को साझा गोप्य कुञ्जी';
@@ -864,29 +849,8 @@ class AppLocalizationsNe extends AppLocalizations {
   String get counterHint => '0';
 
   @override
-  String get pinOptional => 'PIN (नराखे पनि हुन्छ)';
-
-  @override
-  String get pinOptionalFull => 'PIN (पूरा पेलोड भए नराखे पनि हुन्छ)';
-
-  @override
-  String get pinHintDefault => 'हरेक पटक सोधिओस् भने खाली छोड्नुहोस्';
-
-  @override
-  String get pinHintYandex =>
-      'कच्चा कुञ्जीमा PIN कति अंकको हो भन्ने जनाउन चाहिन्छ; सुरक्षित गरिँदैन';
-
-  @override
   String get steamNotice =>
       'यसले Steam Guard को लगइन कोड मात्र दिन्छ। ट्रेड र मार्केटको पुष्टि गर्न मिल्दैन।';
-
-  @override
-  String get motpNotice =>
-      'Mobile-OTP पुरानो किसिम हो (MD5, 64-bit गोप्य कुञ्जी), पुराना खातासँग मिलाउन राखिएको हो। नयाँ खाताका लागि समयअनुसार बदलिने कोड नै प्रयोग गर्नुहोस्।';
-
-  @override
-  String get yaotpNotice =>
-      'यो पुरानो Yandex Key पेलोड हो। सामान्य Yandex TOTP कोड साधारण समयअनुसार बदलिने खाताका रूपमा थपिन्छन्।';
 
   @override
   String get showSetupKey => 'सेटअप कुञ्जी देखाउनुहोस्';
@@ -1062,7 +1026,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get vaultPasswordSetupHint =>
-      'यो पासवर्डले तपाईंका सबै खाता कुञ्जी र इन्क्रिप्ट गरिएका निर्यात सुरक्षित गर्छ। यसलाई सुरक्षित राख्नुहोस्: यो पुनः प्राप्त गर्न सकिँदैन। सुरक्षित स्क्रिन लक नभएका Android फोनमा भल्ट अनलक गर्दा हरेक पटक यो पासवर्ड प्रविष्ट गर्नुपर्छ।';
+      'यो पासवर्डले तपाईंका सबै खाता कुञ्जी र इन्क्रिप्ट गरिएका निर्यात सुरक्षित गर्छ। यसलाई सुरक्षित राख्नुहोस्: यो पुनः प्राप्त गर्न सकिँदैन। एप पिन, बायोमेट्रिक्स वा स्क्रिन लक नभएका यन्त्रमा, Authora खोल्दा हरेक पटक यो प्रविष्ट गर्नुपर्छ।';
 
   @override
   String get vaultPasswordUnlockHint =>
@@ -1323,4 +1287,11 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get readableExportHint =>
       'यी फाइलहरू पासवर्डबिना पढ्न मिल्छ। निजी राख्नुहोस्।';
+
+  @override
+  String get removePinWithoutDeviceLockTitle => 'एप पिन हटाउने?';
+
+  @override
+  String get removePinWithoutDeviceLockMessage =>
+      'यो यन्त्रमा स्क्रिन लक छैन। एप पिन बिना, Authora खोल्दा हरेक पटक तपाईंको भल्ट पासवर्ड चाहिनेछ। इन्क्रिप्टेड डाटाबेस सुरक्षित रहन्छ।';
 }

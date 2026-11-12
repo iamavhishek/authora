@@ -197,7 +197,7 @@ return completeOnboarding(_that.requestPassword);case _:
 
 class AuthLoad implements AuthEvent {
   const AuthLoad();
-
+  
 
 
 
@@ -225,7 +225,7 @@ int get hashCode => runtimeType.hashCode;
 
 class AuthRefresh implements AuthEvent {
   const AuthRefresh();
-
+  
 
 
 
@@ -253,7 +253,7 @@ int get hashCode => runtimeType.hashCode;
 
 class AuthLock implements AuthEvent {
   const AuthLock();
-
+  
 
 
 
@@ -281,7 +281,7 @@ int get hashCode => runtimeType.hashCode;
 
 class AuthResume implements AuthEvent {
   const AuthResume();
-
+  
 
 
 
@@ -309,7 +309,7 @@ int get hashCode => runtimeType.hashCode;
 
 class AuthUnlock implements AuthEvent {
   const AuthUnlock({this.requestPassword, this.usePin = false});
-
+  
 
  final  Future<String?> Function()? requestPassword;
 @JsonKey() final  bool usePin;
@@ -375,7 +375,7 @@ as bool,
 
 class AuthCompleteOnboarding implements AuthEvent {
   const AuthCompleteOnboarding({required this.requestPassword});
-
+  
 
  final  Future<String?> Function() requestPassword;
 

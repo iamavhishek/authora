@@ -36,8 +36,11 @@ class TransferPasswordCipher {
 
   final _cipher = DartAesGcm.with256bits();
   static const _iterations = 600000;
-  Future<SecretKey> _key(String password, List<int> salt) =>
-      derivePasswordKeyInWorker(password, salt, _iterations);
+  Future<SecretKey> _key(String password, List<int> salt) async =>
+      SecretKeyData(
+        await CryptoCompute.derive(password, salt, _iterations),
+        overwriteWhenDestroyed: true,
+      );
 
   Future<String> encrypt(String plaintext, String password) => compute(
     _encryptTransfer,

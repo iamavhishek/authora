@@ -158,6 +158,42 @@ void main() {
     },
   );
 
+  test('no-lock device requires the vault password after setup', () async {
+    final harness = TestAppHarness();
+    await harness.initialize(secureScreenLock: false);
+    addTearDown(harness.dispose);
+    await harness.security.setupVaultPassword(() async => 'Vault123!');
+    harness.guard.lock();
+    expect(await harness.security.unlockAccounts(), isFalse);
+    expect(
+      await harness.security.unlockWithPassword(() async => 'Vault123!'),
+      isTrue,
+    );
+    await harness.security.finalizeAccountUnlock();
+    expect(await harness.accounts.loadAccounts(), hasLength(1));
+  });
+
+  test(
+    'removing the app PIN on a no-lock device requires the vault password',
+    () async {
+      final harness = TestAppHarness();
+      await harness.initialize(secureScreenLock: false);
+      addTearDown(harness.dispose);
+      await harness.security.setupVaultPassword(() async => 'Vault123!');
+      await harness.security.setAppPin('174829');
+      harness.security.setPinAuthentication(() async => true);
+      await harness.security.removeAppPin();
+      harness.guard.lock();
+      expect(await harness.security.unlockAccounts(), isFalse);
+      expect(
+        await harness.security.unlockWithPassword(() async => 'Vault123!'),
+        isTrue,
+      );
+      await harness.security.finalizeAccountUnlock();
+      expect(await harness.accounts.loadAccounts(), hasLength(1));
+    },
+  );
+
   test('existing PIN-encrypted credentials migrate only after successful PIN and vault unlock', () async {
     final harness = TestAppHarness();
     await harness.initialize();

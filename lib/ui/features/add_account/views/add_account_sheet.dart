@@ -63,7 +63,7 @@ class AddAccountSheet extends StatefulWidget {
 
 enum _AddMode { loading, scan, manual, review }
 
-enum _ManualKind { totp, hotp, steam, motp, yaotp }
+enum _ManualKind { totp, hotp, steam }
 
 class _AddAccountSheetState extends State<AddAccountSheet> {
   late final FormGroup form;
@@ -92,7 +92,6 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
       'digits': FormControl<int>(value: 6),
       'period': FormControl<String>(value: '30'),
       'counter': FormControl<String>(value: '0'),
-      'pin': FormControl<String>(),
       'tags': FormControl<List<String>>(value: const []),
       'notes': FormControl<String>(),
       'iconSlug': FormControl<String>(value: widget.account?.iconSlug ?? ''),
@@ -130,7 +129,6 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
         'digits',
         'period',
         'counter',
-        'pin',
       ]) {
         form.control(name).markAsDisabled();
       }
@@ -270,7 +268,6 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
     final algorithm =
         form.control('algorithm').value as HashAlgorithm? ?? HashAlgorithm.sha1;
     final digits = form.control('digits').value as int? ?? 6;
-    final pin = ((form.control('pin').value as String?) ?? '').trim();
     final parameters = <String, String>{
       'secret': secret,
       'issuer': issuer,
@@ -283,10 +280,6 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
         'period': (form.control('period').value as String?) ?? '',
       if (_manualKind == _ManualKind.hotp)
         'counter': (form.control('counter').value as String?) ?? '',
-      if ((_manualKind == _ManualKind.motp ||
-              _manualKind == _ManualKind.yaotp) &&
-          pin.isNotEmpty)
-        'pin': pin,
     };
     context.read<AuthenticatorMutationBloc>().add(
       AuthenticatorMutationEvent.previewEnrollment(
@@ -483,8 +476,6 @@ class _ReviewScreen extends StatelessWidget {
             'totp' => l10n.totpLabel,
             'hotp' => l10n.hotpLabel,
             'steam' => l10n.steamLabel,
-            'motp' => l10n.motpLabel,
-            'yaotp' => l10n.yaotpLabel,
             _ => preview.kind,
           };
           return Column(
@@ -858,8 +849,6 @@ class _ManualAccountForm extends StatelessWidget {
               l10n.totpLabel,
               l10n.hotpLabel,
               l10n.steamLabel,
-              l10n.motpLabel,
-              l10n.yaotpLabel,
             ])
               Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
           ],
@@ -890,14 +879,6 @@ class _ManualAccountForm extends StatelessWidget {
             legacy.DropdownMenuItem(
               value: _ManualKind.steam,
               child: Text(l10n.steamLabel),
-            ),
-            legacy.DropdownMenuItem(
-              value: _ManualKind.motp,
-              child: Text(l10n.motpLabel),
-            ),
-            legacy.DropdownMenuItem(
-              value: _ManualKind.yaotp,
-              child: Text(l10n.yaotpLabel),
             ),
           ],
         ),
@@ -990,7 +971,7 @@ class _KindFields extends StatelessWidget {
           autocorrect: false,
           obscureText: !showSecret,
           textCapitalization:
-              kind == _ManualKind.motp || kind == _ManualKind.steam
+              kind == _ManualKind.steam
               ? TextCapitalization.none
               : TextCapitalization.characters,
           validationMessages: {
@@ -999,12 +980,9 @@ class _KindFields extends StatelessWidget {
           decoration: legacy.InputDecoration(
             labelText: switch (kind) {
               _ManualKind.steam => l10n.sharedSecret,
-              _ManualKind.motp => l10n.initSecret,
-              _ManualKind.yaotp => l10n.yandexPayload,
               _ => l10n.setupKeyLabel,
             },
             hintText: switch (kind) {
-              _ManualKind.motp => l10n.motpHint,
               _ManualKind.steam => l10n.steamHint,
               _ => l10n.base32Hint,
             },
@@ -1094,35 +1072,9 @@ class _KindFields extends StatelessWidget {
             ),
           ),
         ],
-        if (kind == _ManualKind.motp || kind == _ManualKind.yaotp) ...[
-          const SizedBox(height: 12),
-          ReactiveTextField<String>(
-            formControlName: 'pin',
-            obscureText: true,
-            keyboardType: TextInputType.number,
-            decoration: legacy.InputDecoration(
-              labelText: kind == _ManualKind.yaotp
-                  ? l10n.pinOptionalFull
-                  : l10n.pinOptional,
-              hintText: kind == _ManualKind.yaotp
-                  ? l10n.pinHintYandex
-                  : l10n.pinHintDefault,
-              prefixIcon: const Icon(LucideIcons.hash),
-              border: const legacy.OutlineInputBorder(),
-            ),
-          ),
-        ],
         if (kind == _ManualKind.steam)
           _LegacyNotice(
             text: l10n.steamNotice,
-          ),
-        if (kind == _ManualKind.motp)
-          _LegacyNotice(
-            text: l10n.motpNotice,
-          ),
-        if (kind == _ManualKind.yaotp)
-          _LegacyNotice(
-            text: l10n.yaotpNotice,
           ),
       ],
     );
