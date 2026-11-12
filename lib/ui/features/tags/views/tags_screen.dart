@@ -5,7 +5,7 @@ import 'package:authora/presentation/authenticator/bloc/query/authenticator_quer
 import 'package:authora/presentation/tags/bloc/query/tag_query_bloc.dart';
 import 'package:authora/presentation/tags/bloc/query/tag_query_event.dart';
 import 'package:authora/presentation/tags/bloc/query/tag_query_state.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';

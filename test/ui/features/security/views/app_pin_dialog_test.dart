@@ -1,6 +1,6 @@
 import 'package:authora/data/services/app_pin_service.dart';
 import 'package:authora/ui/features/security/views/app_pin_dialog.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Future<void> _digits(WidgetTester tester, String pin) async {

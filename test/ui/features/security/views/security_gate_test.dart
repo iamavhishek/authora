@@ -1,11 +1,11 @@
 import 'package:authora/core/security/native_interaction_tracker.dart';
 import 'package:authora/data/repositories/security_repository.dart';
-import 'package:authora/l10n/app_localizations.dart';
+import 'package:authora/l10n/localizations.dart';
 import 'package:authora/l10n/app_localizations_en.dart';
 import 'package:authora/presentation/auth/bloc/auth_bloc.dart';
 import 'package:authora/presentation/auth/bloc/auth_event.dart';
 import 'package:authora/ui/features/security/views/security_gate.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -100,7 +100,7 @@ void main() {
           child: BlocProvider.value(
             value: bloc,
             child: const MaterialApp(
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              localizationsDelegates: appLocalizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               home: SecurityGate(child: Text('Unlocked home')),
             ),
@@ -195,7 +195,7 @@ void main() {
           create: (_) => AuthBloc(repository)..add(const AuthEvent.load()),
           child: MaterialApp.router(
             routerConfig: router,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             builder: (_, child) => SecurityGate(child: child!),
           ),
@@ -209,7 +209,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 60));
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(AlertDialog), findsOneWidget);
-    await tester.enterText(find.byType(TextField), 'Vault123!');
+    await tester.enterText(
+      find.byKey(const ValueKey('vault-password-input')),
+      'Vault123!',
+    );
     await tester.tap(
       find.descendant(
         of: find.byType(AlertDialog),

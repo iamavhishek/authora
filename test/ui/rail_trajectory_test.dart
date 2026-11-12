@@ -13,7 +13,7 @@ import 'package:authora/presentation/tags/bloc/mutation/tag_mutation_bloc.dart';
 import 'package:authora/presentation/tags/bloc/query/tag_query_bloc.dart';
 import 'package:authora/presentation/tags/bloc/query/tag_query_event.dart';
 import 'package:authora/ui/features/home/views/home_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';

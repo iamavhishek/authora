@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:authora/core/l10n/l10n_helpers.dart';
 import 'package:authora/data/services/app_pin_service.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class AppPinDialog extends StatefulWidget {

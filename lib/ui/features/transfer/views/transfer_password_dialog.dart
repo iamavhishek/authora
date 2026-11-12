@@ -1,7 +1,10 @@
 import 'package:authora/core/l10n/l10n_helpers.dart';
 import 'package:authora/data/services/transfer_password_cipher.dart';
-import 'package:flutter/material.dart';
+import 'package:authora/ui/core/bridged_reactive_form.dart';
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart' as legacy show InputDecoration;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:reactive_forms/reactive_forms.dart';
 
 class TransferPasswordDialog extends StatefulWidget {
@@ -122,7 +125,7 @@ class _TransferPasswordDialogState extends State<TransferPasswordDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => ReactiveFormBuilder(
+  Widget build(BuildContext context) => BridgedReactiveFormBuilder(
     form: () => _form,
     builder: (context, form, _) => _layout(
       title: Text(
@@ -177,7 +180,7 @@ class _TransferPasswordDialogState extends State<TransferPasswordDialog> {
                   ? TextInputAction.next
                   : TextInputAction.done,
               onSubmitted: widget.creating ? null : (_) => _submit(),
-              decoration: InputDecoration(
+              decoration: legacy.InputDecoration(
                 labelText: context.l10n.passwordLabel,
               ),
               validationMessages: {
@@ -197,7 +200,7 @@ class _TransferPasswordDialogState extends State<TransferPasswordDialog> {
                 autocorrect: false,
                 textInputAction: TextInputAction.done,
                 onSubmitted: (_) => _submit(),
-                decoration: InputDecoration(
+                decoration: legacy.InputDecoration(
                   labelText: context.l10n.confirmPasswordLabel,
                 ),
                 validationMessages: {

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class TheSvgIconCatalog {
   // Metadata snapshot from https://thesvg.org/api/registry.json (2026-10-08).

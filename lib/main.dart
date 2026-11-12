@@ -9,7 +9,7 @@ import 'package:authora/data/services/secure_account_store.dart';
 import 'package:authora/data/services/security_service.dart';
 import 'package:authora/data/services/sqlcipher_account_vault.dart';
 import 'package:authora/domain/use_cases/generate_auth_code.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();

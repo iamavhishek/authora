@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Shows shared content in a dialog at 600px or wider, otherwise in a sheet.
 ///

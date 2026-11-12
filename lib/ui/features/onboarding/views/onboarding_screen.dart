@@ -16,7 +16,7 @@ import 'package:authora/ui/features/security/views/app_pin_setting.dart';
 import 'package:authora/ui/features/security/views/security_protection_confirmation.dart';
 import 'package:authora/ui/features/security/views/vault_decrypting_screen.dart';
 import 'package:authora/ui/features/security/views/vault_password_setup_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

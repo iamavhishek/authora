@@ -3,7 +3,7 @@ import 'package:authora/core/router/route_paths.dart';
 import 'package:authora/data/services/opened_transfer_service.dart';
 import 'package:authora/presentation/auth/bloc/auth_bloc.dart';
 import 'package:authora/presentation/auth/bloc/auth_state.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class OpenedTransferGate extends StatefulWidget {

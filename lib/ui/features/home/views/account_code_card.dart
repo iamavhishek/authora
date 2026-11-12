@@ -9,8 +9,13 @@ import 'package:authora/presentation/security/bloc/mutation/security_mutation_bl
 import 'package:authora/presentation/security/bloc/mutation/security_mutation_event.dart';
 import 'package:authora/presentation/security/bloc/query/security_query_bloc.dart';
 import 'package:authora/ui/core/account_service_icon.dart';
+import 'package:authora/ui/core/bridged_reactive_form.dart';
 import 'package:authora/ui/features/home/views/account_token_pair.dart';
-import 'package:flutter/material.dart';
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart'
+    as legacy
+    show InputDecoration, OutlineInputBorder;
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -412,7 +417,7 @@ class _PinPromptState extends State<_PinPrompt> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return ReactiveForm(
+    return BridgedReactiveForm(
       formGroup: form,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -435,10 +440,10 @@ class _PinPromptState extends State<_PinPrompt> {
                     'minLength': (_) => l10n.atLeast4Digits,
                     'maxLength': (_) => l10n.atMost16Digits,
                   },
-                  decoration: InputDecoration(
+                  decoration: legacy.InputDecoration(
                     hintText: l10n.pinHint,
                     isDense: true,
-                    border: const OutlineInputBorder(),
+                    border: const legacy.OutlineInputBorder(),
                   ),
                 ),
               ),

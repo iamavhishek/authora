@@ -5,7 +5,7 @@ import 'package:authora/presentation/security/bloc/query/security_query_event.da
 import 'package:authora/presentation/security/bloc/query/security_query_state.dart';
 import 'package:authora/ui/features/security/views/app_pin_dialog.dart';
 import 'package:authora/ui/features/settings/views/setting_toggle.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 

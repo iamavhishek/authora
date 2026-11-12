@@ -6,7 +6,7 @@ import 'package:authora/data/repositories/security_repository.dart';
 import 'package:authora/data/repositories/tag_repository.dart';
 import 'package:authora/data/services/account_access_guard.dart';
 import 'package:authora/data/services/opened_transfer_service.dart';
-import 'package:authora/l10n/app_localizations.dart';
+import 'package:authora/l10n/localizations.dart';
 import 'package:authora/presentation/auth/bloc/auth_bloc.dart';
 import 'package:authora/presentation/auth/bloc/auth_event.dart';
 import 'package:authora/presentation/auth/bloc/auth_state.dart';
@@ -23,11 +23,12 @@ import 'package:authora/presentation/tags/bloc/mutation/tag_mutation_event.dart'
 import 'package:authora/presentation/tags/bloc/query/tag_query_bloc.dart';
 import 'package:authora/presentation/tags/bloc/query/tag_query_event.dart';
 import 'package:authora/ui/core/app_theme.dart';
+import 'package:authora/ui/core/legacy_material_bridge.dart';
 import 'package:authora/ui/features/onboarding/views/onboarding_gate.dart';
 import 'package:authora/ui/features/security/views/security_gate.dart';
 import 'package:authora/ui/features/transfer/views/opened_transfer_gate.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AuthoraApp extends StatelessWidget {
@@ -156,7 +157,7 @@ class AuthoraApp extends StatelessWidget {
                 title: 'Authora',
                 debugShowCheckedModeBanner: false,
                 locale: resolveAppLocale(state.localeCode),
-                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                localizationsDelegates: appLocalizationsDelegates,
                 supportedLocales: AppLocalizations.supportedLocales,
                 theme: AppTheme.light(
                   state.accentColor,
@@ -172,17 +173,19 @@ class AuthoraApp extends StatelessWidget {
                   _ => ThemeMode.system,
                 },
                 routerConfig: appRouter,
-                builder: (context, child) => TooltipVisibility(
-                  // Flutter #192030: offstage tooltip overlays assert on resize.
-                  // Keep semantic labels; only suppress macOS debug popups.
-                  visible:
-                      !(kDebugMode &&
-                          !kIsWeb &&
-                          defaultTargetPlatform == TargetPlatform.macOS),
-                  child: SecurityGate(
-                    child: OnboardingGate(
-                      child: OpenedTransferGate(
-                        child: child ?? const SizedBox.shrink(),
+                builder: (context, child) => LegacyMaterialBridge(
+                  child: TooltipVisibility(
+                    // Flutter #192030: offstage tooltip overlays assert on resize.
+                    // Keep semantic labels; only suppress macOS debug popups.
+                    visible:
+                        !(kDebugMode &&
+                            !kIsWeb &&
+                            defaultTargetPlatform == TargetPlatform.macOS),
+                    child: SecurityGate(
+                      child: OnboardingGate(
+                        child: OpenedTransferGate(
+                          child: child ?? const SizedBox.shrink(),
+                        ),
                       ),
                     ),
                   ),

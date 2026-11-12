@@ -4,6 +4,7 @@ import 'package:authora/data/repositories/security_repository.dart';
 import 'package:authora/data/repositories/tag_repository.dart';
 import 'package:authora/data/services/account_access_guard.dart';
 import 'package:authora/data/services/secure_account_store.dart';
+import 'package:authora/l10n/localizations.dart';
 import 'package:authora/presentation/auth/bloc/auth_bloc.dart';
 import 'package:authora/presentation/auth/bloc/auth_event.dart';
 import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_bloc.dart';
@@ -19,7 +20,7 @@ import 'package:authora/presentation/tags/bloc/query/tag_query_event.dart';
 import 'package:authora/ui/core/account_tag_picker.dart';
 import 'package:authora/ui/features/add_account/views/edit_account_page.dart';
 import 'package:authora/ui/features/home/views/home_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -171,6 +172,8 @@ Future<_MockSecurityRepository> _pumpHome(
         // MaterialApp.router so editor navigation uses the real named
         // routes (/edit/:id), exactly as in production.
         child: MaterialApp.router(
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           routerConfig: GoRouter(
             routes: [
               GoRoute(
@@ -423,9 +426,7 @@ void main() {
     await tester.enterText(field('label'), 'work@example.com');
     await tester.enterText(field('notes'), 'Recovery contact: help desk');
     await tester.tap(find.text('Save account'));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.pump();
+    await tester.pumpAndSettle();
     final after = (await repository.loadAccounts()).firstWhere(
       (a) => a.id == before.id,
     );
