@@ -15,11 +15,16 @@ import 'package:authora/presentation/tags/bloc/query/tag_query_bloc.dart';
 import 'package:authora/ui/core/account_icon_picker.dart';
 import 'package:authora/ui/core/account_service_icon.dart';
 import 'package:authora/ui/core/account_tag_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:authora/ui/core/bridged_reactive_form.dart';
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart'
+    as legacy
+    show DropdownMenuItem, InputDecoration, OutlineInputBorder;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:reactive_forms/reactive_forms.dart';
 
@@ -396,7 +401,7 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
               : context.l10n.addAnAccount,
         ),
       ),
-      body: ReactiveForm(
+      body: BridgedReactiveForm(
         formGroup: form,
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(
@@ -869,28 +874,28 @@ class _ManualAccountForm extends StatelessWidget {
               }
             }
           },
-          decoration: InputDecoration(
+          decoration: legacy.InputDecoration(
             labelText: l10n.accountType,
-            border: const OutlineInputBorder(),
+            border: const legacy.OutlineInputBorder(),
           ),
           items: [
-            DropdownMenuItem(
+            legacy.DropdownMenuItem(
               value: _ManualKind.totp,
               child: Text(l10n.totpLabel),
             ),
-            DropdownMenuItem(
+            legacy.DropdownMenuItem(
               value: _ManualKind.hotp,
               child: Text(l10n.hotpLabel),
             ),
-            DropdownMenuItem(
+            legacy.DropdownMenuItem(
               value: _ManualKind.steam,
               child: Text(l10n.steamLabel),
             ),
-            DropdownMenuItem(
+            legacy.DropdownMenuItem(
               value: _ManualKind.motp,
               child: Text(l10n.motpLabel),
             ),
-            DropdownMenuItem(
+            legacy.DropdownMenuItem(
               value: _ManualKind.yaotp,
               child: Text(l10n.yaotpLabel),
             ),
@@ -904,7 +909,7 @@ class _ManualAccountForm extends StatelessWidget {
           validationMessages: {
             ValidationMessage.required: (_) => l10n.enterServiceName,
           },
-          decoration: InputDecoration(
+          decoration: legacy.InputDecoration(
             labelText: l10n.serviceLabel,
             hintText: l10n.serviceHint,
             prefixIcon: const Icon(LucideIcons.building2),
@@ -918,7 +923,7 @@ class _ManualAccountForm extends StatelessWidget {
           validationMessages: {
             ValidationMessage.required: (_) => l10n.enterAccountName,
           },
-          decoration: InputDecoration(
+          decoration: legacy.InputDecoration(
             labelText: l10n.accountNameLabel,
             hintText: l10n.accountNameHint,
             prefixIcon: const Icon(LucideIcons.atSign),
@@ -952,7 +957,7 @@ class _ManualAccountForm extends StatelessWidget {
           formControlName: 'notes',
           minLines: 2,
           maxLines: 4,
-          decoration: InputDecoration(
+          decoration: legacy.InputDecoration(
             labelText: l10n.notesLabel,
             prefixIcon: const Icon(LucideIcons.notebookPen),
           ),
@@ -991,7 +996,7 @@ class _KindFields extends StatelessWidget {
           validationMessages: {
             ValidationMessage.required: (_) => l10n.enterSetupKeyValidation,
           },
-          decoration: InputDecoration(
+          decoration: legacy.InputDecoration(
             labelText: switch (kind) {
               _ManualKind.steam => l10n.sharedSecret,
               _ManualKind.motp => l10n.initSecret,
@@ -1022,20 +1027,20 @@ class _KindFields extends StatelessWidget {
               isExpanded: true,
               icon: const Icon(LucideIcons.chevronDown),
               formControlName: 'algorithm',
-              decoration: InputDecoration(
+              decoration: legacy.InputDecoration(
                 labelText: l10n.algorithmLabel,
-                border: const OutlineInputBorder(),
+                border: const legacy.OutlineInputBorder(),
               ),
               items: const [
-                DropdownMenuItem(
+                legacy.DropdownMenuItem(
                   value: HashAlgorithm.sha1,
                   child: Text('SHA-1'),
                 ),
-                DropdownMenuItem(
+                legacy.DropdownMenuItem(
                   value: HashAlgorithm.sha256,
                   child: Text('SHA-256'),
                 ),
-                DropdownMenuItem(
+                legacy.DropdownMenuItem(
                   value: HashAlgorithm.sha512,
                   child: Text('SHA-512'),
                 ),
@@ -1045,9 +1050,9 @@ class _KindFields extends StatelessWidget {
               isExpanded: true,
               icon: const Icon(LucideIcons.chevronDown),
               formControlName: 'digits',
-              decoration: InputDecoration(
+              decoration: legacy.InputDecoration(
                 labelText: l10n.digitsLabel,
-                border: const OutlineInputBorder(),
+                border: const legacy.OutlineInputBorder(),
               ),
               items: [
                 for (
@@ -1055,7 +1060,10 @@ class _KindFields extends StatelessWidget {
                   digits <= (kind == _ManualKind.totp ? 10 : 8);
                   digits++
                 )
-                  DropdownMenuItem(value: digits, child: Text('$digits')),
+                  legacy.DropdownMenuItem(
+                    value: digits,
+                    child: Text('$digits'),
+                  ),
               ],
             ),
           ),
@@ -1066,10 +1074,10 @@ class _KindFields extends StatelessWidget {
             formControlName: 'period',
             textInputAction: TextInputAction.next,
             keyboardType: TextInputType.number,
-            decoration: InputDecoration(
+            decoration: legacy.InputDecoration(
               labelText: l10n.periodSeconds,
               hintText: l10n.periodHint,
-              border: const OutlineInputBorder(),
+              border: const legacy.OutlineInputBorder(),
             ),
           ),
         ],
@@ -1079,10 +1087,10 @@ class _KindFields extends StatelessWidget {
             formControlName: 'counter',
             textInputAction: TextInputAction.next,
             keyboardType: TextInputType.number,
-            decoration: InputDecoration(
+            decoration: legacy.InputDecoration(
               labelText: l10n.initialCounter,
               hintText: l10n.counterHint,
-              border: const OutlineInputBorder(),
+              border: const legacy.OutlineInputBorder(),
             ),
           ),
         ],
@@ -1092,7 +1100,7 @@ class _KindFields extends StatelessWidget {
             formControlName: 'pin',
             obscureText: true,
             keyboardType: TextInputType.number,
-            decoration: InputDecoration(
+            decoration: legacy.InputDecoration(
               labelText: kind == _ManualKind.yaotp
                   ? l10n.pinOptionalFull
                   : l10n.pinOptional,
@@ -1100,7 +1108,7 @@ class _KindFields extends StatelessWidget {
                   ? l10n.pinHintYandex
                   : l10n.pinHintDefault,
               prefixIcon: const Icon(LucideIcons.hash),
-              border: const OutlineInputBorder(),
+              border: const legacy.OutlineInputBorder(),
             ),
           ),
         ],

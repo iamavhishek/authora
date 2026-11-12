@@ -3,7 +3,7 @@ import 'package:authora/core/security/native_interaction_tracker.dart';
 import 'package:authora/data/repositories/authenticator_repository.dart';
 import 'package:authora/data/repositories/security_repository.dart';
 import 'package:authora/data/services/account_access_guard.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 

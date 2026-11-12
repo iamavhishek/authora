@@ -1,7 +1,7 @@
 import 'package:authora/domain/models/generated_code.dart';
 import 'package:authora/ui/core/app_theme.dart';
 import 'package:authora/ui/features/home/views/account_code_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widget_previews.dart';
 
 class OnboardingTokenCard extends StatelessWidget {

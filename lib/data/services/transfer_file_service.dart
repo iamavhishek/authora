@@ -61,8 +61,6 @@ class TransferFileService {
           bytes: Uint8List.fromList(utf8.encode(content)),
           mimeType: format.mimeType,
           dialogTitle: demo ? 'Save import demo' : 'Save Authora export',
-          type: FileType.custom,
-          allowedExtensions: [format.extension],
         ) !=
         null,
   );

@@ -1,5 +1,5 @@
 import 'package:authora/ui/features/transfer/views/transfer_password_dialog.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class VaultPasswordSetupScreen extends StatelessWidget {
   const VaultPasswordSetupScreen({super.key});

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:authora/data/repositories/security_repository.dart';
-import 'package:authora/l10n/app_localizations.dart';
+import 'package:authora/l10n/localizations.dart';
 import 'package:authora/l10n/app_localizations_en.dart';
 import 'package:authora/l10n/app_localizations_ne.dart';
 import 'package:authora/presentation/auth/bloc/auth_bloc.dart';
@@ -14,7 +14,7 @@ import 'package:authora/ui/features/onboarding/views/onboarding_gate.dart';
 import 'package:authora/ui/features/onboarding/views/onboarding_screen.dart';
 import 'package:authora/ui/features/onboarding/views/onboarding_token_card.dart';
 import 'package:authora/ui/features/security/views/vault_password_setup_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -77,7 +77,7 @@ Future<void> _pump(
         routerConfig: router,
         theme: dark ? AppTheme.dark('emerald') : AppTheme.light('emerald'),
         locale: Locale(locale),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context)
@@ -171,19 +171,34 @@ void main() {
     expect(find.byType(VaultPasswordSetupScreen), findsOneWidget);
     expect(find.byType(AlertDialog), findsNothing);
     expect(find.text(l10n.vaultPasswordTitle), findsOneWidget);
-    await tester.enterText(find.byType(TextField).at(0), 'weak');
-    await tester.enterText(find.byType(TextField).at(1), 'weak');
+    await tester.enterText(
+      find.byKey(const ValueKey('vault-password-input')),
+      'weak',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('vault-password-confirmation')),
+      'weak',
+    );
     await tester.tap(find.text(l10n.createPasswordAction));
     await tester.pump();
     verifyNever(repository.setOnboardingComplete);
     expect(find.text(l10n.passwordRequirementsNotMet), findsOneWidget);
-    await tester.enterText(find.byType(TextField).at(0), 'Vault123!');
-    await tester.enterText(find.byType(TextField).at(1), 'Mismatch123!');
+    await tester.enterText(
+      find.byKey(const ValueKey('vault-password-input')),
+      'Vault123!',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('vault-password-confirmation')),
+      'Mismatch123!',
+    );
     await tester.ensureVisible(find.text(l10n.createPasswordAction));
     await tester.tap(find.text(l10n.createPasswordAction));
     await tester.pump();
     expect(find.text(l10n.passwordMismatch), findsOneWidget);
-    await tester.enterText(find.byType(TextField).at(1), 'Vault123!');
+    await tester.enterText(
+      find.byKey(const ValueKey('vault-password-confirmation')),
+      'Vault123!',
+    );
     await tester.tap(find.text(l10n.createPasswordAction));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));

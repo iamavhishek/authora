@@ -12,7 +12,7 @@ import 'package:authora/ui/core/online_icons_toggle.dart';
 import 'package:authora/ui/features/security/views/app_pin_setting.dart';
 import 'package:authora/ui/features/security/views/security_protection_confirmation.dart';
 import 'package:authora/ui/features/settings/views/setting_toggle.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';

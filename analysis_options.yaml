@@ -51,8 +51,6 @@ analyzer:
   exclude:
     - "**/*.g.dart"
     - "**/*.freezed.dart"
-    - /build
-    - "/build/**"
     - build/**
     - android/**
     - ios/**

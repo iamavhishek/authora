@@ -1,6 +1,6 @@
 import 'package:authora/ui/core/account_service_icon.dart';
 import 'package:authora/ui/core/the_svg_icon_catalog.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Finder remoteIcon(String slug, [Brightness brightness = Brightness.light]) =>

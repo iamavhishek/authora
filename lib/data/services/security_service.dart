@@ -1,4 +1,3 @@
-// ignore_for_file: curly_braces_in_flow_control_structures
 
 import 'package:authora/core/security/native_interaction_tracker.dart';
 import 'package:authora/data/services/app_pin_service.dart';

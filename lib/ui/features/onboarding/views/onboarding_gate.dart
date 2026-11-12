@@ -1,7 +1,7 @@
 import 'package:authora/presentation/auth/bloc/auth_bloc.dart';
 import 'package:authora/presentation/auth/bloc/auth_state.dart';
 import 'package:authora/ui/features/onboarding/views/onboarding_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class OnboardingGate extends StatelessWidget {

@@ -1,5 +1,5 @@
 import 'package:authora/data/repositories/security_repository.dart';
-import 'package:authora/l10n/app_localizations.dart';
+import 'package:authora/l10n/localizations.dart';
 import 'package:authora/l10n/app_localizations_en.dart';
 import 'package:authora/presentation/security/bloc/mutation/security_mutation_bloc.dart';
 import 'package:authora/presentation/security/bloc/query/security_query_bloc.dart';
@@ -7,7 +7,7 @@ import 'package:authora/presentation/security/bloc/query/security_query_event.da
 import 'package:authora/ui/features/security/views/app_pin_screen.dart';
 import 'package:authora/ui/features/settings/views/setting_toggle.dart';
 import 'package:authora/ui/features/settings/views/settings_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -76,7 +76,7 @@ void main() {
           ],
           child: MaterialApp.router(
             routerConfig: router,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
           ),
         ),

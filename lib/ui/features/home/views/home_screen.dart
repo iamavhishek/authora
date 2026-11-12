@@ -22,12 +22,17 @@ import 'package:authora/presentation/tags/bloc/query/tag_query_state.dart';
 import 'package:authora/ui/core/adaptive_card_collection.dart';
 import 'package:authora/ui/core/adaptive_popup.dart';
 import 'package:authora/ui/core/authora_logo.dart';
+import 'package:authora/ui/core/bridged_reactive_form.dart';
 import 'package:authora/ui/core/tag_pill.dart';
 import 'package:authora/ui/features/add_account/views/add_account_menu.dart';
 import 'package:authora/ui/features/home/views/account_code_card.dart';
 import 'package:authora/ui/features/home/views/account_details_sheet.dart';
 import 'package:authora/ui/features/home/views/trash_confirmation.dart';
-import 'package:flutter/material.dart';
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart'
+    as legacy
+    show InputDecoration, OutlineInputBorder;
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
@@ -700,7 +705,7 @@ class _CounterResyncDialogState extends State<_CounterResyncDialog> {
     },
     child: AlertDialog(
       title: Text(context.l10n.resyncCounterTitle),
-      content: ReactiveForm(
+      content: BridgedReactiveForm(
         formGroup: form,
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -717,9 +722,9 @@ class _CounterResyncDialogState extends State<_CounterResyncDialog> {
             ReactiveTextField<String>(
               formControlName: 'counter',
               keyboardType: TextInputType.number,
-              decoration: InputDecoration(
+              decoration: legacy.InputDecoration(
                 labelText: context.l10n.counterField,
-                border: const OutlineInputBorder(),
+                border: const legacy.OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 8),
@@ -745,7 +750,7 @@ class _CounterResyncDialogState extends State<_CounterResyncDialog> {
           onPressed: () => context.pop(),
           child: Text(context.l10n.cancel),
         ),
-        ReactiveForm(
+        BridgedReactiveForm(
           formGroup: form,
           child: ReactiveFormConsumer(
             builder: (context, formGroup, _) =>

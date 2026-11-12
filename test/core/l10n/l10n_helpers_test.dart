@@ -1,7 +1,7 @@
 import 'package:authora/core/l10n/l10n_helpers.dart';
 import 'package:authora/l10n/app_localizations_en.dart';
 import 'package:authora/l10n/app_localizations_ne.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -1,6 +1,6 @@
-import 'package:authora/l10n/app_localizations.dart';
+import 'package:authora/l10n/localizations.dart';
 import 'package:authora/ui/features/transfer/views/transfer_password_dialog.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reactive_forms/reactive_forms.dart';
 
@@ -18,7 +18,7 @@ void main() {
       String? result;
       await tester.pumpWidget(
         MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Builder(
             builder: (context) => Scaffold(
@@ -51,8 +51,10 @@ void main() {
       ]) {
         expect(checked(tester, id), isFalse);
       }
-      final password = find.byType(TextField).at(0);
-      final confirmation = find.byType(TextField).at(1);
+      final password = find.byKey(const ValueKey('vault-password-input'));
+      final confirmation = find.byKey(
+        const ValueKey('vault-password-confirmation'),
+      );
       await tester.enterText(password, 'a');
       await tester.pump();
       expect(checked(tester, 'lowercase'), isTrue);
@@ -96,7 +98,7 @@ void main() {
       String? result;
       await tester.pumpWidget(
         MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Builder(
             builder: (context) => Scaffold(
@@ -125,7 +127,10 @@ void main() {
       );
       await tester.tap(find.text('Enable'));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), 'Wrong123!');
+      await tester.enterText(
+        find.byKey(const ValueKey('vault-password-input')),
+        'Wrong123!',
+      );
       await tester.tap(find.byKey(const ValueKey('vault-password-submit')));
       await tester.pumpAndSettle();
       expect(
@@ -134,7 +139,10 @@ void main() {
       );
       expect(result, isNull);
       expect(find.byType(TransferPasswordDialog), findsOneWidget);
-      await tester.enterText(find.byType(TextField), 'Vault123!');
+      await tester.enterText(
+        find.byKey(const ValueKey('vault-password-input')),
+        'Vault123!',
+      );
       await tester.tap(find.byKey(const ValueKey('vault-password-submit')));
       await tester.pumpAndSettle();
       expect(result, 'Vault123!');

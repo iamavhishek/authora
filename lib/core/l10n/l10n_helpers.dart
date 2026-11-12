@@ -2,7 +2,7 @@ import 'package:authora/data/services/security_service.dart';
 import 'package:authora/l10n/app_localizations.dart';
 import 'package:authora/l10n/app_localizations_en.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Nullable-safe accessor: falls back to English when no localization
 /// delegate is in the tree (e.g. widget tests pumping bare MaterialApp).

@@ -8,6 +8,7 @@ import 'package:authora/domain/models/authenticator_account.dart';
 import 'package:authora/domain/models/authenticator_config.dart';
 import 'package:authora/domain/models/enrollment_preview.dart';
 import 'package:authora/domain/models/hash_algorithm.dart';
+import 'package:authora/l10n/localizations.dart';
 import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_bloc.dart';
 import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_event.dart';
 import 'package:authora/presentation/security/bloc/query/security_query_bloc.dart';
@@ -15,7 +16,7 @@ import 'package:authora/presentation/tags/bloc/mutation/tag_mutation_bloc.dart';
 import 'package:authora/presentation/tags/bloc/query/tag_query_bloc.dart';
 import 'package:authora/presentation/tags/bloc/query/tag_query_event.dart';
 import 'package:authora/ui/features/add_account/views/add_account_sheet.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -54,6 +55,8 @@ Future<void> _pumpSheet(WidgetTester tester, {double textScale = 1}) async {
         create: (_) => AuthenticatorMutationBloc(repository),
         child: _withTags(
           MaterialApp.router(
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
             builder: (context, child) => MediaQuery(
               data: MediaQuery.of(context)
                   .copyWith(textScaler: TextScaler.linear(textScale)),
@@ -107,6 +110,8 @@ Future<AuthenticatorMutationBloc> _pumpSheetModal(
   await tester.pumpWidget(
     // MaterialApp.router so the success pop uses go_router, as in production.
     MaterialApp.router(
+      localizationsDelegates: appLocalizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: GoRouter(
         routes: [
           GoRoute(
@@ -162,6 +167,8 @@ void main() {
     );
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: BlocProvider(
           create: (_) => AuthenticatorMutationBloc(repository),
           child: _withTags(

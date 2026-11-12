@@ -11,7 +11,7 @@ import 'package:authora/data/services/account_payload_storage.dart';
 import 'package:authora/data/services/account_vault_cipher.dart';
 import 'package:authora/data/services/secure_account_store.dart';
 import 'package:authora/data/services/security_service.dart';
-import 'package:authora/l10n/app_localizations.dart';
+import 'package:authora/l10n/localizations.dart';
 import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_bloc.dart';
 import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_event.dart';
 import 'package:authora/presentation/security/bloc/query/security_query_bloc.dart';
@@ -20,7 +20,7 @@ import 'package:authora/presentation/tags/bloc/query/tag_query_bloc.dart';
 import 'package:authora/ui/features/add_account/views/add_account_sheet.dart';
 import 'package:authora/ui/features/home/views/account_details_sheet.dart';
 import 'package:drift_flutter/drift_flutter.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -130,7 +130,7 @@ void main() {
         ],
         child: MaterialApp.router(
           routerConfig: router,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
         ),
       ),

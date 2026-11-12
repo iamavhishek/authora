@@ -2,11 +2,11 @@ import 'package:authora/data/repositories/security_repository.dart';
 import 'package:authora/domain/models/authenticator_account.dart';
 import 'package:authora/domain/models/authenticator_config.dart';
 import 'package:authora/domain/models/hash_algorithm.dart';
-import 'package:authora/l10n/app_localizations.dart';
+import 'package:authora/l10n/localizations.dart';
 import 'package:authora/presentation/security/bloc/query/security_query_bloc.dart';
 import 'package:authora/ui/core/account_icon_picker.dart';
 import 'package:authora/ui/core/app_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -44,7 +44,7 @@ void main() {
           child: child!,
         ),
         theme: AppTheme.dark('emerald'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: GoRouter(
           routes: [
