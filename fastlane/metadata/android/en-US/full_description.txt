@@ -1,0 +1,16 @@
+Authora is a private, offline authenticator for time-based and counter-based one-time passwords.
+
+Keep your accounts in an encrypted local vault protected by a password. Authora works without an account, cloud sync, analytics, or remote verification.
+
+Features:
+<ul>
+<li>Scan QR codes, import an image, or enter account details manually.</li>
+<li>Generate TOTP, HOTP, Steam Guard, mOTP, and Yandex Key compatible codes.</li>
+<li>Protect the vault with a password, optional device authentication, and screen privacy.</li>
+<li>Create password-encrypted .authora backups and review imports before saving them.</li>
+<li>Organize accounts, hide codes, choose light or dark appearance, and restore deleted accounts from Trash.</li>
+</ul>
+
+Authora is offline by default. An optional setting can download service logos from thesvg.org; it is disabled by default and shares the selected service name and your IP address with that service. With it disabled, Authora uses initials instead.
+
+Keep recovery codes in a safe place: a forgotten vault or backup password cannot be reset to recover encrypted account keys.
