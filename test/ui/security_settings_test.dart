@@ -28,6 +28,7 @@ void main() {
     var biometric = true;
     var pin = true;
     when(repository.hasAppPin).thenAnswer((_) async => pin);
+    when(repository.hasDeviceLock).thenAnswer((_) async => true);
     when(repository.authenticate).thenAnswer((_) async => true);
     when(repository.removeAppPin).thenAnswer((_) async {
       pin = false;

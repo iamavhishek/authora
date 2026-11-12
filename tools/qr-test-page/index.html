@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <title>Authora QR test vectors</title>
+    <link rel="stylesheet" href="styles.css?v=3" />
+  </head>
+  <body>
+    <header>
+      <h1>Authora QR test vectors</h1>
+      <p class="warning">
+        <strong>Test secrets only.</strong> These are public RFC / published
+        compatibility vectors. Never use them for real accounts.
+      </p>
+      <p class="build">
+        Page build: 2026-11-12 · Steam verification is case-insensitive. If a
+        code fails unexpectedly, hard-refresh the page
+        (<kbd>Cmd/Ctrl+Shift+R</kbd>) and use <strong>Use live code</strong> to
+        check the page itself.
+      </p>
+
+      <div id="self-test" class="self-test">Running page self-test…</div>
+
+      <div class="summary">
+        <span id="summary-verified">0 verified</span>
+        <span id="summary-failed">0 failed</span>
+        <button id="reset-results" type="button">Reset results</button>
+        <button type="button" onclick="window.print()">Print</button>
+      </div>
+
+      <details class="instructions" open>
+        <summary>How to use this page</summary>
+        <ul>
+          <li>
+            In Authora: <strong>Add account → Scan QR code</strong>. If you are
+            viewing this page on the same phone, take a screenshot and use
+            <strong>Add account → Gallery</strong> instead.
+          </li>
+          <li>
+            Each card has a QR, a live expected code, and a verification input.
+            Enter the code shown in Authora and press <strong>Verify</strong>.
+          </li>
+          <li>
+            TOTP and Steam codes rotate. The verifier accepts the current step
+            plus one step of clock skew.
+          </li>
+          <li>
+            <strong>HOTP:</strong> the page counter starts at the counter in the
+            URI. Tap <strong>Generate</strong> in Authora, enter the code, and
+            let the page auto-advance. Use the counter controls if you need to
+            resync.
+          </li>
+          <li>
+            Steam may show a compatibility warning in Authora. That is expected;
+            confirm it to import.
+          </li>
+          <li>
+            The page self-test must say <strong>PASS</strong> before you trust
+            the expected codes. It validates the page against RFC 6238, RFC
+            4226, and Steam vectors.
+          </li>
+        </ul>
+      </details>
+    </header>
+
+    <main id="cards"></main>
+
+    <footer>
+      <p>
+        No network requests are made. QR generation and code calculation run
+        locally. If you open this file directly, all features still work; the
+        copy button falls back to a prompt when the clipboard API is
+        unavailable.
+      </p>
+    </footer>
+
+    <script src="qrcode.min.js?v=3"></script>
+    <script src="crypto-js.min.js?v=3"></script>
+    <script src="qr-crypto.js?v=3"></script>
+    <script src="app.js?v=3"></script>
+  </body>
+</html>

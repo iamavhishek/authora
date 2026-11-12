@@ -45,37 +45,49 @@ class SecuritySettings {
 class SecurityRepository {
   SecurityRepository(this._service);
   final SecurityService _service;
+  Future<SecuritySettings>? _inFlight;
 
-  Future<SecuritySettings> loadSettings() async {
-    final appLockEnabled = await _service.isAppLockEnabled();
-    final passwordEnabled = await _service.hasVaultPassword(
-      metadataOnly: appLockEnabled,
-    );
-    return SecuritySettings(
-      vaultPasswordEnabled: passwordEnabled,
-      biometricUnlockEnabled: await _service.isBiometricUnlockEnabled(),
-      appPinEnabled: await _service.hasAppPin(),
-      appLockEnabled: appLockEnabled,
-      screenPrivacyEnabled: await _service.isScreenPrivacyEnabled(),
-      hideCodes: await _service.areCodesHidden(),
-      showNextCode: await _service.isNextCodeShown(),
-      copyWhenHiddenEnabled: await _service.isCopyWhenHiddenEnabled(),
-      tapToCopyEnabled: await _service.isTapToCopyEnabled(),
-      onlineIconsEnabled: await _service.areOnlineIconsEnabled(),
-      showAccountName: await _service.isAccountNameShown(),
-      accountSort: await _service.accountSort(),
-      gridViewEnabled: await _service.isGridViewEnabled(),
-      themeMode: await _service.themeMode(),
-      accentColor: await _service.accentColor(),
-      deviceAccent: await _service.deviceAccent(),
-      onboardingComplete:
-          await _service.isOnboardingComplete() && passwordEnabled,
-      localeCode: await _service.localeCode(),
-    );
+  /// Loads the critical settings once per cold start. Concurrent callers (the
+  /// auth and security BLoCs both load at startup) share the same future.
+  Future<SecuritySettings> loadSettings() {
+    final inFlight = _inFlight;
+    if (inFlight != null) return inFlight;
+    late final Future<SecuritySettings> future;
+    future = _service.loadCriticalSettings().then(_toSettings).whenComplete(() {
+      if (identical(_inFlight, future)) _inFlight = null;
+    });
+    _inFlight = future;
+    return future;
   }
+
+  Future<SecurityDeferredSettings> loadDeferredSettings() =>
+      _service.loadDeferredSettings();
+
+  SecuritySettings _toSettings(SecuritySettingsSnapshot snapshot) =>
+      SecuritySettings(
+        appLockEnabled: snapshot.appLockEnabled,
+        vaultPasswordEnabled: snapshot.vaultPasswordEnabled,
+        biometricUnlockEnabled: snapshot.biometricUnlockEnabled,
+        appPinEnabled: snapshot.appPinEnabled,
+        screenPrivacyEnabled: snapshot.screenPrivacyEnabled,
+        hideCodes: snapshot.hideCodes,
+        showNextCode: snapshot.showNextCode,
+        copyWhenHiddenEnabled: snapshot.copyWhenHiddenEnabled,
+        tapToCopyEnabled: snapshot.tapToCopyEnabled,
+        onlineIconsEnabled: snapshot.onlineIconsEnabled,
+        showAccountName: snapshot.showAccountName,
+        accountSort: snapshot.accountSort,
+        gridViewEnabled: snapshot.gridViewEnabled,
+        themeMode: snapshot.themeMode,
+        accentColor: snapshot.accentColor,
+        deviceAccent: snapshot.deviceAccent,
+        onboardingComplete: snapshot.onboardingComplete,
+        localeCode: snapshot.localeCode,
+      );
 
   Future<bool> canAuthenticate() => _service.canAuthenticate();
   Future<bool> hasBiometrics() => _service.hasBiometrics();
+  Future<bool> hasDeviceLock() => _service.hasDeviceLock();
   Future<bool> hasAppPin() => _service.hasAppPin();
   Future<void> setAppPin(String pin) => _service.setAppPin(pin);
   Future<void> removeAppPin() => _service.removeAppPin();

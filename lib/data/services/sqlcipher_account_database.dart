@@ -31,17 +31,33 @@ class SqlCipherAccountDatabase extends _$SqlCipherAccountDatabase {
     final rows = await (select(
       vaultAccounts,
     )..orderBy([(row) => OrderingTerm.asc(row.position)])).get();
+    final legacyIds = <String>[];
+    final accounts = <AuthenticatorAccount>[];
+    for (final row in rows) {
+      final json = jsonDecode(row.record) as Map<String, dynamic>;
+      final config = json['config'];
+      final type = config is Map ? config['type'] : null;
+      if (type == 'motp' || type == 'yaotp') {
+        legacyIds.add(row.id);
+        continue;
+      }
+      accounts.add(AuthenticatorAccount.fromJson(json));
+    }
+    if (legacyIds.isNotEmpty) {
+      // One-time removal of unsupported Mobile-OTP/Yandex accounts. The
+      // encrypted DB remains consistent; a delete failure is retried on the
+      // next read because the rows are skipped either way.
+      try {
+        await (delete(
+          vaultAccounts,
+        )..where((row) => row.id.isIn(legacyIds))).go();
+      } catch (_) {}
+    }
     final tags = await (select(
       vaultMetadata,
     )..where((row) => row.key.equals('tags'))).getSingleOrNull();
     return (
-      accounts: rows
-          .map(
-            (row) => AuthenticatorAccount.fromJson(
-              jsonDecode(row.record) as Map<String, dynamic>,
-            ),
-          )
-          .toList(),
+      accounts: accounts,
       tags: tags == null
           ? const <String>[]
           : (jsonDecode(tags.value) as List).cast<String>(),

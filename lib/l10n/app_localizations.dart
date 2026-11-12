@@ -1563,18 +1563,6 @@ abstract class AppLocalizations {
   /// **'Steam Guard'**
   String get steamLabel;
 
-  /// No description provided for @motpLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Mobile-OTP (Legacy)'**
-  String get motpLabel;
-
-  /// No description provided for @yaotpLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Yandex Key (Legacy)'**
-  String get yaotpLabel;
-
   /// No description provided for @enterServiceName.
   ///
   /// In en, this message translates to:
@@ -1623,29 +1611,11 @@ abstract class AppLocalizations {
   /// **'Shared secret'**
   String get sharedSecret;
 
-  /// No description provided for @initSecret.
-  ///
-  /// In en, this message translates to:
-  /// **'Init secret (at least 16 characters)'**
-  String get initSecret;
-
-  /// No description provided for @yandexPayload.
-  ///
-  /// In en, this message translates to:
-  /// **'Yandex payload or raw key'**
-  String get yandexPayload;
-
   /// No description provided for @setupKeyLabel.
   ///
   /// In en, this message translates to:
   /// **'Setup key'**
   String get setupKeyLabel;
-
-  /// No description provided for @motpHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Case-sensitive; at least 16 characters'**
-  String get motpHint;
 
   /// No description provided for @steamHint.
   ///
@@ -1695,47 +1665,11 @@ abstract class AppLocalizations {
   /// **'0'**
   String get counterHint;
 
-  /// No description provided for @pinOptional.
-  ///
-  /// In en, this message translates to:
-  /// **'PIN (optional)'**
-  String get pinOptional;
-
-  /// No description provided for @pinOptionalFull.
-  ///
-  /// In en, this message translates to:
-  /// **'PIN (optional for full payload)'**
-  String get pinOptionalFull;
-
-  /// No description provided for @pinHintDefault.
-  ///
-  /// In en, this message translates to:
-  /// **'Leave empty to ask every time'**
-  String get pinHintDefault;
-
-  /// No description provided for @pinHintYandex.
-  ///
-  /// In en, this message translates to:
-  /// **'Required for raw keys to specify PIN length; not stored'**
-  String get pinHintYandex;
-
   /// No description provided for @steamNotice.
   ///
   /// In en, this message translates to:
   /// **'Steam Guard offline login codes only. Trade and market confirmations are not supported.'**
   String get steamNotice;
-
-  /// No description provided for @motpNotice.
-  ///
-  /// In en, this message translates to:
-  /// **'Mobile-OTP is a legacy format (MD5, 64-bit secret) kept for compatibility. Prefer time-based codes for new credentials.'**
-  String get motpNotice;
-
-  /// No description provided for @yaotpNotice.
-  ///
-  /// In en, this message translates to:
-  /// **'Legacy Yandex Key payload. Standard Yandex TOTP codes are imported as ordinary time-based accounts.'**
-  String get yaotpNotice;
 
   /// No description provided for @showSetupKey.
   ///
@@ -2052,7 +1986,7 @@ abstract class AppLocalizations {
   /// No description provided for @vaultPasswordSetupHint.
   ///
   /// In en, this message translates to:
-  /// **'This password protects all your account keys and encrypted exports. Keep it safe: it cannot be recovered. On Android phones without a secure screen lock, enter it each time you unlock the vault.'**
+  /// **'This password protects all your account keys and encrypted exports. Keep it safe: it cannot be recovered. On devices without an app PIN, biometrics, or screen lock, you must enter it each time you open Authora.'**
   String get vaultPasswordSetupHint;
 
   /// No description provided for @vaultPasswordUnlockHint.
@@ -2510,6 +2444,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'These files are readable without a password. Keep them private.'**
   String get readableExportHint;
+
+  /// No description provided for @removePinWithoutDeviceLockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove app PIN?'**
+  String get removePinWithoutDeviceLockTitle;
+
+  /// No description provided for @removePinWithoutDeviceLockMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This device has no screen lock. Without the app PIN, you will need your vault password every time you open Authora. The encrypted database stays protected.'**
+  String get removePinWithoutDeviceLockMessage;
 }
 
 class _AppLocalizationsDelegate

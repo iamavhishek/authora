@@ -115,50 +115,26 @@ void main() {
     expect((await store.read()).single.tags, ['Work']);
   });
 
-  test(
-    'raw Yandex keys and expanded TOTP digits survive vault round trip',
-    () async {
-      const accounts = [
-        AuthenticatorAccount(
-          id: 'raw-yandex',
-          issuer: 'Yandex',
-          label: 'user',
-          secret: 'LA2V6KMCGYMWWVEW64RNP3JA3I',
-          config: YaotpConfig(pinLength: 4),
+  test('expanded TOTP digits survive vault round trip', () async {
+    const accounts = [
+      AuthenticatorAccount(
+        id: 'ten-digits',
+        issuer: 'Example',
+        label: 'user',
+        secret: 'JBSWY3DPEHPK3PXP',
+        config: TotpConfig(
+          algorithm: HashAlgorithm.sha1,
+          digits: 10,
+          periodSeconds: 30,
         ),
-        AuthenticatorAccount(
-          id: 'ten-digits',
-          issuer: 'Example',
-          label: 'user',
-          secret: 'JBSWY3DPEHPK3PXP',
-          config: TotpConfig(
-            algorithm: HashAlgorithm.sha1,
-            digits: 10,
-            periodSeconds: 30,
-          ),
-        ),
-      ];
-      accessGuard.unlock();
-      await store.write(accounts);
-      final loaded = await store.read();
-      expect(
-        loaded.map((account) => account.toJson()).toList(),
-        accounts.map((account) => account.toJson()).toList(),
-      );
-    },
-  );
-  test('mOTP stored PIN must have exactly four digits', () {
-    const account = AuthenticatorAccount(
-      id: 'motp',
-      issuer: 'Example',
-      label: 'user',
-      secret: '7ac61d4736f51a2b',
-      config: MotpConfig(pinPolicy: MotpPinPolicy.stored, hasStoredPin: true),
-      storedPin: '12345',
-    );
+      ),
+    ];
+    accessGuard.unlock();
+    await store.write(accounts);
+    final loaded = await store.read();
     expect(
-      () => SecureAccountStore.validateAccount(account),
-      throwsFormatException,
+      loaded.map((account) => account.toJson()).toList(),
+      accounts.map((account) => account.toJson()).toList(),
     );
   });
 

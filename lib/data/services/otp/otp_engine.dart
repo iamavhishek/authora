@@ -1,8 +1,6 @@
 import 'package:authora/data/services/otp/hotp_engine.dart';
-import 'package:authora/data/services/otp/motp_engine.dart';
 import 'package:authora/data/services/otp/steam_engine.dart';
 import 'package:authora/data/services/otp/totp_engine.dart';
-import 'package:authora/data/services/otp/yaotp_engine.dart';
 import 'package:authora/domain/models/authenticator_account.dart';
 import 'package:authora/domain/models/authenticator_config.dart';
 import 'package:authora/domain/models/generated_code.dart';
@@ -14,20 +12,15 @@ class OtpEngineRegistry {
     this._hotp = const HotpEngine(),
     this._totp = const TotpEngine(),
     this._steam = const SteamEngine(),
-    this._motp = const MotpEngine(),
-    this._yaotp = const YaotpEngine(),
   });
 
   final HotpEngine _hotp;
   final TotpEngine _totp;
   final SteamEngine _steam;
-  final MotpEngine _motp;
-  final YaotpEngine _yaotp;
 
   GeneratedCode generate({
     required AuthenticatorAccount account,
     required DateTime now,
-    String? pin,
     int? counterOverride,
   }) {
     final config = account.config;
@@ -93,70 +86,8 @@ class OtpEngineRegistry {
           secondsRemaining: remaining,
           progress: remaining / periodSeconds,
         );
-      case MotpConfig(:final periodSeconds):
-        if (pin == null || pin.isEmpty) {
-          return GeneratedCode(
-            accountId: account.id,
-            issuer: account.issuer,
-            label: account.label,
-            kind: config.type,
-            code: '',
-            pinRequired: true,
-            secondsRemaining: _remaining(now, periodSeconds),
-            progress: _remaining(now, periodSeconds) / periodSeconds,
-          );
-        }
-        final code = _motp.generate(
-          initSecret: account.secret,
-          pin: pin,
-          now: now,
-        );
-        return GeneratedCode(
-          accountId: account.id,
-          issuer: account.issuer,
-          label: account.label,
-          kind: config.type,
-          code: code,
-          secondsRemaining: _remaining(now, periodSeconds),
-          progress: _remaining(now, periodSeconds) / periodSeconds,
-        );
-      case YaotpConfig(:final periodSeconds, :final pinLength):
-        if (pin == null || pin.isEmpty) {
-          return GeneratedCode(
-            accountId: account.id,
-            issuer: account.issuer,
-            label: account.label,
-            kind: config.type,
-            code: '',
-            pinRequired: true,
-            secondsRemaining: _remaining(now, periodSeconds),
-            progress: _remaining(now, periodSeconds) / periodSeconds,
-          );
-        }
-        if (pin.length != pinLength) {
-          throw const FormatException(
-            'The Yandex PIN length does not match the account.',
-          );
-        }
-        final code = _yaotp.generate(
-          base32Secret: account.secret,
-          pin: pin,
-          now: now,
-        );
-        return GeneratedCode(
-          accountId: account.id,
-          issuer: account.issuer,
-          label: account.label,
-          kind: config.type,
-          code: code,
-          secondsRemaining: _remaining(now, periodSeconds),
-          progress: _remaining(now, periodSeconds) / periodSeconds,
-        );
+      case LegacyConfig():
+        throw const FormatException('Unsupported legacy account.');
     }
-  }
-
-  static int _remaining(DateTime now, int periodSeconds) {
-    final elapsed = now.toUtc().millisecondsSinceEpoch % (periodSeconds * 1000);
-    return (((periodSeconds * 1000 - elapsed) / 1000).ceil());
   }
 }

@@ -17,7 +17,7 @@ class _SplashScreenState extends State<SplashScreen>
   late final AnimationController _controller =
       AnimationController(
         vsync: this,
-        duration: const Duration(milliseconds: 1100),
+        duration: const Duration(milliseconds: 180),
       )..addStatusListener((status) {
         if (status == AnimationStatus.completed) widget.onComplete();
       });

@@ -29,7 +29,6 @@ void main() {
         label: 'नाम user@example.com',
         notes: 'First line\nSecond line',
         tags: ['Work', 'Personal'],
-        storedPin: '1234',
       ),
       demo.accounts.single.copyWith(
         id: 'hotp',
@@ -90,26 +89,6 @@ void main() {
       final restored = codec.decode(codec.encode(backup, format), format);
       expect(restored.accounts, accounts);
       expect(restored.tags, backup.tags);
-    });
-
-    test('${format.name} strips stored PINs but keeps mOTP parameters', () {
-      final account = demo.accounts.single.copyWith(
-        secret: '0123456789abcdef',
-        storedPin: '1234',
-        config: const MotpConfig(
-          pinPolicy: MotpPinPolicy.stored,
-          hasStoredPin: true,
-        ),
-      );
-      final encoded = codec.encode(AccountTransfer([account], []), format);
-      final restored = codec.decode(encoded, format).accounts.single;
-      expect(restored.storedPin, isNull);
-      expect((restored.config as MotpConfig).hasStoredPin, isFalse);
-      expect(
-        (restored.config as MotpConfig).pinPolicy,
-        MotpPinPolicy.askEveryTime,
-      );
-      expect(encoded, isNot(contains('storedPin')));
     });
 
     test(
@@ -260,5 +239,18 @@ void main() {
       ),
       throwsFormatException,
     );
+  });
+
+  test('legacy mOTP/Yandex backup records are dropped on import', () {
+    final legacy = demo.accounts.single.copyWith(
+      id: 'legacy-yaotp',
+      config: const LegacyConfig('yaotp'),
+    );
+    final encoded = codec.encode(
+      AccountTransfer([legacy, demo.accounts.single], []),
+      TransferFormat.json,
+    );
+    final restored = codec.decode(encoded, TransferFormat.json);
+    expect(restored.accounts, [demo.accounts.single]);
   });
 }

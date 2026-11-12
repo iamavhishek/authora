@@ -26,9 +26,9 @@ void main() {
     var completions = 0;
     await tester.pumpWidget(splash(() => completions++));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 100));
     expect(completions, 0);
-    await tester.pump(const Duration(milliseconds: 700));
+    await tester.pump(const Duration(milliseconds: 120));
     expect(completions, 1);
     expect(find.text('Authora'), findsOneWidget);
     expect(tester.takeException(), isNull);

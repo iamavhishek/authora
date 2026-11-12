@@ -81,14 +81,6 @@ Future<AuthenticatorRepository> _seedRepository(
     label: 'gamer',
     sharedSecret: 'MTIzNDU2Nzg5MDEyMzQ1Njc4OTA=',
   );
-  await repository.addManualMotp(
-    issuer: 'VPN',
-    label: 'office',
-    initSecret: '7ac61d4736f51a2b',
-  );
-  await repository.addFromUri(
-    'otpauth://yaotp/Yandex:me?secret=LA2V6KMCGYMWWVEW64RNP3JA3IAAAAAAHTSG4HRZPI&pin=7586',
-  );
   return repository;
 }
 
@@ -568,8 +560,6 @@ void main() {
       'Bank',
       'GitHub',
       'Steam',
-      'VPN',
-      'Yandex',
     ]);
     expect(tester.takeException(), isNull);
   });
@@ -649,7 +639,6 @@ void main() {
     expect(find.text('GitHub'), findsOneWidget);
     expect(find.text('HOTP'), findsOneWidget);
     expect(find.text('Steam'), findsWidgets);
-    expect(find.text('Legacy'), findsWidgets);
     // TOTP cards carry no badge; numeric codes render grouped.
     expect(
       find.byWidgetPredicate(
@@ -674,8 +663,6 @@ void main() {
     expect(find.text('Counter 7'), findsNothing);
     expect(find.text('Generate a code to reveal it'), findsOneWidget);
     expect(find.text('Generate next code'), findsOneWidget);
-    // Legacy PIN cards show PIN prompts instead of codes.
-    expect(find.text('Enter PIN to reveal the code'), findsNWidgets(2));
   });
 
   testWidgets('Generate advances the HOTP counter exactly once', (

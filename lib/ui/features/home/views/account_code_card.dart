@@ -3,23 +3,14 @@ import 'package:authora/domain/models/generated_code.dart';
 import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_bloc.dart';
 import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_event.dart';
 import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_state.dart';
-import 'package:authora/presentation/authenticator/bloc/query/authenticator_query_bloc.dart';
-import 'package:authora/presentation/authenticator/bloc/query/authenticator_query_event.dart';
 import 'package:authora/presentation/security/bloc/mutation/security_mutation_bloc.dart';
 import 'package:authora/presentation/security/bloc/mutation/security_mutation_event.dart';
 import 'package:authora/presentation/security/bloc/query/security_query_bloc.dart';
 import 'package:authora/ui/core/account_service_icon.dart';
-import 'package:authora/ui/core/bridged_reactive_form.dart';
 import 'package:authora/ui/features/home/views/account_token_pair.dart';
-// ignore: deprecated_member_use
-import 'package:flutter/material.dart'
-    as legacy
-    show InputDecoration, OutlineInputBorder;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
-import 'package:reactive_forms/reactive_forms.dart';
 
 class AccountCodeCard extends StatelessWidget {
   const AccountCodeCard({
@@ -40,7 +31,6 @@ class AccountCodeCard extends StatelessWidget {
 
   bool get _isHotp => item.kind == 'hotp';
   bool get _isSteam => item.kind == 'steam';
-  bool get _isLegacyPin => item.kind == 'motp' || item.kind == 'yaotp';
   bool get _isTimed => !_isHotp;
 
   @override
@@ -93,8 +83,7 @@ class AccountCodeCard extends StatelessWidget {
                                 ),
                                 _TypeBadge(kind: item.kind),
                                 if (_isTimed &&
-                                    item.secondsRemaining != null &&
-                                    !item.pinRequired) ...[
+                                    item.secondsRemaining != null) ...[
                                   const SizedBox(width: 8),
                                   _CodeExpiry(seconds: item.secondsRemaining!),
                                 ],
@@ -124,9 +113,7 @@ class AccountCodeCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 8),
-                  if (item.pinRequired)
-                    _PinPrompt(accountId: item.accountId, kind: item.kind)
-                  else if (_isHotp && item.code.isEmpty)
+                  if (_isHotp && item.code.isEmpty)
                     Text(context.l10n.generateToReveal)
                   else
                     AccountTokenPair(
@@ -143,10 +130,6 @@ class AccountCodeCard extends StatelessWidget {
                   if (_isHotp) ...[
                     const SizedBox(height: 8),
                     _HotpGenerateButton(item: item),
-                  ],
-                  if (_isLegacyPin && !item.pinRequired) ...[
-                    const SizedBox(height: 4),
-                    _PinActions(accountId: item.accountId),
                   ],
                   if (item.tags.isNotEmpty) ...[
                     const SizedBox(height: 8),
@@ -226,7 +209,7 @@ class AccountCodeCard extends StatelessWidget {
       return;
     }
     final value = code ?? item.code;
-    if (item.pinRequired || value.isEmpty) return;
+    if (value.isEmpty) return;
     // Copy never advances an HOTP counter: only the visible code is copied.
     context.read<SecurityMutationBloc>().add(
       SecurityMutationEvent.copySensitiveCode(value),
@@ -274,8 +257,6 @@ class _TypeBadge extends StatelessWidget {
     final label = switch (kind) {
       'hotp' => 'HOTP',
       'steam' => 'Steam',
-      'motp' => 'Legacy',
-      'yaotp' => 'Legacy',
       _ => null,
     };
     if (label == null) return const SizedBox.shrink();
@@ -326,192 +307,3 @@ class _HotpGenerateButton extends StatelessWidget {
       );
 }
 
-class _PinActions extends StatelessWidget {
-  const _PinActions({required this.accountId});
-  final String accountId;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return Wrap(
-      spacing: 8,
-      children: [
-        TextButton.icon(
-          onPressed: () => context.read<AuthenticatorQueryBloc>().add(
-            AuthenticatorQueryEvent.clearPin(accountId),
-          ),
-          icon: const Icon(LucideIcons.lockKeyhole, size: 16),
-          label: Text(l10n.forgetPin),
-        ),
-        TextButton.icon(
-          onPressed: () => _confirmRemoveSavedPin(context),
-          icon: const Icon(LucideIcons.trash2, size: 16),
-          label: Text(l10n.removeSavedPin),
-        ),
-      ],
-    );
-  }
-
-  Future<void> _confirmRemoveSavedPin(BuildContext context) async {
-    final confirmed = await showDialog<bool>(
-      useRootNavigator: false,
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(dialogContext.l10n.removeSavedPinTitle),
-        content: Text(
-          dialogContext.l10n.removeSavedPinBody,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => dialogContext.pop(false),
-            child: Text(dialogContext.l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => dialogContext.pop(true),
-            child: Text(dialogContext.l10n.remove),
-          ),
-        ],
-      ),
-    );
-    if (confirmed == true && context.mounted) {
-      context.read<AuthenticatorMutationBloc>().add(
-        AuthenticatorMutationEvent.clearStoredPin(accountId),
-      );
-    }
-  }
-}
-
-class _PinPrompt extends StatefulWidget {
-  const _PinPrompt({required this.accountId, required this.kind});
-  final String accountId;
-  final String kind;
-
-  @override
-  State<_PinPrompt> createState() => _PinPromptState();
-}
-
-class _PinPromptState extends State<_PinPrompt> {
-  late final FormGroup form;
-
-  @override
-  void initState() {
-    super.initState();
-    form = FormGroup({
-      'pin': FormControl<String>(
-        validators: [
-          Validators.required,
-          Validators.pattern(r'^\d+$'),
-          Validators.minLength(4),
-          Validators.maxLength(widget.kind == 'motp' ? 4 : 16),
-        ],
-      ),
-    });
-  }
-
-  @override
-  void dispose() {
-    form.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return BridgedReactiveForm(
-      formGroup: form,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.enterPinToReveal,
-            style: Theme.of(context).textTheme.labelMedium,
-          ),
-          const SizedBox(height: 6),
-          Row(
-            children: [
-              Expanded(
-                child: ReactiveTextField<String>(
-                  formControlName: 'pin',
-                  obscureText: true,
-                  keyboardType: TextInputType.number,
-                  validationMessages: {
-                    ValidationMessage.required: (_) => l10n.enterPinRequired,
-                    'pattern': (_) => l10n.digitsOnly,
-                    'minLength': (_) => l10n.atLeast4Digits,
-                    'maxLength': (_) => l10n.atMost16Digits,
-                  },
-                  decoration: legacy.InputDecoration(
-                    hintText: l10n.pinHint,
-                    isDense: true,
-                    border: const legacy.OutlineInputBorder(),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              ReactiveFormConsumer(
-                builder: (context, formGroup, _) => FilledButton(
-                  onPressed: formGroup.valid
-                      ? () {
-                          final pin = formGroup.control('pin').value as String;
-                          context.read<AuthenticatorQueryBloc>().add(
-                            AuthenticatorQueryEvent.submitPin(
-                              accountId: widget.accountId,
-                              pin: pin.trim(),
-                            ),
-                          );
-                          formGroup.control('pin').reset();
-                        }
-                      : null,
-                  child: Text(l10n.reveal),
-                ),
-              ),
-            ],
-          ),
-          TextButton(
-            onPressed: () => _offerSavePin(context),
-            child: Text(l10n.savePinInVault),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _offerSavePin(BuildContext context) async {
-    final pinControl = form.control('pin');
-    final pin = (pinControl.value as String?)?.trim() ?? '';
-    if (pin.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.enterPinFirst)),
-      );
-      return;
-    }
-    final confirmed = await showDialog<bool>(
-      useRootNavigator: false,
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(dialogContext.l10n.savePinTitle),
-        content: Text(
-          dialogContext.l10n.savePinBody,
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => dialogContext.pop(false),
-            child: Text(dialogContext.l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => dialogContext.pop(true),
-            child: Text(dialogContext.l10n.savePin),
-          ),
-        ],
-      ),
-    );
-    if (confirmed == true && context.mounted) {
-      context.read<AuthenticatorMutationBloc>().add(
-        AuthenticatorMutationEvent.setStoredPin(
-          id: widget.accountId,
-          pin: pin,
-        ),
-      );
-    }
-  }
-}

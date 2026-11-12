@@ -797,12 +797,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get steamLabel => 'Steam Guard';
 
   @override
-  String get motpLabel => 'Mobile-OTP (Legacy)';
-
-  @override
-  String get yaotpLabel => 'Yandex Key (Legacy)';
-
-  @override
   String get enterServiceName => 'Enter the service name';
 
   @override
@@ -827,16 +821,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sharedSecret => 'Shared secret';
 
   @override
-  String get initSecret => 'Init secret (at least 16 characters)';
-
-  @override
-  String get yandexPayload => 'Yandex payload or raw key';
-
-  @override
   String get setupKeyLabel => 'Setup key';
-
-  @override
-  String get motpHint => 'Case-sensitive; at least 16 characters';
 
   @override
   String get steamHint => 'Steam shared secret';
@@ -863,29 +848,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get counterHint => '0';
 
   @override
-  String get pinOptional => 'PIN (optional)';
-
-  @override
-  String get pinOptionalFull => 'PIN (optional for full payload)';
-
-  @override
-  String get pinHintDefault => 'Leave empty to ask every time';
-
-  @override
-  String get pinHintYandex =>
-      'Required for raw keys to specify PIN length; not stored';
-
-  @override
   String get steamNotice =>
       'Steam Guard offline login codes only. Trade and market confirmations are not supported.';
-
-  @override
-  String get motpNotice =>
-      'Mobile-OTP is a legacy format (MD5, 64-bit secret) kept for compatibility. Prefer time-based codes for new credentials.';
-
-  @override
-  String get yaotpNotice =>
-      'Legacy Yandex Key payload. Standard Yandex TOTP codes are imported as ordinary time-based accounts.';
 
   @override
   String get showSetupKey => 'Show setup key';
@@ -1059,7 +1023,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vaultPasswordSetupHint =>
-      'This password protects all your account keys and encrypted exports. Keep it safe: it cannot be recovered. On Android phones without a secure screen lock, enter it each time you unlock the vault.';
+      'This password protects all your account keys and encrypted exports. Keep it safe: it cannot be recovered. On devices without an app PIN, biometrics, or screen lock, you must enter it each time you open Authora.';
 
   @override
   String get vaultPasswordUnlockHint =>
@@ -1318,4 +1282,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get readableExportHint =>
       'These files are readable without a password. Keep them private.';
+
+  @override
+  String get removePinWithoutDeviceLockTitle => 'Remove app PIN?';
+
+  @override
+  String get removePinWithoutDeviceLockMessage =>
+      'This device has no screen lock. Without the app PIN, you will need your vault password every time you open Authora. The encrypted database stays protected.';
 }

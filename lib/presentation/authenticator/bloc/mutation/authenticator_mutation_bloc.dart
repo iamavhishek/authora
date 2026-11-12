@@ -17,12 +17,9 @@ class AuthenticatorMutationBloc
     on<AuthenticatorMutationAddManual>(_onAddManual);
     on<AuthenticatorMutationAddManualHotp>(_onAddManualHotp);
     on<AuthenticatorMutationAddManualSteam>(_onAddManualSteam);
-    on<AuthenticatorMutationAddManualMotp>(_onAddManualMotp);
     on<AuthenticatorMutationAdvanceHotp>(_onAdvanceHotp);
     on<AuthenticatorMutationUpdateHotpCounter>(_onUpdateHotpCounter);
     on<AuthenticatorMutationReplaceCredential>(_onReplaceCredential);
-    on<AuthenticatorMutationSetStoredPin>(_onSetStoredPin);
-    on<AuthenticatorMutationClearStoredPin>(_onClearStoredPin);
     on<AuthenticatorMutationRemove>(_onRemove);
     on<AuthenticatorMutationUpdateDetails>(
       (event, emit) => _mutate(
@@ -115,19 +112,6 @@ class AuthenticatorMutationBloc
       issuer: event.issuer,
       label: event.label,
       sharedSecret: event.sharedSecret,
-    ),
-  );
-
-  Future<void> _onAddManualMotp(
-    AuthenticatorMutationAddManualMotp event,
-    Emitter<AuthenticatorMutationState> emit,
-  ) => _mutate(
-    emit,
-    () => _repository.addManualMotp(
-      issuer: event.issuer,
-      label: event.label,
-      initSecret: event.initSecret,
-      pin: event.pin,
     ),
   );
 
@@ -319,33 +303,6 @@ class AuthenticatorMutationBloc
       );
     },
     successMessage: 'Account updated.',
-  );
-
-  Future<void> _onSetStoredPin(
-    AuthenticatorMutationSetStoredPin event,
-    Emitter<AuthenticatorMutationState> emit,
-  ) => _mutate(
-    emit,
-    () async {
-      final session = _session;
-      if (!await _deviceAuthenticate()) {
-        throw const FormatException('Authenticate to save the PIN.');
-      }
-      if (session != _session) {
-        throw const FormatException('Authentication session expired.');
-      }
-      await _repository.setStoredPin(event.id, event.pin);
-    },
-    successMessage: 'PIN saved in the encrypted vault.',
-  );
-
-  Future<void> _onClearStoredPin(
-    AuthenticatorMutationClearStoredPin event,
-    Emitter<AuthenticatorMutationState> emit,
-  ) => _mutate(
-    emit,
-    () => _repository.clearStoredPin(event.id),
-    successMessage: 'Stored PIN removed.',
   );
 
   Future<void> _onRemove(

@@ -22,15 +22,6 @@ void main() {
     expect(config.periodSeconds, 30);
   });
 
-  test('native mOTP URI preserves authority-based issuer and account', () {
-    final result = parser.parse(
-      'motp://Example:user?secret=7ac61d4736f51a2b',
-    );
-    expect(result.failure, isNull);
-    expect(result.draft!.account.issuer, 'Example');
-    expect(result.draft!.account.label, 'user');
-  });
-
   test('issuer-less and service-only standard URIs are accepted', () {
     for (final label in ['user', 'Example:']) {
       final result = parser.parse('otpauth://totp/$label?secret=2FASTEST');
@@ -46,16 +37,6 @@ void main() {
     );
     expect(result.failure, isNull);
     expect(result.draft!.account.config, isA<SteamConfig>());
-  });
-
-  test('raw Yandex keys require explicit PIN length metadata', () {
-    const key = 'LA2V6KMCGYMWWVEW64RNP3JA3I';
-    final result = parser.parse(
-      'otpauth://yaotp/user?secret=$key&pin_length=4',
-    );
-    expect(result.failure, isNull);
-    expect((result.draft!.account.config as YaotpConfig).pinLength, 4);
-    expect(parser.parse('otpauth://yaotp/user?secret=$key').failure, isNotNull);
   });
 
   test('digit ranges match TOTP 6–10 and HOTP 6–8', () {
@@ -94,27 +75,6 @@ void main() {
         )
         .draft!;
     expect(draft.account.secret, 'MTIzNDU2Nzg5MDEyMzQ1Njc4OTA=');
-    expect(draft.legacyMessage, isNotNull);
-  });
-
-  test('Yandex enrollment works without embedding the user PIN in QR data', () {
-    final result = parser.parse(
-      'otpauth://yaotp/user?secret=LA2V6KMCGYMWWVEW64RNP3JA3IAAAAAAHTSG4HRZPI',
-    );
-    expect(result.failure, isNull);
-    expect((result.draft!.account.config as YaotpConfig).pinLength, 4);
-    expect(result.draft!.account.storedPin, isNull);
-  });
-
-  test('mOTP import never silently saves a supplied PIN', () {
-    final draft = parser
-        .parse('otpauth://motp/Example:user?secret=7ac61d4736f51a2b&pin=5555')
-        .draft!;
-    expect(draft.account.storedPin, isNull);
-    expect(
-      (draft.account.config as MotpConfig).pinPolicy,
-      MotpPinPolicy.askEveryTime,
-    );
     expect(draft.legacyMessage, isNotNull);
   });
 
@@ -177,6 +137,20 @@ void main() {
       parser.parse('https://example.com').failure?.kind,
       EnrollmentFailureKind.unsupportedType,
     );
+  });
+
+  test('rejects removed Mobile-OTP and Yandex enrollment types', () {
+    for (final uri in [
+      'motp://Example:user?secret=7ac61d4736f51a2b',
+      'otpauth://motp/Example:user?secret=7ac61d4736f51a2b',
+      'otpauth://yaotp/user?secret=LA2V6KMCGYMWWVEW64RNP3JA3IAAAAAAHTSG4HRZPI',
+    ]) {
+      expect(
+        parser.parse(uri).failure?.kind,
+        EnrollmentFailureKind.unsupportedType,
+        reason: uri,
+      );
+    }
   });
 
   test('rejects malformed setup keys', () {
@@ -252,40 +226,6 @@ void main() {
       'otpauth://totp/Steam:user?secret=JBSWY3DPEHPK3PXP&issuer=Steam',
     );
     expect(plain.account.config, isA<SteamConfig>());
-  });
-
-  test('parses mOTP import URIs as legacy', () {
-    final draft = success(
-      'otpauth://motp/Example:user?secret=7ac61d4736f51a2b&issuer=Example&pin=5555',
-    );
-    expect(draft.account.config, isA<MotpConfig>());
-    expect(draft.secretStrength?.isLegacy, isTrue);
-  });
-
-  test('parses legacy YAOTP payloads and validates PIN length', () {
-    final draft = success(
-      'otpauth://yaotp/user?secret=LA2V6KMCGYMWWVEW64RNP3JA3IAAAAAAHTSG4HRZPI&pin=7586',
-    );
-    final config = draft.account.config as YaotpConfig;
-    expect(config.pinLength, 4);
-    expect(
-      parser
-          .parse(
-            'otpauth://yaotp/user?secret=LA2V6KMCGYMWWVEW64RNP3JA3IAAAAAAHTSG4HRZPI&pin=758600',
-          )
-          .failure
-          ?.kind,
-      EnrollmentFailureKind.invalidYaotp,
-    );
-    expect(
-      parser
-          .parse(
-            'otpauth://yaotp/user?secret=JBSWY3DPEHPK3PXP&pin=7586',
-          )
-          .failure
-          ?.kind,
-      EnrollmentFailureKind.invalidYaotp,
-    );
   });
 
   test('rejects oversized enrollment input', () {

@@ -27,15 +27,12 @@ class AuthenticatorQueryBloc
         _emitCodes(emit, DateTime.now());
       }
     });
-    on<AuthenticatorQuerySubmitPin>(_onSubmitPin);
-    on<AuthenticatorQueryClearPin>(_onClearPin);
     on<AuthenticatorQueryHotpRevealed>(_onHotpRevealed);
   }
 
   final AuthenticatorRepository _repository;
   List<AuthenticatorAccount> _accounts = const [];
   // Foreground-session-only legacy PINs. Never persisted, never logged.
-  final Map<String, String> _sessionPins = {};
   // Last explicitly generated HOTP codes, keyed by account id.
   final Map<String, GeneratedCode> _lastHotp = {};
   Timer? _ticker;
@@ -100,7 +97,6 @@ class AuthenticatorQueryBloc
     _ticker?.cancel();
     _ticker = null;
     _accounts = const [];
-    _wipeSessionSecrets();
     _lastHotp.clear();
     emit(const AuthenticatorQueryState());
   }
@@ -115,33 +111,6 @@ class AuthenticatorQueryBloc
     Emitter<AuthenticatorQueryState> emit,
   ) {
     emit(state.copyWith(query: event.query.trim()));
-    _emitCodes(emit, DateTime.now());
-  }
-
-  void _onSubmitPin(
-    AuthenticatorQuerySubmitPin event,
-    Emitter<AuthenticatorQueryState> emit,
-  ) {
-    final account = _accounts
-        .where((item) => item.id == event.accountId)
-        .firstOrNull;
-    if (account == null) return;
-    // Validate before holding: a wrong PIN must not be cached.
-    try {
-      _repository.codeFor(account, DateTime.now(), pin: event.pin);
-    } catch (_) {
-      emit(state.copyWith(errorMessage: 'That PIN is not correct.'));
-      return;
-    }
-    _sessionPins[event.accountId] = event.pin;
-    _emitCodes(emit, DateTime.now());
-  }
-
-  void _onClearPin(
-    AuthenticatorQueryClearPin event,
-    Emitter<AuthenticatorQueryState> emit,
-  ) {
-    _sessionPins.remove(event.accountId);
     _emitCodes(emit, DateTime.now());
   }
 
@@ -229,7 +198,6 @@ class AuthenticatorQueryBloc
           _repository.codeFor(
             account,
             now,
-            pin: _sessionPins[account.id],
           ),
         );
       } catch (_) {
@@ -246,18 +214,12 @@ class AuthenticatorQueryBloc
     );
   }
 
-  void _wipeSessionSecrets() {
-    // Strings are immutable; dropping references is the practical wipe.
-    _sessionPins.clear();
-  }
-
   @override
   Future<void> close() {
     _accessEpoch++;
     _accounts = const [];
     _ticker?.cancel();
     _ticker = null;
-    _wipeSessionSecrets();
     _lastHotp.clear();
     return super.close();
   }

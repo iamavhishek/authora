@@ -1,4 +1,3 @@
-
 import 'package:authora/core/security/native_interaction_tracker.dart';
 import 'package:authora/data/services/app_pin_service.dart';
 import 'package:authora/data/services/remembered_vault_password.dart';
@@ -9,6 +8,71 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:local_auth/local_auth.dart';
+
+class SecuritySettingsSnapshot {
+  const SecuritySettingsSnapshot({
+    required this.appLockEnabled,
+    required this.vaultPasswordEnabled,
+    required this.biometricUnlockEnabled,
+    required this.appPinEnabled,
+    required this.screenPrivacyEnabled,
+    required this.hideCodes,
+    required this.showNextCode,
+    required this.copyWhenHiddenEnabled,
+    required this.tapToCopyEnabled,
+    required this.onlineIconsEnabled,
+    required this.showAccountName,
+    required this.accountSort,
+    required this.gridViewEnabled,
+    required this.themeMode,
+    required this.accentColor,
+    required this.deviceAccent,
+    required this.onboardingComplete,
+    required this.localeCode,
+  });
+
+  final bool appLockEnabled;
+  final bool vaultPasswordEnabled;
+  final bool biometricUnlockEnabled;
+  final bool appPinEnabled;
+  final bool screenPrivacyEnabled;
+  final bool hideCodes;
+  final bool showNextCode;
+  final bool copyWhenHiddenEnabled;
+  final bool tapToCopyEnabled;
+  final bool onlineIconsEnabled;
+  final bool showAccountName;
+  final String accountSort;
+  final bool gridViewEnabled;
+  final String themeMode;
+  final String accentColor;
+  final int? deviceAccent;
+  final bool onboardingComplete;
+  final String localeCode;
+}
+
+/// Non-critical preferences loaded after the first usable frame.
+class SecurityDeferredSettings {
+  const SecurityDeferredSettings({
+    required this.hideCodes,
+    required this.showNextCode,
+    required this.copyWhenHiddenEnabled,
+    required this.tapToCopyEnabled,
+    required this.onlineIconsEnabled,
+    required this.showAccountName,
+    required this.accountSort,
+    required this.gridViewEnabled,
+  });
+
+  final bool hideCodes;
+  final bool showNextCode;
+  final bool copyWhenHiddenEnabled;
+  final bool tapToCopyEnabled;
+  final bool onlineIconsEnabled;
+  final bool showAccountName;
+  final String accountSort;
+  final bool gridViewEnabled;
+}
 
 class SecurityService {
   static bool get supportsScreenPrivacy =>
@@ -83,6 +147,117 @@ class SecurityService {
       _pinAuthentication = callback;
 
   Future<bool> hasAppPin() => _appPin.isConfigured();
+
+  /// Loads only the settings needed to decide the lock state and paint the
+  /// first usable frame. Non-critical preferences are loaded separately.
+  ///
+  /// The first `FlutterSecureStorage` call initializes EncryptedSharedPreferences
+  /// and the Keystore, so batching the reads avoids extra round trips.
+  Future<SecuritySettingsSnapshot> loadCriticalSettings() async {
+    const keys = <String>[
+      _appLockKey,
+      _biometricKey,
+      AppPinService.storageKey,
+      SecureAccountStore.sqlRootStorageKey,
+      SecureAccountStore.passwordProtectionKey,
+      _screenPrivacyKey,
+      _themeModeKey,
+      _accentColorKey,
+      _onboardingCompleteKey,
+      _localeKey,
+    ];
+    final accentFuture = _deviceAccentForStartup();
+    final values = await _readKeys(keys);
+    final deviceAccent = await accentFuture;
+
+    final appLockEnabled = values[_appLockKey] == 'true';
+    final appPinEnabled = values[AppPinService.storageKey] != null;
+    final biometricUnlockEnabled =
+        appLockEnabled && (!appPinEnabled || values[_biometricKey] == 'true');
+
+    final root = values[SecureAccountStore.sqlRootStorageKey];
+    final bool vaultPasswordEnabled;
+    if (appLockEnabled) {
+      // Never inspect the vault before the app-access challenge.
+      final marker = values[SecureAccountStore.passwordProtectionKey];
+      vaultPasswordEnabled = marker == null || marker == 'true';
+    } else if (root != null) {
+      vaultPasswordEnabled =
+          _accountStore?.passwordProtectedFromRoot(root) ?? false;
+    } else {
+      vaultPasswordEnabled = await _accountStore?.requiresPassword() ?? false;
+    }
+
+    final screenPrivacy = values[_screenPrivacyKey];
+    return SecuritySettingsSnapshot(
+      appLockEnabled: appLockEnabled,
+      vaultPasswordEnabled: vaultPasswordEnabled,
+      biometricUnlockEnabled: biometricUnlockEnabled,
+      appPinEnabled: appPinEnabled,
+      screenPrivacyEnabled: supportsScreenPrivacy
+          ? screenPrivacy == null || screenPrivacy == 'true'
+          : false,
+      // Filled in by [loadDeferredSettings] after the first frame.
+      hideCodes: false,
+      showNextCode: false,
+      copyWhenHiddenEnabled: false,
+      tapToCopyEnabled: false,
+      onlineIconsEnabled: false,
+      showAccountName: true,
+      accountSort: 'oldest',
+      gridViewEnabled: false,
+      themeMode: values[_themeModeKey] ?? 'system',
+      accentColor: values[_accentColorKey] ?? 'emerald',
+      deviceAccent: deviceAccent,
+      onboardingComplete:
+          values[_onboardingCompleteKey] == 'true' && vaultPasswordEnabled,
+      localeCode: values[_localeKey] ?? 'system',
+    );
+  }
+
+  /// Loads preferences that do not affect lock state or first paint.
+  Future<SecurityDeferredSettings> loadDeferredSettings() async {
+    const keys = <String>[
+      _hideCodesKey,
+      _showNextCodeKey,
+      _copyWhenHiddenKey,
+      _tapToCopyKey,
+      _onlineIconsKey,
+      _showAccountNameKey,
+      _accountSortKey,
+      _gridViewKey,
+    ];
+    final values = await _readKeys(keys);
+    return SecurityDeferredSettings(
+      hideCodes: values[_hideCodesKey] == 'true',
+      showNextCode: values[_showNextCodeKey] == 'true',
+      copyWhenHiddenEnabled: values[_copyWhenHiddenKey] == 'true',
+      tapToCopyEnabled: values[_tapToCopyKey] == 'true',
+      onlineIconsEnabled: values[_onlineIconsKey] == 'true',
+      showAccountName: values[_showAccountNameKey] != 'false',
+      accountSort: values[_accountSortKey] ?? 'oldest',
+      gridViewEnabled: values[_gridViewKey] == 'true',
+    );
+  }
+
+  Future<Map<String, String?>> _readKeys(List<String> keys) async {
+    final values = <String, String?>{};
+    await Future.wait(
+      keys.map((key) async {
+        values[key] = await _storage.read(key: key);
+      }),
+    );
+    return values;
+  }
+
+  Future<int?> _deviceAccentForStartup() async {
+    try {
+      return await deviceAccent().timeout(const Duration(milliseconds: 150));
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<PinVerification> verifyAppPin(String pin) async {
     final epoch = _credentialEpoch;
     final result = await _appPin.verify(pin);
@@ -159,6 +334,14 @@ class SecurityService {
   Future<bool> hasBiometrics() async {
     try {
       return (await _localAuthentication.getAvailableBiometrics()).isNotEmpty;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> hasDeviceLock() async {
+    try {
+      return await _localAuthentication.isDeviceSupported();
     } catch (_) {
       return false;
     }
@@ -339,7 +522,6 @@ class SecurityService {
   }) async {
     final mode = await _unlockMode();
     if (!await _remembered.canRememberFor(mode)) return false;
-
     final saved =
         protectedPassword ?? await _remembered.read(mode, pin: _verifiedPin);
 

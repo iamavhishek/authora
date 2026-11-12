@@ -39,12 +39,6 @@ sealed class AuthenticatorMutationEvent with _$AuthenticatorMutationEvent {
     required String label,
     required String sharedSecret,
   }) = AuthenticatorMutationAddManualSteam;
-  const factory AuthenticatorMutationEvent.addManualMotp({
-    required String issuer,
-    required String label,
-    required String initSecret,
-    String? pin,
-  }) = AuthenticatorMutationAddManualMotp;
   const factory AuthenticatorMutationEvent.advanceHotp(String id) =
       AuthenticatorMutationAdvanceHotp;
   const factory AuthenticatorMutationEvent.updateHotpCounter({
@@ -57,12 +51,6 @@ sealed class AuthenticatorMutationEvent with _$AuthenticatorMutationEvent {
     String? secret,
     AuthenticatorConfig? config,
   }) = AuthenticatorMutationReplaceCredential;
-  const factory AuthenticatorMutationEvent.setStoredPin({
-    required String id,
-    required String pin,
-  }) = AuthenticatorMutationSetStoredPin;
-  const factory AuthenticatorMutationEvent.clearStoredPin(String id) =
-      AuthenticatorMutationClearStoredPin;
   const factory AuthenticatorMutationEvent.remove(String id) =
       AuthenticatorMutationRemove;
   const factory AuthenticatorMutationEvent.restore(String id) =

@@ -42,21 +42,8 @@ class AccountTransferCodec {
     ['Personal', 'Work'],
   );
 
-  Map<String, dynamic> _record(AuthenticatorAccount account) {
-    final config = account.config;
-    return account
-        .copyWith(
-          clearStoredPin: true,
-          clearDeletedAt: true,
-          config: config is MotpConfig
-              ? MotpConfig(
-                  periodSeconds: config.periodSeconds,
-                  pinPolicy: MotpPinPolicy.askEveryTime,
-                )
-              : config,
-        )
-        .toJson();
-  }
+  Map<String, dynamic> _record(AuthenticatorAccount account) =>
+      account.copyWith(clearDeletedAt: true).toJson();
 
   String encode(AccountTransfer backup, TransferFormat format) {
     final records = backup.accounts.map(_record).toList();
@@ -176,6 +163,10 @@ class AccountTransferCodec {
           throw const FormatException(invalidFile);
         }
         final account = AuthenticatorAccount.fromJson(record);
+        if (account.config is LegacyConfig) {
+          // Removed legacy kinds are dropped from old backups.
+          continue;
+        }
         // Require the explicit canonical configuration, not permissive legacy
         // defaults, coerced numbers, unknown fields or stored-PIN flags.
         if (jsonEncode(config) != jsonEncode(account.config.toJson())) {
@@ -189,12 +180,6 @@ class AccountTransferCodec {
               )) {
             throw const FormatException(invalidFile);
           }
-        }
-        if (account.config is MotpConfig &&
-            ((account.config as MotpConfig).hasStoredPin ||
-                (account.config as MotpConfig).pinPolicy !=
-                    MotpPinPolicy.askEveryTime)) {
-          throw const FormatException(invalidFile);
         }
         SecureAccountStore.validateAccount(account);
         accounts.add(account);

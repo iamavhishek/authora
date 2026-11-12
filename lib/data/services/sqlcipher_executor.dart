@@ -16,11 +16,11 @@ QueryExecutor createSqlCipherExecutor(String path, Uint8List key) {
     throw ArgumentError('A 256-bit database key is required.');
   }
   final copy = Uint8List.fromList(key);
-  return NativeDatabase(
+  return NativeDatabase.createInBackground(
     File(path),
     setup: (database) {
       try {
-        // Preserve the existing SQLCipher raw-key format, without a password KDF.
+        // Raw 256-bit key: SQLCipher performs no password KDF.
         final hex = copy
             .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
             .join();
@@ -34,6 +34,11 @@ QueryExecutor createSqlCipherExecutor(String path, Uint8List key) {
         }
         database.select('SELECT count(*) FROM sqlite_master');
         database.execute('PRAGMA cipher_memory_security = ON');
+        database.select('PRAGMA journal_mode = WAL');
+        database.execute('PRAGMA synchronous = NORMAL');
+        database.execute('PRAGMA temp_store = MEMORY');
+        database.execute('PRAGMA cache_size = -2000');
+        database.execute('PRAGMA busy_timeout = 5000');
       } catch (_) {
         throw const SqlCipherStorageException();
       } finally {

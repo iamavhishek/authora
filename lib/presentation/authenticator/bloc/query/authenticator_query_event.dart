@@ -17,15 +17,6 @@ sealed class AuthenticatorQueryEvent with _$AuthenticatorQueryEvent {
   const factory AuthenticatorQueryEvent.filterTag(String? tag) =
       AuthenticatorQueryFilterTag;
 
-  /// Holds a legacy PIN only in memory for the unlocked session.
-  /// Cleared on lock/background via [clear].
-  const factory AuthenticatorQueryEvent.submitPin({
-    required String accountId,
-    required String pin,
-  }) = AuthenticatorQuerySubmitPin;
-  const factory AuthenticatorQueryEvent.clearPin(String accountId) =
-      AuthenticatorQueryClearPin;
-
   /// Consumes a freshly advanced HOTP code into display state so the card
   /// labels the returned `Counter N` value without generating again.
   const factory AuthenticatorQueryEvent.hotpRevealed(GeneratedCode code) =

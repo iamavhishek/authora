@@ -232,7 +232,7 @@ return $default(_that.status,_that.appLockEnabled,_that.vaultPasswordEnabled,_th
 
 class _SecurityQueryState implements SecurityQueryState {
   const _SecurityQueryState({this.status = SecurityQueryStatus.initial, this.appLockEnabled = false, this.vaultPasswordEnabled = false, this.biometricUnlockEnabled = false, this.appPinEnabled = false, this.screenPrivacyEnabled = true, this.hideCodes = false, this.copyWhenHiddenEnabled = false, this.showNextCode = false, this.tapToCopyEnabled = false, this.onlineIconsEnabled = false, this.showAccountName = true, this.accountSort = 'oldest', this.gridViewEnabled = false, this.themeMode = 'system', this.accentColor = 'emerald', this.localeCode = 'system', this.deviceAccent, this.onboardingComplete = false, this.errorMessage});
-
+  
 
 @override@JsonKey() final  SecurityQueryStatus status;
 @override@JsonKey() final  bool appLockEnabled;

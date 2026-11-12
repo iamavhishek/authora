@@ -14,7 +14,6 @@ class AuthenticatorAccount {
     this.schemaVersion = AuthenticatorAccount.currentSchemaVersion,
     this.createdAt,
     this.deletedAt,
-    this.storedPin,
     this.tags = const [],
     this.notes = '',
     this.iconSlug = '',
@@ -28,18 +27,11 @@ class AuthenticatorAccount {
   final String label;
 
   /// Stored in the representation required by the account kind:
-  /// Base32 for TOTP/HOTP/Steam, raw init-secret text for mOTP,
-  /// original Yandex payload for YAOTP.
+  /// Base32 for TOTP/HOTP/Steam.
   final String secret;
   final AuthenticatorConfig config;
   final DateTime? createdAt;
   final DateTime? deletedAt;
-
-  /// Optional stored legacy PIN (mOTP/YAOTP only), kept exclusively inside
-  /// the encrypted vault. Storing it means possession of the unlocked vault
-  /// is sufficient to generate codes — callers must warn and authenticate
-  /// before setting it. Never logged or exposed in UI state.
-  final String? storedPin;
   final List<String> tags;
   final String notes;
   final String iconSlug;
@@ -55,8 +47,6 @@ class AuthenticatorAccount {
     DateTime? createdAt,
     DateTime? deletedAt,
     bool clearDeletedAt = false,
-    String? storedPin,
-    bool clearStoredPin = false,
     List<String>? tags,
     String? notes,
     String? iconSlug,
@@ -68,7 +58,6 @@ class AuthenticatorAccount {
     config: config ?? this.config,
     createdAt: createdAt ?? this.createdAt,
     deletedAt: clearDeletedAt ? null : (deletedAt ?? this.deletedAt),
-    storedPin: clearStoredPin ? null : (storedPin ?? this.storedPin),
     tags: List.unmodifiable(tags ?? this.tags),
     notes: notes ?? this.notes,
     iconSlug: iconSlug ?? this.iconSlug,
@@ -83,7 +72,6 @@ class AuthenticatorAccount {
     'config': config.toJson(),
     'createdAt': createdAt?.toIso8601String(),
     'deletedAt': deletedAt?.toIso8601String(),
-    if (storedPin != null) 'storedPin': storedPin,
     'tags': tags,
     'notes': notes,
     'iconSlug': iconSlug,
@@ -108,7 +96,6 @@ class AuthenticatorAccount {
       return DateTime.parse(raw);
     }
 
-    final storedPin = json['storedPin'];
     final tags = json['tags'] ?? <String>[];
     final notes = json['notes'] ?? '';
     final iconSlug = json['iconSlug'] ?? '';
@@ -119,9 +106,6 @@ class AuthenticatorAccount {
         tags.any((tag) => tag is! String) ||
         notes is! String) {
       throw const FormatException('Invalid account metadata.');
-    }
-    if (storedPin != null && storedPin is! String) {
-      throw const FormatException('Invalid authenticator account entry.');
     }
 
     return AuthenticatorAccount(
@@ -135,7 +119,6 @@ class AuthenticatorAccount {
       ),
       createdAt: parseDate(json['createdAt']),
       deletedAt: parseDate(json['deletedAt']),
-      storedPin: storedPin as String?,
       tags: List<String>.unmodifiable(tags.cast<String>()),
       notes: notes,
       iconSlug: iconSlug,
@@ -153,7 +136,6 @@ class AuthenticatorAccount {
           other.schemaVersion == schemaVersion &&
           other.createdAt == createdAt &&
           other.deletedAt == deletedAt &&
-          other.storedPin == storedPin &&
           other.notes == notes &&
           other.iconSlug == iconSlug &&
           other.tags.length == tags.length &&

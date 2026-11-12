@@ -37,6 +37,31 @@ class _AppPinSettingState extends State<AppPinSetting> {
       }
       if (!mounted) return;
       if (remove) {
+        final biometrics = context
+            .read<SecurityQueryBloc>()
+            .state
+            .biometricUnlockEnabled;
+        if (!biometrics && !await repository.hasDeviceLock()) {
+          if (!mounted) return;
+          final confirmed = await showDialog<bool>(
+            context: context,
+            builder: (dialogContext) => AlertDialog(
+              title: Text(context.l10n.removePinWithoutDeviceLockTitle),
+              content: Text(context.l10n.removePinWithoutDeviceLockMessage),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext, false),
+                  child: Text(context.l10n.cancel),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.pop(dialogContext, true),
+                  child: Text(context.l10n.remove),
+                ),
+              ],
+            ),
+          );
+          if (confirmed != true || !mounted) return;
+        }
         await repository.removeAppPin();
       } else {
         final pin = await showDialog<String>(

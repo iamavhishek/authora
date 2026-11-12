@@ -197,7 +197,6 @@ void main() {
       'digits',
       'period',
       'counter',
-      'pin',
     ]) {
       expect(form.control(name).disabled, isTrue);
     }
@@ -277,12 +276,6 @@ void main() {
       find.textContaining('Trade and market confirmations'),
       findsOneWidget,
     );
-  });
-
-  testWidgets('legacy forms show compatibility warnings', (tester) async {
-    await _pumpSheet(tester);
-    await _selectKind(tester, 'Mobile-OTP (Legacy)');
-    expect(find.textContaining('legacy format'), findsWidgets);
   });
 
   testWidgets('review shows parsed details and imports on confirm', (

@@ -52,7 +52,14 @@ class AuthoraApp extends StatelessWidget {
       RepositoryProvider(create: (_) => TagRepository(authenticatorRepository)),
       RepositoryProvider.value(value: nativeInteractionTracker),
       RepositoryProvider(
-        create: (_) => OpenedTransferService()..initialize(),
+        create: (_) {
+          final service = OpenedTransferService();
+          // File-association handoff is not needed to paint the first frame.
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            service.initialize();
+          });
+          return service;
+        },
         dispose: (service) => service.dispose(),
       ),
     ],
