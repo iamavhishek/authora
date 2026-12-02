@@ -1,4 +1,5 @@
 import 'package:authora/data/repositories/security_repository.dart';
+import 'package:authora/data/services/security_service.dart';
 import 'package:authora/l10n/localizations.dart';
 import 'package:authora/presentation/auth/bloc/auth_bloc.dart';
 import 'package:authora/presentation/auth/bloc/auth_event.dart';
@@ -41,10 +42,23 @@ void main() {
         );
         when(() => repository.setScreenPrivacyEnabled(any()))
             .thenAnswer((_) async {});
+        when(repository.loadDeferredSettings).thenAnswer(
+          (_) async => SecurityDeferredSettings(
+            hideCodes: false,
+            showNextCode: false,
+            copyWhenHiddenEnabled: false,
+            tapToCopyEnabled: false,
+            onlineIconsEnabled: saved,
+            showAccountName: true,
+            accountSort: 'oldest',
+            gridViewEnabled: false,
+          ),
+        );
         when(() => repository.setOnlineIconsEnabled(any()))
             .thenAnswer((call) async {
               saved = call.positionalArguments.single as bool;
             });
+        when(repository.hasDeviceLock).thenAnswer((_) async => true);
         final query = SecurityQueryBloc(repository)
           ..add(const SecurityQueryEvent.load());
         final mutation = SecurityMutationBloc(repository);
@@ -56,15 +70,18 @@ void main() {
           MaterialApp(
             localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            home: MultiBlocProvider(
-              providers: [
-                BlocProvider.value(value: auth),
-                BlocProvider.value(value: query),
-                BlocProvider.value(value: mutation),
-              ],
-              child: onboarding
-                  ? const OnboardingScreen()
-                  : const SettingsScreen(),
+            home: RepositoryProvider<SecurityRepository>.value(
+              value: repository,
+              child: MultiBlocProvider(
+                providers: [
+                  BlocProvider.value(value: auth),
+                  BlocProvider.value(value: query),
+                  BlocProvider.value(value: mutation),
+                ],
+                child: onboarding
+                    ? const OnboardingScreen()
+                    : const SettingsScreen(),
+              ),
             ),
           ),
         );
@@ -95,15 +112,15 @@ void main() {
         await tester.pumpAndSettle();
         final switchTile = find.descendant(
           of: toggle,
-          matching: find.byType(SwitchListTile),
+          matching: find.byType(Switch),
         );
-        expect(tester.widget<SwitchListTile>(switchTile).value, isFalse);
+        expect(tester.widget<Switch>(switchTile).value, isFalse);
         expect(find.textContaining('thesvg.org'), findsOneWidget);
         await tester.tap(switchTile);
         await tester.pumpAndSettle();
         expect(saved, isTrue);
         expect(query.state.onlineIconsEnabled, isTrue);
-        expect(tester.widget<SwitchListTile>(switchTile).value, isTrue);
+        expect(tester.widget<Switch>(switchTile).value, isTrue);
         await tester.tap(switchTile);
         await tester.pumpAndSettle();
         expect(saved, isFalse);
@@ -136,6 +153,18 @@ void main() {
     );
     when(() => repository.setScreenPrivacyEnabled(any()))
         .thenAnswer((_) async {});
+    when(repository.loadDeferredSettings).thenAnswer(
+      (_) async => SecurityDeferredSettings(
+        hideCodes: false,
+        showNextCode: false,
+        copyWhenHiddenEnabled: false,
+        tapToCopyEnabled: false,
+        onlineIconsEnabled: enabled,
+        showAccountName: true,
+        accountSort: 'oldest',
+        gridViewEnabled: false,
+      ),
+    );
     final query = SecurityQueryBloc(repository)
       ..add(const SecurityQueryEvent.load());
     addTearDown(query.close);

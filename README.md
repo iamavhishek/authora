@@ -114,12 +114,43 @@ Only then does it commit the new database pointer and remove the obsolete
 payloads. A failed migration retains the legacy vault for retry. Unsupported
 platforms keep the previous encrypted-vault backend.
 
+If the app sandbox is removed while the iOS Keychain survives (a reinstall on
+iOS), or the encrypted database file is otherwise lost, the SQLCipher key can
+remain without a database. Authora treats that as orphaned only when the key
+exists, the database file does not, and no legacy payload exists. The lock
+screen then explains the state and offers a reset instead of an unlock that can
+never succeed. The reset clears the leftover security settings (app lock,
+biometric flag, onboarding flag, app PIN, remembered unlock credential and the
+orphaned key) so onboarding can run again; theme, language and appearance are
+kept. Saved accounts cannot be recovered from that install and must be restored
+from a `.authora` backup.
+
 Authora restores access at startup and after background locking according to the
-selected app-lock method (see remembered-unlock behavior below).
+selected app-lock method (see remembered-unlock behavior below). Leaving the app
+while it is unlocked starts a short 30-second grace period: the vault key and the
+current screen stay in memory, and the screen is replaced by an opaque cover so
+nothing is visible; this lets you copy a setup key in another app without
+discarding the form. Returning within 30 seconds resumes silently; after 30
+seconds the vault is locked and the normal unlock prompt runs. A screen-off or a
+locked device counts as leaving the app, and an in-progress native picker or
+system prompt is capped at five minutes before the same lock. Expiry uses both
+wall-clock and a monotonic clock, so moving the device clock backwards or
+forwards cannot extend the window. Keeping keys in memory for that window is a
+deliberate usability trade-off.
 Optional device authentication adds OS protection through Android Keystore or
-Apple Keychain. Disabling device authentication preserves password protection.
-Migration verifies the new payload before committing; cached keys and the
-session password are cleared when account access is revoked.
+Apple Keychain. App lock can be enabled with an app PIN or the phone's screen
+lock; a vault password alone can confirm sensitive actions but never enables app
+lock. A screen-lock-only phone (PIN, pattern, or password) can open Authora and
+confirm imports, exports, QR display, credential changes, hidden codes, and
+account names. On Android 11 and later the protected convenience credential
+accepts strong biometrics or the device credential; on Android 9-10 it needs a
+strong biometric, and older Android versions cannot create these keys, so the
+vault password is requested instead. Records written by earlier versions keep
+unlocking from their original storage; a new credential is written to the
+device-auth namespace and the old entry is removed. Disabling device
+authentication preserves password protection. Migration verifies the new
+payload before committing; cached keys and the session password are cleared
+when account access is revoked.
 
 Encrypted `.authora` exports explicitly request and verify the current vault password. Importing
 one on another device requires the source export password; imported accounts are
@@ -227,10 +258,11 @@ read its private vault. Export a backup from Tokn and import it into Authora.
 Authentication is coordinated by `AuthBloc`: startup unlock, PIN fallback,
 password setup, and lifecycle locking share one session. `SecurityQueryBloc`
 loads preferences without initiating authentication. Native authentication
-prompts temporarily hide the app while preserving the current form; a real
-background transition locks the vault and invalidates pending unlock work.
-Android password setup performs one protected write and checks its presence
-without a second authenticated read.
+prompts temporarily hide the app while preserving the current form. A real
+background transition starts the 30-second grace window before locking the vault
+and invalidating pending unlock work; a native prompt that stays open past five
+minutes locks the same way. Android password setup performs one protected write
+and checks its presence without a second authenticated read.
 
 Legacy vault migration and backup AES-GCM encryption/decryption and PBKDF2
 password derivation run in `compute` workers using Dart cryptography. Native
@@ -249,15 +281,26 @@ prompt, so opening the vault does not also trigger a separate biometric prompt. 
 (including macOS), biometric app lock also requires entering the vault password
 on each unlock; no reusable password is retained on disk in that mode.
 
-With app PIN lock enabled, Authora verifies the entered PIN against the PIN saved directly
-in secure storage, including persistent retry limits. After verification,
-it reads the database-key credential from ordinary secure storage. The PIN is
-an app-access check and does not cryptographically bind the database key to the PIN. Biometric
-unlock retains its native authentication-protected storage. Both methods can be
-enabled together: Authora tries biometrics first, and canceling leaves a Use PIN
-option on the lock screen. Disabling biometrics keeps the PIN; removing the PIN
-keeps biometric app lock enabled when selected. In dual mode a separate
-secure-storage database-key copy supports the software-gated PIN fallback.
+With app PIN lock enabled, Authora stores only a salted PBKDF2 verifier
+(base64 hash and salt, 100,000 iterations) in secure storage, never the PIN
+itself. Consecutive wrong entries trigger a lockout: 30 seconds after the fifth
+failure, 60 seconds after the sixth, then 2 minutes, 5 minutes, 15 minutes, and
+1 hour from the tenth onward. The lockout is stored as a deadline plus its
+scheduled duration; a clock moved backwards cannot extend an active lock, and a
+monotonic in-memory deadline keeps a forward clock change within one process
+from skipping it. A forward clock change across an app restart can still bypass
+the lockout. A six-digit PIN verifier cannot resist an attacker who can extract
+the secure-storage contents and brute-force the small keyspace. After
+verification, Authora reads the database-key credential from ordinary secure
+storage. The PIN is an app-access check and does not cryptographically bind the
+database key to the PIN. Biometric unlock retains its native
+authentication-protected storage. Both methods can be enabled together: Authora
+tries biometrics first, and canceling leaves a Use PIN option on the lock
+screen. Disabling biometrics keeps the PIN; removing the PIN keeps biometric
+app lock enabled when selected. In dual mode a separate secure-storage
+database-key copy supports the software-gated PIN fallback. Records written by
+earlier versions as plaintext or as a salted hash without an iteration count
+still verify and are upgraded in place.
 
 Older PIN-encrypted remembered passwords are decrypted once using the verified
 PIN, checked against the vault, and rewritten to the simpler secure-storage

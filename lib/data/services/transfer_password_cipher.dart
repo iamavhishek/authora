@@ -34,53 +34,40 @@ class TransferPasswordCipher {
         : rules;
   }
 
-  final _cipher = DartAesGcm.with256bits();
   static const _iterations = 600000;
-  Future<SecretKey> _key(String password, List<int> salt) async =>
-      SecretKeyData(
-        await CryptoCompute.derive(password, salt, _iterations),
-        overwriteWhenDestroyed: true,
-      );
 
-  Future<String> encrypt(String plaintext, String password) => compute(
-    _encryptTransfer,
-    (plaintext: plaintext, password: password),
-    debugLabel: 'backup-encrypt',
-  );
-
-  Future<String> decrypt(String content, String password) => compute(
-    _decryptTransfer,
-    (content: content, password: password),
-    debugLabel: 'backup-decrypt',
-  );
-
-  Future<String> _encrypt(String plaintext, String password) async {
+  // The password KDF runs here, on the root isolate, so Android can use its
+  // native PBKDF2 (the plugin is unavailable in worker isolates, where pure
+  // Dart takes ~12 s for 600000 rounds). Only the AES step runs in a worker.
+  Future<String> encrypt(String plaintext, String password) async {
     final error = validate(password);
     if (error != null) throw FormatException(error);
     final salt = SecretKeyData.random(length: 16).bytes;
-    final key = await _key(password, salt);
-    final bytes = Uint8List.fromList(utf8.encode(plaintext));
-    final SecretBox box;
+    final key = await CryptoCompute.derive(password, salt, _iterations);
     try {
-      box = await _cipher.encrypt(bytes, secretKey: key);
+      final box = await compute(_encryptWithKey, (
+        plaintext: plaintext,
+        key: Uint8List.fromList(key),
+      ), debugLabel: 'backup-encrypt');
+      return jsonEncode({
+        'format': 'tokn-encrypted',
+        'version': 1,
+        'kdf': 'PBKDF2-HMAC-SHA256',
+        'iterations': _iterations,
+        'cipher': 'AES-256-GCM',
+        'salt': base64Encode(salt),
+        'nonce': base64Encode(box.nonce),
+        'ciphertext': base64Encode(box.cipherText),
+        'mac': base64Encode(box.mac.bytes),
+      });
     } finally {
-      bytes.fillRange(0, bytes.length, 0);
-      key.destroy();
+      key.fillRange(0, key.length, 0);
     }
-    return jsonEncode({
-      'format': 'tokn-encrypted',
-      'version': 1,
-      'kdf': 'PBKDF2-HMAC-SHA256',
-      'iterations': _iterations,
-      'cipher': 'AES-256-GCM',
-      'salt': base64Encode(salt),
-      'nonce': base64Encode(box.nonce),
-      'ciphertext': base64Encode(box.cipherText),
-      'mac': base64Encode(box.mac.bytes),
-    });
   }
 
-  Future<String> _decrypt(String content, String password) async {
+  Future<String> decrypt(String content, String password) async {
+    final Uint8List key;
+    final SecretBox box;
     try {
       final raw = jsonDecode(content) as Map<String, dynamic>;
       if (raw['format'] != 'tokn-encrypted' ||
@@ -96,37 +83,59 @@ class TransferPasswordCipher {
       if (salt.length != 16 || nonce.length != 12 || mac.length != 16) {
         throw const FormatException();
       }
-      final key = await _key(password, salt);
-      try {
-        final bytes = Uint8List.fromList(
-          await _cipher.decrypt(
-            SecretBox(
-              base64Decode(raw['ciphertext'] as String),
-              nonce: nonce,
-              mac: Mac(mac),
-            ),
-            secretKey: key,
-          ),
-        );
-        try {
-          return utf8.decode(bytes);
-        } finally {
-          bytes.fillRange(0, bytes.length, 0);
-        }
-      } finally {
-        key.destroy();
-      }
+      box = SecretBox(
+        base64Decode(raw['ciphertext'] as String),
+        nonce: nonce,
+        mac: Mac(mac),
+      );
+      key = await CryptoCompute.derive(password, salt, _iterations);
     } catch (_) {
       throw const FormatException(
         'Incorrect password or damaged .authora file.',
       );
     }
+    try {
+      return await compute(_decryptWithKey, (
+        box: box,
+        key: Uint8List.fromList(key),
+      ), debugLabel: 'backup-decrypt');
+    } catch (_) {
+      throw const FormatException(
+        'Incorrect password or damaged .authora file.',
+      );
+    } finally {
+      key.fillRange(0, key.length, 0);
+    }
   }
 }
 
-Future<String> _encryptTransfer(
-  ({String plaintext, String password}) request,
-) => TransferPasswordCipher()._encrypt(request.plaintext, request.password);
+Future<SecretBox> _encryptWithKey(
+  ({String plaintext, Uint8List key}) request,
+) async {
+  final key = SecretKeyData(request.key, overwriteWhenDestroyed: true);
+  final bytes = Uint8List.fromList(utf8.encode(request.plaintext));
+  try {
+    return await DartAesGcm.with256bits().encrypt(bytes, secretKey: key);
+  } finally {
+    bytes.fillRange(0, bytes.length, 0);
+    key.destroy();
+  }
+}
 
-Future<String> _decryptTransfer(({String content, String password}) request) =>
-    TransferPasswordCipher()._decrypt(request.content, request.password);
+Future<String> _decryptWithKey(
+  ({SecretBox box, Uint8List key}) request,
+) async {
+  final key = SecretKeyData(request.key, overwriteWhenDestroyed: true);
+  try {
+    final bytes = Uint8List.fromList(
+      await DartAesGcm.with256bits().decrypt(request.box, secretKey: key),
+    );
+    try {
+      return utf8.decode(bytes);
+    } finally {
+      bytes.fillRange(0, bytes.length, 0);
+    }
+  } finally {
+    key.destroy();
+  }
+}

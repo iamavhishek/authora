@@ -114,6 +114,28 @@ String localizeMessage(AppLocalizations l10n, String? message) {
       return l10n.couldNotUpdateAccount;
     case 'The code could not be generated.':
       return l10n.couldNotUpdateAccount;
+    case 'Notes can be at most 10,000 characters.':
+      return l10n.notesTooLong;
+    case 'A backup can hold at most 1,000 accounts.':
+      return l10n.transferTooManyAccounts;
+    case 'An account ID is too long to export.':
+      return l10n.transferAccountIdTooLong;
+    case 'The backup is too large. Keep it under 5 MB.':
+      return l10n.transferExportTooLarge;
+    case 'Incorrect vault password.':
+      return l10n.vaultPasswordIncorrect;
+    case 'Your saved accounts are unavailable on this install.':
+      return l10n.vaultMissingError;
+  }
+  final notesTooLong = RegExp(
+    r'^Notes for account (.*) \((.*)\) are too long\. Notes can be at most '
+    r'10,000 characters\.$',
+  ).firstMatch(message);
+  if (notesTooLong != null) {
+    return l10n.transferNotesTooLong(
+      notesTooLong.group(1)!,
+      notesTooLong.group(2)!,
+    );
   }
   final generated = RegExp(r'^Code generated for counter (\d+)\.$')
       .firstMatch(message);

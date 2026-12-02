@@ -226,4 +226,96 @@ void main() {
     final accounts = await harness.repository.loadAccounts();
     expect((accounts.single.config as HotpConfig).counter, 3);
   });
+
+  test(
+    'notes over 10,000 characters are rejected and can be shortened',
+    () async {
+      final harness = makeHarness();
+      await harness.repository.addFromUri(_hotpUri, confirmWeak: true);
+      final id = (await harness.repository.loadAccounts()).single.id;
+      await expectLater(
+        harness.repository.updateDetails(
+          id: id,
+          notes: 'x' * (AuthenticatorRepository.maxNotesLength + 1),
+        ),
+        throwsA(
+          isA<FormatException>().having(
+            (error) => error.message,
+            'message',
+            'Notes can be at most 10,000 characters.',
+          ),
+        ),
+      );
+      expect((await harness.repository.loadAccounts()).single.notes, isEmpty);
+
+      await harness.repository.updateDetails(
+        id: id,
+        notes: 'x' * AuthenticatorRepository.maxNotesLength,
+      );
+      expect(
+        (await harness.repository.loadAccounts()).single.notes.length,
+        AuthenticatorRepository.maxNotesLength,
+      );
+      await harness.repository.updateDetails(id: id, notes: 'Short');
+      expect((await harness.repository.loadAccounts()).single.notes, 'Short');
+    },
+  );
+
+  test('enrollment preview rejects notes over 10,000 characters', () {
+    final harness = makeHarness();
+    expect(
+      () => harness.repository.preview(
+        'otpauth://totp/Example:user?secret=JBSWY3DPEHPK3PXP&issuer=Example',
+      ),
+      returnsNormally,
+    );
+    expect(
+      () => AuthenticatorRepository.validateNotes('x' * 10000),
+      returnsNormally,
+    );
+    expect(
+      () => AuthenticatorRepository.validateNotes('x' * 10001),
+      throwsFormatException,
+    );
+  });
+
+  test('enrollment URIs never emit the manual encoder parameter', () {
+    final harness = makeHarness();
+    final account = harness.repository
+        .previewEnrollment(
+          'otpauth://totp/Steam:user?secret=JBSWY3DPEHPK3PXP&issuer=Steam&encoder=totp',
+          confirmWeak: true,
+        )
+        .account;
+    final uri = AuthenticatorRepository.enrollmentUriForAccount(account);
+    expect(account.config, isA<TotpConfig>());
+    expect(Uri.parse(uri).queryParameters.containsKey('encoder'), isFalse);
+  });
+
+  test(
+    'findExisting reports live and trashed duplicates of a credential',
+    () async {
+      final harness = makeHarness();
+      await harness.repository.addFromUri(_hotpUri, confirmWeak: true);
+      final account = (await harness.repository.loadAccounts()).single;
+
+      final live = await harness.repository.findExisting(account);
+      expect(live, (id: account.id, inTrash: false));
+
+      await harness.repository.remove(account.id);
+      final trashed = await harness.repository.findExisting(account);
+      expect(trashed, (id: account.id, inTrash: true));
+
+      final other = account.copyWith(label: 'someone-else');
+      expect(await harness.repository.findExisting(other), isNull);
+
+      // Adding it again is still refused until it is restored or deleted.
+      await expectLater(
+        harness.repository.addFromUri(_hotpUri, confirmWeak: true),
+        throwsA(isA<FormatException>()),
+      );
+      await harness.repository.restore(account.id);
+      expect((await harness.repository.loadAccounts()).length, 1);
+    },
+  );
 }

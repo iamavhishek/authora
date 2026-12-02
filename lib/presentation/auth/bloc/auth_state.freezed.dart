@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AuthState {
 
- AuthStatus get status; bool get appLockEnabled; bool get vaultPasswordEnabled; bool get biometricUnlockEnabled; bool get appPinEnabled; bool get onboardingComplete; bool get isLocked; bool get secretsAccessible; bool get nativeSuspended; String? get errorMessage;
+ AuthStatus get status; bool get appLockEnabled; bool get vaultPasswordEnabled; bool get biometricUnlockEnabled; bool get appPinEnabled; bool get onboardingComplete; bool get isLocked; bool get secretsAccessible; bool get nativeSuspended; bool get covered; bool get vaultMissing; String? get errorMessage;
 /// Create a copy of AuthState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $AuthStateCopyWith<AuthState> get copyWith => _$AuthStateCopyWithImpl<AuthState>
 @override
 bool operator ==(Object other) {
   final _this = this as AuthState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.appLockEnabled, _this.appLockEnabled) || other.appLockEnabled == _this.appLockEnabled)&&(identical(other.vaultPasswordEnabled, _this.vaultPasswordEnabled) || other.vaultPasswordEnabled == _this.vaultPasswordEnabled)&&(identical(other.biometricUnlockEnabled, _this.biometricUnlockEnabled) || other.biometricUnlockEnabled == _this.biometricUnlockEnabled)&&(identical(other.appPinEnabled, _this.appPinEnabled) || other.appPinEnabled == _this.appPinEnabled)&&(identical(other.onboardingComplete, _this.onboardingComplete) || other.onboardingComplete == _this.onboardingComplete)&&(identical(other.isLocked, _this.isLocked) || other.isLocked == _this.isLocked)&&(identical(other.secretsAccessible, _this.secretsAccessible) || other.secretsAccessible == _this.secretsAccessible)&&(identical(other.nativeSuspended, _this.nativeSuspended) || other.nativeSuspended == _this.nativeSuspended)&&(identical(other.errorMessage, _this.errorMessage) || other.errorMessage == _this.errorMessage));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.appLockEnabled, _this.appLockEnabled) || other.appLockEnabled == _this.appLockEnabled)&&(identical(other.vaultPasswordEnabled, _this.vaultPasswordEnabled) || other.vaultPasswordEnabled == _this.vaultPasswordEnabled)&&(identical(other.biometricUnlockEnabled, _this.biometricUnlockEnabled) || other.biometricUnlockEnabled == _this.biometricUnlockEnabled)&&(identical(other.appPinEnabled, _this.appPinEnabled) || other.appPinEnabled == _this.appPinEnabled)&&(identical(other.onboardingComplete, _this.onboardingComplete) || other.onboardingComplete == _this.onboardingComplete)&&(identical(other.isLocked, _this.isLocked) || other.isLocked == _this.isLocked)&&(identical(other.secretsAccessible, _this.secretsAccessible) || other.secretsAccessible == _this.secretsAccessible)&&(identical(other.nativeSuspended, _this.nativeSuspended) || other.nativeSuspended == _this.nativeSuspended)&&(identical(other.covered, _this.covered) || other.covered == _this.covered)&&(identical(other.vaultMissing, _this.vaultMissing) || other.vaultMissing == _this.vaultMissing)&&(identical(other.errorMessage, _this.errorMessage) || other.errorMessage == _this.errorMessage));
 }
 
 
 @override
 int get hashCode {
   final _this = this as AuthState;
-  return Object.hash(runtimeType,_this.status,_this.appLockEnabled,_this.vaultPasswordEnabled,_this.biometricUnlockEnabled,_this.appPinEnabled,_this.onboardingComplete,_this.isLocked,_this.secretsAccessible,_this.nativeSuspended,_this.errorMessage);
+  return Object.hash(runtimeType,_this.status,_this.appLockEnabled,_this.vaultPasswordEnabled,_this.biometricUnlockEnabled,_this.appPinEnabled,_this.onboardingComplete,_this.isLocked,_this.secretsAccessible,_this.nativeSuspended,_this.covered,_this.vaultMissing,_this.errorMessage);
 }
 
 @override
 String toString() {
   final _this = this as AuthState;
-  return 'AuthState(status: ${_this.status}, appLockEnabled: ${_this.appLockEnabled}, vaultPasswordEnabled: ${_this.vaultPasswordEnabled}, biometricUnlockEnabled: ${_this.biometricUnlockEnabled}, appPinEnabled: ${_this.appPinEnabled}, onboardingComplete: ${_this.onboardingComplete}, isLocked: ${_this.isLocked}, secretsAccessible: ${_this.secretsAccessible}, nativeSuspended: ${_this.nativeSuspended}, errorMessage: ${_this.errorMessage})';
+  return 'AuthState(status: ${_this.status}, appLockEnabled: ${_this.appLockEnabled}, vaultPasswordEnabled: ${_this.vaultPasswordEnabled}, biometricUnlockEnabled: ${_this.biometricUnlockEnabled}, appPinEnabled: ${_this.appPinEnabled}, onboardingComplete: ${_this.onboardingComplete}, isLocked: ${_this.isLocked}, secretsAccessible: ${_this.secretsAccessible}, nativeSuspended: ${_this.nativeSuspended}, covered: ${_this.covered}, vaultMissing: ${_this.vaultMissing}, errorMessage: ${_this.errorMessage})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $AuthStateCopyWith<$Res>  {
   factory $AuthStateCopyWith(AuthState value, $Res Function(AuthState) _then) = _$AuthStateCopyWithImpl;
 @useResult
 $Res call({
- AuthStatus status, bool appLockEnabled, bool vaultPasswordEnabled, bool biometricUnlockEnabled, bool appPinEnabled, bool onboardingComplete, bool isLocked, bool secretsAccessible, bool nativeSuspended, String? errorMessage
+ AuthStatus status, bool appLockEnabled, bool vaultPasswordEnabled, bool biometricUnlockEnabled, bool appPinEnabled, bool onboardingComplete, bool isLocked, bool secretsAccessible, bool nativeSuspended, bool covered, bool vaultMissing, String? errorMessage
 });
 
 
@@ -68,7 +68,7 @@ class _$AuthStateCopyWithImpl<$Res>
 
 /// Create a copy of AuthState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? appLockEnabled = null,Object? vaultPasswordEnabled = null,Object? biometricUnlockEnabled = null,Object? appPinEnabled = null,Object? onboardingComplete = null,Object? isLocked = null,Object? secretsAccessible = null,Object? nativeSuspended = null,Object? errorMessage = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? appLockEnabled = null,Object? vaultPasswordEnabled = null,Object? biometricUnlockEnabled = null,Object? appPinEnabled = null,Object? onboardingComplete = null,Object? isLocked = null,Object? secretsAccessible = null,Object? nativeSuspended = null,Object? covered = null,Object? vaultMissing = null,Object? errorMessage = freezed,}) {
   return _then(AuthState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AuthStatus,appLockEnabled: null == appLockEnabled ? _self.appLockEnabled : appLockEnabled // ignore: cast_nullable_to_non_nullable
@@ -79,6 +79,8 @@ as bool,onboardingComplete: null == onboardingComplete ? _self.onboardingComplet
 as bool,isLocked: null == isLocked ? _self.isLocked : isLocked // ignore: cast_nullable_to_non_nullable
 as bool,secretsAccessible: null == secretsAccessible ? _self.secretsAccessible : secretsAccessible // ignore: cast_nullable_to_non_nullable
 as bool,nativeSuspended: null == nativeSuspended ? _self.nativeSuspended : nativeSuspended // ignore: cast_nullable_to_non_nullable
+as bool,covered: null == covered ? _self.covered : covered // ignore: cast_nullable_to_non_nullable
+as bool,vaultMissing: null == vaultMissing ? _self.vaultMissing : vaultMissing // ignore: cast_nullable_to_non_nullable
 as bool,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
@@ -165,10 +167,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AuthStatus status,  bool appLockEnabled,  bool vaultPasswordEnabled,  bool biometricUnlockEnabled,  bool appPinEnabled,  bool onboardingComplete,  bool isLocked,  bool secretsAccessible,  bool nativeSuspended,  String? errorMessage)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AuthStatus status,  bool appLockEnabled,  bool vaultPasswordEnabled,  bool biometricUnlockEnabled,  bool appPinEnabled,  bool onboardingComplete,  bool isLocked,  bool secretsAccessible,  bool nativeSuspended,  bool covered,  bool vaultMissing,  String? errorMessage)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AuthState() when $default != null:
-return $default(_that.status,_that.appLockEnabled,_that.vaultPasswordEnabled,_that.biometricUnlockEnabled,_that.appPinEnabled,_that.onboardingComplete,_that.isLocked,_that.secretsAccessible,_that.nativeSuspended,_that.errorMessage);case _:
+return $default(_that.status,_that.appLockEnabled,_that.vaultPasswordEnabled,_that.biometricUnlockEnabled,_that.appPinEnabled,_that.onboardingComplete,_that.isLocked,_that.secretsAccessible,_that.nativeSuspended,_that.covered,_that.vaultMissing,_that.errorMessage);case _:
   return orElse();
 
 }
@@ -186,10 +188,10 @@ return $default(_that.status,_that.appLockEnabled,_that.vaultPasswordEnabled,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AuthStatus status,  bool appLockEnabled,  bool vaultPasswordEnabled,  bool biometricUnlockEnabled,  bool appPinEnabled,  bool onboardingComplete,  bool isLocked,  bool secretsAccessible,  bool nativeSuspended,  String? errorMessage)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AuthStatus status,  bool appLockEnabled,  bool vaultPasswordEnabled,  bool biometricUnlockEnabled,  bool appPinEnabled,  bool onboardingComplete,  bool isLocked,  bool secretsAccessible,  bool nativeSuspended,  bool covered,  bool vaultMissing,  String? errorMessage)  $default,) {final _that = this;
 switch (_that) {
 case _AuthState():
-return $default(_that.status,_that.appLockEnabled,_that.vaultPasswordEnabled,_that.biometricUnlockEnabled,_that.appPinEnabled,_that.onboardingComplete,_that.isLocked,_that.secretsAccessible,_that.nativeSuspended,_that.errorMessage);case _:
+return $default(_that.status,_that.appLockEnabled,_that.vaultPasswordEnabled,_that.biometricUnlockEnabled,_that.appPinEnabled,_that.onboardingComplete,_that.isLocked,_that.secretsAccessible,_that.nativeSuspended,_that.covered,_that.vaultMissing,_that.errorMessage);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -206,10 +208,10 @@ return $default(_that.status,_that.appLockEnabled,_that.vaultPasswordEnabled,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AuthStatus status,  bool appLockEnabled,  bool vaultPasswordEnabled,  bool biometricUnlockEnabled,  bool appPinEnabled,  bool onboardingComplete,  bool isLocked,  bool secretsAccessible,  bool nativeSuspended,  String? errorMessage)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AuthStatus status,  bool appLockEnabled,  bool vaultPasswordEnabled,  bool biometricUnlockEnabled,  bool appPinEnabled,  bool onboardingComplete,  bool isLocked,  bool secretsAccessible,  bool nativeSuspended,  bool covered,  bool vaultMissing,  String? errorMessage)?  $default,) {final _that = this;
 switch (_that) {
 case _AuthState() when $default != null:
-return $default(_that.status,_that.appLockEnabled,_that.vaultPasswordEnabled,_that.biometricUnlockEnabled,_that.appPinEnabled,_that.onboardingComplete,_that.isLocked,_that.secretsAccessible,_that.nativeSuspended,_that.errorMessage);case _:
+return $default(_that.status,_that.appLockEnabled,_that.vaultPasswordEnabled,_that.biometricUnlockEnabled,_that.appPinEnabled,_that.onboardingComplete,_that.isLocked,_that.secretsAccessible,_that.nativeSuspended,_that.covered,_that.vaultMissing,_that.errorMessage);case _:
   return null;
 
 }
@@ -221,7 +223,7 @@ return $default(_that.status,_that.appLockEnabled,_that.vaultPasswordEnabled,_th
 
 
 class _AuthState implements AuthState {
-  const _AuthState({this.status = AuthStatus.initial, this.appLockEnabled = false, this.vaultPasswordEnabled = false, this.biometricUnlockEnabled = false, this.appPinEnabled = false, this.onboardingComplete = false, this.isLocked = false, this.secretsAccessible = false, this.nativeSuspended = false, this.errorMessage});
+  const _AuthState({this.status = AuthStatus.initial, this.appLockEnabled = false, this.vaultPasswordEnabled = false, this.biometricUnlockEnabled = false, this.appPinEnabled = false, this.onboardingComplete = false, this.isLocked = false, this.secretsAccessible = false, this.nativeSuspended = false, this.covered = false, this.vaultMissing = false, this.errorMessage});
   
 
 @override@JsonKey() final  AuthStatus status;
@@ -233,6 +235,8 @@ class _AuthState implements AuthState {
 @override@JsonKey() final  bool isLocked;
 @override@JsonKey() final  bool secretsAccessible;
 @override@JsonKey() final  bool nativeSuspended;
+@override@JsonKey() final  bool covered;
+@override@JsonKey() final  bool vaultMissing;
 @override final  String? errorMessage;
 
 /// Create a copy of AuthState
@@ -245,18 +249,18 @@ _$AuthStateCopyWith<_AuthState> get copyWith => __$AuthStateCopyWithImpl<_AuthSt
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthState&&(identical(other.status, status) || other.status == status)&&(identical(other.appLockEnabled, appLockEnabled) || other.appLockEnabled == appLockEnabled)&&(identical(other.vaultPasswordEnabled, vaultPasswordEnabled) || other.vaultPasswordEnabled == vaultPasswordEnabled)&&(identical(other.biometricUnlockEnabled, biometricUnlockEnabled) || other.biometricUnlockEnabled == biometricUnlockEnabled)&&(identical(other.appPinEnabled, appPinEnabled) || other.appPinEnabled == appPinEnabled)&&(identical(other.onboardingComplete, onboardingComplete) || other.onboardingComplete == onboardingComplete)&&(identical(other.isLocked, isLocked) || other.isLocked == isLocked)&&(identical(other.secretsAccessible, secretsAccessible) || other.secretsAccessible == secretsAccessible)&&(identical(other.nativeSuspended, nativeSuspended) || other.nativeSuspended == nativeSuspended)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthState&&(identical(other.status, status) || other.status == status)&&(identical(other.appLockEnabled, appLockEnabled) || other.appLockEnabled == appLockEnabled)&&(identical(other.vaultPasswordEnabled, vaultPasswordEnabled) || other.vaultPasswordEnabled == vaultPasswordEnabled)&&(identical(other.biometricUnlockEnabled, biometricUnlockEnabled) || other.biometricUnlockEnabled == biometricUnlockEnabled)&&(identical(other.appPinEnabled, appPinEnabled) || other.appPinEnabled == appPinEnabled)&&(identical(other.onboardingComplete, onboardingComplete) || other.onboardingComplete == onboardingComplete)&&(identical(other.isLocked, isLocked) || other.isLocked == isLocked)&&(identical(other.secretsAccessible, secretsAccessible) || other.secretsAccessible == secretsAccessible)&&(identical(other.nativeSuspended, nativeSuspended) || other.nativeSuspended == nativeSuspended)&&(identical(other.covered, covered) || other.covered == covered)&&(identical(other.vaultMissing, vaultMissing) || other.vaultMissing == vaultMissing)&&(identical(other.errorMessage, errorMessage) || other.errorMessage == errorMessage));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,status,appLockEnabled,vaultPasswordEnabled,biometricUnlockEnabled,appPinEnabled,onboardingComplete,isLocked,secretsAccessible,nativeSuspended,errorMessage);
+    return Object.hash(runtimeType,status,appLockEnabled,vaultPasswordEnabled,biometricUnlockEnabled,appPinEnabled,onboardingComplete,isLocked,secretsAccessible,nativeSuspended,covered,vaultMissing,errorMessage);
 }
 
 @override
 String toString() {
-    return 'AuthState(status: $status, appLockEnabled: $appLockEnabled, vaultPasswordEnabled: $vaultPasswordEnabled, biometricUnlockEnabled: $biometricUnlockEnabled, appPinEnabled: $appPinEnabled, onboardingComplete: $onboardingComplete, isLocked: $isLocked, secretsAccessible: $secretsAccessible, nativeSuspended: $nativeSuspended, errorMessage: $errorMessage)';
+    return 'AuthState(status: $status, appLockEnabled: $appLockEnabled, vaultPasswordEnabled: $vaultPasswordEnabled, biometricUnlockEnabled: $biometricUnlockEnabled, appPinEnabled: $appPinEnabled, onboardingComplete: $onboardingComplete, isLocked: $isLocked, secretsAccessible: $secretsAccessible, nativeSuspended: $nativeSuspended, covered: $covered, vaultMissing: $vaultMissing, errorMessage: $errorMessage)';
 }
 
 
@@ -267,7 +271,7 @@ abstract mixin class _$AuthStateCopyWith<$Res> implements $AuthStateCopyWith<$Re
   factory _$AuthStateCopyWith(_AuthState value, $Res Function(_AuthState) _then) = __$AuthStateCopyWithImpl;
 @override @useResult
 $Res call({
- AuthStatus status, bool appLockEnabled, bool vaultPasswordEnabled, bool biometricUnlockEnabled, bool appPinEnabled, bool onboardingComplete, bool isLocked, bool secretsAccessible, bool nativeSuspended, String? errorMessage
+ AuthStatus status, bool appLockEnabled, bool vaultPasswordEnabled, bool biometricUnlockEnabled, bool appPinEnabled, bool onboardingComplete, bool isLocked, bool secretsAccessible, bool nativeSuspended, bool covered, bool vaultMissing, String? errorMessage
 });
 
 
@@ -284,7 +288,7 @@ class __$AuthStateCopyWithImpl<$Res>
 
 /// Create a copy of AuthState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? appLockEnabled = null,Object? vaultPasswordEnabled = null,Object? biometricUnlockEnabled = null,Object? appPinEnabled = null,Object? onboardingComplete = null,Object? isLocked = null,Object? secretsAccessible = null,Object? nativeSuspended = null,Object? errorMessage = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? appLockEnabled = null,Object? vaultPasswordEnabled = null,Object? biometricUnlockEnabled = null,Object? appPinEnabled = null,Object? onboardingComplete = null,Object? isLocked = null,Object? secretsAccessible = null,Object? nativeSuspended = null,Object? covered = null,Object? vaultMissing = null,Object? errorMessage = freezed,}) {
   return _then(_AuthState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AuthStatus,appLockEnabled: null == appLockEnabled ? _self.appLockEnabled : appLockEnabled // ignore: cast_nullable_to_non_nullable
@@ -295,6 +299,8 @@ as bool,onboardingComplete: null == onboardingComplete ? _self.onboardingComplet
 as bool,isLocked: null == isLocked ? _self.isLocked : isLocked // ignore: cast_nullable_to_non_nullable
 as bool,secretsAccessible: null == secretsAccessible ? _self.secretsAccessible : secretsAccessible // ignore: cast_nullable_to_non_nullable
 as bool,nativeSuspended: null == nativeSuspended ? _self.nativeSuspended : nativeSuspended // ignore: cast_nullable_to_non_nullable
+as bool,covered: null == covered ? _self.covered : covered // ignore: cast_nullable_to_non_nullable
+as bool,vaultMissing: null == vaultMissing ? _self.vaultMissing : vaultMissing // ignore: cast_nullable_to_non_nullable
 as bool,errorMessage: freezed == errorMessage ? _self.errorMessage : errorMessage // ignore: cast_nullable_to_non_nullable
 as String?,
   ));

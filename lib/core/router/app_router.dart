@@ -22,6 +22,25 @@ import 'package:authora/ui/features/transfer/views/account_transfer_screen.dart'
 import 'package:authora/ui/features/trash/views/trash_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Builds the Trash route. The BLoC is created inside [BlocProvider.create]
+/// so a rebuild of the route never leaks a throwaway instance, while the
+/// initial load still only happens when secrets are accessible.
+Widget buildTrashRoute(BuildContext context) {
+  final security = context.read<AuthBloc>().state;
+  final repository = context.read<AuthenticatorRepository>();
+  return BlocProvider(
+    create: (_) {
+      final bloc = TrashQueryBloc(repository);
+      if (security.secretsAccessible) {
+        bloc.add(const TrashQueryEvent.load());
+      }
+      return bloc;
+    },
+    child: const TrashScreen(),
+  );
+}
 
 final GoRouter appRouter = GoRouter(
   initialLocation: RoutePaths.home,
@@ -78,19 +97,7 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       name: RouteNames.trash,
       path: RoutePaths.trash,
-      builder: (context, state) {
-        final security = context.read<AuthBloc>().state;
-        final trashBloc = TrashQueryBloc(
-          context.read<AuthenticatorRepository>(),
-        );
-        if (security.secretsAccessible) {
-          trashBloc.add(const TrashQueryEvent.load());
-        }
-        return BlocProvider(
-          create: (_) => trashBloc,
-          child: const TrashScreen(),
-        );
-      },
+      builder: (context, state) => buildTrashRoute(context),
     ),
     GoRoute(
       name: RouteNames.addAccount,

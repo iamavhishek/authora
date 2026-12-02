@@ -2,7 +2,9 @@ import 'dart:convert';
 
 import 'package:authora/data/services/remembered_vault_password.dart';
 import 'package:cryptography/cryptography.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
 
 import '../../../integration_test/support/test_app.dart';
 
@@ -243,4 +245,174 @@ void main() {
     harness.guard.lock();
     expect(await harness.security.unlockAccounts(), isTrue);
   });
+
+  test(
+    'a legacy plaintext PIN is migrated by deferred settings loading',
+    () async {
+      final harness = TestAppHarness();
+      await harness.initialize();
+      addTearDown(harness.dispose);
+      harness.settingsData['tokn.app_pin.v1'] = jsonEncode({
+        'pin': '174829',
+        'failures': 2,
+        'blockedUntil': 0,
+      });
+      await harness.security.loadDeferredSettings();
+      final record = jsonDecode(
+        harness.settingsData['tokn.app_pin.v1']!,
+      ) as Map<String, dynamic>;
+      expect(record.containsKey('pin'), isFalse);
+      expect(record['hash'], isA<String>());
+      expect(record['failures'], 2);
+      expect(
+        harness.settingsData['tokn.app_pin.v1'],
+        isNot(contains('174829')),
+      );
+      expect((await harness.security.verifyAppPin('174829')).verified, isTrue);
+    },
+  );
+
+  test(
+    'a credential epoch change during PIN verification reports interrupted',
+    () async {
+      final harness = TestAppHarness();
+      await harness.initialize();
+      addTearDown(harness.dispose);
+      await harness.security.setAppPin('174829');
+      final pending = harness.security.verifyAppPin('174829');
+      harness.security.clearVaultKey();
+      final result = await pending;
+      expect(result.interrupted, isTrue);
+      expect(result.verified, isFalse);
+    },
+  );
+
+  test(
+    'a screen-lock-only phone authenticates with device credentials',
+    () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final harness = TestAppHarness();
+      await harness.initialize();
+      addTearDown(harness.dispose);
+      await harness.security.setupVaultPassword(() async => 'Vault123!');
+
+      expect(await harness.security.canAuthenticate(), isTrue);
+      expect(await harness.security.canProtectApp(), isTrue);
+      expect(await harness.security.authenticate(), isTrue);
+      verify(
+        () => harness.deviceAuthentication.authenticate(
+          localizedReason: any(named: 'localizedReason'),
+          persistAcrossBackgrounding: any(named: 'persistAcrossBackgrounding'),
+          biometricOnly: any(named: 'biometricOnly', that: isFalse),
+        ),
+      ).called(1);
+
+      expect(await harness.security.switchToBiometrics(), isTrue);
+      expect(
+        (await harness.security.loadSettings()).biometricUnlockEnabled,
+        isTrue,
+      );
+      expect(
+        harness.rememberedData.containsKey(
+          RememberedVaultPassword.recordKey,
+        ),
+        isTrue,
+      );
+      expect(
+        jsonDecode(harness.settingsData[RememberedVaultPassword.recordKey]!),
+        containsPair('store', RememberedVaultPassword.protectedStoreValue),
+      );
+    },
+  );
+
+  test(
+    'no screen lock and no PIN confirms actions with the vault password',
+    () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final harness = TestAppHarness();
+      await harness.initialize(secureScreenLock: false);
+      addTearDown(harness.dispose);
+      await harness.security.setupVaultPassword(() async => 'Vault123!');
+
+      expect(await harness.security.canProtectApp(), isFalse);
+      expect(await harness.security.canAuthenticate(), isTrue);
+
+      var prompts = 0;
+      harness.security.setPasswordConfirmation(() async {
+        prompts++;
+        return true;
+      });
+      expect(await harness.security.authenticate(), isTrue);
+      expect(prompts, 1);
+
+      harness.security.setPasswordConfirmation(() async => false);
+      expect(await harness.security.authenticate(), isFalse);
+      harness.security.setPasswordConfirmation(
+        () async => throw StateError('Cancelled'),
+      );
+      expect(await harness.security.authenticate(), isFalse);
+
+      // A vault password alone must never enable app lock.
+      harness.security.setPasswordConfirmation(() async => true);
+      expect(
+        await harness.security.authenticateAppLockChange(true),
+        isFalse,
+      );
+    },
+  );
+
+  test('a failed OS prompt never falls back to the vault password', () async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    final harness = TestAppHarness();
+    await harness.initialize();
+    addTearDown(harness.dispose);
+    await harness.security.setupVaultPassword(() async => 'Vault123!');
+    harness.denyDeviceAuthentication = true;
+    var prompts = 0;
+    harness.security.setPasswordConfirmation(() async {
+      prompts++;
+      return true;
+    });
+
+    expect(await harness.security.authenticate(), isFalse);
+    expect(prompts, 0);
+  });
+
+  test(
+    'a phone without a usable protected credential unlocks with the password',
+    () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      final harness = TestAppHarness();
+      await harness.initialize(canUseProtectedCredential: false);
+      addTearDown(harness.dispose);
+      await harness.security.setupVaultPassword(() async => 'Vault123!');
+
+      expect(await harness.security.switchToBiometrics(), isTrue);
+      expect(harness.rememberedData, isEmpty);
+      expect(
+        jsonDecode(harness.settingsData[RememberedVaultPassword.recordKey]!),
+        {
+          'mode': 'biometric',
+          'store': RememberedVaultPassword.noneStoreValue,
+        },
+      );
+
+      harness.guard.lock();
+      var prompts = 0;
+      expect(
+        await harness.security.unlockWithPassword(() async {
+          prompts++;
+          return 'Vault123!';
+        }),
+        isTrue,
+      );
+      expect(prompts, 1);
+      await harness.security.finalizeAccountUnlock();
+      expect(await harness.accounts.loadAccounts(), hasLength(1));
+    },
+  );
 }

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:authora/core/security/native_interaction_tracker.dart';
 import 'package:authora/data/repositories/security_repository.dart';
 import 'package:authora/l10n/localizations.dart';
 import 'package:authora/l10n/app_localizations_en.dart';
@@ -13,6 +14,7 @@ import 'package:authora/ui/core/app_theme.dart';
 import 'package:authora/ui/features/onboarding/views/onboarding_gate.dart';
 import 'package:authora/ui/features/onboarding/views/onboarding_screen.dart';
 import 'package:authora/ui/features/onboarding/views/onboarding_token_card.dart';
+import 'package:authora/ui/features/security/views/security_gate.dart';
 import 'package:authora/ui/features/security/views/vault_password_setup_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -50,7 +52,9 @@ Future<void> _pump(
   when(() => repository.setScreenPrivacyEnabled(any()))
       .thenAnswer((_) async {});
   when(repository.unlockAccounts).thenAnswer((_) async => true);
+  when(repository.isVaultReady).thenAnswer((_) async => true);
   when(repository.finalizeAccountUnlock).thenAnswer((_) async {});
+  when(repository.hasDeviceLock).thenAnswer((_) async => true);
   final router = GoRouter(
     routes: [
       GoRoute(
@@ -61,28 +65,31 @@ Future<void> _pump(
   );
   addTearDown(router.dispose);
   await tester.pumpWidget(
-    MultiBlocProvider(
-      providers: [
-        BlocProvider(
-          create: (_) =>
-              SecurityQueryBloc(repository)
-                ..add(const SecurityQueryEvent.load()),
-        ),
-        BlocProvider(create: (_) => SecurityMutationBloc(repository)),
-        BlocProvider(
-          create: (_) => AuthBloc(repository)..add(const AuthEvent.load()),
-        ),
-      ],
-      child: MaterialApp.router(
-        routerConfig: router,
-        theme: dark ? AppTheme.dark('emerald') : AppTheme.light('emerald'),
-        locale: Locale(locale),
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(textScaler: TextScaler.linear(scale)),
-          child: OnboardingGate(child: child!),
+    RepositoryProvider<SecurityRepository>.value(
+      value: repository,
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider(
+            create: (_) =>
+                SecurityQueryBloc(repository)
+                  ..add(const SecurityQueryEvent.load()),
+          ),
+          BlocProvider(create: (_) => SecurityMutationBloc(repository)),
+          BlocProvider(
+            create: (_) => AuthBloc(repository)..add(const AuthEvent.load()),
+          ),
+        ],
+        child: MaterialApp.router(
+          routerConfig: router,
+          theme: dark ? AppTheme.dark('emerald') : AppTheme.light('emerald'),
+          locale: Locale(locale),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(scale)),
+            child: OnboardingGate(child: child!),
+          ),
         ),
       ),
     ),
@@ -92,6 +99,63 @@ Future<void> _pump(
 
 Future<void> _next(WidgetTester tester, AppLocalizations l10n) async {
   await tester.tap(find.text(l10n.continueAction));
+  await tester.pumpAndSettle();
+}
+
+/// Builds both gates in their production nesting (SecurityGate outside
+/// OnboardingGate) so the Back handler order is exercised.
+Future<void> _pumpGates(
+  WidgetTester tester,
+  _Repository repository,
+) async {
+  when(repository.loadSettings).thenAnswer(
+    (_) async => const SecuritySettings(
+      appLockEnabled: false,
+      screenPrivacyEnabled: true,
+      hideCodes: false,
+      showNextCode: false,
+      themeMode: 'system',
+      accentColor: 'emerald',
+      deviceAccent: null,
+      onboardingComplete: false,
+    ),
+  );
+  when(() => repository.setScreenPrivacyEnabled(any()))
+      .thenAnswer((_) async {});
+  when(repository.unlockAccounts).thenAnswer((_) async => false);
+  when(repository.isVaultReady).thenAnswer((_) async => true);
+  when(repository.finalizeAccountUnlock).thenAnswer((_) async {});
+  when(repository.hasDeviceLock).thenAnswer((_) async => true);
+  final tracker = NativeInteractionTracker();
+  addTearDown(tracker.dispose);
+  await tester.pumpWidget(
+    RepositoryProvider<SecurityRepository>.value(
+      value: repository,
+      child: RepositoryProvider<NativeInteractionTracker>.value(
+        value: tracker,
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (_) =>
+                  SecurityQueryBloc(repository)
+                    ..add(const SecurityQueryEvent.load()),
+            ),
+            BlocProvider(create: (_) => SecurityMutationBloc(repository)),
+            BlocProvider(
+              create: (_) => AuthBloc(repository)..add(const AuthEvent.load()),
+            ),
+          ],
+          child: const MaterialApp(
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: SecurityGate(
+              child: OnboardingGate(child: SizedBox.shrink()),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
   await tester.pumpAndSettle();
 }
 
@@ -240,6 +304,63 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('Android back closes gate dialogs before the setup screen', (
+    tester,
+  ) async {
+    final repository = _Repository();
+    Future<bool> Function()? confirmPassword;
+    when(() => repository.setPasswordConfirmation(any())).thenAnswer((
+      invocation,
+    ) {
+      confirmPassword =
+          invocation.positionalArguments.single as Future<bool> Function()?;
+    });
+    when(() => repository.verifyVaultPassword(any())).thenAnswer((_) async {});
+    when(() => repository.setupVaultPassword(any())).thenAnswer((
+      invocation,
+    ) async {
+      final request =
+          invocation.positionalArguments.single as Future<String?> Function();
+      return await request() != null;
+    });
+    await _pumpGates(tester, repository);
+    final l10n = AppLocalizationsEn();
+    for (var i = 0; i < 3; i++) {
+      await _next(tester, l10n);
+    }
+    await tester.tap(find.text(l10n.finishSetup));
+    await tester.pumpAndSettle();
+    expect(find.byType(VaultPasswordSetupScreen), findsOneWidget);
+    expect(
+      find.byType(OnboardingScreen, skipOffstage: false),
+      findsOneWidget,
+    );
+
+    // A gate-owned dialog now sits above the onboarding navigator.
+    final pending = confirmPassword!();
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+
+    // SecurityGate registers first and consumes the first Back to close its
+    // dialog, leaving the setup screen untouched.
+    final first = await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(first, isTrue);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(VaultPasswordSetupScreen), findsOneWidget);
+    expect(await pending, isFalse);
+
+    // The next Back falls through to OnboardingGate and pops the setup screen.
+    final second = await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(second, isTrue);
+    expect(find.byType(VaultPasswordSetupScreen), findsNothing);
+    expect(find.byType(OnboardingScreen), findsOneWidget);
+    expect(find.text(l10n.finishSetup), findsOneWidget);
+    verifyNever(repository.setOnboardingComplete);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('device security confirmation opens above the router Navigator', (
     tester,
   ) async {
@@ -251,9 +372,7 @@ void main() {
     for (var i = 0; i < 3; i++) {
       await _next(tester, l10n);
     }
-    await tester.tap(
-      find.widgetWithText(SwitchListTile, l10n.requireDeviceAuth),
-    );
+    await tester.tap(find.text(l10n.requireDeviceAuth));
     await tester.pumpAndSettle();
     expect(find.text(l10n.disableDeviceAuthTitle), findsOneWidget);
     await tester.tap(find.text(l10n.keepProtection));

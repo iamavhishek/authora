@@ -1,19 +1,26 @@
+import 'dart:async';
+
 import 'package:authora/core/router/route_names.dart';
+import 'package:authora/core/security/native_interaction_tracker.dart';
 import 'package:authora/data/repositories/authenticator_repository.dart';
 import 'package:authora/data/repositories/security_repository.dart';
 import 'package:authora/data/repositories/tag_repository.dart';
 import 'package:authora/data/services/account_access_guard.dart';
 import 'package:authora/data/services/secure_account_store.dart';
+import 'package:authora/data/services/security_service.dart';
 import 'package:authora/l10n/localizations.dart';
 import 'package:authora/presentation/auth/bloc/auth_bloc.dart';
 import 'package:authora/presentation/auth/bloc/auth_event.dart';
 import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_bloc.dart';
+import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_event.dart';
 import 'package:authora/presentation/authenticator/bloc/query/account_details_query_bloc.dart';
 import 'package:authora/presentation/authenticator/bloc/query/authenticator_query_bloc.dart';
 import 'package:authora/presentation/authenticator/bloc/query/authenticator_query_event.dart';
 import 'package:authora/presentation/security/bloc/mutation/security_mutation_bloc.dart';
+import 'package:authora/presentation/security/bloc/mutation/security_mutation_event.dart';
 import 'package:authora/presentation/security/bloc/query/security_query_bloc.dart';
 import 'package:authora/presentation/security/bloc/query/security_query_event.dart';
+import 'package:authora/presentation/security/bloc/query/security_query_state.dart';
 import 'package:authora/presentation/tags/bloc/mutation/tag_mutation_bloc.dart';
 import 'package:authora/presentation/tags/bloc/query/tag_query_bloc.dart';
 import 'package:authora/presentation/tags/bloc/query/tag_query_event.dart';
@@ -21,6 +28,7 @@ import 'package:authora/ui/core/account_tag_picker.dart';
 import 'package:authora/ui/features/add_account/views/edit_account_page.dart';
 import 'package:authora/ui/features/home/views/home_screen.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -94,31 +102,49 @@ Future<_MockSecurityRepository> _pumpHome(
   bool gridViewEnabled = false,
   Size size = const Size(800, 2400),
   double textScale = 1,
+  bool withPlaceholderRoute = false,
+  _MockSecurityRepository? securityOverride,
 }) async {
   // Tall surface so every card is built (ListView lazily builds items).
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
-  final security = _MockSecurityRepository();
+  final security = securityOverride ?? _MockSecurityRepository();
   var gridView = gridViewEnabled;
-  when(() => security.setGridViewEnabled(any())).thenAnswer((invocation) async {
-    gridView = invocation.positionalArguments.single as bool;
-  });
-  when(security.loadSettings).thenAnswer(
-    (_) async => SecuritySettings(
-      appLockEnabled: false,
-      screenPrivacyEnabled: true,
-      hideCodes: hideCodes,
-      showNextCode: showNextCode,
-      tapToCopyEnabled: tapToCopyEnabled,
-      showAccountName: showAccountName,
-      gridViewEnabled: gridView,
-      themeMode: 'system',
-      accentColor: 'emerald',
-      deviceAccent: null,
-      onboardingComplete: true,
-    ),
-  );
+  if (securityOverride == null) {
+    when(() => security.setGridViewEnabled(any())).thenAnswer((
+      invocation,
+    ) async {
+      gridView = invocation.positionalArguments.single as bool;
+    });
+    when(security.loadSettings).thenAnswer(
+      (_) async => SecuritySettings(
+        appLockEnabled: false,
+        screenPrivacyEnabled: true,
+        hideCodes: hideCodes,
+        showNextCode: showNextCode,
+        tapToCopyEnabled: tapToCopyEnabled,
+        showAccountName: showAccountName,
+        gridViewEnabled: gridView,
+        themeMode: 'system',
+        accentColor: 'emerald',
+        deviceAccent: null,
+        onboardingComplete: true,
+      ),
+    );
+    when(security.loadDeferredSettings).thenAnswer(
+      (_) async => SecurityDeferredSettings(
+        hideCodes: hideCodes,
+        showNextCode: showNextCode,
+        copyWhenHiddenEnabled: false,
+        tapToCopyEnabled: tapToCopyEnabled,
+        onlineIconsEnabled: false,
+        showAccountName: showAccountName,
+        accountSort: 'oldest',
+        gridViewEnabled: gridView,
+      ),
+    );
+  }
   when(
     () => security.setScreenPrivacyEnabled(any()),
   ).thenAnswer((_) async {});
@@ -130,6 +156,10 @@ Future<_MockSecurityRepository> _pumpHome(
       providers: [
         RepositoryProvider<AuthenticatorRepository>.value(value: repository),
         RepositoryProvider<SecurityRepository>.value(value: security),
+        RepositoryProvider(
+          create: (_) => NativeInteractionTracker(),
+          dispose: (tracker) => tracker.dispose(),
+        ),
       ],
       child: MultiBlocProvider(
         providers: [
@@ -172,6 +202,12 @@ Future<_MockSecurityRepository> _pumpHome(
                 path: '/',
                 builder: (context, state) => const HomeScreen(),
               ),
+              if (withPlaceholderRoute)
+                GoRoute(
+                  path: '/other',
+                  builder: (context, state) =>
+                      const Scaffold(body: Text('Other')),
+                ),
               GoRoute(
                 path: '/edit/:id',
                 name: RouteNames.editAccount,
@@ -342,7 +378,7 @@ void main() {
         await tester.longPress(find.text('GitHub'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 300));
-        expect(find.text('Edit'), findsOneWidget);
+        expect(find.text('Edit account'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );
@@ -406,7 +442,7 @@ void main() {
     await tester.longPress(find.text('GitHub'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(find.text('Edit'));
+    await tester.tap(find.text('Edit account'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pump();
@@ -439,7 +475,7 @@ void main() {
     await tester.longPress(find.text('GitHub'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(find.text('QR Code'));
+    await tester.tap(find.text('Show QR code'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(
@@ -462,11 +498,16 @@ void main() {
     await tester.longPress(find.text('GitHub'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    for (final label in ['Edit', 'QR Code', 'Add Tag', 'Trash']) {
+    for (final label in [
+      'Edit account',
+      'Show QR code',
+      'Add tag',
+      'Move to trash',
+    ]) {
       expect(find.text(label), findsOneWidget);
     }
     verifyNever(() => security.copySensitiveCode(any()));
-    await tester.tap(find.text('Add Tag'));
+    await tester.tap(find.text('Add tag'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     for (final tag in ['Work', 'Personal']) {
@@ -520,7 +561,7 @@ void main() {
       await tester.longPress(find.text('GitHub'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
-      await tester.tap(find.text('QR Code'));
+      await tester.tap(find.text('Show QR code'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       await tester.pump();
@@ -772,4 +813,173 @@ void main() {
       );
     },
   );
+
+  testWidgets('codes stay hidden until the critical settings are loaded', (
+    tester,
+  ) async {
+    final repository = await _seedRepository({});
+    final security = _MockSecurityRepository();
+    final gate = Completer<SecuritySettings>();
+    when(security.loadSettings).thenAnswer((_) => gate.future);
+    await _pumpHome(tester, repository, securityOverride: security);
+    // The account list is already loaded, so only the privacy rule can be
+    // masking the code and the account label here.
+    expect(find.text('GitHub'), findsOneWidget);
+    expect(find.text('dev@example.com'), findsNothing);
+    expect(find.textContaining('###'), findsWidgets);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Text &&
+            widget.data != null &&
+            RegExp(r'^\d{3} \d{3}$').hasMatch(widget.data!),
+      ),
+      findsNothing,
+    );
+    gate.complete(
+      const SecuritySettings(
+        appLockEnabled: false,
+        screenPrivacyEnabled: true,
+        hideCodes: false,
+        showNextCode: false,
+        themeMode: 'system',
+        accentColor: 'emerald',
+        deviceAccent: null,
+        onboardingComplete: true,
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('dev@example.com'), findsOneWidget);
+  });
+
+  testWidgets('a covered Home ignores mutations and refreshes on return', (
+    tester,
+  ) async {
+    final repository = await _seedRepository({});
+    final security = await _pumpHome(
+      tester,
+      repository,
+      withPlaceholderRoute: true,
+    );
+    final homeContext = tester.element(find.byType(HomeScreen));
+    final mutation = homeContext.read<AuthenticatorMutationBloc>();
+    final securityMutation = homeContext.read<SecurityMutationBloc>();
+    final securityQuery = homeContext.read<SecurityQueryBloc>();
+    final query = homeContext.read<AuthenticatorQueryBloc>();
+    final securityStates = <SecurityQueryState>[];
+    final subscription = securityQuery.stream.listen(securityStates.add);
+    addTearDown(subscription.cancel);
+    // Forget the startup loads (auth + security) so only Home's reactions to
+    // the mutations below are counted.
+    clearInteractions(security);
+    final github = (await repository.loadAccounts()).firstWhere(
+      (account) => account.issuer == 'GitHub',
+    );
+
+    GoRouter.of(homeContext).push('/other');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Other'), findsOneWidget);
+
+    mutation.add(AuthenticatorMutationEvent.remove(github.id));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    // The covered screen owns the mutation: Home neither notifies nor
+    // reloads, so its stale list still contains the removed account.
+    expect(find.byType(SnackBar), findsNothing);
+    expect(
+      query.state.codes.map((code) => code.accountId),
+      contains(github.id),
+    );
+    verifyNever(security.loadSettings);
+
+    GoRouter.of(tester.element(find.text('Other'))).pop();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(HomeScreen), findsOneWidget);
+
+    securityMutation.add(const SecurityMutationEvent.setGridView(true));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    // A silent save on the current route reloads exactly once, through
+    // refresh (never the loading status of load).
+    verify(security.loadSettings).called(1);
+    expect(securityStates, isNotEmpty);
+    expect(
+      securityStates.map((state) => state.status),
+      everyElement(isNot(SecurityQueryStatus.loading)),
+    );
+
+    // Back on the current route the same listener reacts exactly once, with a
+    // single snackbar and a single refresh.
+    final bank = (await repository.loadAccounts()).firstWhere(
+      (account) => account.issuer == 'Bank',
+    );
+    mutation.add(AuthenticatorMutationEvent.remove(bank.id));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(SnackBar), findsOneWidget);
+    expect(
+      query.state.codes.map((code) => code.accountId),
+      isNot(contains(bank.id)),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('copy confirmation waits for the copy to succeed', (
+    tester,
+  ) async {
+    final repository = await _seedRepository({});
+    final security = await _pumpHome(tester, repository);
+    final copied = Completer<void>();
+    when(
+      () => security.copySensitiveCode(any()),
+    ).thenAnswer((_) => copied.future);
+    await tester.tap(find.text('GitHub'));
+    await tester.pump();
+    expect(find.text('GitHub code copied'), findsNothing);
+    copied.complete();
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('GitHub code copied'), findsOneWidget);
+  });
+
+  testWidgets('copy failure shows a failure snackbar', (tester) async {
+    final repository = await _seedRepository({});
+    final security = await _pumpHome(tester, repository);
+    when(
+      () => security.copySensitiveCode(any()),
+    ).thenAnswer((_) async => throw StateError('Clipboard unavailable'));
+    await tester.tap(find.text('GitHub'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Could not copy the code. Try again.'), findsOneWidget);
+  });
+
+  testWidgets('photo picker failure shows a snackbar', (tester) async {
+    final repository = await _seedRepository({});
+    await _pumpHome(tester, repository);
+    const channel = MethodChannel('plugins.flutter.io/image_picker');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+      call,
+    ) async {
+      throw PlatformException(code: 'photo_access_denied');
+    });
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        null,
+      ),
+    );
+    await tester.tap(find.byIcon(LucideIcons.plus));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('Add from gallery'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump();
+    expect(find.text('Could not open your photos.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

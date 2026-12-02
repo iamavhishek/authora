@@ -123,6 +123,26 @@ class AppLocalizationsNe extends AppLocalizations {
   String get transferNoAccounts => 'निर्यात गर्न खाता छैन।';
 
   @override
+  String get transferTooManyAccounts =>
+      'ब्याकअपमा बढीमा १,००० खाता राख्न सकिन्छ।';
+
+  @override
+  String get transferAccountIdTooLong =>
+      'निर्यात गर्न खाताको आईडी धेरै लामो छ।';
+
+  @override
+  String get transferExportTooLarge =>
+      'ब्याकअप धेरै ठूलो छ। यसलाई ५ MB भन्दा कम राख्नुहोस्।';
+
+  @override
+  String transferNotesTooLong(String issuer, String label) {
+    return '$issuer ($label) का नोटहरू धेरै लामो छन्। नोटहरू बढीमा १०,००० अक्षरका हुन सक्छन्।';
+  }
+
+  @override
+  String get notesTooLong => 'नोटहरू बढीमा १०,००० अक्षरका हुन सक्छन्।';
+
+  @override
   String get transferFailed =>
       'स्थानान्तरण असफल भयो। फाइल अनुमति जाँच्नुहोस्, Authora अनलक गरी फेरि प्रयास गर्नुहोस्।';
 
@@ -208,7 +228,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get requireDeviceAuthSubtitle =>
-      'Authora खोल्न बायोमेट्रिक वा एप पिन प्रयोग गर्नुहोस्';
+      'Authora खोल्न स्क्रिन लक वा बायोमेट्रिक्स, वा एप पिन प्रयोग गर्नुहोस्';
 
   @override
   String get screenPrivacy => 'स्क्रिन गोप्य राख्ने';
@@ -255,7 +275,9 @@ class AppLocalizationsNe extends AppLocalizations {
       'तपाईंका गोप्य कुञ्जी यो फोनबाट बाहिर जाँदैनन्';
 
   @override
-  String get versionNumber => 'संस्करण 1.0.0';
+  String versionNumber(String version) {
+    return 'संस्करण $version';
+  }
 
   @override
   String get languageSection => 'भाषा';
@@ -374,6 +396,9 @@ class AppLocalizationsNe extends AppLocalizations {
   String codeCopied(String issuer) {
     return '$issuer को कोड कपी भयो';
   }
+
+  @override
+  String get codeCopyFailed => 'कोड कपी गर्न सकिएन। फेरि प्रयास गर्नुहोस्।';
 
   @override
   String get generateToReveal => 'कोड हेर्न नयाँ कोड बनाउनुहोस्';
@@ -559,11 +584,11 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get setProtectionDesc =>
-      'बायोमेट्रिक वा एप पिनबाट एप पहुँच सुरक्षित गर्नुहोस्।';
+      'स्क्रिन लक, बायोमेट्रिक्स वा एप पिनबाट एप पहुँच सुरक्षित गर्नुहोस्।';
 
   @override
   String get requireDeviceAuthOnboardingSubtitle =>
-      'Authora खोल्न बायोमेट्रिक वा एप पिन प्रयोग गर्नुहोस्';
+      'Authora खोल्न स्क्रिन लक वा बायोमेट्रिक्स, वा एप पिन प्रयोग गर्नुहोस्';
 
   @override
   String get authoraLocked => 'Authora लक छ';
@@ -624,6 +649,9 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get noQrInImage => 'यो फोटोमा QR कोड भेटिएन।';
+
+  @override
+  String get couldNotOpenPhotos => 'तपाईंका फोटोहरू खोल्न सकिएन।';
 
   @override
   String get weakKeyTitle => 'कमजोर कुञ्जी';
@@ -856,6 +884,12 @@ class AppLocalizationsNe extends AppLocalizations {
   String get showSetupKey => 'सेटअप कुञ्जी देखाउनुहोस्';
 
   @override
+  String get showPassword => 'पासवर्ड देखाउनुहोस्';
+
+  @override
+  String get hidePassword => 'पासवर्ड लुकाउनुहोस्';
+
+  @override
   String get hideSetupKey => 'सेटअप कुञ्जी लुकाउनुहोस्';
 
   @override
@@ -1004,6 +1038,23 @@ class AppLocalizationsNe extends AppLocalizations {
   String get noIconsFound => 'कुनै आइकन भेटिएन';
 
   @override
+  String get accountInTrashTitle => 'रद्दीटोकरीमा पहिले नै छ';
+
+  @override
+  String accountInTrashBody(String issuer) {
+    return '$issuer तपाईंको रद्दीटोकरीमा छ। फेरि प्रयोग गर्न पुनर्स्थापना गर्नुहोस्।';
+  }
+
+  @override
+  String get accountAlreadyAddedTitle => 'पहिले नै थपिएको';
+
+  @override
+  String get accountAlreadyAddedBody => 'यो खाता पहिले नै तपाईंको सूचीमा छ।';
+
+  @override
+  String get restoreFromTrashAction => 'रद्दीटोकरीबाट पुनर्स्थापना गर्नुहोस्';
+
+  @override
   String get moveToTrashTitle => 'रद्दीटोकरीमा सार्ने?';
 
   @override
@@ -1026,7 +1077,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get vaultPasswordSetupHint =>
-      'यो पासवर्डले तपाईंका सबै खाता कुञ्जी र इन्क्रिप्ट गरिएका निर्यात सुरक्षित गर्छ। यसलाई सुरक्षित राख्नुहोस्: यो पुनः प्राप्त गर्न सकिँदैन। एप पिन, बायोमेट्रिक्स वा स्क्रिन लक नभएका यन्त्रमा, Authora खोल्दा हरेक पटक यो प्रविष्ट गर्नुपर्छ।';
+      'यो पासवर्डले तपाईंका सबै खाता कुञ्जी र इन्क्रिप्ट गरिएका निर्यात सुरक्षित गर्छ। यसलाई सुरक्षित राख्नुहोस्: यो पुनः प्राप्त गर्न सकिँदैन। एप पिन, स्क्रिन लक वा बायोमेट्रिक्स नभएका यन्त्रमा, Authora खोल्दा हरेक पटक यो प्रविष्ट गर्नुपर्छ।';
 
   @override
   String get vaultPasswordUnlockHint =>
@@ -1039,6 +1090,16 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get vaultPasswordUnlockSubtitle =>
       'खाता कुञ्जी अनलक गर्न भल्ट पासवर्ड हाल्नुहोस्।';
+
+  @override
+  String get deviceLockRemovedNotice =>
+      'यो फोनमा अब स्क्रिन लक छैन। आफ्नो भल्ट पासवर्ड प्रयोग गर्नुहोस्, त्यसपछि स्क्रिन लक वा एप पिन सेट गर्नुहोस्।';
+
+  @override
+  String get confirmVaultPasswordTitle => 'भल्ट पासवर्ड पुष्टि गर्नुहोस्';
+
+  @override
+  String get confirmAction => 'पुष्टि गर्नुहोस्';
 
   @override
   String get passwordLabel => 'पासवर्ड';
@@ -1108,15 +1169,16 @@ class AppLocalizationsNe extends AppLocalizations {
       'पासवर्ड मिलेन। आफ्नो भल्ट पासवर्ड फेरि हाल्नुहोस्।';
 
   @override
-  String get biometricVaultUnlockTitle => 'बायोमेट्रिकबाट भल्ट खोल्नुहोस्';
+  String get biometricVaultUnlockTitle =>
+      'स्क्रिन लक वा बायोमेट्रिक्सबाट भल्ट खोल्नुहोस्';
 
   @override
   String get biometricVaultUnlockHint =>
-      'भल्ट पासवर्डको सट्टा उपकरण प्रमाणीकरण प्रयोग गर्नुहोस्।';
+      'भल्ट पासवर्ड नहाली स्क्रिन लक वा बायोमेट्रिक्स प्रयोग गर्नुहोस्।';
 
   @override
   String get biometricVaultUnlockUnavailable =>
-      'पहिले उपकरण प्रमाणीकरण सक्षम गर्नुहोस्।';
+      'पहिले स्क्रिन लक वा बायोमेट्रिक्स सेटअप गर्नुहोस्।';
 
   @override
   String get pinCreateTitle => 'एप पिन बनाउनुहोस्';
@@ -1151,6 +1213,11 @@ class AppLocalizationsNe extends AppLocalizations {
   }
 
   @override
+  String pinRetryAfterMinutes(int minutes, int seconds) {
+    return 'धेरै प्रयास भए। $minutes मिनेट $seconds सेकेन्डपछि फेरि प्रयास गर्नुहोस्।';
+  }
+
+  @override
   String pinDigitsEntered(int count) {
     return 'पिनका ६ मध्ये $count अंक प्रविष्ट भए';
   }
@@ -1166,29 +1233,33 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get pinSettingHint =>
-      'PIN बाट खोल्नुहोस् वा बायोमेट्रिक्सको विकल्पको रूपमा प्रयोग गर्नुहोस्।';
+      'PIN बाट खोल्नुहोस् वा स्क्रिन लक वा बायोमेट्रिक्सको विकल्पको रूपमा प्रयोग गर्नुहोस्।';
 
   @override
   String get pinRemoveTitle => 'एप पिन हटाउनुहोस्';
 
   @override
   String get pinRemoveHint =>
-      'PIN हटाउनुहोस्। बायोमेट्रिक्स सक्षम भए एप लक चालु रहन्छ।';
+      'PIN हटाउनुहोस्। स्क्रिन लक वा बायोमेट्रिक्स सक्षम भए एप लक चालु रहन्छ।';
 
   @override
   String get appAuthenticationUnavailable =>
-      'एप पिन राख्नुहोस् वा बायोमेट्रिक सेटअप गर्नुहोस्।';
+      'पहिले स्क्रिन लक वा बायोमेट्रिक्स सेटअप गर्नुहोस्, वा एप पिन राख्नुहोस्।';
 
   @override
-  String get useBiometrics => 'बायोमेट्रिक्स प्रयोग गर्नुहोस्';
+  String get deviceAuthPasswordNotice =>
+      'स्क्रिन लक वा एप पिन नभएको अवस्थामा, Authora ले तपाईंलाई प्रमाणित गर्न वा अनलक गर्न आवश्यक पर्दा हरेक पटक भल्ट पासवर्ड सोध्नेछ।';
+
+  @override
+  String get useBiometrics => 'स्क्रिन लक वा बायोमेट्रिक्स प्रयोग गर्नुहोस्';
 
   @override
   String get useBiometricsHint =>
-      'पहिले बायोमेट्रिक्स प्रयास गर्नुहोस्; विकल्पको रूपमा PIN राख्नुहोस्।';
+      'पहिले स्क्रिन लक वा बायोमेट्रिक्स प्रयास गर्नुहोस्; विकल्पको रूपमा PIN राख्नुहोस्।';
 
   @override
   String get biometricSwitchFailed =>
-      'परिवर्तन गर्न सकिएन। उपकरण सेटिङमा बायोमेट्रिक्स दर्ता गरी दुवै जाँच पूरा गर्नुहोस्।';
+      'परिवर्तन गर्न सकिएन। उपकरण सेटिङमा स्क्रिन लक वा बायोमेट्रिक्स सेटअप गरी दुवै जाँच पूरा गर्नुहोस्।';
 
   @override
   String get decryptingVault => 'भल्ट डिक्रिप्ट हुँदैछ…';
@@ -1213,6 +1284,9 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get usePin => 'PIN प्रयोग गर्नुहोस्';
+
+  @override
+  String get useVaultPassword => 'भल्ट पासवर्ड प्रयोग गर्नुहोस्';
 
   @override
   String get transferText => 'सादा पाठ (.txt)';
@@ -1260,11 +1334,11 @@ class AppLocalizationsNe extends AppLocalizations {
   String get securitySection => 'सुरक्षा';
 
   @override
-  String get biometricsTitle => 'बायोमेट्रिक्स';
+  String get biometricsTitle => 'स्क्रिन लक वा बायोमेट्रिक्स';
 
   @override
   String get biometricsSettingHint =>
-      'Authora खोल्न औँठाछाप वा अनुहार प्रयोग गर्नुहोस्।';
+      'Authora खोल्न स्क्रिन लक, औँठाछाप वा अनुहार प्रयोग गर्नुहोस्।';
 
   @override
   String get appPinTitle => 'एप पिन';
@@ -1294,4 +1368,54 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get removePinWithoutDeviceLockMessage =>
       'यो यन्त्रमा स्क्रिन लक छैन। एप पिन बिना, Authora खोल्दा हरेक पटक तपाईंको भल्ट पासवर्ड चाहिनेछ। इन्क्रिप्टेड डाटाबेस सुरक्षित रहन्छ।';
+
+  @override
+  String get removePinSwitchToScreenLockTitle => 'एप पिन हटाउने?';
+
+  @override
+  String get removePinSwitchToScreenLockMessage =>
+      'एप लक चालु रहन्छ। पिन हटाएपछि, Authora खोल्न आफ्नो फोनको स्क्रिन लक वा बायोमेट्रिक्स प्रयोग गर्नुहोस्।';
+
+  @override
+  String get appLockExplanation =>
+      'तपाईंको स्क्रिन लक वा बायोमेट्रिक्स, वा एप पिन सक्षम भएमा एप लक चालु हुन्छ।';
+
+  @override
+  String get vaultMissingTitle => 'सुरक्षित खाताहरू भेटिएनन्';
+
+  @override
+  String get vaultMissingExplanation =>
+      'यो इन्स्टलको इन्क्रिप्टेड डाटाबेस छैन, त्यसैले यहाँ सुरक्षित खाताहरू खोल्न सकिँदैन। Authora फेरि सेटअप गर्नुहोस्, त्यसपछि .authora ब्याकअपबाट खाताहरू पुनःस्थापना गर्नुहोस्।';
+
+  @override
+  String get vaultMissingError =>
+      'यो इन्स्टलमा तपाईंका सुरक्षित खाताहरू उपलब्ध छैनन्।';
+
+  @override
+  String get vaultResetAction => 'Authora रिसेट गर्नुहोस्';
+
+  @override
+  String get vaultResetConfirmTitle => 'Authora रिसेट गर्ने हो?';
+
+  @override
+  String get vaultResetConfirmMessage =>
+      'इन्क्रिप्टेड डाटाबेस नभएकाले यो इन्स्टलबाट तपाईंका सुरक्षित खाताहरू गइसकेका छन्। यसले बाँकी रहेका सुरक्षा सेटिङहरू मात्र हटाउँछ, ताकि Authora फेरि सेटअप गर्न सकियोस्। पछि .authora ब्याकअपबाट खाताहरू पुनःस्थापना गर्न सकिन्छ।';
+
+  @override
+  String get vaultResetConfirmAction => 'रिसेट गरेर फेरि सेटअप गर्नुहोस्';
+
+  @override
+  String get accountMenuManageSection => 'व्यवस्थापन';
+
+  @override
+  String get accountMenuShareSection => 'साझा';
+
+  @override
+  String get accountMenuDangerSection => 'खतरा';
+
+  @override
+  String get transferExportSection => 'निर्यात';
+
+  @override
+  String get transferImportSection => 'आयात';
 }

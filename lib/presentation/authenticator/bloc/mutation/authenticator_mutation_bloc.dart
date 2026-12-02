@@ -147,7 +147,12 @@ class AuthenticatorMutationBloc
     );
     try {
       _pendingDraft = null;
-      final (preview, draft) = _repository.preview(event.uri);
+      AuthenticatorRepository.validateNotes(event.notes);
+      final (rawPreview, draft) = _repository.preview(event.uri);
+      final existing = await _repository.findExisting(draft.account);
+      final preview = existing == null
+          ? rawPreview
+          : rawPreview.withExisting(id: existing.id, inTrash: existing.inTrash);
       _pendingDraft = EnrollmentDraft(
         account: draft.account.copyWith(
           tags: TagNames.normalize(event.tags),
@@ -215,7 +220,16 @@ class AuthenticatorMutationBloc
       );
       return;
     }
+    final previewBefore = state.preview;
     await _mutate(emit, () => _repository.addDraft(draft));
+    // A refused save (for example a duplicate) must leave the review screen
+    // usable instead of stranding it with no preview and no way to retry.
+    if (state.status == AuthenticatorMutationStatus.failure &&
+        previewBefore != null &&
+        state.preview == null) {
+      _pendingDraft = draft;
+      emit(state.copyWith(preview: previewBefore));
+    }
   }
 
   Future<void> _onAdvanceHotp(

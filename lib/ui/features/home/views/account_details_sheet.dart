@@ -8,11 +8,15 @@ import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_m
 import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_event.dart';
 import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_state.dart';
 import 'package:authora/presentation/authenticator/bloc/query/account_details_query_bloc.dart';
+import 'package:authora/presentation/authenticator/bloc/query/authenticator_query_bloc.dart';
+import 'package:authora/presentation/authenticator/bloc/query/authenticator_query_event.dart';
 import 'package:authora/presentation/security/bloc/query/security_query_bloc.dart';
+import 'package:authora/presentation/security/bloc/query/security_query_state.dart';
 import 'package:authora/presentation/tags/bloc/mutation/tag_mutation_bloc.dart';
 import 'package:authora/presentation/tags/bloc/mutation/tag_mutation_event.dart';
 import 'package:authora/presentation/tags/bloc/mutation/tag_mutation_state.dart';
 import 'package:authora/presentation/tags/bloc/query/tag_query_bloc.dart';
+import 'package:authora/presentation/tags/bloc/query/tag_query_event.dart';
 import 'package:authora/ui/core/account_tag_picker.dart';
 import 'package:authora/ui/core/adaptive_popup.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,7 +36,12 @@ Future<void> showAccountEditor(
   final tagQuery = context.read<TagQueryBloc>();
   final tagMutation = context.read<TagMutationBloc>();
   try {
-    if (!tagsOnly && !context.read<SecurityQueryBloc>().state.showAccountName) {
+    // Before the critical settings load, behave as if account names are
+    // hidden so a name can never be revealed without the challenge.
+    final security = context.read<SecurityQueryBloc>().state;
+    if (!tagsOnly &&
+        (security.status != SecurityQueryStatus.loaded ||
+            !security.showAccountName)) {
       if (!await context.read<SecurityRepository>().authenticate()) return;
       if (!query.state.secretsAccessible) {
         await query.stream
@@ -251,6 +260,12 @@ class _AccountEditorState extends State<_AccountEditor> {
         if (!_saving || !widget.tagsOnly) return;
         if (state.status == TagMutationStatus.success &&
             state.accountId == widget.details.id) {
+          // Home is covered by this sheet, so it no longer reacts to
+          // mutations: refresh the shared lists here.
+          context.read<AuthenticatorQueryBloc>().add(
+            const AuthenticatorQueryEvent.refresh(),
+          );
+          context.read<TagQueryBloc>().add(const TagQueryEvent.refresh());
           context.pop();
         } else if (state.status == TagMutationStatus.failure) {
           setState(() {
@@ -336,6 +351,7 @@ class _AccountEditorState extends State<_AccountEditor> {
                           enabled: !_saving,
                           minLines: 2,
                           maxLines: 4,
+                          maxLength: 10000,
                           decoration: InputDecoration(
                             labelText: l10n.notesLabel,
                           ),

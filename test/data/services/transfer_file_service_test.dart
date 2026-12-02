@@ -52,7 +52,10 @@ class _Picker extends FilePickerPlatform {
     WebOptions webOptions = const WebOptions(),
   }) async {
     expect(tracker.isActive, isTrue);
-    expect(allowedExtensions, ['authora', 'tokn', 'json', 'sql']);
+    // Never filtered: Android has no MIME type for .authora, so a filter
+    // would grey out the app's own backups.
+    expect(type, FileType.any);
+    expect(allowedExtensions, isNull);
     return file;
   }
 

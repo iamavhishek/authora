@@ -1,3 +1,4 @@
+import 'package:authora/ui/core/design/app_empty_state.dart';
 import 'package:authora/core/l10n/l10n_helpers.dart';
 import 'package:authora/data/repositories/tag_repository.dart';
 import 'package:authora/presentation/authenticator/bloc/query/authenticator_query_bloc.dart';
@@ -5,10 +6,13 @@ import 'package:authora/presentation/authenticator/bloc/query/authenticator_quer
 import 'package:authora/presentation/tags/bloc/query/tag_query_bloc.dart';
 import 'package:authora/presentation/tags/bloc/query/tag_query_event.dart';
 import 'package:authora/presentation/tags/bloc/query/tag_query_state.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:authora/ui/core/design/app_dialog.dart';
+import 'package:authora/ui/core/design/app_group.dart';
+import 'package:authora/ui/core/design/app_tile.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
 
 class TagsScreen extends StatefulWidget {
   const TagsScreen({super.key});
@@ -103,25 +107,15 @@ class _TagsScreenState extends State<TagsScreen> {
   }
 
   Future<void> _delete(String tag) async {
-    final confirmed = await showDialog<bool>(
-      useRootNavigator: false,
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(context.l10n.deleteTagTitle),
-        content: Text(context.l10n.deleteTagBody),
-        actions: [
-          TextButton(
-            onPressed: () => context.pop(false),
-            child: Text(context.l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => context.pop(true),
-            child: Text(context.l10n.remove),
-          ),
-        ],
-      ),
+    final l10n = context.l10n;
+    final confirmed = await showAppConfirmDialog(
+      context,
+      title: l10n.deleteTagTitle,
+      message: l10n.deleteTagBody,
+      confirmLabel: l10n.remove,
+      cancelLabel: l10n.cancel,
     );
-    if (!mounted || confirmed != true) return;
+    if (!mounted || !confirmed) return;
     await _mutate((repository) => repository.deleteTag(tag));
   }
 
@@ -161,64 +155,40 @@ class _TagsScreenState extends State<TagsScreen> {
           );
         }
         if (state.tags.isEmpty) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(32),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    LucideIcons.tag,
-                    size: 48,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
-                  const SizedBox(height: 24),
-                  Text(
-                    context.l10n.noTagsYet,
-                    style: Theme.of(context).textTheme.headlineSmall,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(context.l10n.noTagsBody, textAlign: TextAlign.center),
-                ],
-              ),
-            ),
+          return AppEmptyState(
+            icon: LucideIcons.tag,
+            title: context.l10n.noTagsYet,
+            message: context.l10n.noTagsBody,
           );
         }
-        return ListView.separated(
+        return ListView(
           padding: const EdgeInsets.all(16),
-          itemCount: state.tags.length,
-          separatorBuilder: (_, _) => const SizedBox(height: 8),
-          itemBuilder: (context, index) {
-            final tag = state.tags[index];
-            return Card(
-              child: ListTile(
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
-                leading: Icon(
-                  LucideIcons.tag,
-                  color: Theme.of(context).colorScheme.primary,
-                ),
-                title: Text(tag),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      tooltip: context.l10n.renameTag,
-                      onPressed: _busy ? null : () => _edit(tag),
-                      icon: const Icon(LucideIcons.pencil),
+          children: [
+            AppGroup(
+              children: [
+                for (final tag in state.tags)
+                  AppTile.navigation(
+                    icon: LucideIcons.tag,
+                    title: tag,
+                    trailingOverride: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          tooltip: context.l10n.renameTag,
+                          onPressed: _busy ? null : () => _edit(tag),
+                          icon: const Icon(LucideIcons.pencil),
+                        ),
+                        IconButton(
+                          tooltip: context.l10n.remove,
+                          onPressed: _busy ? null : () => _delete(tag),
+                          icon: const Icon(LucideIcons.trash2),
+                        ),
+                      ],
                     ),
-                    IconButton(
-                      tooltip: context.l10n.remove,
-                      onPressed: _busy ? null : () => _delete(tag),
-                      icon: const Icon(LucideIcons.trash2),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
+                  ),
+              ],
+            ),
+          ],
         );
       },
     ),

@@ -13,6 +13,10 @@ import android.os.Looper
 import android.os.PersistableBundle
 import android.view.WindowManager
 import java.security.MessageDigest
+import java.util.concurrent.Executors
+import javax.crypto.SecretKeyFactory
+import javax.crypto.spec.PBEKeySpec
+import androidx.biometric.BiometricManager
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.plugin.common.MethodChannel
@@ -21,6 +25,16 @@ class MainActivity : FlutterFragmentActivity() {
     private var fileChannel: MethodChannel? = null
     private var fileReady = false
     private var pendingFile: Map<String, Any>? = null
+    // Digest of a copied code whose 31 s clear could not be confirmed because
+    // Android 10+ blocks clipboard reads in the background. Retried when the
+    // app is focused again. Never stores the code itself.
+    private var pendingClipboardClear: ByteArray? = null
+    // Key derivation takes seconds. It must never run on this (UI/platform)
+    // thread, which also delivers touch events and would freeze the app, or
+    // trip Android's 5 s "not responding" limit on slow phones.
+    private val cryptoExecutor = Executors.newSingleThreadExecutor { runnable ->
+        Thread(runnable, "authora-crypto").apply { isDaemon = true }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -78,11 +92,45 @@ class MainActivity : FlutterFragmentActivity() {
                 } else result.notImplemented()
             }
         }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "authly/crypto")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "pbkdf2") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                val password = call.argument<String>("password")
+                val salt = call.argument<ByteArray>("salt")
+                val iterations = call.argument<Int>("iterations")
+                if (password == null || salt == null || iterations == null) {
+                    result.error("invalid_arguments", "password, salt and iterations are required", null)
+                    return@setMethodCallHandler
+                }
+                cryptoExecutor.execute {
+                    val outcome: Result<ByteArray> = runCatching {
+                        val spec = PBEKeySpec(password.toCharArray(), salt, iterations, 256)
+                        try {
+                            SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
+                                .generateSecret(spec).encoded
+                        } finally {
+                            spec.clearPassword()
+                        }
+                    }
+                    // Channel replies must be sent from the platform thread.
+                    runOnUiThread {
+                        outcome.fold(
+                            { result.success(it) },
+                            { result.error("pbkdf2_failed", it.message, null) },
+                        )
+                    }
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "authly/security")
             .setMethodCallHandler { call, result ->
                 if (call.method == "setScreenPrivacy") {
                     val enabled = call.argument<Boolean>("enabled") ?: true
-                    if (enabled) {
+                    // The device-test package (never shipped) skips the flag so
+                    // screenshots can be captured while reviewing the UI.
+                    if (enabled && !packageName.endsWith(".integrationtest")) {
                         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
                     } else {
                         window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
@@ -100,17 +148,25 @@ class MainActivity : FlutterFragmentActivity() {
                         putBoolean("android.content.extra.IS_SENSITIVE", true)
                     }
                     clipboard.setPrimaryClip(clip)
-                    val codeDigest = MessageDigest.getInstance("SHA-256").digest(code.toByteArray())
+                    val codeDigest = clipboardDigest(code)
+                    // A newer code supersedes any pending background clear.
+                    pendingClipboardClear = null
                     Handler(Looper.getMainLooper()).postDelayed({
-                        val current = clipboard.primaryClip?.getItemAt(0)?.text?.toString()
-                        if (current != null && MessageDigest.isEqual(
-                            MessageDigest.getInstance("SHA-256").digest(current.toByteArray()), codeDigest
-                        )) {
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                                clipboard.clearPrimaryClip()
-                            } else {
-                                clipboard.setPrimaryClip(ClipData.newPlainText("", ""))
+                        // Android 10+ answers a background read with null instead
+                        // of an error, so only a focused window can trust a read.
+                        val (readable, current) =
+                            if (hasWindowFocus()) readClipboardText(clipboard)
+                            else Pair(false, null)
+                        if (readable && current != null) {
+                            if (MessageDigest.isEqual(
+                                clipboardDigest(current), codeDigest
+                            )) {
+                                clearClipboard(clipboard)
                             }
+                        } else if (!readable) {
+                            // Reading was blocked (Android 10+ background
+                            // restriction); retry when the app is focused.
+                            pendingClipboardClear = codeDigest
                         }
                     }, 31_000)
                     result.success(null)
@@ -130,9 +186,89 @@ class MainActivity : FlutterFragmentActivity() {
                             result.success(null)
                         }
                     }
+                } else if (call.method == "canUseProtectedCredential") {
+                    result.success(canUseProtectedCredential())
                 } else {
                     result.notImplemented()
                 }
             }
+    }
+
+    /**
+     * Reads the clip. Returns [readable] false only when Android blocked the
+     * read so the caller can retry later; a missing clip is readable/null.
+     */
+    private fun readClipboardText(clipboard: ClipboardManager): Pair<Boolean, String?> {
+        return try {
+            Pair(true, clipboard.primaryClip?.getItemAt(0)?.text?.toString())
+        } catch (_: Exception) {
+            Pair(false, null)
+        }
+    }
+
+    private fun flushPendingClipboardClear() {
+        val digest = pendingClipboardClear ?: return
+        // onResume can run before the window has focus, and an unfocused read
+        // returns null; onWindowFocusChanged(true) calls this again.
+        if (!hasWindowFocus()) return
+        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        val (readable, current) = readClipboardText(clipboard)
+        // Still blocked; keep the pending digest for the next focus/resume.
+        if (!readable) return
+        // The window is focused now, so a failed match means the clip changed
+        // (or was already emptied): drop the pending clear either way.
+        pendingClipboardClear = null
+        if (current != null &&
+            MessageDigest.isEqual(clipboardDigest(current), digest)
+        ) {
+            clearClipboard(clipboard)
+        }
+    }
+
+    private fun clearClipboard(clipboard: ClipboardManager) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            clipboard.clearPrimaryClip()
+        } else {
+            clipboard.setPrimaryClip(ClipData.newPlainText("", ""))
+        }
+    }
+
+    private fun clipboardDigest(value: String): ByteArray =
+        MessageDigest.getInstance("SHA-256").digest(value.toByteArray())
+
+    override fun onResume() {
+        super.onResume()
+        flushPendingClipboardClear()
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) flushPendingClipboardClear()
+    }
+
+    /**
+     * Whether the vault convenience credential can be bound to a Keystore key
+     * that accepts the screen lock.
+     *
+     * API 30+ supports BIOMETRIC_STRONG | DEVICE_CREDENTIAL. API 28-29 can only
+     * bind strong biometrics (fingerprint), so a screen-lock-only phone there
+     * must fall back to the vault password. Below API 28 the plugin cannot
+     * create these authentication-bound keys at all.
+     */
+    private fun canUseProtectedCredential(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return false
+        return try {
+            val manager = BiometricManager.from(this)
+            val authenticators =
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    BiometricManager.Authenticators.BIOMETRIC_STRONG or
+                        BiometricManager.Authenticators.DEVICE_CREDENTIAL
+                } else {
+                    BiometricManager.Authenticators.BIOMETRIC_STRONG
+                }
+            manager.canAuthenticate(authenticators) == BiometricManager.BIOMETRIC_SUCCESS
+        } catch (_: Exception) {
+            false
+        }
     }
 }

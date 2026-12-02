@@ -34,6 +34,13 @@ class _Files extends TransferFileService {
   }
 }
 
+class _InvalidJsonCodec extends AccountTransferCodec {
+  const _InvalidJsonCodec();
+  @override
+  String encode(AccountTransfer backup, TransferFormat format) =>
+      format == TransferFormat.json ? '{}' : super.encode(backup, format);
+}
+
 void main() {
   const codec = AccountTransferCodec();
   final demo = codec.demo();
@@ -158,7 +165,7 @@ void main() {
   );
 
   test(
-    'preview authenticates without persisting; confirmation appends atomically',
+    'preview does not authenticate; confirmation authenticates and appends atomically',
     () async {
       final h = makeHarness();
       final security = _Security();
@@ -177,16 +184,17 @@ void main() {
       );
       final preview = await repository.preview(isActive: () => true);
       expect(await h.store.read(), isEmpty);
+      verifyNever(security.authenticate);
       final result = await repository.import(preview!, isActive: () => true);
       expect(result, (added: 1, skipped: 0));
       expect(await h.store.read(), demo.accounts);
       expect(await h.store.readTags(), containsAll(demo.tags));
-      verify(security.authenticate).called(2);
+      verify(security.authenticate).called(1);
     },
   );
 
   test(
-    'duplicates including renamed and trashed HOTP are never rewound',
+    'a trashed duplicate is restored untouched and never rewound or renamed',
     () async {
       final h = makeHarness();
       final existing = demo.accounts.single.copyWith(
@@ -209,8 +217,13 @@ void main() {
         ),
       );
       final result = await h.repository.importAccounts([imported, imported]);
-      expect(result, (added: 0, skipped: 2));
-      expect((await h.store.read()).single, existing);
+      // The first copy brings the trashed account back, the second is a
+      // duplicate of that live account.
+      expect(result, (added: 1, skipped: 1));
+      expect(
+        (await h.store.read()).single,
+        existing.copyWith(clearDeletedAt: true),
+      );
     },
   );
 
@@ -267,4 +280,60 @@ void main() {
     ]);
     expect((await h.store.read()).length, 2);
   });
+
+  test('export rejects unrestorable notes before writing any format', () async {
+    final h = makeHarness();
+    await h.store.write([
+      demo.accounts.single.copyWith(
+        notes: 'x' * (AccountTransferCodec.maxNotes + 1),
+      ),
+    ]);
+    final security = _Security();
+    when(security.canAuthenticate).thenAnswer((_) async => true);
+    when(security.authenticate).thenAnswer((_) async => true);
+    final files = _Files();
+    final repository = AccountTransferRepository(
+      accounts: h.repository,
+      security: security,
+      files: files,
+      waitForAccess: () async {},
+    );
+    for (final format in TransferFormat.values) {
+      await expectLater(
+        repository.export(
+          format,
+          isActive: () => true,
+          requestPassword: () async => 'Export123!',
+        ),
+        throwsFormatException,
+      );
+    }
+    expect(files.saves, 0);
+  });
+
+  test(
+    'authora export verifies the JSON plaintext before encrypting',
+    () async {
+      final h = makeHarness();
+      await h.store.write(demo.accounts);
+      final security = _Security();
+      final files = _Files();
+      final repository = AccountTransferRepository(
+        accounts: h.repository,
+        security: security,
+        files: files,
+        waitForAccess: () async {},
+        codec: const _InvalidJsonCodec(),
+      );
+      await expectLater(
+        repository.export(
+          TransferFormat.authora,
+          isActive: () => true,
+          requestPassword: () async => 'Export123!',
+        ),
+        throwsFormatException,
+      );
+      expect(files.saves, 0);
+    },
+  );
 }

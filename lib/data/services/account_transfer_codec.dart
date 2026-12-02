@@ -13,6 +13,8 @@ class AccountTransferCodec {
 
   static const maxBytes = 5 * 1024 * 1024;
   static const maxAccounts = 1000;
+  static const maxNotes = 10000;
+  static const maxIdLength = 256;
   static const _sqlHeader =
       '-- Authora backup v1\n'
       'CREATE TABLE tokn_metadata (format TEXT NOT NULL, version INTEGER NOT NULL, tags_json TEXT NOT NULL);\n'
@@ -45,14 +47,43 @@ class AccountTransferCodec {
   Map<String, dynamic> _record(AuthenticatorAccount account) =>
       account.copyWith(clearDeletedAt: true).toJson();
 
+  Map<String, dynamic> _envelope(AccountTransfer backup) => {
+    'format': 'tokn-backup',
+    'version': 1,
+    'tags': backup.tags,
+    'accounts': backup.accounts.map(_record).toList(),
+  };
+
+  /// Rejects a backup that [decode] would refuse, before any format is
+  /// written. This keeps a backup created here restorable by Authora.
+  void validateForExport(AccountTransfer backup) {
+    if (backup.accounts.length > maxAccounts) {
+      throw const FormatException(
+        'A backup can hold at most 1,000 accounts.',
+      );
+    }
+    for (final account in backup.accounts) {
+      if (account.notes.length > maxNotes) {
+        throw FormatException(
+          'Notes for account ${account.issuer} (${account.label}) are too '
+          'long. Notes can be at most 10,000 characters.',
+        );
+      }
+      if (account.id.length > maxIdLength) {
+        throw const FormatException('An account ID is too long to export.');
+      }
+    }
+    final encoded = utf8.encode(jsonEncode(_envelope(backup)));
+    if (encoded.length > maxBytes) {
+      throw const FormatException(
+        'The backup is too large. Keep it under 5 MB.',
+      );
+    }
+  }
+
   String encode(AccountTransfer backup, TransferFormat format) {
     final records = backup.accounts.map(_record).toList();
-    final envelope = {
-      'format': 'tokn-backup',
-      'version': 1,
-      'tags': backup.tags,
-      'accounts': records,
-    };
+    final envelope = _envelope(backup);
     switch (format) {
       case TransferFormat.authora:
         throw const FormatException(

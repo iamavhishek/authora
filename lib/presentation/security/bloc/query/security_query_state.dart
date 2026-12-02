@@ -18,12 +18,14 @@ abstract class SecurityQueryState with _$SecurityQueryState {
     @Default(false) bool biometricUnlockEnabled,
     @Default(false) bool appPinEnabled,
     @Default(true) bool screenPrivacyEnabled,
-    @Default(false) bool hideCodes,
+    // Privacy-critical defaults: until the critical settings load, behave as
+    // if codes are hidden and account names are not shown.
+    @Default(true) bool hideCodes,
     @Default(false) bool copyWhenHiddenEnabled,
     @Default(false) bool showNextCode,
     @Default(false) bool tapToCopyEnabled,
     @Default(false) bool onlineIconsEnabled,
-    @Default(true) bool showAccountName,
+    @Default(false) bool showAccountName,
     @Default('oldest') String accountSort,
     @Default(false) bool gridViewEnabled,
     @Default('system') String themeMode,
@@ -31,6 +33,7 @@ abstract class SecurityQueryState with _$SecurityQueryState {
     @Default('system') String localeCode,
     int? deviceAccent,
     @Default(false) bool onboardingComplete,
+    @Default(false) bool vaultOrphaned,
     String? errorMessage,
   }) = _SecurityQueryState;
 }

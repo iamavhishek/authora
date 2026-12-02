@@ -63,6 +63,20 @@ void main() {
     },
   );
 
+  test('a locked vault StateError emits failure instead of hanging', () async {
+    final repository = _Repository();
+    when(repository.loadAccounts).thenAnswer(
+      (_) async => throw StateError('The encrypted database is locked.'),
+    );
+    final bloc = AccountDetailsQueryBloc(repository);
+    addTearDown(bloc.close);
+    final failed = bloc.stream.firstWhere(
+      (state) => state.status == AccountDetailsStatus.failure,
+    );
+    bloc.add(const AccountDetailsRequested('account'));
+    expect((await failed).details, isNull);
+  });
+
   test('closing the editor discards an in-flight result', () async {
     final repository = _Repository();
     final pending = Completer<List<AuthenticatorAccount>>();

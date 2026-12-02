@@ -1,4 +1,4 @@
-import 'package:authora/ui/features/settings/views/setting_toggle.dart';
+import 'package:authora/ui/core/design/app_tile.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/widget_previews.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -18,7 +18,7 @@ class OnlineIconsToggle extends StatelessWidget {
   final ValueChanged<bool> onChanged;
 
   @override
-  Widget build(BuildContext context) => SettingToggle(
+  Widget build(BuildContext context) => AppTile.toggle(
     key: const ValueKey('online-service-icons-toggle'),
     icon: LucideIcons.globe,
     color: Theme.of(context).colorScheme.primary,

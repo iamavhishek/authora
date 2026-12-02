@@ -124,6 +124,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transferNoAccounts => 'There are no accounts to export.';
 
   @override
+  String get transferTooManyAccounts =>
+      'A backup can hold at most 1,000 accounts.';
+
+  @override
+  String get transferAccountIdTooLong => 'An account ID is too long to export.';
+
+  @override
+  String get transferExportTooLarge =>
+      'The backup is too large. Keep it under 5 MB.';
+
+  @override
+  String transferNotesTooLong(String issuer, String label) {
+    return 'Notes for account $issuer ($label) are too long. Notes can be at most 10,000 characters.';
+  }
+
+  @override
+  String get notesTooLong => 'Notes can be at most 10,000 characters.';
+
+  @override
   String get transferFailed =>
       'Transfer failed. Check file permissions, unlock Authora and try again.';
 
@@ -139,7 +158,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTitle => 'Settings';
 
   @override
-  String get appearanceSection => 'APPEARANCE';
+  String get appearanceSection => 'Appearance';
 
   @override
   String get appTheme => 'App theme';
@@ -209,7 +228,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get requireDeviceAuthSubtitle =>
-      'Use biometrics or your app PIN to open Authora';
+      'Use your screen lock or biometrics, or your app PIN, to open Authora';
 
   @override
   String get screenPrivacy => 'Screen privacy';
@@ -239,13 +258,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Preview the code coming after the current one';
 
   @override
-  String get dataSection => 'DATA';
+  String get dataSection => 'Data';
 
   @override
   String get trashSubtitle => 'Restore or permanently delete accounts';
 
   @override
-  String get aboutSection => 'ABOUT';
+  String get aboutSection => 'About';
 
   @override
   String get localEncryptedStorage => 'Local encrypted storage';
@@ -254,10 +273,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get localEncryptedStorageSubtitle => 'Secrets never leave this device';
 
   @override
-  String get versionNumber => 'Version 1.0.0';
+  String versionNumber(String version) {
+    return 'Version $version';
+  }
 
   @override
-  String get languageSection => 'LANGUAGE';
+  String get languageSection => 'Language';
 
   @override
   String get appLanguage => 'App language';
@@ -371,6 +392,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String codeCopied(String issuer) {
     return '$issuer code copied';
   }
+
+  @override
+  String get codeCopyFailed => 'Could not copy the code. Try again.';
 
   @override
   String get generateToReveal => 'Generate a code to reveal it';
@@ -560,11 +584,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setProtectionDesc =>
-      'Protect app access with biometrics or an app PIN.';
+      'Protect app access with your screen lock, biometrics, or an app PIN.';
 
   @override
   String get requireDeviceAuthOnboardingSubtitle =>
-      'Use biometrics or your app PIN to open Authora';
+      'Use your screen lock or biometrics, or your app PIN, to open Authora';
 
   @override
   String get authoraLocked => 'Authora is locked';
@@ -627,6 +651,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noQrInImage => 'No QR code found in that image.';
 
   @override
+  String get couldNotOpenPhotos => 'Could not open your photos.';
+
+  @override
   String get weakKeyTitle => 'Weak key';
 
   @override
@@ -657,13 +684,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get saveAccount => 'Save account';
 
   @override
-  String get editAccount => 'Edit';
+  String get editAccount => 'Edit account';
 
   @override
-  String get qrCodeAction => 'QR Code';
+  String get qrCodeAction => 'Show QR code';
 
   @override
-  String get addTagAction => 'Add Tag';
+  String get addTagAction => 'Add tag';
 
   @override
   String get tagsLabel => 'Tags';
@@ -855,6 +882,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get showSetupKey => 'Show setup key';
 
   @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
   String get hideSetupKey => 'Hide setup key';
 
   @override
@@ -1001,15 +1034,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noIconsFound => 'No icons found';
 
   @override
-  String get moveToTrashTitle => 'Move to Trash?';
+  String get accountInTrashTitle => 'Already in Trash';
 
   @override
-  String moveToTrashBody(String issuer) {
-    return 'Move $issuer to Trash? You can restore it later.';
+  String accountInTrashBody(String issuer) {
+    return '$issuer is in your Trash. Restore it to use it again.';
   }
 
   @override
-  String get moveToTrashAction => 'Move to Trash';
+  String get accountAlreadyAddedTitle => 'Already added';
+
+  @override
+  String get accountAlreadyAddedBody => 'This account is already in your list.';
+
+  @override
+  String get restoreFromTrashAction => 'Restore from Trash';
+
+  @override
+  String get moveToTrashTitle => 'Move to trash?';
+
+  @override
+  String moveToTrashBody(String issuer) {
+    return 'Move $issuer to trash? You can restore it later.';
+  }
+
+  @override
+  String get moveToTrashAction => 'Move to trash';
 
   @override
   String get brandIconsCredit => 'Brand icons';
@@ -1023,7 +1073,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vaultPasswordSetupHint =>
-      'This password protects all your account keys and encrypted exports. Keep it safe: it cannot be recovered. On devices without an app PIN, biometrics, or screen lock, you must enter it each time you open Authora.';
+      'This password protects all your account keys and encrypted exports. Keep it safe: it cannot be recovered. On devices without an app PIN, screen lock, or biometrics, you must enter it each time you open Authora.';
 
   @override
   String get vaultPasswordUnlockHint =>
@@ -1036,6 +1086,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get vaultPasswordUnlockSubtitle =>
       'Enter your vault password to unlock your account keys.';
+
+  @override
+  String get deviceLockRemovedNotice =>
+      'This phone no longer has a screen lock. Use your vault password, then set a screen lock or an app PIN.';
+
+  @override
+  String get confirmVaultPasswordTitle => 'Confirm vault password';
+
+  @override
+  String get confirmAction => 'Confirm';
 
   @override
   String get passwordLabel => 'Password';
@@ -1105,15 +1165,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Password does not match. Try your vault password again.';
 
   @override
-  String get biometricVaultUnlockTitle => 'Unlock vault with biometrics';
+  String get biometricVaultUnlockTitle =>
+      'Unlock vault with screen lock or biometrics';
 
   @override
   String get biometricVaultUnlockHint =>
-      'Use device authentication instead of entering your vault password.';
+      'Use screen lock or biometrics instead of entering your vault password.';
 
   @override
   String get biometricVaultUnlockUnavailable =>
-      'Enable device authentication first.';
+      'Set up a screen lock or biometrics first.';
 
   @override
   String get pinCreateTitle => 'Create your app PIN';
@@ -1147,6 +1208,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String pinRetryAfterMinutes(int minutes, int seconds) {
+    return 'Too many attempts. Try again in ${minutes}m ${seconds}s.';
+  }
+
+  @override
   String pinDigitsEntered(int count) {
     return '$count of 6 PIN digits entered';
   }
@@ -1162,29 +1228,33 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pinSettingHint =>
-      'Unlock with a PIN, or use it as a fallback for biometrics.';
+      'Unlock with a PIN, or use it as a fallback for your screen lock or biometrics.';
 
   @override
   String get pinRemoveTitle => 'Remove app PIN';
 
   @override
   String get pinRemoveHint =>
-      'Remove the PIN. App lock stays on if biometrics are enabled.';
+      'Remove the PIN. App lock stays on if a screen lock or biometrics are enabled.';
 
   @override
   String get appAuthenticationUnavailable =>
-      'Set an app PIN or enroll biometrics first.';
+      'Set up a screen lock or biometrics, or set an app PIN, first.';
 
   @override
-  String get useBiometrics => 'Use biometrics';
+  String get deviceAuthPasswordNotice =>
+      'Without a screen lock or app PIN, Authora asks for your vault password every time it needs to verify you or unlock.';
+
+  @override
+  String get useBiometrics => 'Use screen lock or biometrics';
 
   @override
   String get useBiometricsHint =>
-      'Try biometrics first; keep your PIN as a fallback.';
+      'Try your screen lock or biometrics first; keep your PIN as a fallback.';
 
   @override
   String get biometricSwitchFailed =>
-      'Could not switch. Enroll biometrics in device settings and complete both checks.';
+      'Could not switch. Set up a screen lock or biometrics in device settings and complete both checks.';
 
   @override
   String get decryptingVault => 'Decrypting your vault…';
@@ -1208,6 +1278,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get usePin => 'Use PIN';
+
+  @override
+  String get useVaultPassword => 'Use vault password';
 
   @override
   String get transferText => 'Plain text (.txt)';
@@ -1255,11 +1328,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get securitySection => 'Security';
 
   @override
-  String get biometricsTitle => 'Biometrics';
+  String get biometricsTitle => 'Screen lock or biometrics';
 
   @override
   String get biometricsSettingHint =>
-      'Use your fingerprint or face to unlock Authora.';
+      'Use your screen lock, fingerprint, or face to unlock Authora.';
 
   @override
   String get appPinTitle => 'App PIN';
@@ -1289,4 +1362,54 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get removePinWithoutDeviceLockMessage =>
       'This device has no screen lock. Without the app PIN, you will need your vault password every time you open Authora. The encrypted database stays protected.';
+
+  @override
+  String get removePinSwitchToScreenLockTitle => 'Remove app PIN?';
+
+  @override
+  String get removePinSwitchToScreenLockMessage =>
+      'App lock stays on. After you remove the PIN, unlock Authora with your phone\'s screen lock or biometrics.';
+
+  @override
+  String get appLockExplanation =>
+      'App lock is on when your screen lock or biometrics, or an app PIN, is enabled.';
+
+  @override
+  String get vaultMissingTitle => 'Saved accounts not found';
+
+  @override
+  String get vaultMissingExplanation =>
+      'The encrypted database for this install is missing, so saved accounts cannot be opened here. Set up Authora again, then restore your accounts from a .authora backup.';
+
+  @override
+  String get vaultMissingError =>
+      'Your saved accounts are unavailable on this install.';
+
+  @override
+  String get vaultResetAction => 'Reset Authora';
+
+  @override
+  String get vaultResetConfirmTitle => 'Reset Authora?';
+
+  @override
+  String get vaultResetConfirmMessage =>
+      'Your saved accounts are gone from this install because the encrypted database does not exist. This only clears the leftover security settings so Authora can be set up again. You can restore your accounts from a .authora backup afterwards.';
+
+  @override
+  String get vaultResetConfirmAction => 'Reset and set up again';
+
+  @override
+  String get accountMenuManageSection => 'Manage';
+
+  @override
+  String get accountMenuShareSection => 'Share';
+
+  @override
+  String get accountMenuDangerSection => 'Danger';
+
+  @override
+  String get transferExportSection => 'Export';
+
+  @override
+  String get transferImportSection => 'Import';
 }

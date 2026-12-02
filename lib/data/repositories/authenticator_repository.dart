@@ -27,6 +27,16 @@ class AuthenticatorRepository {
   final GenerateAuthCode _generate;
   Future<void> _mutationQueue = Future<void>.value();
 
+  static const int maxNotesLength = 10000;
+
+  /// Validates user notes before they can be persisted or exported. Backups
+  /// reject notes beyond this limit, so the editors and repository must too.
+  static void validateNotes(String? notes) {
+    if (notes != null && notes.trim().length > maxNotesLength) {
+      throw const FormatException('Notes can be at most 10,000 characters.');
+    }
+  }
+
   Future<List<AuthenticatorAccount>> loadAccounts() async =>
       (await store.read()).where((a) => a.deletedAt == null).toList();
 
@@ -60,6 +70,7 @@ class AuthenticatorRepository {
         (label != null && label.trim().isEmpty)) {
       throw const FormatException('Enter a service and account name.');
     }
+    validateNotes(notes);
     accounts[index] = accounts[index].copyWith(
       issuer: issuer?.trim(),
       label: label?.trim(),
@@ -107,10 +118,11 @@ class AuthenticatorRepository {
     ).toString();
   }
 
-  GeneratedCode codeFor(AuthenticatorAccount account, DateTime now) => _generate(
-    account,
-    now: now,
-  ).copyWith(tags: account.tags, iconSlug: account.iconSlug);
+  GeneratedCode codeFor(AuthenticatorAccount account, DateTime now) =>
+      _generate(
+        account,
+        now: now,
+      ).copyWith(tags: account.tags, iconSlug: account.iconSlug);
 
   /// Parses [uri] without persisting. Throws [EnrollmentFailure] on invalid
   /// input; weak secrets surface as a failure with
@@ -138,6 +150,28 @@ class AuthenticatorRepository {
 
   Future<void> addDraft(EnrollmentDraft draft) =>
       _serializeMutation(() => _insert(draft.account));
+
+  /// The account that already holds [account]'s credential, if any
+  /// (including one in Trash). Same rule [addDraft] uses to refuse duplicates.
+  Future<({String id, bool inTrash})?> findExisting(
+    AuthenticatorAccount account,
+  ) async {
+    for (final item in await store.read()) {
+      if (_sameCredential(item, account)) {
+        return (id: item.id, inTrash: item.deletedAt != null);
+      }
+    }
+    return null;
+  }
+
+  static bool _sameCredential(
+    AuthenticatorAccount a,
+    AuthenticatorAccount b,
+  ) =>
+      a.issuer == b.issuer &&
+      a.label == b.label &&
+      a.kind == b.kind &&
+      a.secret == b.secret;
 
   /// Builds a safe review-screen model from [uri] without persisting.
   /// Returns both the safe preview and the full draft (the draft stays in
@@ -193,13 +227,7 @@ class AuthenticatorRepository {
 
   Future<void> _insert(AuthenticatorAccount account) async {
     final accounts = await store.read();
-    if (accounts.any(
-      (item) =>
-          item.issuer == account.issuer &&
-          item.label == account.label &&
-          item.kind == account.kind &&
-          item.secret == account.secret,
-    )) {
+    if (accounts.any((item) => _sameCredential(item, account))) {
       throw const FormatException(
         'That account already exists, including in Trash.',
       );
@@ -224,9 +252,18 @@ class AuthenticatorRepository {
     for (final account in imported) {
       // Never overwrite an existing credential or rewind its HOTP counter,
       // even when the existing account is in Trash or has been renamed.
-      if (accounts.any(
+      final existingIndex = accounts.indexWhere(
         (item) => item.kind == account.kind && item.secret == account.secret,
-      )) {
+      );
+      if (existingIndex >= 0) {
+        // A trashed account is brought back untouched (its own counter and
+        // settings are kept); a live one is skipped as before.
+        if (accounts[existingIndex].deletedAt != null) {
+          accounts[existingIndex] = accounts[existingIndex].copyWith(
+            clearDeletedAt: true,
+          );
+          added++;
+        }
         continue;
       }
       var id = account.id;

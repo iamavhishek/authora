@@ -9,10 +9,16 @@ import 'package:authora/presentation/security/bloc/query/security_query_bloc.dar
 import 'package:authora/presentation/security/bloc/query/security_query_event.dart';
 import 'package:authora/presentation/security/bloc/query/security_query_state.dart';
 import 'package:authora/ui/core/app_theme.dart';
+import 'package:authora/ui/core/design/app_group.dart';
+import 'package:authora/ui/core/design/app_section_header.dart';
+import 'package:authora/ui/core/design/app_tile.dart';
+import 'package:authora/ui/core/design/design_tokens.dart';
 import 'package:authora/ui/core/online_icons_toggle.dart';
 import 'package:authora/ui/core/tag_pill.dart';
 import 'package:authora/ui/features/onboarding/views/onboarding_token_card.dart';
 import 'package:authora/ui/features/security/views/app_pin_setting.dart';
+import 'package:authora/ui/features/security/views/device_lock_builder.dart';
+import 'package:authora/ui/features/security/views/device_lock_notice.dart';
 import 'package:authora/ui/features/security/views/security_protection_confirmation.dart';
 import 'package:authora/ui/features/security/views/vault_decrypting_screen.dart';
 import 'package:authora/ui/features/security/views/vault_password_setup_screen.dart';
@@ -318,16 +324,17 @@ class _PrivacyStep extends StatelessWidget {
       icon: LucideIcons.shield,
       title: l10n.privateByDesign,
       description: l10n.privateByDesignDesc,
-      child: Column(
+      child: AppGroup(
         children: [
-          _FeatureTile(
+          AppTile.info(
             icon: LucideIcons.cloudOff,
             title: l10n.worksOffline,
+            subtitle: l10n.worksOfflineSubtitle,
           ),
-          const SizedBox(height: 10),
-          _FeatureTile(
+          AppTile.info(
             icon: LucideIcons.smartphone,
             title: l10n.deviceProtected,
+            subtitle: l10n.deviceProtectedSubtitle,
           ),
         ],
       ),
@@ -352,6 +359,7 @@ class _AppearanceStep extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            AppSectionHeader(l10n.appTheme),
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -371,61 +379,54 @@ class _AppearanceStep extends StatelessWidget {
                   ),
               ],
             ),
-            const SizedBox(height: 20),
-            Text(
-              l10n.accentColor,
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              height: 40,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                itemCount: AppTheme.accentColors.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 12),
-                itemBuilder: (context, index) {
-                  final entry = AppTheme.accentColors.entries.elementAt(index);
-                  final selected = state.accentColor == entry.key;
-                  return Semantics(
-                    label: '${l10n.accentColor}: ${entry.key}',
-                    selected: selected,
-                    button: true,
-                    child: InkWell(
-                      key: ValueKey('onboarding-accent-${entry.key}'),
-                      onTap: () => context.read<SecurityMutationBloc>().add(
-                        SecurityMutationEvent.setAccentColor(entry.key),
-                      ),
-                      borderRadius: BorderRadius.circular(24),
-                      child: Container(
-                        width: 40,
-                        decoration: BoxDecoration(
-                          color: entry.value,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: selected
-                                ? Theme.of(context).colorScheme.onSurface
-                                : Colors.transparent,
-                            width: 2,
+            const SizedBox(height: AppSpace.xl),
+            AppSectionHeader(l10n.accentColor),
+            Wrap(
+              spacing: AppSpace.md,
+              runSpacing: AppSpace.md,
+              children: [
+                for (final entry in AppTheme.accentColors.entries)
+                  Builder(
+                    builder: (context) {
+                      final selected = state.accentColor == entry.key;
+                      return Semantics(
+                        label: '${l10n.accentColor}: ${entry.key}',
+                        selected: selected,
+                        button: true,
+                        child: InkWell(
+                          key: ValueKey('onboarding-accent-${entry.key}'),
+                          onTap: () => context.read<SecurityMutationBloc>().add(
+                            SecurityMutationEvent.setAccentColor(entry.key),
+                          ),
+                          borderRadius: BorderRadius.circular(24),
+                          child: Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: entry.value,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: selected
+                                    ? Theme.of(context).colorScheme.onSurface
+                                    : Colors.transparent,
+                                width: 2,
+                              ),
+                            ),
+                            child: selected
+                                ? const Icon(
+                                    LucideIcons.check,
+                                    color: Colors.white,
+                                  )
+                                : null,
                           ),
                         ),
-                        child: selected
-                            ? const Icon(
-                                LucideIcons.check,
-                                color: Colors.white,
-                              )
-                            : null,
-                      ),
-                    ),
-                  );
-                },
-              ),
+                      );
+                    },
+                  ),
+              ],
             ),
-            const SizedBox(height: 20),
-            Text(
-              l10n.appLanguage,
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.xl),
+            AppSectionHeader(l10n.appLanguage),
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -466,40 +467,38 @@ class _SecurityStep extends StatelessWidget {
         title: l10n.setProtection,
         description: l10n.setProtectionDesc,
         settingsHint: true,
-        child: Card(
-          child: Theme(
-            data:
-                ThemeData.from(
-                  colorScheme: Theme.of(context).colorScheme,
-                  textTheme: Theme.of(context).textTheme,
-                  useMaterial3: true,
-                ).copyWith(
-                  switchTheme: Theme.of(context).switchTheme,
-                  listTileTheme: Theme.of(context).listTileTheme,
-                ),
-            child: Column(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            DeviceLockBuilder(
+              builder: (context, hasDeviceLock) => AppGroup(
+                footer: l10n.appLockExplanation,
+                footerKey: const ValueKey('onboarding-app-lock-explanation'),
+                children: [
+                  // With no screen lock and no PIN there is nothing to turn
+                  // on, so the switch is hidden until one exists.
+                  if (hasDeviceLock ||
+                      state.appLockEnabled ||
+                      state.appPinEnabled)
+                    AppTile.toggle(
+                      icon: LucideIcons.lock,
+                      title: l10n.requireDeviceAuth,
+                      subtitle: l10n.requireDeviceAuthOnboardingSubtitle,
+                      value: state.appLockEnabled,
+                      onChanged: (value) => changeSecurityProtection(
+                        context,
+                        protection: SecurityProtection.deviceAuthentication,
+                        enabled: value,
+                      ),
+                    ),
+                  AppPinSetting(enabled: state.appPinEnabled),
+                ],
+              ),
+            ),
+            DeviceLockNotice(show: !state.appPinEnabled),
+            const SizedBox(height: AppSpace.xl),
+            AppGroup(
               children: [
-                SwitchListTile(
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 12,
-                  ),
-                  title: Text(
-                    l10n.requireDeviceAuth,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: Text(
-                    l10n.requireDeviceAuthOnboardingSubtitle,
-                  ),
-                  value: state.appLockEnabled,
-                  onChanged: (value) => changeSecurityProtection(
-                    context,
-                    protection: SecurityProtection.deviceAuthentication,
-                    enabled: value,
-                  ),
-                ),
-                AppPinSetting(enabled: state.appPinEnabled),
-                const Divider(height: 1),
                 OnlineIconsToggle(
                   title: l10n.onlineServiceIcons,
                   description: l10n.onlineServiceIconsDescription,
@@ -511,7 +510,7 @@ class _SecurityStep extends StatelessWidget {
                 ),
               ],
             ),
-          ),
+          ],
         ),
       );
     },
@@ -599,29 +598,6 @@ class _StepShell extends StatelessWidget {
             ),
           ),
         ],
-      ],
-    ),
-  );
-}
-
-class _FeatureTile extends StatelessWidget {
-  const _FeatureTile({
-    required this.icon,
-    required this.title,
-  });
-  final IconData icon;
-  final String title;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 12),
-    child: Row(
-      children: [
-        Icon(icon, size: 24, color: Theme.of(context).colorScheme.primary),
-        const SizedBox(width: 16),
-        Expanded(
-          child: Text(title, style: Theme.of(context).textTheme.bodyLarge),
-        ),
       ],
     ),
   );

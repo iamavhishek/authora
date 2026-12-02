@@ -1,3 +1,4 @@
+import 'package:authora/ui/core/design/app_empty_state.dart';
 import 'package:authora/core/l10n/l10n_helpers.dart';
 import 'package:authora/core/router/route_names.dart';
 import 'package:authora/core/security/native_interaction_tracker.dart';
@@ -14,25 +15,25 @@ import 'package:authora/presentation/security/bloc/mutation/security_mutation_ev
 import 'package:authora/presentation/security/bloc/mutation/security_mutation_state.dart';
 import 'package:authora/presentation/security/bloc/query/security_query_bloc.dart';
 import 'package:authora/presentation/security/bloc/query/security_query_event.dart';
+import 'package:authora/presentation/security/bloc/query/security_query_state.dart';
 import 'package:authora/presentation/tags/bloc/mutation/tag_mutation_bloc.dart';
 import 'package:authora/presentation/tags/bloc/mutation/tag_mutation_state.dart';
 import 'package:authora/presentation/tags/bloc/query/tag_query_bloc.dart';
 import 'package:authora/presentation/tags/bloc/query/tag_query_event.dart';
 import 'package:authora/presentation/tags/bloc/query/tag_query_state.dart';
 import 'package:authora/ui/core/adaptive_card_collection.dart';
-import 'package:authora/ui/core/adaptive_popup.dart';
 import 'package:authora/ui/core/authora_logo.dart';
 import 'package:authora/ui/core/bridged_reactive_form.dart';
+import 'package:authora/ui/core/design/app_action_sheet.dart';
 import 'package:authora/ui/core/tag_pill.dart';
 import 'package:authora/ui/features/add_account/views/add_account_menu.dart';
 import 'package:authora/ui/features/home/views/account_code_card.dart';
 import 'package:authora/ui/features/home/views/account_details_sheet.dart';
 import 'package:authora/ui/features/home/views/trash_confirmation.dart';
 // ignore: deprecated_member_use
-import 'package:flutter/material.dart'
-    as legacy
-    show InputDecoration, OutlineInputBorder;
+import 'package:flutter/material.dart' as legacy show InputDecoration;
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
@@ -120,7 +121,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final hideCodes = context.select(
+    final securityLoaded = context.select(
+      (SecurityQueryBloc bloc) =>
+          bloc.state.status == SecurityQueryStatus.loaded,
+    );
+    final storedHideCodes = context.select(
       (SecurityQueryBloc bloc) => bloc.state.hideCodes,
     );
     final showNextCode = context.select(
@@ -129,24 +134,33 @@ class _HomeScreenState extends State<HomeScreen> {
     final tapToCopyEnabled = context.select(
       (SecurityQueryBloc bloc) => bloc.state.tapToCopyEnabled,
     );
-    final showAccountName = context.select(
+    final storedShowAccountName = context.select(
       (SecurityQueryBloc bloc) => bloc.state.showAccountName,
     );
     final gridView = context.select(
       (SecurityQueryBloc bloc) => bloc.state.gridViewEnabled,
     );
+    // Until the critical settings load, behave as if the privacy preferences
+    // are on: a code or account name must never flash before its stored
+    // preference is known.
+    final hideCodes = !securityLoaded || storedHideCodes;
+    final showAccountName = securityLoaded && storedShowAccountName;
     return BlocListener<SecurityMutationBloc, SecurityMutationState>(
       listener: (context, mutation) {
+        // Screens above Home own their own refresh and snackbars; reacting
+        // here too would load and notify twice.
+        if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
         // Silent preference saves need a refresh; clipboard operations do not.
         if (mutation.status == SecurityMutationStatus.success &&
             mutation.message == null) {
           context.read<SecurityQueryBloc>().add(
-            const SecurityQueryEvent.load(),
+            const SecurityQueryEvent.refresh(),
           );
         }
       },
       child: BlocListener<TagMutationBloc, TagMutationState>(
         listener: (context, mutation) {
+          if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
           if (mutation.status == TagMutationStatus.success &&
               mutation.accountId != null) {
             context.read<AuthenticatorQueryBloc>().add(
@@ -157,6 +171,7 @@ class _HomeScreenState extends State<HomeScreen> {
         },
         child: BlocListener<AuthenticatorMutationBloc, AuthenticatorMutationState>(
           listener: (context, mutation) {
+            if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
             final l10n = context.l10n;
             if (mutation.status == AuthenticatorMutationStatus.success) {
               context.read<TagQueryBloc>().add(const TagQueryEvent.refresh());
@@ -344,6 +359,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                                       _CardActions(
                                                         item:
                                                             state.codes[index],
+                                                        showLabel:
+                                                            showAccountName,
                                                       ).show(context),
                                                 ),
                                           ),
@@ -384,9 +401,19 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() => _addMenuOpen = false);
     if (action == null || !context.mounted) return;
     if (action == AddAccountMethod.gallery) {
-      final image = await context.read<NativeInteractionTracker>().run(
-        () => ImagePicker().pickImage(source: ImageSource.gallery),
-      );
+      XFile? image;
+      try {
+        image = await context.read<NativeInteractionTracker>().run(
+          () => ImagePicker().pickImage(source: ImageSource.gallery),
+        );
+      } on PlatformException {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(context.l10n.couldNotOpenPhotos)),
+          );
+        }
+        return;
+      }
       if (image == null) return;
       if (!context.mounted) {
         await deleteTemporaryPickedImage(image.path);
@@ -413,211 +440,125 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  void _showSort(BuildContext context) {
-    String? pendingSort;
+  Future<void> _showSort(BuildContext context) async {
     final l10n = context.l10n;
-    showModalBottomSheet<void>(
+    final securityQuery = context.read<SecurityQueryBloc>();
+    final securityMutation = context.read<SecurityMutationBloc>();
+    final authenticatorQuery = context.read<AuthenticatorQueryBloc>();
+    final selected = securityQuery.state.accountSort;
+    final scheme = Theme.of(context).colorScheme;
+    final sort = await showAppActionSheet<String>(
       context: context,
-      useSafeArea: true,
-      showDragHandle: true,
-      builder: (sheetContext) =>
-          BlocConsumer<SecurityMutationBloc, SecurityMutationState>(
-            bloc: context.read<SecurityMutationBloc>(),
-            listener: (sheetContext, state) {
-              if (pendingSort == null) return;
-              if (state.status == SecurityMutationStatus.success) {
-                context.read<AuthenticatorQueryBloc>().add(
-                  AuthenticatorQueryEvent.setSort(pendingSort!),
-                );
-                context.read<SecurityQueryBloc>().add(
-                  const SecurityQueryEvent.refresh(),
-                );
-                sheetContext.pop();
-              } else if (state.status == SecurityMutationStatus.failure) {
-                pendingSort = null;
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      localizeMessage(
-                        l10n,
-                        state.message ?? 'Could not save settings.',
-                      ),
-                    ),
-                  ),
-                );
-              }
-            },
-            builder: (sheetContext, mutation) {
-              final selected = context
-                  .read<SecurityQueryBloc>()
-                  .state
-                  .accountSort;
-              final busy = mutation.status == SecurityMutationStatus.inProgress;
-              return SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                        child: Text(
-                          l10n.sortAccounts,
-                          style: Theme.of(context).textTheme.titleLarge,
-                        ),
-                      ),
-                      for (final option in <String, String>{
-                        'nameAsc': l10n.sortNameAsc,
-                        'nameDesc': l10n.sortNameDesc,
-                        'newest': l10n.sortNewest,
-                        'oldest': l10n.sortOldest,
-                      }.entries)
-                        ListTile(
-                          title: Text(option.value),
-                          selected: selected == option.key,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          trailing: selected == option.key
-                              ? Icon(
-                                  LucideIcons.check,
-                                  color: Theme.of(context).colorScheme.primary,
-                                )
-                              : null,
-                          enabled: !busy,
-                          onTap: () {
-                            pendingSort = option.key;
-                            context.read<SecurityMutationBloc>().add(
-                              SecurityMutationEvent.setAccountSort(option.key),
-                            );
-                          },
-                        ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
+      title: l10n.sortAccounts,
+      sections: [
+        AppActionSheetSection<String>(
+          items: [
+            for (final option in <String, String>{
+              'nameAsc': l10n.sortNameAsc,
+              'nameDesc': l10n.sortNameDesc,
+              'newest': l10n.sortNewest,
+              'oldest': l10n.sortOldest,
+            }.entries)
+              AppActionSheetItem(
+                id: option.key,
+                title: option.value,
+                selected: selected == option.key,
+                trailing: selected == option.key
+                    ? Icon(LucideIcons.check, size: 20, color: scheme.primary)
+                    : null,
+              ),
+          ],
+        ),
+      ],
     );
-  }
-}
-
-class _AccountActionTile extends StatelessWidget {
-  const _AccountActionTile({
-    required this.label,
-    required this.icon,
-    required this.color,
-    required this.onTap,
-  });
-  final String label;
-  final IconData icon;
-  final Color color;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final destructive = color == theme.colorScheme.error;
-    return OutlinedButton(
-      onPressed: onTap,
-      style: OutlinedButton.styleFrom(
-        minimumSize: const Size(0, 38),
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        backgroundColor: theme.cardTheme.color,
-        foregroundColor: destructive ? color : theme.colorScheme.onSurface,
-        side: BorderSide(color: color.withValues(alpha: .25)),
-        textStyle: theme.textTheme.labelLarge,
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, color: color, size: 18),
-          const SizedBox(width: 8),
-          Flexible(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-            ),
-          ),
-        ],
-      ),
+    if (sort == null || !context.mounted) return;
+    // Subscribe before dispatching so the terminal state cannot be missed.
+    final settled = securityMutation.stream.firstWhere(
+      (state) =>
+          state.status == SecurityMutationStatus.success ||
+          state.status == SecurityMutationStatus.failure,
     );
+    securityMutation.add(SecurityMutationEvent.setAccountSort(sort));
+    final SecurityMutationState result;
+    try {
+      result = await settled;
+    } catch (_) {
+      return;
+    }
+    if (!context.mounted) return;
+    if (result.status == SecurityMutationStatus.success) {
+      authenticatorQuery.add(AuthenticatorQueryEvent.setSort(sort));
+      securityQuery.add(const SecurityQueryEvent.refresh());
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            localizeMessage(l10n, result.message ?? 'Could not save settings.'),
+          ),
+        ),
+      );
+    }
   }
 }
 
 class _CardActions {
-  const _CardActions({required this.item});
+  const _CardActions({required this.item, required this.showLabel});
+
   final GeneratedCode item;
+
+  /// Account labels follow the "Show account name" privacy setting.
+  final bool showLabel;
 
   Future<void> show(BuildContext context) async {
     final l10n = context.l10n;
-    final action = await showAdaptivePopup<String>(
+    final action = await showAppActionSheet<String>(
       context: context,
-      builder: (sheetContext) => SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              title: Text(
-                item.issuer,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
+      title: item.issuer,
+      subtitle: showLabel ? item.label : null,
+      sections: [
+        AppActionSheetSection(
+          header: l10n.accountMenuManageSection,
+          items: [
+            AppActionSheetItem(
+              id: 'edit',
+              title: l10n.editAccount,
+              icon: LucideIcons.pencil,
             ),
-            GridView.count(
-              crossAxisCount: 2,
-              mainAxisExtent: 38,
-              padding: EdgeInsets.zero,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              crossAxisSpacing: 12,
-              mainAxisSpacing: 12,
-              children: [
-                for (final action in [
-                  (
-                    id: 'edit',
-                    label: l10n.editAccount,
-                    icon: LucideIcons.pencil,
-                  ),
-                  (
-                    id: 'qr',
-                    label: l10n.qrCodeAction,
-                    icon: LucideIcons.qrCode,
-                  ),
-                  (
-                    id: 'tag',
-                    label: l10n.addTagAction,
-                    icon: LucideIcons.tag,
-                  ),
-                  (
-                    id: 'trash',
-                    label: l10n.trashTitle,
-                    icon: LucideIcons.trash2,
-                  ),
-                ])
-                  _AccountActionTile(
-                    label: action.label,
-                    icon: action.icon,
-                    color: action.id == 'trash'
-                        ? Theme.of(sheetContext).colorScheme.error
-                        : Theme.of(sheetContext).colorScheme.primary,
-                    onTap: () => sheetContext.pop(action.id),
-                  ),
-              ],
+            AppActionSheetItem(
+              id: 'tag',
+              title: l10n.addTagAction,
+              icon: LucideIcons.tag,
             ),
             if (item.kind == 'hotp')
-              ListTile(
-                leading: const Icon(LucideIcons.refreshCw),
-                title: Text(l10n.resyncCounterAction),
-                onTap: () => sheetContext.pop('resync'),
+              AppActionSheetItem(
+                id: 'resync',
+                title: l10n.resyncCounterAction,
+                icon: LucideIcons.refreshCw,
               ),
           ],
         ),
-      ),
+        AppActionSheetSection(
+          header: l10n.accountMenuShareSection,
+          items: [
+            AppActionSheetItem(
+              id: 'qr',
+              title: l10n.qrCodeAction,
+              icon: LucideIcons.qrCode,
+            ),
+          ],
+        ),
+        AppActionSheetSection(
+          header: l10n.accountMenuDangerSection,
+          items: [
+            AppActionSheetItem(
+              id: 'trash',
+              title: l10n.moveToTrashAction,
+              icon: LucideIcons.trash2,
+              destructive: true,
+            ),
+          ],
+        ),
+      ],
     );
     if (!context.mounted) return;
     switch (action) {
@@ -724,7 +665,6 @@ class _CounterResyncDialogState extends State<_CounterResyncDialog> {
               keyboardType: TextInputType.number,
               decoration: legacy.InputDecoration(
                 labelText: context.l10n.counterField,
-                border: const legacy.OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 8),
@@ -792,32 +732,10 @@ class _EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Center(
-      child: SingleChildScrollView(
-        child: Column(
-          children: [
-            CircleAvatar(
-              radius: 44,
-              backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-              child: Icon(
-                LucideIcons.keyRound,
-                size: 40,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-            ),
-            const SizedBox(height: 24),
-            Text(
-              l10n.noAccountsYet,
-              style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              l10n.noAccountsBody,
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      ),
+    return AppEmptyState(
+      icon: LucideIcons.keyRound,
+      title: l10n.noAccountsYet,
+      message: l10n.noAccountsBody,
     );
   }
 }

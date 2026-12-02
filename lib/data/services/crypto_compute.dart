@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:cryptography/cryptography.dart';
 import 'package:cryptography/dart.dart';
-import 'package:cryptography_flutter/cryptography_flutter.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 
 class CryptoCompute {
   static Future<Uint8List> derive(
@@ -30,29 +30,37 @@ class CryptoCompute {
 
   static bool _canUseNativePbkdf2(String password) {
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return false;
-    if (!FlutterCryptography.isPluginPresent) return false;
     return password.codeUnits.every((unit) => unit < 128);
   }
+
+  /// Native PBKDF2 on a dedicated Android thread (see MainActivity). The
+  /// call is asynchronous, so neither the Dart isolate nor the platform
+  /// thread is blocked while it runs.
+  static const _nativeChannel = MethodChannel('authly/crypto');
+
+  /// Sends the derivation request to the native side. Replaced in tests,
+  /// because the real channel returns a read-only view a fake cannot mimic.
+  @visibleForTesting
+  static Future<Uint8List?> Function(Map<String, Object?> arguments)
+  nativeInvoker = (arguments) =>
+      _nativeChannel.invokeMethod<Uint8List>('pbkdf2', arguments);
 
   static Future<Uint8List> _deriveNative(
     String password,
     List<int> salt,
     int iterations,
   ) async {
-    final pbkdf2 = FlutterCryptography.defaultInstance.pbkdf2(
-      macAlgorithm: Hmac.sha256(),
-      iterations: iterations,
-      bits: 256,
-    );
-    final key = await pbkdf2.deriveKeyFromPassword(
-      password: password,
-      nonce: salt,
-    );
-    try {
-      return Uint8List.fromList(await key.extractBytes());
-    } finally {
-      key.destroy();
+    final key = await nativeInvoker({
+      'password': password,
+      'salt': Uint8List.fromList(salt),
+      'iterations': iterations,
+    });
+    if (key == null || key.length != 32) {
+      throw StateError('Native key derivation returned no key.');
     }
+    // The platform channel returns a read-only view; callers wipe their key
+    // buffers when done, so hand back a normal, writable copy.
+    return Uint8List.fromList(key);
   }
 
   static Future<SecretBox> encrypt(

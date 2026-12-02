@@ -14,11 +14,40 @@ class LegacyMaterialBridge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    legacy.OutlineInputBorder border(Color color, [double width = 1]) =>
+        legacy.OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: color, width: width),
+        );
     // ignore: deprecated_member_use
     return MaterialUiCompatibilityBridge(
-      child: legacy.Material(
-        type: legacy.MaterialType.transparency,
-        child: child,
+      child: legacy.Builder(
+        builder: (context) => legacy.Theme(
+          // Mirror the app's input style so reactive_forms fields match it.
+          data: legacy.Theme.of(context).copyWith(
+            inputDecorationTheme: legacy.InputDecorationTheme(
+              filled: true,
+              fillColor: dark ? scheme.surfaceContainerHigh : Colors.white,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 14,
+              ),
+              prefixIconColor: scheme.onSurfaceVariant,
+              suffixIconColor: scheme.onSurfaceVariant,
+              border: border(scheme.outlineVariant),
+              enabledBorder: border(scheme.outlineVariant),
+              focusedBorder: border(scheme.primary, 1.5),
+              errorBorder: border(scheme.error),
+              focusedErrorBorder: border(scheme.error, 1.5),
+            ),
+          ),
+          child: legacy.Material(
+            type: legacy.MaterialType.transparency,
+            child: child,
+          ),
+        ),
       ),
     );
   }

@@ -3,8 +3,9 @@ import 'package:authora/data/repositories/security_repository.dart';
 import 'package:authora/presentation/security/bloc/query/security_query_bloc.dart';
 import 'package:authora/presentation/security/bloc/query/security_query_event.dart';
 import 'package:authora/presentation/security/bloc/query/security_query_state.dart';
+import 'package:authora/ui/core/design/app_dialog.dart';
+import 'package:authora/ui/core/design/app_tile.dart';
 import 'package:authora/ui/features/security/views/app_pin_dialog.dart';
-import 'package:authora/ui/features/settings/views/setting_toggle.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -41,26 +42,23 @@ class _AppPinSettingState extends State<AppPinSetting> {
             .read<SecurityQueryBloc>()
             .state
             .biometricUnlockEnabled;
-        if (!biometrics && !await repository.hasDeviceLock()) {
+        if (!biometrics) {
+          final deviceLock = await repository.hasDeviceLock();
           if (!mounted) return;
-          final confirmed = await showDialog<bool>(
-            context: context,
-            builder: (dialogContext) => AlertDialog(
-              title: Text(context.l10n.removePinWithoutDeviceLockTitle),
-              content: Text(context.l10n.removePinWithoutDeviceLockMessage),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(dialogContext, false),
-                  child: Text(context.l10n.cancel),
-                ),
-                FilledButton(
-                  onPressed: () => Navigator.pop(dialogContext, true),
-                  child: Text(context.l10n.remove),
-                ),
-              ],
-            ),
+          final l10n = context.l10n;
+          final confirmed = await showAppConfirmDialog(
+            context,
+            title: deviceLock
+                ? l10n.removePinSwitchToScreenLockTitle
+                : l10n.removePinWithoutDeviceLockTitle,
+            message: deviceLock
+                ? l10n.removePinSwitchToScreenLockMessage
+                : l10n.removePinWithoutDeviceLockMessage,
+            confirmLabel: l10n.remove,
+            cancelLabel: l10n.cancel,
+            destructive: true,
           );
-          if (confirmed != true || !mounted) return;
+          if (!confirmed || !mounted) return;
         }
         await repository.removeAppPin();
       } else {
@@ -80,6 +78,9 @@ class _AppPinSettingState extends State<AppPinSetting> {
       }
     } catch (_) {
       if (mounted) {
+        context.read<SecurityQueryBloc>().add(
+          const SecurityQueryEvent.refresh(),
+        );
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(context.l10n.pinUnavailable)));
       }
@@ -90,7 +91,7 @@ class _AppPinSettingState extends State<AppPinSetting> {
 
   @override
   Widget build(BuildContext context) => widget.onOpen != null
-      ? SettingToggle(
+      ? AppTile.toggle(
           key: const ValueKey('app-pin-setting'),
           icon: LucideIcons.keyboard,
           color: Theme.of(context).colorScheme.primary,
@@ -104,50 +105,33 @@ class _AppPinSettingState extends State<AppPinSetting> {
         )
       : Column(
           children: [
-            ListTile(
+            AppTile.navigation(
               key: const ValueKey('app-pin-setting'),
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 8,
-              ),
-              leading: SettingIcon(
-                icon: LucideIcons.keyboard,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-              title: Text(
-                widget.enabled
-                    ? context.l10n.pinChangeTitle
-                    : context.l10n.pinSetTitle,
-              ),
-              subtitle: Text(context.l10n.pinSettingHint),
-              trailing: _busy
+              icon: LucideIcons.keyboard,
+              color: Theme.of(context).colorScheme.primary,
+              title: widget.enabled
+                  ? context.l10n.pinChangeTitle
+                  : context.l10n.pinSetTitle,
+              subtitle: context.l10n.pinSettingHint,
+              onTap: _busy ? null : _manage,
+              trailingOverride: _busy
                   ? const SizedBox(
                       width: 24,
                       height: 24,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Icon(LucideIcons.chevronRight),
-              onTap: _busy ? null : _manage,
+                  : null,
             ),
             if (widget.enabled && widget.showBiometrics)
               const BiometricSetting(),
-            if (widget.enabled) const Divider(height: 1, indent: 72),
             if (widget.enabled)
-              ListTile(
+              AppTile.action(
                 key: const ValueKey('app-pin-remove'),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
-                leading: SettingIcon(
-                  icon: LucideIcons.lockKeyholeOpen,
-                  color: Theme.of(context).colorScheme.error,
-                ),
-                title: Text(
-                  context.l10n.pinRemoveTitle,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-                subtitle: Text(context.l10n.pinRemoveHint),
+                icon: LucideIcons.lockKeyholeOpen,
+                color: Theme.of(context).colorScheme.error,
+                title: context.l10n.pinRemoveTitle,
+                subtitle: context.l10n.pinRemoveHint,
+                destructive: true,
                 onTap: _busy ? null : () => _manage(remove: true),
               ),
           ],
@@ -200,7 +184,7 @@ class _BiometricSettingState extends State<BiometricSetting> {
   @override
   Widget build(BuildContext context) =>
       BlocBuilder<SecurityQueryBloc, SecurityQueryState>(
-        builder: (context, state) => SettingToggle(
+        builder: (context, state) => AppTile.toggle(
           key: const ValueKey('biometric-setting'),
           icon: LucideIcons.fingerprint,
           color: Theme.of(context).colorScheme.primary,

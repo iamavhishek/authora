@@ -36,26 +36,15 @@ void main() {
       );
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
-      expect(find.byType(Dialog), width >= 600 ? findsOneWidget : findsNothing);
-      expect(
-        find.byType(BottomSheet),
-        width < 600 ? findsOneWidget : findsNothing,
+      // One style at every width: a floating card, no sheet, no drag handle.
+      expect(find.byType(BottomSheet), findsNothing);
+      final card = find.ancestor(
+        of: find.text('Choose'),
+        matching: find.byType(Material),
       );
-      if (width >= 600) {
-        expect(
-          tester
-              .getSize(
-                find
-                    .descendant(
-                      of: find.byType(Dialog),
-                      matching: find.byType(Material),
-                    )
-                    .first,
-              )
-              .width,
-          lessThanOrEqualTo(440),
-        );
-      }
+      final rect = tester.getRect(card.first);
+      expect(rect.width, lessThanOrEqualTo(440));
+      expect(rect.bottom, lessThanOrEqualTo(800 - 16 + 0.5));
       expect(tester.takeException(), isNull);
       await tester.tap(find.text('Choose'));
       await tester.pumpAndSettle();
