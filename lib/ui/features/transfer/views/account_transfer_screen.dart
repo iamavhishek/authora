@@ -1,6 +1,7 @@
 import 'package:authora/core/l10n/l10n_helpers.dart';
 import 'package:authora/core/router/route_paths.dart';
 import 'package:authora/core/security/native_interaction_tracker.dart';
+import 'package:authora/data/repositories/security_repository.dart';
 import 'package:authora/data/services/opened_transfer_service.dart';
 import 'package:authora/domain/models/account_transfer.dart';
 import 'package:authora/l10n/app_localizations.dart';
@@ -16,6 +17,11 @@ import 'package:authora/presentation/transfer/bloc/mutation/transfer_mutation_st
 import 'package:authora/presentation/transfer/bloc/query/transfer_query_bloc.dart';
 import 'package:authora/presentation/transfer/bloc/query/transfer_query_event.dart';
 import 'package:authora/presentation/transfer/bloc/query/transfer_query_state.dart';
+import 'package:authora/ui/core/design/app_dialog.dart';
+import 'package:authora/ui/core/design/app_group.dart';
+import 'package:authora/ui/core/design/app_section_header.dart';
+import 'package:authora/ui/core/design/app_tile.dart';
+import 'package:authora/ui/core/design/design_tokens.dart';
 import 'package:authora/ui/features/transfer/views/transfer_format_tile.dart';
 import 'package:authora/ui/features/transfer/views/transfer_password_dialog.dart';
 import 'package:material_ui/material_ui.dart';
@@ -94,25 +100,14 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
       );
       return;
     }
-    final confirmed = await showDialog<bool>(
-      useRootNavigator: false,
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.transferExport),
-        content: Text(l10n.transferWarning),
-        actions: [
-          TextButton(
-            onPressed: () => context.pop(false),
-            child: Text(l10n.transferCancel),
-          ),
-          FilledButton(
-            onPressed: () => context.pop(true),
-            child: Text(l10n.transferSave),
-          ),
-        ],
-      ),
+    final confirmed = await showAppConfirmDialog(
+      context,
+      title: l10n.transferExport,
+      message: l10n.transferWarning,
+      confirmLabel: l10n.transferSave,
+      cancelLabel: l10n.transferCancel,
     );
-    if (confirmed == true && context.mounted && !bloc.isClosed) {
+    if (confirmed && context.mounted && !bloc.isClosed) {
       bloc.add(TransferMutationEvent.export(format));
     }
   }
@@ -126,7 +121,13 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
     return showDialog<String>(
       useRootNavigator: false,
       context: context,
-      builder: (_) => TransferPasswordDialog(creating: creating, vault: vault),
+      builder: (_) => TransferPasswordDialog(
+        creating: creating,
+        vault: vault,
+        verifyPassword: vault
+            ? context.read<SecurityRepository>().verifyVaultPassword
+            : null,
+      ),
     );
   }
 
@@ -190,7 +191,12 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
                               child: CustomScrollView(
                                 slivers: [
                                   SliverPadding(
-                                    padding: const EdgeInsets.all(24),
+                                    padding: const EdgeInsets.fromLTRB(
+                                      16,
+                                      16,
+                                      16,
+                                      8,
+                                    ),
                                     sliver: SliverToBoxAdapter(
                                       child: Column(
                                         crossAxisAlignment:
@@ -214,34 +220,24 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
                                   ),
                                   SliverPadding(
                                     padding: const EdgeInsets.fromLTRB(
-                                      24,
+                                      16,
                                       0,
-                                      24,
+                                      16,
                                       24,
                                     ),
-                                    sliver: SliverList.separated(
-                                      itemCount: queryState.preview.length,
-                                      separatorBuilder: (_, _) =>
-                                          const SizedBox(height: 12),
-                                      itemBuilder: (context, index) {
-                                        final account =
-                                            queryState.preview[index];
-                                        return Card(
-                                          margin: EdgeInsets.zero,
-                                          child: ListTile(
-                                            contentPadding:
-                                                const EdgeInsets.symmetric(
-                                                  horizontal: 20,
-                                                  vertical: 12,
-                                                ),
-                                            title: Text(account.issuer),
-                                            subtitle: Text(account.label),
-                                            trailing: Text(
-                                              account.kind.toUpperCase(),
+                                    sliver: SliverToBoxAdapter(
+                                      child: AppGroup(
+                                        children: [
+                                          for (final account
+                                              in queryState.preview)
+                                            AppTile.value(
+                                              title: account.issuer,
+                                              subtitle: account.label,
+                                              trailingValue: account.kind
+                                                  .toUpperCase(),
                                             ),
-                                          ),
-                                        );
-                                      },
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -343,11 +339,6 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
                             const SizedBox(height: 20),
                           ],
                           Text(
-                            l10n.transferExport,
-                            style: Theme.of(context).textTheme.titleLarge,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
                             l10n.transferSubtitle,
                             style: TextStyle(
                               color: Theme.of(context)
@@ -355,145 +346,92 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
                                   .onSurfaceVariant,
                             ),
                           ),
-                          const SizedBox(height: 16),
-                          Card(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .primaryContainer,
-                            clipBehavior: Clip.antiAlias,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    16,
-                                    16,
-                                    16,
-                                    0,
-                                  ),
-                                  child: Text(
-                                    l10n.recommendedBackup,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .labelMedium
-                                        ?.copyWith(
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .onPrimaryContainer,
-                                        ),
-                                  ),
-                                ),
-                                TransferFormatTile(
-                                  icon: LucideIcons.lockKeyhole,
-                                  title: l10n.encryptedTransferTitle,
-                                  subtitle: l10n.encryptedTransferHint,
-                                  onTap: busy
-                                      ? null
-                                      : () => _export(
-                                          context,
-                                          TransferFormat.authora,
-                                        ),
-                                ),
-                              ],
-                            ),
+                          const SizedBox(height: AppSpace.xl),
+                          AppSectionHeader(l10n.transferExportSection),
+                          AppGroup(
+                            footer: l10n.recommendedBackup,
+                            children: [
+                              TransferFormatTile(
+                                icon: LucideIcons.lockKeyhole,
+                                title: l10n.encryptedTransferTitle,
+                                subtitle: l10n.encryptedTransferHint,
+                                onTap: busy
+                                    ? null
+                                    : () => _export(
+                                        context,
+                                        TransferFormat.authora,
+                                      ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 28),
-                          Text(
-                            l10n.transferImport,
-                            style: Theme.of(context).textTheme.titleLarge,
+                          const SizedBox(height: AppSpace.xl),
+                          AppSectionHeader(l10n.otherExportFormats),
+                          AppGroup(
+                            footer: l10n.readableExportHint,
+                            children: [
+                              TransferFormatTile(
+                                icon: LucideIcons.braces,
+                                title: l10n.transferJson,
+                                subtitle: l10n.transferJsonHint,
+                                onTap: busy
+                                    ? null
+                                    : () =>
+                                          _export(context, TransferFormat.json),
+                              ),
+                              TransferFormatTile(
+                                icon: LucideIcons.database,
+                                title: l10n.transferSql,
+                                subtitle: l10n.transferSqlHint,
+                                onTap: busy
+                                    ? null
+                                    : () =>
+                                          _export(context, TransferFormat.sql),
+                              ),
+                              TransferFormatTile(
+                                icon: LucideIcons.fileText,
+                                title: l10n.transferText,
+                                subtitle: l10n.transferTextHint,
+                                onTap: busy
+                                    ? null
+                                    : () =>
+                                          _export(context, TransferFormat.txt),
+                              ),
+                              TransferFormatTile(
+                                icon: LucideIcons.qrCode,
+                                title: l10n.transferHtml,
+                                subtitle: l10n.transferHtmlHint,
+                                onTap: busy
+                                    ? null
+                                    : () =>
+                                          _export(context, TransferFormat.html),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 8),
-                          Text(l10n.transferImportHint),
-                          const SizedBox(height: 16),
-                          FilledButton.icon(
-                            onPressed: busy
-                                ? null
-                                : () => context.read<TransferQueryBloc>().add(
-                                    TransferQueryEvent.preview(
-                                      requestPassword: () =>
-                                          _password(context, false),
-                                    ),
-                                  ),
-                            icon: const Icon(LucideIcons.folderOpen),
-                            label: Text(l10n.transferChooseFile),
+                          const SizedBox(height: AppSpace.xl),
+                          AppSectionHeader(l10n.transferImportSection),
+                          AppGroup(
+                            children: [
+                              AppTile.navigation(
+                                icon: LucideIcons.folderOpen,
+                                title: l10n.transferChooseFile,
+                                subtitle: l10n.transferImportHint,
+                                onTap: busy
+                                    ? null
+                                    : () =>
+                                          context.read<TransferQueryBloc>().add(
+                                            TransferQueryEvent.preview(
+                                              requestPassword: () =>
+                                                  _password(context, false),
+                                            ),
+                                          ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 24),
-                          Text(
-                            l10n.otherExportFormats,
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            l10n.readableExportHint,
-                            style: TextStyle(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurfaceVariant,
-                              height: 1.4,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          Card(
-                            child: Column(
-                              children: [
-                                TransferFormatTile(
-                                  icon: LucideIcons.braces,
-                                  title: l10n.transferJson,
-                                  subtitle: l10n.transferJsonHint,
-                                  onTap: busy
-                                      ? null
-                                      : () => _export(
-                                          context,
-                                          TransferFormat.json,
-                                        ),
-                                ),
-                                const Divider(height: 1, indent: 76),
-                                TransferFormatTile(
-                                  icon: LucideIcons.database,
-                                  title: l10n.transferSql,
-                                  subtitle: l10n.transferSqlHint,
-                                  onTap: busy
-                                      ? null
-                                      : () => _export(
-                                          context,
-                                          TransferFormat.sql,
-                                        ),
-                                ),
-                                const Divider(height: 1, indent: 76),
-                                TransferFormatTile(
-                                  icon: LucideIcons.fileText,
-                                  title: l10n.transferText,
-                                  subtitle: l10n.transferTextHint,
-                                  onTap: busy
-                                      ? null
-                                      : () => _export(
-                                          context,
-                                          TransferFormat.txt,
-                                        ),
-                                ),
-                                const Divider(height: 1, indent: 76),
-                                TransferFormatTile(
-                                  icon: LucideIcons.qrCode,
-                                  title: l10n.transferHtml,
-                                  subtitle: l10n.transferHtmlHint,
-                                  onTap: busy
-                                      ? null
-                                      : () => _export(
-                                          context,
-                                          TransferFormat.html,
-                                        ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 28),
-                          Text(
-                            l10n.transferDemo,
-                            style: Theme.of(context).textTheme.titleLarge,
-                          ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: AppSpace.xl),
+                          AppSectionHeader(l10n.transferDemo),
+                          const SizedBox(height: AppSpace.sm),
                           Text(l10n.transferDemoHint),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: AppSpace.md),
                           Wrap(
                             spacing: 12,
                             runSpacing: 12,
@@ -550,7 +488,18 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
     if (state.didImport) {
       return l10n.transferImported(state.added, state.skipped);
     }
-    return switch (fallback ?? state.message) {
+    final message = fallback ?? state.message;
+    final notesTooLong = RegExp(
+      r'^Notes for account (.*) \((.*)\) are too long\. Notes can be at '
+      r'most 10,000 characters\.$',
+    ).firstMatch(message ?? '');
+    if (notesTooLong != null) {
+      return l10n.transferNotesTooLong(
+        notesTooLong.group(1)!,
+        notesTooLong.group(2)!,
+      );
+    }
+    return switch (message) {
       'Export saved. Keep this file private.' => l10n.transferSaved,
       'Demo saved. Replace the example data before importing.' =>
         l10n.transferDemoSaved,
@@ -560,6 +509,13 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
         l10n.transferInvalid,
       'Import files must be smaller than 5 MB.' => l10n.transferTooLarge,
       'There are no accounts to export.' => l10n.transferNoAccounts,
+      'A backup can hold at most 1,000 accounts.' =>
+        l10n.transferTooManyAccounts,
+      'An account ID is too long to export.' => l10n.transferAccountIdTooLong,
+      'The backup is too large. Keep it under 5 MB.' =>
+        l10n.transferExportTooLarge,
+      'Notes can be at most 10,000 characters.' => l10n.notesTooLong,
+      'Incorrect vault password.' => l10n.vaultPasswordIncorrect,
       _ => l10n.transferFailed,
     };
   }

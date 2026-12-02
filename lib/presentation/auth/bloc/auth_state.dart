@@ -23,6 +23,8 @@ abstract class AuthState with _$AuthState {
     @Default(false) bool isLocked,
     @Default(false) bool secretsAccessible,
     @Default(false) bool nativeSuspended,
+    @Default(false) bool covered,
+    @Default(false) bool vaultMissing,
     String? errorMessage,
   }) = _AuthState;
 }

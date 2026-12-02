@@ -1,6 +1,7 @@
 import 'package:authora/core/l10n/l10n_helpers.dart';
 import 'package:authora/presentation/security/bloc/mutation/security_mutation_bloc.dart';
 import 'package:authora/presentation/security/bloc/mutation/security_mutation_event.dart';
+import 'package:authora/ui/core/design/app_dialog.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -28,69 +29,30 @@ Future<void> changeSecurityProtection(
     _ => l10n.protectionDisable,
   };
   if (exposesCodes) {
-    final confirmed = await showDialog<bool>(
-      useRootNavigator: false,
-      context: context,
-      builder: (dialogContext) {
-        final colors = Theme.of(dialogContext).colorScheme;
-        final dialogL10n = dialogContext.l10n;
-        return AlertDialog(
-          icon: Icon(
-            LucideIcons.triangleAlert,
-            color: colors.error,
-            size: 32,
-          ),
-          title: Text(
-            switch (protection) {
-              SecurityProtection.deviceAuthentication =>
-                dialogL10n.disableDeviceAuthTitle,
-              SecurityProtection.screenPrivacy =>
-                dialogL10n.disableScreenPrivacyTitle,
-              SecurityProtection.hiddenCodes => dialogL10n.showCodesTitle,
-              SecurityProtection.nextCode => dialogL10n.showNextCodeTitle,
-            },
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                switch (protection) {
-                  SecurityProtection.deviceAuthentication =>
-                    dialogL10n.disableDeviceAuthBody,
-                  SecurityProtection.screenPrivacy =>
-                    defaultTargetPlatform == TargetPlatform.iOS
-                        ? dialogL10n.disableScreenPrivacyIos
-                        : dialogL10n.disableScreenPrivacyAndroid,
-                  SecurityProtection.hiddenCodes => dialogL10n.showCodesBody,
-                  SecurityProtection.nextCode => dialogL10n.showNextBody,
-                },
-              ),
-              const SizedBox(height: 16),
-              Text(
-                dialogL10n.needVerifyIdentity,
-                style: TextStyle(color: colors.onSurfaceVariant),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: Text(dialogL10n.keepProtection),
-            ),
-            FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: colors.error,
-                foregroundColor: colors.onError,
-              ),
-              onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: Text(action),
-            ),
-          ],
-        );
+    final confirmed = await showAppConfirmDialog(
+      context,
+      icon: LucideIcons.triangleAlert,
+      title: switch (protection) {
+        SecurityProtection.deviceAuthentication => l10n.disableDeviceAuthTitle,
+        SecurityProtection.screenPrivacy => l10n.disableScreenPrivacyTitle,
+        SecurityProtection.hiddenCodes => l10n.showCodesTitle,
+        SecurityProtection.nextCode => l10n.showNextCodeTitle,
       },
+      message: switch (protection) {
+        SecurityProtection.deviceAuthentication => l10n.disableDeviceAuthBody,
+        SecurityProtection.screenPrivacy =>
+          defaultTargetPlatform == TargetPlatform.iOS
+              ? l10n.disableScreenPrivacyIos
+              : l10n.disableScreenPrivacyAndroid,
+        SecurityProtection.hiddenCodes => l10n.showCodesBody,
+        SecurityProtection.nextCode => l10n.showNextBody,
+      },
+      note: l10n.needVerifyIdentity,
+      confirmLabel: action,
+      cancelLabel: l10n.keepProtection,
+      destructive: true,
     );
-    if (confirmed != true || !context.mounted) return;
+    if (!confirmed || !context.mounted) return;
   }
   if (!context.mounted) return;
   context.read<SecurityMutationBloc>().add(

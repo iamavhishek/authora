@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:authora/core/security/native_interaction_tracker.dart';
 import 'package:authora/data/repositories/account_transfer_repository.dart';
+import 'package:authora/data/repositories/security_repository.dart';
 import 'package:authora/data/services/account_transfer_codec.dart';
 import 'package:authora/data/services/opened_transfer_service.dart';
 import 'package:authora/domain/models/account_transfer.dart';
@@ -23,6 +24,8 @@ import 'package:mocktail/mocktail.dart';
 
 class _Repository extends Mock implements AccountTransferRepository {}
 
+class _SecurityRepository extends Mock implements SecurityRepository {}
+
 class _SecurityBloc extends MockBloc<AuthEvent, AuthState>
     implements AuthBloc {}
 
@@ -39,12 +42,14 @@ void main() {
       TransferQueryBloc query,
       TransferMutationBloc mutation,
       _Repository repository,
+      _SecurityRepository security,
     })
   >
   pump(WidgetTester tester, {double width = 390, double scale = 1}) async {
     await tester.binding.setSurfaceSize(Size(width, 800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final repository = _Repository();
+    final securityRepository = _SecurityRepository();
     final security = _SecurityBloc();
     whenListen(
       security,
@@ -61,6 +66,9 @@ void main() {
       MultiRepositoryProvider(
         providers: [
           RepositoryProvider.value(value: tracker),
+          RepositoryProvider<SecurityRepository>.value(
+            value: securityRepository,
+          ),
           RepositoryProvider(
             create: (_) => OpenedTransferService(),
             dispose: (service) => service.dispose(),
@@ -93,7 +101,12 @@ void main() {
         ),
       ),
     );
-    return (query: query, mutation: mutation, repository: repository);
+    return (
+      query: query,
+      mutation: mutation,
+      repository: repository,
+      security: securityRepository,
+    );
   }
 
   for (final width in [320.0, 800.0, 1440.0]) {
@@ -162,6 +175,8 @@ void main() {
       ),
     ).thenAnswer((_) async => demo);
     await tester.scrollUntilVisible(find.text('Choose a backup file'), 200);
+    await tester.ensureVisible(find.text('Choose a backup file'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Choose a backup file'));
     await tester.pumpAndSettle();
     expect(find.text('Example service'), findsOneWidget);
@@ -185,6 +200,8 @@ void main() {
       ),
     ).thenAnswer((_) => completer.future);
     await tester.scrollUntilVisible(find.text('Choose a backup file'), 200);
+    await tester.ensureVisible(find.text('Choose a backup file'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Choose a backup file'));
     await tester.pump();
     await tester.tap(find.text('Choose a backup file'));
@@ -197,5 +214,74 @@ void main() {
     ).called(1);
     completer.complete(null);
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('encrypted export verifies the entered vault password', (
+    tester,
+  ) async {
+    final h = await pump(tester);
+    when(
+      () => h.security.verifyVaultPassword(any()),
+    ).thenAnswer(
+      (_) async => throw const FormatException('Incorrect vault password.'),
+    );
+    when(
+      () => h.repository.export(
+        any(),
+        demo: any(named: 'demo'),
+        requestPassword: any(named: 'requestPassword'),
+        isActive: any(named: 'isActive'),
+      ),
+    ).thenAnswer((invocation) async {
+      final requestPassword =
+          invocation.namedArguments[#requestPassword]
+              as Future<String?> Function()?;
+      await requestPassword?.call();
+      return false;
+    });
+    await tester.tap(find.text('Encrypted .authora'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.enterText(
+      find.byKey(const ValueKey('vault-password-input')),
+      'Wrong123!',
+    );
+    await tester.tap(find.byKey(const ValueKey('vault-password-submit')));
+    await tester.pump();
+    await tester.pump();
+    verify(() => h.security.verifyVaultPassword('Wrong123!')).called(1);
+    expect(
+      find.text('Password does not match. Try your vault password again.'),
+      findsOneWidget,
+    );
+    // The dialog stays open so the user can try again.
+    expect(find.byKey(const ValueKey('vault-password-input')), findsOneWidget);
+    // Cancel so the pending export prompt completes before teardown.
+    await tester.tap(find.byKey(const ValueKey('vault-password-cancel')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('incorrect vault password failures are localized', (
+    tester,
+  ) async {
+    final h = await pump(tester);
+    when(
+      () => h.repository.export(
+        any(),
+        demo: any(named: 'demo'),
+        isActive: any(named: 'isActive'),
+      ),
+    ).thenThrow(const FormatException('Incorrect vault password.'));
+    await tester.tap(find.text('JSON backup'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Authenticate & save'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(
+      find.text('Password does not match. Try your vault password again.'),
+      findsWidgets,
+    );
   });
 }

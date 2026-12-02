@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:authora/data/repositories/authenticator_repository.dart';
 import 'package:authora/data/repositories/security_repository.dart';
 import 'package:authora/data/services/account_transfer_codec.dart';
@@ -73,24 +74,66 @@ class AccountTransferRepository {
       }
       backup = AccountTransfer(records, tags);
     }
+    codec.validateForExport(backup);
     String content;
     if (format == TransferFormat.authora) {
       final password = await requestPassword?.call();
       if ((requestPassword != null && password == null) || !isActive()) {
         return false;
       }
+      // Encoded off the UI isolate and verified to decode before it is
+      // encrypted, so the saved .authora file can always be restored.
+      final plaintext = await _encodeOffMain(
+        backup,
+        TransferFormat.json,
+        verifyAs: TransferFormat.json,
+      );
       content = await accounts.store.encryptExport(
-        codec.encode(backup, TransferFormat.json),
+        plaintext,
         password: password,
       );
     } else {
-      content = codec.encode(backup, format);
-      if (format == TransferFormat.json || format == TransferFormat.sql) {
-        codec.decode(content, format);
-      }
+      content = await _encodeOffMain(
+        backup,
+        format,
+        verifyAs: format == TransferFormat.json || format == TransferFormat.sql
+            ? format
+            : null,
+      );
     }
     if (!isActive()) return false;
     return files.save(content, format, demo: demo);
+  }
+
+  /// Encoding (and the decode check) can take long for large vaults or HTML
+  /// with many QR codes, so it runs in a worker isolate, never on the UI one.
+  Future<String> _encodeOffMain(
+    AccountTransfer backup,
+    TransferFormat format, {
+    TransferFormat? verifyAs,
+  }) {
+    if (codec.runtimeType != AccountTransferCodec) {
+      return Future.value(_encodeVerified(codec, backup, format, verifyAs));
+    }
+    return compute(
+      _encodeInWorker,
+      (backup: backup, format: format, verifyAs: verifyAs),
+      debugLabel: 'transfer-encode',
+    );
+  }
+
+  Future<AccountTransfer> _decodeOffMain(
+    String content,
+    TransferFormat format,
+  ) {
+    if (codec.runtimeType != AccountTransferCodec) {
+      return Future.value(codec.decode(content, format));
+    }
+    return compute(
+      _decodeInWorker,
+      (content: content, format: format),
+      debugLabel: 'transfer-decode',
+    );
   }
 
   Future<AccountTransfer?> preview({
@@ -106,13 +149,13 @@ class AccountTransferRepository {
       content = await TransferPasswordCipher().decrypt(content, password);
       if (!isActive()) return null;
     }
-    final backup = codec.decode(
+    final backup = await _decodeOffMain(
       content,
       selected.format == TransferFormat.authora
           ? TransferFormat.json
           : selected.format,
     );
-    await _authenticate();
+    // Preview only decodes the file; the confirmed import authenticates once.
     if (!isActive()) return null;
     return backup;
   }
@@ -126,3 +169,28 @@ class AccountTransferRepository {
     return accounts.importAccounts(backup.accounts, tags: backup.tags);
   }
 }
+
+String _encodeVerified(
+  AccountTransferCodec codec,
+  AccountTransfer backup,
+  TransferFormat format,
+  TransferFormat? verifyAs,
+) {
+  final content = codec.encode(backup, format);
+  if (verifyAs != null) codec.decode(content, verifyAs);
+  return content;
+}
+
+String _encodeInWorker(
+  ({AccountTransfer backup, TransferFormat format, TransferFormat? verifyAs})
+  request,
+) => _encodeVerified(
+  const AccountTransferCodec(),
+  request.backup,
+  request.format,
+  request.verifyAs,
+);
+
+AccountTransfer _decodeInWorker(
+  ({String content, TransferFormat format}) request,
+) => const AccountTransferCodec().decode(request.content, request.format);

@@ -253,4 +253,88 @@ void main() {
     final restored = codec.decode(encoded, TransferFormat.json);
     expect(restored.accounts, [demo.accounts.single]);
   });
+
+  group('validateForExport', () {
+    Matcher message(String expected) => throwsA(
+      isA<FormatException>().having(
+        (error) => error.message,
+        'message',
+        expected,
+      ),
+    );
+
+    test('accepts a restorable backup', () {
+      expect(() => codec.validateForExport(demo), returnsNormally);
+    });
+
+    test('rejects more than 1,000 accounts', () {
+      final backup = AccountTransfer(
+        List.generate(
+          AccountTransferCodec.maxAccounts + 1,
+          (index) => demo.accounts.single.copyWith(id: 'id-$index'),
+        ),
+        const [],
+      );
+      expect(
+        () => codec.validateForExport(backup),
+        message('A backup can hold at most 1,000 accounts.'),
+      );
+    });
+
+    test('names the account whose notes are too long', () {
+      final backup = AccountTransfer(
+        [
+          demo.accounts.single.copyWith(
+            issuer: 'GitHub',
+            label: 'dev@example.com',
+            notes: 'x' * (AccountTransferCodec.maxNotes + 1),
+          ),
+        ],
+        const [],
+      );
+      expect(
+        () => codec.validateForExport(backup),
+        message(
+          'Notes for account GitHub (dev@example.com) are too long. Notes '
+          'can be at most 10,000 characters.',
+        ),
+      );
+    });
+
+    test('rejects an account ID longer than 256 characters', () {
+      final backup = AccountTransfer(
+        [
+          demo.accounts.single.copyWith(
+            id: 'x' * (AccountTransferCodec.maxIdLength + 1),
+          ),
+        ],
+        const [],
+      );
+      expect(
+        () => codec.validateForExport(backup),
+        message('An account ID is too long to export.'),
+      );
+    });
+
+    test('rejects a backup whose encoded JSON exceeds 5 MB', () {
+      final account = demo.accounts.single.copyWith(
+        notes: 'x' * AccountTransferCodec.maxNotes,
+      );
+      final backup = AccountTransfer(
+        List.generate(
+          600,
+          (index) => account.copyWith(id: 'id-$index'),
+        ),
+        const [],
+      );
+      expect(
+        backup.accounts.length,
+        lessThan(AccountTransferCodec.maxAccounts),
+      );
+      expect(
+        () => codec.validateForExport(backup),
+        message('The backup is too large. Keep it under 5 MB.'),
+      );
+    });
+  });
 }

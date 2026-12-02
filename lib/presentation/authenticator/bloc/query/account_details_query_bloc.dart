@@ -44,7 +44,7 @@ class AccountDetailsQueryBloc
             details: AccountEditorDetails.fromAccount(account),
           ),
         );
-      } on Exception {
+      } catch (_) {
         if (!emit.isDone && !_closing) {
           emit(
             const AccountDetailsQueryState(

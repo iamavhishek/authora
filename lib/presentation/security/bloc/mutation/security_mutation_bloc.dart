@@ -23,35 +23,12 @@ class SecurityMutationBloc
     });
     on<SecurityMutationSetCopyWhenHidden>((event, emit) async {
       emit(state.copyWith(status: SecurityMutationStatus.inProgress));
-      if (event.enabled) {
-        try {
-          if (!await _repository.canAuthenticate()) {
-            emit(
-              state.copyWith(
-                status: SecurityMutationStatus.failure,
-                message: 'Set an app PIN or enroll biometrics first.',
-              ),
-            );
-            return;
-          }
-          if (!await _repository.authenticate()) {
-            emit(
-              state.copyWith(
-                status: SecurityMutationStatus.failure,
-                message: 'Authenticate to enable copying hidden codes.',
-              ),
-            );
-            return;
-          }
-        } catch (_) {
-          emit(
-            state.copyWith(
-              status: SecurityMutationStatus.failure,
-              message: 'Authenticate to enable copying hidden codes.',
-            ),
-          );
-          return;
-        }
+      if (event.enabled &&
+          !await _confirmAuthentication(
+            emit,
+            'Authenticate to enable copying hidden codes.',
+          )) {
+        return;
       }
       await _save(
         emit,
@@ -61,35 +38,12 @@ class SecurityMutationBloc
     });
     on<SecurityMutationSetTapToCopy>((event, emit) async {
       emit(state.copyWith(status: SecurityMutationStatus.inProgress));
-      if (event.enabled) {
-        try {
-          if (!await _repository.canAuthenticate()) {
-            emit(
-              state.copyWith(
-                status: SecurityMutationStatus.failure,
-                message: 'Set an app PIN or enroll biometrics first.',
-              ),
-            );
-            return;
-          }
-          if (!await _repository.authenticate()) {
-            emit(
-              state.copyWith(
-                status: SecurityMutationStatus.failure,
-                message: 'Authenticate to enable tap to copy.',
-              ),
-            );
-            return;
-          }
-        } catch (_) {
-          emit(
-            state.copyWith(
-              status: SecurityMutationStatus.failure,
-              message: 'Authenticate to enable tap to copy.',
-            ),
-          );
-          return;
-        }
+      if (event.enabled &&
+          !await _confirmAuthentication(
+            emit,
+            'Authenticate to enable tap to copy.',
+          )) {
+        return;
       }
       await _save(
         emit,
@@ -100,35 +54,12 @@ class SecurityMutationBloc
     on<SecurityMutationSetThemeMode>(_onSetThemeMode);
     on<SecurityMutationSetAccountNameShown>((event, emit) async {
       emit(state.copyWith(status: SecurityMutationStatus.inProgress));
-      if (event.shown) {
-        try {
-          if (!await _repository.canAuthenticate()) {
-            emit(
-              state.copyWith(
-                status: SecurityMutationStatus.failure,
-                message: 'Set an app PIN or enroll biometrics first.',
-              ),
-            );
-            return;
-          }
-          if (!await _repository.authenticate()) {
-            emit(
-              state.copyWith(
-                status: SecurityMutationStatus.failure,
-                message: 'Authenticate to show account names.',
-              ),
-            );
-            return;
-          }
-        } catch (_) {
-          emit(
-            state.copyWith(
-              status: SecurityMutationStatus.failure,
-              message: 'Authenticate to show account names.',
-            ),
-          );
-          return;
-        }
+      if (event.shown &&
+          !await _confirmAuthentication(
+            emit,
+            'Authenticate to show account names.',
+          )) {
+        return;
       }
       await _save(
         emit,
@@ -173,25 +104,14 @@ class SecurityMutationBloc
     Emitter<SecurityMutationState> emit,
   ) async {
     emit(state.copyWith(status: SecurityMutationStatus.inProgress));
-    final available = await _repository.canAuthenticate();
-    if (!available) {
-      emit(
-        state.copyWith(
-          status: SecurityMutationStatus.failure,
-          message: 'Set an app PIN or enroll biometrics first.',
-        ),
-      );
-      return;
-    }
-    if (!await _repository.authenticateAppLockChange(event.enabled)) {
-      emit(
-        state.copyWith(
-          status: SecurityMutationStatus.failure,
-          message: event.enabled
-              ? 'Authenticate to enable app lock.'
-              : 'Authenticate to disable app lock.',
-        ),
-      );
+    if (!await _confirmAuthentication(
+      emit,
+      event.enabled
+          ? 'Authenticate to enable app lock.'
+          : 'Authenticate to disable app lock.',
+      needsProtectionCheck: true,
+      authenticate: () => _repository.authenticateAppLockChange(event.enabled),
+    )) {
       return;
     }
     await _save(
@@ -206,26 +126,12 @@ class SecurityMutationBloc
     Emitter<SecurityMutationState> emit,
   ) async {
     emit(state.copyWith(status: SecurityMutationStatus.inProgress));
-    if (!event.enabled) {
-      final available = await _repository.canAuthenticate();
-      if (!available) {
-        emit(
-          state.copyWith(
-            status: SecurityMutationStatus.failure,
-            message: 'Set an app PIN or enroll biometrics first.',
-          ),
-        );
-        return;
-      }
-      if (!await _repository.authenticate()) {
-        emit(
-          state.copyWith(
-            status: SecurityMutationStatus.failure,
-            message: 'Authenticate to disable screen privacy.',
-          ),
-        );
-        return;
-      }
+    if (!event.enabled &&
+        !await _confirmAuthentication(
+          emit,
+          'Authenticate to disable screen privacy.',
+        )) {
+      return;
     }
     await _save(
       emit,
@@ -239,26 +145,12 @@ class SecurityMutationBloc
     Emitter<SecurityMutationState> emit,
   ) async {
     emit(state.copyWith(status: SecurityMutationStatus.inProgress));
-    if (!event.hidden) {
-      final available = await _repository.canAuthenticate();
-      if (!available) {
-        emit(
-          state.copyWith(
-            status: SecurityMutationStatus.failure,
-            message: 'Set an app PIN or enroll biometrics first.',
-          ),
-        );
-        return;
-      }
-      if (!await _repository.authenticate()) {
-        emit(
-          state.copyWith(
-            status: SecurityMutationStatus.failure,
-            message: 'Authenticate to show verification codes.',
-          ),
-        );
-        return;
-      }
+    if (!event.hidden &&
+        !await _confirmAuthentication(
+          emit,
+          'Authenticate to show verification codes.',
+        )) {
+      return;
     }
     await _save(
       emit,
@@ -272,26 +164,12 @@ class SecurityMutationBloc
     Emitter<SecurityMutationState> emit,
   ) async {
     emit(state.copyWith(status: SecurityMutationStatus.inProgress));
-    if (event.shown) {
-      final available = await _repository.canAuthenticate();
-      if (!available) {
-        emit(
-          state.copyWith(
-            status: SecurityMutationStatus.failure,
-            message: 'Set an app PIN or enroll biometrics first.',
-          ),
-        );
-        return;
-      }
-      if (!await _repository.authenticate()) {
-        emit(
-          state.copyWith(
-            status: SecurityMutationStatus.failure,
-            message: 'Authenticate to show the next code.',
-          ),
-        );
-        return;
-      }
+    if (event.shown &&
+        !await _confirmAuthentication(
+          emit,
+          'Authenticate to show the next code.',
+        )) {
+      return;
     }
     await _save(
       emit,
@@ -334,6 +212,51 @@ class SecurityMutationBloc
       () => _repository.setLocaleCode(event.code),
       null,
     );
+  }
+
+  /// Runs the capability check and the OS/app challenge for a sensitive
+  /// preference. Always leaves the bloc in a terminal state: a thrown platform
+  /// exception, a missing capability or a refusal all emit the existing
+  /// failure message and return false.
+  Future<bool> _confirmAuthentication(
+    Emitter<SecurityMutationState> emit,
+    String failureMessage, {
+    bool needsProtectionCheck = false,
+    Future<bool> Function()? authenticate,
+  }) async {
+    try {
+      final available = needsProtectionCheck
+          ? await _repository.canProtectApp()
+          : await _repository.canAuthenticate();
+      if (!available) {
+        emit(
+          state.copyWith(
+            status: SecurityMutationStatus.failure,
+            message: 'Set an app PIN or enroll biometrics first.',
+          ),
+        );
+        return false;
+      }
+      if (!await (authenticate ?? _repository.authenticate)()) {
+        emit(
+          state.copyWith(
+            status: SecurityMutationStatus.failure,
+            message: failureMessage,
+          ),
+        );
+        return false;
+      }
+      return true;
+    } catch (error) {
+      debugPrint('Security authentication failed: $error');
+      emit(
+        state.copyWith(
+          status: SecurityMutationStatus.failure,
+          message: failureMessage,
+        ),
+      );
+      return false;
+    }
   }
 
   Future<void> _save(

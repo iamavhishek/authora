@@ -25,8 +25,9 @@ class TransferFileService {
     if (openedFiles?.hasPending ?? false) return openedFiles!.take();
     final file = await FilePicker.pickFile(
       dialogTitle: 'Import Authora accounts',
-      type: FileType.custom,
-      allowedExtensions: ['authora', 'tokn', 'json', 'sql'],
+      // No type filter (the default): Android has no MIME type for
+      // `.authora`, so a filtered picker greyed out the app's own encrypted
+      // backups. The extension is validated right after the pick instead.
     );
     if (file == null) return null;
     final format = switch (file.extension?.toLowerCase()) {

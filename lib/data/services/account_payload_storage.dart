@@ -152,6 +152,21 @@ class DriftAccountPayloadStorage implements AccountPayloadStorage {
     return database.readValue(key);
   }
 
+  /// Whether any encrypted account-row record exists in the Drift database.
+  ///
+  /// Used only to detect a half-migrated vault before treating a missing
+  /// SQLCipher database as orphaned. Returns false when no rows remain.
+  Future<bool> hasAccountRows() async {
+    final row =
+        await (database.select(database.encryptedVaultRecords)
+              ..where(
+                (row) => row.key.like('$accountRowPrefix%'),
+              )
+              ..limit(1))
+            .getSingleOrNull();
+    return row != null;
+  }
+
   Future<Map<String, String>> readAccountRows(Set<String> keys) async {
     if (keys.any((key) => !key.startsWith(accountRowPrefix))) {
       throw const FormatException('Invalid account row.');

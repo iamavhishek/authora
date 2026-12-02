@@ -1,10 +1,9 @@
 import 'package:authora/core/l10n/l10n_helpers.dart';
+import 'package:authora/data/repositories/security_repository.dart';
 import 'package:authora/domain/models/generated_code.dart';
 import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_bloc.dart';
 import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_event.dart';
 import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_state.dart';
-import 'package:authora/presentation/security/bloc/mutation/security_mutation_bloc.dart';
-import 'package:authora/presentation/security/bloc/mutation/security_mutation_event.dart';
 import 'package:authora/presentation/security/bloc/query/security_query_bloc.dart';
 import 'package:authora/ui/core/account_service_icon.dart';
 import 'package:authora/ui/features/home/views/account_token_pair.dart';
@@ -197,7 +196,7 @@ class AccountCodeCard extends StatelessWidget {
     );
   }
 
-  void _copyCode(BuildContext context, {String? code}) {
+  Future<void> _copyCode(BuildContext context, {String? code}) async {
     final l10n = context.l10n;
     if (hideCode &&
         !context.read<SecurityQueryBloc>().state.copyWhenHiddenEnabled) {
@@ -211,12 +210,19 @@ class AccountCodeCard extends StatelessWidget {
     final value = code ?? item.code;
     if (value.isEmpty) return;
     // Copy never advances an HOTP counter: only the visible code is copied.
-    context.read<SecurityMutationBloc>().add(
-      SecurityMutationEvent.copySensitiveCode(value),
-    );
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.codeCopied(item.issuer))),
-    );
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await context.read<SecurityRepository>().copySensitiveCode(value);
+      if (!context.mounted) return;
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.codeCopied(item.issuer))));
+    } catch (_) {
+      if (!context.mounted) return;
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(l10n.codeCopyFailed)));
+    }
   }
 }
 
@@ -306,4 +312,3 @@ class _HotpGenerateButton extends StatelessWidget {
         },
       );
 }
-

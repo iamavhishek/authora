@@ -44,11 +44,15 @@ void main() {
     registerFallbackValue(
       const EnrollmentDraft(account: _draftAccount),
     );
+    registerFallbackValue(_draftAccount);
   });
 
   late _MockAuthenticatorRepository repository;
 
-  setUp(() => repository = _MockAuthenticatorRepository());
+  setUp(() {
+    repository = _MockAuthenticatorRepository();
+    when(() => repository.findExisting(any())).thenAnswer((_) async => null);
+  });
 
   test(
     'manual enrollment retains tags and notes through preview confirmation',
@@ -263,5 +267,60 @@ void main() {
         operationId: 1,
       ),
     ],
+  );
+
+  test('preview flags an account that already sits in Trash', () async {
+    when(
+      () => repository.preview('uri'),
+    ).thenReturn((_preview, const EnrollmentDraft(account: _draftAccount)));
+    when(
+      () => repository.findExisting(any()),
+    ).thenAnswer((_) async => (id: 'old-1', inTrash: true));
+    final bloc = AuthenticatorMutationBloc(repository);
+    addTearDown(bloc.close);
+    final ready = bloc.stream.firstWhere((state) => state.preview != null);
+    bloc.add(const AuthenticatorMutationEvent.previewEnrollment('uri'));
+    final preview = (await ready).preview!;
+    expect(preview.alreadyExists, isTrue);
+    expect(preview.existingInTrash, isTrue);
+    expect(preview.existingAccountId, 'old-1');
+    verifyNever(() => repository.addDraft(any()));
+  });
+
+  test(
+    'a refused save keeps the review preview so the screen is not stranded',
+    () async {
+      when(
+        () => repository.preview('uri'),
+      ).thenReturn((_preview, const EnrollmentDraft(account: _draftAccount)));
+      when(() => repository.addDraft(any())).thenThrow(
+        const FormatException(
+          'That account already exists, including in Trash.',
+        ),
+      );
+      final bloc = AuthenticatorMutationBloc(repository);
+      addTearDown(bloc.close);
+      final ready = bloc.stream.firstWhere((state) => state.preview != null);
+      bloc.add(const AuthenticatorMutationEvent.previewEnrollment('uri'));
+      await ready;
+      final failed = bloc.stream.firstWhere(
+        (state) =>
+            state.status == AuthenticatorMutationStatus.failure &&
+            state.preview != null,
+      );
+      bloc.add(const AuthenticatorMutationEvent.confirmPreview());
+      final state = await failed;
+      expect(state.message, contains('already exists'));
+      expect(state.preview, isNotNull);
+
+      // The draft is retained, so the user can try again.
+      when(() => repository.addDraft(any())).thenAnswer((_) async {});
+      final saved = bloc.stream.firstWhere(
+        (s) => s.status == AuthenticatorMutationStatus.success,
+      );
+      bloc.add(const AuthenticatorMutationEvent.confirmPreview());
+      await saved;
+      verify(() => repository.addDraft(any())).called(2);
+    },
   );
 }

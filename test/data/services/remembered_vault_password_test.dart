@@ -15,8 +15,12 @@ class _Authentication extends Mock implements LocalAuthentication {}
 void main() {
   late _Storage storage;
   late _Storage protected;
+  late _Storage protectedReset;
+  late _Storage legacyProtected;
+  late _Storage legacyProtectedReset;
   late Map<String, String> values;
   late Map<String, String> protectedValues;
+  late Map<String, String> legacyProtectedValues;
   late RememberedVaultPassword remembered;
   late _Authentication authentication;
 
@@ -38,23 +42,35 @@ void main() {
     when(() => target.delete(key: any(named: 'key'))).thenAnswer((call) async {
       data.remove(call.namedArguments[#key]);
     });
+    when(() => target.deleteAll()).thenAnswer((_) async => data.clear());
   }
 
   setUp(() {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     storage = _Storage();
     protected = _Storage();
+    protectedReset = _Storage();
+    legacyProtected = _Storage();
+    legacyProtectedReset = _Storage();
     values = {RememberedVaultPassword.legacyKey: 'Vault123!'};
     protectedValues = {};
+    legacyProtectedValues = {};
     bind(storage, values);
     bind(protected, protectedValues);
+    bind(protectedReset, protectedValues);
+    bind(legacyProtected, legacyProtectedValues);
+    bind(legacyProtectedReset, legacyProtectedValues);
     authentication = _Authentication();
     when(authentication.isDeviceSupported).thenAnswer((_) async => true);
     remembered = RememberedVaultPassword(
       storage,
       NativeInteractionTracker(),
       protectedStorage: protected,
+      protectedResetStorage: protectedReset,
+      legacyProtectedStorage: legacyProtected,
+      legacyProtectedResetStorage: legacyProtectedReset,
       localAuthentication: authentication,
+      canUseProtectedCredential: () async => true,
     );
   });
   tearDown(() => debugDefaultTargetPlatformOverride = null);
@@ -230,6 +246,169 @@ void main() {
       expect(await remembered.read(RememberedUnlock.pin), 'Vault123!');
       expect(await remembered.needsPinMigration(), isFalse);
       expect(values.containsKey(RememberedVaultPassword.legacyKey), isFalse);
+    },
+  );
+
+  test('reset removes the record and wipes the protected namespace', () async {
+    await remembered.write('Vault123!', RememberedUnlock.biometric);
+    legacyProtectedValues[RememberedVaultPassword.recordKey] = 'Vault123!';
+    expect(
+      values.containsKey(RememberedVaultPassword.recordKey),
+      isTrue,
+    );
+    expect(protectedValues, isNotEmpty);
+    await remembered.reset();
+    expect(values.containsKey(RememberedVaultPassword.recordKey), isFalse);
+    expect(values.containsKey(RememberedVaultPassword.legacyKey), isFalse);
+    expect(protectedValues, isEmpty);
+    expect(legacyProtectedValues, isEmpty);
+    verify(() => protectedReset.deleteAll()).called(1);
+    verify(() => legacyProtectedReset.deleteAll()).called(1);
+  });
+
+  test(
+    'reset never touches protected storage on unsupported platforms',
+    () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+      await remembered.reset();
+      expect(values.containsKey(RememberedVaultPassword.legacyKey), isFalse);
+      verifyNever(() => protectedReset.deleteAll());
+    },
+  );
+
+  test('reset swallows a failing protected wipe', () async {
+    when(() => protectedReset.deleteAll())
+        .thenThrow(StateError('Keystore unavailable'));
+    await expectLater(remembered.reset(), completes);
+    expect(values.containsKey(RememberedVaultPassword.recordKey), isFalse);
+  });
+
+  test(
+    'records without a store value still read the legacy namespace',
+    () async {
+      values[RememberedVaultPassword.recordKey] = jsonEncode({
+        'mode': 'biometric',
+      });
+      legacyProtectedValues[RememberedVaultPassword.recordKey] = 'Vault123!';
+      expect(await remembered.hasProtectedBiometricRecord(), isTrue);
+      expect(await remembered.read(RememberedUnlock.biometric), 'Vault123!');
+      verifyNever(() => protected.read(key: any(named: 'key')));
+    },
+  );
+
+  test(
+    'new biometric writes use the device-auth namespace and clear the legacy one',
+    () async {
+      values[RememberedVaultPassword.recordKey] = jsonEncode({
+        'mode': 'biometric',
+      });
+      legacyProtectedValues[RememberedVaultPassword.recordKey] = 'OldSecret!';
+      await remembered.write('Vault123!', RememberedUnlock.biometric);
+      expect(protectedValues[RememberedVaultPassword.recordKey], 'Vault123!');
+      expect(legacyProtectedValues, isEmpty);
+      final record = jsonDecode(
+        values[RememberedVaultPassword.recordKey]!,
+      ) as Map<String, dynamic>;
+      expect(record['store'], RememberedVaultPassword.protectedStoreValue);
+      expect(record.containsKey('password'), isFalse);
+      verify(
+        () => legacyProtected.delete(key: RememberedVaultPassword.recordKey),
+      ).called(1);
+    },
+  );
+
+  test('a first biometric save never opens the legacy namespace', () async {
+    await remembered.write('Vault123!', RememberedUnlock.biometric);
+    await remembered.write('Vault123!', RememberedUnlock.biometric);
+    verifyZeroInteractions(legacyProtected);
+    verifyNever(
+      () => protected.delete(key: RememberedVaultPassword.recordKey),
+    );
+  });
+
+  test(
+    'a phone that cannot protect the key stores no reusable credential',
+    () async {
+      final none = RememberedVaultPassword(
+        storage,
+        NativeInteractionTracker(),
+        protectedStorage: protected,
+        protectedResetStorage: protectedReset,
+        legacyProtectedStorage: legacyProtected,
+        legacyProtectedResetStorage: legacyProtectedReset,
+        localAuthentication: authentication,
+        canUseProtectedCredential: () async => false,
+      );
+      await none.write('Vault123!', RememberedUnlock.biometric);
+      expect(protectedValues, isEmpty);
+      expect(await none.read(RememberedUnlock.biometric), isNull);
+      expect(await none.hasProtectedBiometricRecord(), isFalse);
+      expect(jsonDecode(values[RememberedVaultPassword.recordKey]!), {
+        'mode': 'biometric',
+        'store': 'none',
+      });
+      verifyNever(
+        () => protected.write(
+          key: any(named: 'key'),
+          value: any(named: 'value'),
+        ),
+      );
+    },
+  );
+
+  test(
+    'protected storages and their reset variants use identical recovery options',
+    () {
+      final defaults = RememberedVaultPassword(
+        storage,
+        NativeInteractionTracker(),
+      );
+
+      void expectRecoveryOnlyDrift(
+        FlutterSecureStorage normal,
+        FlutterSecureStorage reset,
+      ) {
+        final normalOptions = normal.aOptions.toMap();
+        final resetOptions = reset.aOptions.toMap();
+        final differing = <String>{
+          for (final key in normalOptions.keys)
+            if (normalOptions[key] != resetOptions[key]) key,
+        };
+        // The stores hold a disposable credential copy: an unreadable store is
+        // wiped and recreated, never migrated (migration prompts forever after
+        // Android deletes the Keystore key). Both variants must stay identical.
+        expect(differing, isEmpty);
+        expect(normalOptions['resetOnError'], 'true');
+        expect(normalOptions['migrateOnAlgorithmChange'], 'false');
+        expect(reset.iOptions.toMap(), normal.iOptions.toMap());
+      }
+
+      expectRecoveryOnlyDrift(
+        defaults.protectedStorage,
+        defaults.protectedResetStorage,
+      );
+      expectRecoveryOnlyDrift(
+        defaults.legacyProtectedStorage,
+        defaults.legacyProtectedResetStorage,
+      );
+
+      final deviceAuth = defaults.protectedStorage.aOptions.toMap();
+      expect(
+        deviceAuth['storageNamespace'],
+        RememberedVaultPassword.protectedStorageNamespace,
+      );
+      expect(deviceAuth['biometricType'], 'biometricOrDeviceCredential');
+      expect(deviceAuth['enforceBiometrics'], 'true');
+      expect(deviceAuth['requireBiometricsPerOperation'], 'true');
+
+      final legacy = defaults.legacyProtectedStorage.aOptions.toMap();
+      expect(
+        legacy['storageNamespace'],
+        RememberedVaultPassword.legacyProtectedStorageNamespace,
+      );
+      expect(legacy['biometricType'], 'strongBiometricOnly');
+      expect(legacy['enforceBiometrics'], 'true');
+      expect(legacy['requireBiometricsPerOperation'], 'true');
     },
   );
 }

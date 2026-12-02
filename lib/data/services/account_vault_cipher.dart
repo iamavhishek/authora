@@ -149,6 +149,9 @@ class AccountVaultCipher {
     if (payload.startsWith(prefix)) await _loadKey(envelope(payload));
   }
 
+  /// Whether an encryption key is currently loaded in memory.
+  bool get hasUnlockedKey => _key != null;
+
   Uint8List copyUnlockedKey(String payload) {
     if (_key == null || envelope(payload)['keyId'] != _keyId) {
       throw StateError('The vault is locked.');
@@ -286,6 +289,24 @@ class AccountVaultCipher {
     data['authenticated'] = enabled;
     if (_keyId == id) _authenticated = enabled;
     return '$prefix${jsonEncode(data)}';
+  }
+
+  /// Deletes the raw key entry named [keyId] from both key storages.
+  ///
+  /// Used only to discard a key whose encrypted database is confirmed missing.
+  /// It never authenticates or prompts: the protected storage may refuse or
+  /// require user presence, in which case that delete is skipped best-effort.
+  Future<void> discardKey(String keyId) async {
+    try {
+      await _device.delete(key: keyId);
+    } catch (_) {
+      // Best effort: the database is already gone.
+    }
+    try {
+      await _protected.delete(key: keyId);
+    } catch (_) {
+      // Best effort: an unusable protected namespace must not block recovery.
+    }
   }
 
   Future<void> deleteObsoleteKey(

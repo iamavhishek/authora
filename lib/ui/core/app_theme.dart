@@ -63,6 +63,7 @@ class AppTheme {
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(12),
     );
+    const pill = StadiumBorder();
     final typography = const TextTheme(
       displayLarge: TextStyle(
         fontSize: 48,
@@ -115,7 +116,7 @@ class AppTheme {
         drawerButtonIconBuilder: (_) => const Icon(LucideIcons.menu),
         endDrawerButtonIconBuilder: (_) => const Icon(LucideIcons.menu),
       ),
-      useMaterial3: false,
+      useMaterial3: true,
       fontFamily: 'ClarityCity',
       textTheme: typography,
       colorScheme: scheme,
@@ -181,9 +182,7 @@ class AppTheme {
           disabledForegroundColor: muted,
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           minimumSize: const Size(48, 48),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
+          shape: pill,
           textStyle: const TextStyle(
             fontFamily: 'ClarityCity',
             fontWeight: FontWeight.w600,
@@ -196,7 +195,7 @@ class AppTheme {
           backgroundColor: seed,
           foregroundColor: accentInk,
           minimumSize: const Size(48, 48),
-          shape: shape,
+          shape: pill,
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -204,7 +203,7 @@ class AppTheme {
           foregroundColor: ink,
           minimumSize: const Size(48, 48),
           side: BorderSide(color: line),
-          shape: shape,
+          shape: pill,
           textStyle: const TextStyle(
             fontFamily: 'ClarityCity',
             fontSize: 14,
@@ -216,7 +215,7 @@ class AppTheme {
         style: TextButton.styleFrom(
           foregroundColor: seed,
           minimumSize: const Size(48, 48),
-          shape: shape,
+          shape: pill,
         ),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
@@ -243,14 +242,32 @@ class AppTheme {
         ),
       ),
       switchTheme: SwitchThemeData(
-        thumbColor: WidgetStateProperty.resolveWith(
+        thumbIcon: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? Icon(LucideIcons.check, size: 16, color: seed)
+              : null,
+        ),
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return muted.withValues(alpha: .6);
+          }
+          return states.contains(WidgetState.selected)
+              ? accentInk
+              : scheme.outline;
+        }),
+        trackColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) {
+            return line.withValues(alpha: .5);
+          }
+          return states.contains(WidgetState.selected)
+              ? seed
+              : scheme.surfaceContainerHighest;
+        }),
+        trackOutlineColor: WidgetStateProperty.resolveWith(
           (states) =>
-              states.contains(WidgetState.disabled) ? muted : Colors.white,
+              states.contains(WidgetState.selected) ? seed : scheme.outline,
         ),
-        trackColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected) ? seed : line,
-        ),
-        trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+        trackOutlineWidth: const WidgetStatePropertyAll(2),
       ),
       checkboxTheme: CheckboxThemeData(
         shape: const RoundedRectangleBorder(
@@ -267,7 +284,7 @@ class AppTheme {
         backgroundColor: panel,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
         titleTextStyle: typography.titleLarge,
         contentTextStyle: typography.bodyMedium,
       ),
@@ -300,7 +317,7 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         showDragHandle: false,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
       ),
       dividerTheme: DividerThemeData(

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:authora/data/services/account_payload_database.dart';
 import 'package:authora/data/services/account_payload_storage.dart';
@@ -30,6 +31,15 @@ class _TestDatabase extends SqlCipherAccountDatabase {
   }
 }
 
+class _CloseFailingDatabase extends SqlCipherAccountDatabase {
+  _CloseFailingDatabase(super.executor);
+  @override
+  Future<void> close() async {
+    await super.close();
+    throw StateError('Simulated close failure');
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late Directory folder;
@@ -49,6 +59,16 @@ void main() {
     );
     app = TestAppHarness();
     await app.initialize(sqlCipherVault: vault);
+  });
+
+  test('databaseFileExists follows the configured database path', () async {
+    final file = File('${folder.path}/path-check.db');
+    final check = SqlCipherAccountVault(
+      databasePath: () async => file.path,
+    );
+    expect(await check.databaseFileExists(), isFalse);
+    await file.writeAsString('test');
+    expect(await check.databaseFileExists(), isTrue);
   });
 
   test('legacy mOTP/Yandex rows are deleted on read', () async {
@@ -143,6 +163,24 @@ void main() {
     await app.security.finalizeAccountUnlock();
     expect(await app.store.read(), original);
   });
+  test('a failed database close cannot poison a later open', () async {
+    final failing = SqlCipherAccountVault(
+      open: (_) async => _CloseFailingDatabase(
+        NativeDatabase(File('${folder.path}/close-failure.db')),
+      ),
+    );
+    final key = Uint8List(32);
+    await failing.open(key);
+    expect(failing.isOpen, isTrue);
+    failing.lock();
+    // The failing close is swallowed so it cannot leave `_closing` failed.
+    await failing.close();
+    expect(failing.isOpen, isFalse);
+    // A later open must work without restarting the app.
+    await failing.open(key);
+    expect(failing.isOpen, isTrue);
+    await failing.close();
+  });
   tearDown(() async {
     app.dispose();
     await vault.close();
@@ -168,6 +206,25 @@ void main() {
       isFalse,
     );
   });
+
+  test(
+    'vault password verification accepts only the configured password',
+    () async {
+      await app.security.setupVaultPassword(() async => 'Vault123!');
+      await expectLater(
+        app.store.verifyVaultPassword('Wrong123!'),
+        throwsFormatException,
+      );
+      await app.store.verifyVaultPassword('Vault123!');
+      app.guard.lock();
+      // A locked app is never unlocked by verifying the password.
+      await expectLater(
+        app.store.verifyVaultPassword('Vault123!'),
+        throwsStateError,
+      );
+      expect(app.guard.isUnlocked, isFalse);
+    },
+  );
 
   test('routine unlock opens with the stored database key without reading the password wrapper', () async {
     await app.security.setupVaultPassword(() async => 'Vault123!');

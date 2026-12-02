@@ -127,6 +127,10 @@ void main() {
       );
       await tester.tap(find.text('Enable'));
       await tester.pumpAndSettle();
+      // Confirming an existing password is not an unlock.
+      expect(find.text('Confirm vault password'), findsOneWidget);
+      expect(find.text('Confirm'), findsOneWidget);
+      expect(find.text('Unlock'), findsNothing);
       await tester.enterText(
         find.byKey(const ValueKey('vault-password-input')),
         'Wrong123!',
@@ -150,4 +154,38 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+  testWidgets('plain unlock keeps the unlock title and button', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              child: const Text('Unlock vault'),
+              onPressed: () => showDialog<String>(
+                context: context,
+                builder: (_) =>
+                    const TransferPasswordDialog(creating: false, vault: true),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Unlock vault'));
+    await tester.pumpAndSettle();
+    expect(find.text('Unlock'), findsNWidgets(2));
+    expect(find.text('Confirm vault password'), findsNothing);
+    expect(find.text('Confirm'), findsNothing);
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.byKey(const ValueKey('vault-password-submit')),
+          )
+          .onPressed,
+      isNotNull,
+    );
+    expect(tester.takeException(), isNull);
+  });
 }

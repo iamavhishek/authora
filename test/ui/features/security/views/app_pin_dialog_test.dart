@@ -13,8 +13,9 @@ Future<void> _digits(WidgetTester tester, String pin) async {
 Future<void> _open(
   WidgetTester tester,
   AppPinDialog dialog,
-  void Function(String?) onResult,
-) async {
+  void Function(String?) onResult, {
+  bool settle = true,
+}) async {
   await tester.pumpWidget(
     MaterialApp(
       home: Builder(
@@ -35,7 +36,12 @@ Future<void> _open(
     ),
   );
   await tester.tap(find.text('Open'));
-  await tester.pumpAndSettle();
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+  }
 }
 
 void main() {
@@ -112,6 +118,111 @@ void main() {
       await tester.pumpAndSettle();
       expect(result, 'verified');
       expect(find.byType(TextField), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'shows the lockout countdown on open without an incorrect message',
+    (tester) async {
+      await _open(
+        tester,
+        AppPinDialog(
+          lockRemaining: () async => const Duration(seconds: 90),
+          verify: (_) async =>
+              const PinVerification(false, retryAfter: Duration(seconds: 90)),
+        ),
+        (_) {},
+        settle: false,
+      );
+      expect(
+        find.text('Too many attempts. Try again in 1m 30s.'),
+        findsOneWidget,
+      );
+      expect(find.text('Incorrect PIN. Try again.'), findsNothing);
+      expect(
+        tester
+            .widget<TextButton>(find.byKey(const ValueKey('pin-digit-1')))
+            .onPressed,
+        isNull,
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(
+        find.text('Too many attempts. Try again in 1m 29s.'),
+        findsOneWidget,
+      );
+      // Dispose the dialog so the periodic countdown timer is cancelled.
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
+  testWidgets('a blocked result shows only the countdown, never incorrect', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      AppPinDialog(
+        lockRemaining: () async => Duration.zero,
+        verify: (_) async =>
+            const PinVerification(false, retryAfter: Duration(seconds: 90)),
+      ),
+      (_) {},
+    );
+    await _digits(tester, '111111');
+    expect(
+      find.text('Too many attempts. Try again in 1m 30s.'),
+      findsOneWidget,
+    );
+    expect(find.text('Incorrect PIN. Try again.'), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('countdown ending clears the stale error and re-enables digits', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      AppPinDialog(
+        lockRemaining: () async => const Duration(seconds: 2),
+        verify: (_) async => const PinVerification(false),
+      ),
+      (_) {},
+      settle: false,
+    );
+    expect(find.text('Too many attempts. Try again in 2s.'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.textContaining('Too many attempts'), findsNothing);
+    expect(find.text('Incorrect PIN. Try again.'), findsNothing);
+    expect(
+      tester
+          .widget<TextButton>(find.byKey(const ValueKey('pin-digit-1')))
+          .onPressed,
+      isNotNull,
+    );
+  });
+
+  testWidgets(
+    'an interrupted verification clears digits and shows unavailable',
+    (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        AppPinDialog(
+          verify: (_) async => const PinVerification(false, interrupted: true),
+        ),
+        (_) {},
+      );
+      await _digits(tester, '174829');
+      expect(
+        find.text('Could not verify or save the PIN. Please try again.'),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<TextButton>(find.byKey(const ValueKey('pin-digit-1')))
+            .onPressed,
+        isNotNull,
+      );
     },
   );
 

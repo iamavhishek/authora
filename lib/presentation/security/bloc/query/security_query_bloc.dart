@@ -17,6 +17,9 @@ class SecurityQueryBloc extends Bloc<SecurityQueryEvent, SecurityQueryState> {
   Future<void> _load(Emitter<SecurityQueryState> emit) async {
     try {
       final settings = await _repository.loadSettings();
+      // Only the values the critical load owns. The deferred preferences are
+      // emitted after they load; re-emitting defaults here would flash hidden
+      // codes visible (and reset sort/layout) on every refresh.
       emit(
         state.copyWith(
           status: SecurityQueryStatus.loaded,
@@ -26,18 +29,13 @@ class SecurityQueryBloc extends Bloc<SecurityQueryEvent, SecurityQueryState> {
           appPinEnabled: settings.appPinEnabled,
           screenPrivacyEnabled: settings.screenPrivacyEnabled,
           hideCodes: settings.hideCodes,
-          copyWhenHiddenEnabled: settings.copyWhenHiddenEnabled,
-          showNextCode: settings.showNextCode,
-          tapToCopyEnabled: settings.tapToCopyEnabled,
-          onlineIconsEnabled: settings.onlineIconsEnabled,
           showAccountName: settings.showAccountName,
-          accountSort: settings.accountSort,
-          gridViewEnabled: settings.gridViewEnabled,
           themeMode: settings.themeMode,
           accentColor: settings.accentColor,
           deviceAccent: settings.deviceAccent,
           onboardingComplete: settings.onboardingComplete,
           localeCode: settings.localeCode,
+          vaultOrphaned: settings.vaultOrphaned,
           errorMessage: null,
         ),
       );
@@ -49,23 +47,22 @@ class SecurityQueryBloc extends Bloc<SecurityQueryEvent, SecurityQueryState> {
       );
       // Non-critical preferences arrive after the lock screen / home screen
       // is already interactive. A failure here must not replace the loaded
-      // critical state with an error screen.
+      // critical state with an error screen, and must keep the last known
+      // values instead of falling back to defaults.
       try {
         final deferred = await _repository.loadDeferredSettings();
         emit(
           state.copyWith(
-            hideCodes: deferred.hideCodes,
             showNextCode: deferred.showNextCode,
             copyWhenHiddenEnabled: deferred.copyWhenHiddenEnabled,
             tapToCopyEnabled: deferred.tapToCopyEnabled,
             onlineIconsEnabled: deferred.onlineIconsEnabled,
-            showAccountName: deferred.showAccountName,
             accountSort: deferred.accountSort,
             gridViewEnabled: deferred.gridViewEnabled,
           ),
         );
       } catch (_) {
-        // Keep the critical settings; deferred preferences are non-essential.
+        // Keep the previous deferred preferences; they are non-essential.
       }
     } catch (_) {
       emit(

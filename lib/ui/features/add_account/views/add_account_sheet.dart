@@ -10,16 +10,24 @@ import 'package:authora/domain/models/hash_algorithm.dart';
 import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_bloc.dart';
 import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_event.dart';
 import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_state.dart';
+import 'package:authora/presentation/authenticator/bloc/query/authenticator_query_bloc.dart';
+import 'package:authora/presentation/authenticator/bloc/query/authenticator_query_event.dart';
 import 'package:authora/presentation/tags/bloc/mutation/tag_mutation_bloc.dart';
 import 'package:authora/presentation/tags/bloc/query/tag_query_bloc.dart';
+import 'package:authora/presentation/tags/bloc/query/tag_query_event.dart';
 import 'package:authora/ui/core/account_icon_picker.dart';
 import 'package:authora/ui/core/account_service_icon.dart';
 import 'package:authora/ui/core/account_tag_picker.dart';
+import 'package:authora/ui/core/design/app_group.dart';
+import 'package:authora/ui/core/design/app_tile.dart';
+import 'package:authora/ui/core/design/design_tokens.dart';
+
 import 'package:authora/ui/core/bridged_reactive_form.dart';
+import 'package:authora/ui/core/design/app_dialog.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart'
     as legacy
-    show DropdownMenuItem, InputDecoration, OutlineInputBorder;
+    show DropdownMenuItem, InputDecoration;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
@@ -238,6 +246,13 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
       context.read<AuthenticatorMutationBloc>().add(
         AuthenticatorMutationEvent.previewEnrollment(value),
       );
+    } on Exception {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.couldNotOpenPhotos)),
+        );
+        if (widget._pickGallery) context.pop();
+      }
     } finally {
       if (image != null) {
         await deleteTemporaryPickedImage(image.path);
@@ -276,8 +291,11 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
         'algorithm': algorithm.wireName,
         'digits': '$digits',
       },
-      if (_manualKind == _ManualKind.totp)
+      if (_manualKind == _ManualKind.totp) ...{
         'period': (form.control('period').value as String?) ?? '',
+        // Force plain TOTP even when the service is called "Steam".
+        'encoder': 'totp',
+      },
       if (_manualKind == _ManualKind.hotp)
         'counter': (form.control('counter').value as String?) ?? '',
     };
@@ -316,25 +334,15 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
   }
 
   Future<void> _showWeakDialog(String message, VoidCallback onImport) async {
-    final confirmed = await showDialog<bool>(
-      useRootNavigator: false,
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(dialogContext.l10n.weakKeyTitle),
-        content: Text(dialogContext.l10n.importAnyway(message)),
-        actions: [
-          TextButton(
-            onPressed: () => dialogContext.pop(false),
-            child: Text(dialogContext.l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => dialogContext.pop(true),
-            child: Text(dialogContext.l10n.importWeakKey),
-          ),
-        ],
-      ),
+    final l10n = context.l10n;
+    final confirmed = await showAppConfirmDialog(
+      context,
+      title: l10n.weakKeyTitle,
+      message: l10n.importAnyway(message),
+      confirmLabel: l10n.importWeakKey,
+      cancelLabel: l10n.cancel,
     );
-    if (confirmed == true) onImport();
+    if (confirmed) onImport();
   }
 
   @override
@@ -349,6 +357,12 @@ class _AddAccountSheetState extends State<AddAccountSheet> {
           _captured = false;
         });
       } else if (state.status == AuthenticatorMutationStatus.success) {
+        // Home is covered by this route, so it no longer reacts to mutations:
+        // refresh the shared lists before closing.
+        context.read<AuthenticatorQueryBloc>().add(
+          const AuthenticatorQueryEvent.refresh(),
+        );
+        context.read<TagQueryBloc>().add(const TagQueryEvent.refresh());
         // Close enrollment after the account is saved.
         context.pop(true);
       } else if (state.status == AuthenticatorMutationStatus.failure) {
@@ -463,66 +477,84 @@ class _ReviewScreen extends StatelessWidget {
   final VoidCallback onBack;
 
   @override
-  Widget build(BuildContext context) =>
-      BlocBuilder<AuthenticatorMutationBloc, AuthenticatorMutationState>(
-        builder: (context, state) {
-          final EnrollmentPreview? preview = state.preview;
-          if (preview == null) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final busy = state.status == AuthenticatorMutationStatus.inProgress;
-          final l10n = context.l10n;
-          final kindLabel = switch (preview.kind) {
-            'totp' => l10n.totpLabel,
-            'hotp' => l10n.hotpLabel,
-            'steam' => l10n.steamLabel,
-            _ => preview.kind,
-          };
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(
+    BuildContext context,
+  ) => BlocBuilder<AuthenticatorMutationBloc, AuthenticatorMutationState>(
+    builder: (context, state) {
+      final EnrollmentPreview? preview = state.preview;
+      if (preview == null) {
+        return const Center(child: CircularProgressIndicator());
+      }
+      final busy = state.status == AuthenticatorMutationStatus.inProgress;
+      final l10n = context.l10n;
+      final kindLabel = switch (preview.kind) {
+        'totp' => l10n.totpLabel,
+        'hotp' => l10n.hotpLabel,
+        'steam' => l10n.steamLabel,
+        _ => preview.kind,
+      };
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AppGroup(
+            dividerIndent: AppSpace.lg,
             children: [
-              _ReviewRow(label: l10n.reviewService, value: preview.issuer),
-              _ReviewRow(label: l10n.reviewAccount, value: preview.label),
-              _ReviewRow(label: l10n.reviewType, value: kindLabel),
+              AppTile.value(
+                title: l10n.reviewService,
+                trailingValue: preview.issuer,
+              ),
+              AppTile.value(
+                title: l10n.reviewAccount,
+                trailingValue: preview.label,
+              ),
+              AppTile.value(
+                title: l10n.reviewType,
+                trailingValue: kindLabel,
+              ),
               if (preview.algorithm != null)
-                _ReviewRow(
-                  label: l10n.reviewAlgorithm,
-                  value: preview.algorithm!,
+                AppTile.value(
+                  title: l10n.reviewAlgorithm,
+                  trailingValue: preview.algorithm!,
                 ),
               if (preview.digits != null)
-                _ReviewRow(
-                  label: l10n.reviewDigits,
-                  value: '${preview.digits}',
+                AppTile.value(
+                  title: l10n.reviewDigits,
+                  trailingValue: '${preview.digits}',
                 ),
               if (preview.periodSeconds != null)
-                _ReviewRow(
-                  label: l10n.reviewPeriod,
-                  value: '${preview.periodSeconds}s',
+                AppTile.value(
+                  title: l10n.reviewPeriod,
+                  trailingValue: '${preview.periodSeconds}s',
                 ),
               if (preview.counter != null)
-                _ReviewRow(
-                  label: l10n.reviewCounter,
-                  value: '${preview.counter}',
+                AppTile.value(
+                  title: l10n.reviewCounter,
+                  trailingValue: '${preview.counter}',
                 ),
-              const SizedBox(height: 12),
-              _SecurityStatus(preview: preview),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: busy ? null : onBack,
-                      child: Text(l10n.cancel),
-                    ),
+            ],
+          ),
+          const SizedBox(height: AppSpace.lg),
+          if (preview.alreadyExists) ...[
+            _ExistingAccountNotice(preview: preview),
+            const SizedBox(height: AppSpace.lg),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: busy ? null : onBack,
+                    child: Text(l10n.cancel),
                   ),
+                ),
+                if (preview.existingInTrash) ...[
                   const SizedBox(width: 12),
                   Expanded(
                     child: FilledButton(
+                      key: const ValueKey('restore-existing-account'),
                       onPressed: busy
                           ? null
                           : () => context.read<AuthenticatorMutationBloc>().add(
-                              AuthenticatorMutationEvent.confirmPreview(
-                                confirmWeak: preview.requiresWeakConfirmation,
+                              AuthenticatorMutationEvent.restore(
+                                preview.existingAccountId!,
                               ),
                             ),
                       child: busy
@@ -533,50 +565,105 @@ class _ReviewScreen extends StatelessWidget {
                                 strokeWidth: 2,
                               ),
                             )
-                          : Text(
-                              preview.requiresWeakConfirmation
-                                  ? l10n.importWeakKey
-                                  : l10n.importAction,
-                            ),
+                          : Text(l10n.restoreFromTrashAction),
                     ),
                   ),
                 ],
-              ),
-            ],
-          );
-        },
+              ],
+            ),
+          ] else ...[
+            _SecurityStatus(preview: preview),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: busy ? null : onBack,
+                    child: Text(l10n.cancel),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: FilledButton(
+                    onPressed: busy
+                        ? null
+                        : () => context.read<AuthenticatorMutationBloc>().add(
+                            AuthenticatorMutationEvent.confirmPreview(
+                              confirmWeak: preview.requiresWeakConfirmation,
+                            ),
+                          ),
+                    child: busy
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                            ),
+                          )
+                        : Text(
+                            preview.requiresWeakConfirmation
+                                ? l10n.importWeakKey
+                                : l10n.importAction,
+                          ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
       );
+    },
+  );
 }
 
-class _ReviewRow extends StatelessWidget {
-  const _ReviewRow({required this.label, required this.value});
-  final String label;
-  final String value;
+class _ExistingAccountNotice extends StatelessWidget {
+  const _ExistingAccountNotice({required this.preview});
+  final EnrollmentPreview preview;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 4),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 96,
-          child: Text(
-            label,
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
+    final inTrash = preview.existingInTrash;
+    final color = inTrash ? scheme.tertiary : scheme.primary;
+    return Container(
+      key: const ValueKey('existing-account-notice'),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: .12),
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            inTrash ? LucideIcons.trash2 : LucideIcons.circleCheck,
+            color: color,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  inTrash
+                      ? l10n.accountInTrashTitle
+                      : l10n.accountAlreadyAddedTitle,
+                  style: TextStyle(fontWeight: FontWeight.w700, color: color),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  inTrash
+                      ? l10n.accountInTrashBody(preview.issuer)
+                      : l10n.accountAlreadyAddedBody,
+                ),
+              ],
             ),
           ),
-        ),
-        Expanded(
-          child: Text(
-            value,
-            style: const TextStyle(fontWeight: FontWeight.w600),
-          ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 }
 
 class _SecurityStatus extends StatelessWidget {
@@ -611,7 +698,7 @@ class _SecurityStatus extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: color.withValues(alpha: .12),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppRadius.card),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -865,7 +952,6 @@ class _ManualAccountForm extends StatelessWidget {
           },
           decoration: legacy.InputDecoration(
             labelText: l10n.accountType,
-            border: const legacy.OutlineInputBorder(),
           ),
           items: [
             legacy.DropdownMenuItem(
@@ -938,6 +1024,7 @@ class _ManualAccountForm extends StatelessWidget {
           formControlName: 'notes',
           minLines: 2,
           maxLines: 4,
+          maxLength: 10000,
           decoration: legacy.InputDecoration(
             labelText: l10n.notesLabel,
             prefixIcon: const Icon(LucideIcons.notebookPen),
@@ -970,8 +1057,7 @@ class _KindFields extends StatelessWidget {
           textInputAction: TextInputAction.next,
           autocorrect: false,
           obscureText: !showSecret,
-          textCapitalization:
-              kind == _ManualKind.steam
+          textCapitalization: kind == _ManualKind.steam
               ? TextCapitalization.none
               : TextCapitalization.characters,
           validationMessages: {
@@ -1007,7 +1093,6 @@ class _KindFields extends StatelessWidget {
               formControlName: 'algorithm',
               decoration: legacy.InputDecoration(
                 labelText: l10n.algorithmLabel,
-                border: const legacy.OutlineInputBorder(),
               ),
               items: const [
                 legacy.DropdownMenuItem(
@@ -1030,7 +1115,6 @@ class _KindFields extends StatelessWidget {
               formControlName: 'digits',
               decoration: legacy.InputDecoration(
                 labelText: l10n.digitsLabel,
-                border: const legacy.OutlineInputBorder(),
               ),
               items: [
                 for (
@@ -1048,27 +1132,30 @@ class _KindFields extends StatelessWidget {
         ],
         if (kind == _ManualKind.totp) ...[
           const SizedBox(height: 12),
+          // Distinct keys: the period and counter fields share a type and a
+          // position, so without them Flutter reuses one field and the counter
+          // shows the stale period text ("30") while the saved value is 0.
           ReactiveTextField<String>(
+            key: const ValueKey('manual-period-field'),
             formControlName: 'period',
             textInputAction: TextInputAction.next,
             keyboardType: TextInputType.number,
             decoration: legacy.InputDecoration(
               labelText: l10n.periodSeconds,
               hintText: l10n.periodHint,
-              border: const legacy.OutlineInputBorder(),
             ),
           ),
         ],
         if (kind == _ManualKind.hotp) ...[
           const SizedBox(height: 12),
           ReactiveTextField<String>(
+            key: const ValueKey('manual-counter-field'),
             formControlName: 'counter',
             textInputAction: TextInputAction.next,
             keyboardType: TextInputType.number,
             decoration: legacy.InputDecoration(
               labelText: l10n.initialCounter,
               hintText: l10n.counterHint,
-              border: const legacy.OutlineInputBorder(),
             ),
           ),
         ],

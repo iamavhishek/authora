@@ -297,6 +297,36 @@ abstract class AppLocalizations {
   /// **'There are no accounts to export.'**
   String get transferNoAccounts;
 
+  /// No description provided for @transferTooManyAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'A backup can hold at most 1,000 accounts.'**
+  String get transferTooManyAccounts;
+
+  /// No description provided for @transferAccountIdTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'An account ID is too long to export.'**
+  String get transferAccountIdTooLong;
+
+  /// No description provided for @transferExportTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup is too large. Keep it under 5 MB.'**
+  String get transferExportTooLarge;
+
+  /// Export validation names the account with over-long notes
+  ///
+  /// In en, this message translates to:
+  /// **'Notes for account {issuer} ({label}) are too long. Notes can be at most 10,000 characters.'**
+  String transferNotesTooLong(String issuer, String label);
+
+  /// No description provided for @notesTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes can be at most 10,000 characters.'**
+  String get notesTooLong;
+
   /// No description provided for @transferFailed.
   ///
   /// In en, this message translates to:
@@ -324,7 +354,7 @@ abstract class AppLocalizations {
   /// No description provided for @appearanceSection.
   ///
   /// In en, this message translates to:
-  /// **'APPEARANCE'**
+  /// **'Appearance'**
   String get appearanceSection;
 
   /// No description provided for @appTheme.
@@ -462,7 +492,7 @@ abstract class AppLocalizations {
   /// No description provided for @requireDeviceAuthSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Use biometrics or your app PIN to open Authora'**
+  /// **'Use your screen lock or biometrics, or your app PIN, to open Authora'**
   String get requireDeviceAuthSubtitle;
 
   /// No description provided for @screenPrivacy.
@@ -516,7 +546,7 @@ abstract class AppLocalizations {
   /// No description provided for @dataSection.
   ///
   /// In en, this message translates to:
-  /// **'DATA'**
+  /// **'Data'**
   String get dataSection;
 
   /// No description provided for @trashSubtitle.
@@ -528,7 +558,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutSection.
   ///
   /// In en, this message translates to:
-  /// **'ABOUT'**
+  /// **'About'**
   String get aboutSection;
 
   /// No description provided for @localEncryptedStorage.
@@ -546,13 +576,13 @@ abstract class AppLocalizations {
   /// No description provided for @versionNumber.
   ///
   /// In en, this message translates to:
-  /// **'Version 1.0.0'**
-  String get versionNumber;
+  /// **'Version {version}'**
+  String versionNumber(String version);
 
   /// No description provided for @languageSection.
   ///
   /// In en, this message translates to:
-  /// **'LANGUAGE'**
+  /// **'Language'**
   String get languageSection;
 
   /// No description provided for @appLanguage.
@@ -770,6 +800,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{issuer} code copied'**
   String codeCopied(String issuer);
+
+  /// No description provided for @codeCopyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not copy the code. Try again.'**
+  String get codeCopyFailed;
 
   /// No description provided for @generateToReveal.
   ///
@@ -1110,13 +1146,13 @@ abstract class AppLocalizations {
   /// No description provided for @setProtectionDesc.
   ///
   /// In en, this message translates to:
-  /// **'Protect app access with biometrics or an app PIN.'**
+  /// **'Protect app access with your screen lock, biometrics, or an app PIN.'**
   String get setProtectionDesc;
 
   /// No description provided for @requireDeviceAuthOnboardingSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Use biometrics or your app PIN to open Authora'**
+  /// **'Use your screen lock or biometrics, or your app PIN, to open Authora'**
   String get requireDeviceAuthOnboardingSubtitle;
 
   /// No description provided for @authoraLocked.
@@ -1233,6 +1269,12 @@ abstract class AppLocalizations {
   /// **'No QR code found in that image.'**
   String get noQrInImage;
 
+  /// No description provided for @couldNotOpenPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open your photos.'**
+  String get couldNotOpenPhotos;
+
   /// No description provided for @weakKeyTitle.
   ///
   /// In en, this message translates to:
@@ -1290,19 +1332,19 @@ abstract class AppLocalizations {
   /// No description provided for @editAccount.
   ///
   /// In en, this message translates to:
-  /// **'Edit'**
+  /// **'Edit account'**
   String get editAccount;
 
   /// No description provided for @qrCodeAction.
   ///
   /// In en, this message translates to:
-  /// **'QR Code'**
+  /// **'Show QR code'**
   String get qrCodeAction;
 
   /// No description provided for @addTagAction.
   ///
   /// In en, this message translates to:
-  /// **'Add Tag'**
+  /// **'Add tag'**
   String get addTagAction;
 
   /// No description provided for @tagsLabel.
@@ -1677,6 +1719,18 @@ abstract class AppLocalizations {
   /// **'Show setup key'**
   String get showSetupKey;
 
+  /// No description provided for @showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
+
   /// No description provided for @hideSetupKey.
   ///
   /// In en, this message translates to:
@@ -1947,22 +2001,52 @@ abstract class AppLocalizations {
   /// **'No icons found'**
   String get noIconsFound;
 
+  /// No description provided for @accountInTrashTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in Trash'**
+  String get accountInTrashTitle;
+
+  /// No description provided for @accountInTrashBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{issuer} is in your Trash. Restore it to use it again.'**
+  String accountInTrashBody(String issuer);
+
+  /// No description provided for @accountAlreadyAddedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Already added'**
+  String get accountAlreadyAddedTitle;
+
+  /// No description provided for @accountAlreadyAddedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is already in your list.'**
+  String get accountAlreadyAddedBody;
+
+  /// No description provided for @restoreFromTrashAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore from Trash'**
+  String get restoreFromTrashAction;
+
   /// No description provided for @moveToTrashTitle.
   ///
   /// In en, this message translates to:
-  /// **'Move to Trash?'**
+  /// **'Move to trash?'**
   String get moveToTrashTitle;
 
   /// No description provided for @moveToTrashBody.
   ///
   /// In en, this message translates to:
-  /// **'Move {issuer} to Trash? You can restore it later.'**
+  /// **'Move {issuer} to trash? You can restore it later.'**
   String moveToTrashBody(String issuer);
 
   /// No description provided for @moveToTrashAction.
   ///
   /// In en, this message translates to:
-  /// **'Move to Trash'**
+  /// **'Move to trash'**
   String get moveToTrashAction;
 
   /// No description provided for @brandIconsCredit.
@@ -1986,7 +2070,7 @@ abstract class AppLocalizations {
   /// No description provided for @vaultPasswordSetupHint.
   ///
   /// In en, this message translates to:
-  /// **'This password protects all your account keys and encrypted exports. Keep it safe: it cannot be recovered. On devices without an app PIN, biometrics, or screen lock, you must enter it each time you open Authora.'**
+  /// **'This password protects all your account keys and encrypted exports. Keep it safe: it cannot be recovered. On devices without an app PIN, screen lock, or biometrics, you must enter it each time you open Authora.'**
   String get vaultPasswordSetupHint;
 
   /// No description provided for @vaultPasswordUnlockHint.
@@ -2006,6 +2090,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter your vault password to unlock your account keys.'**
   String get vaultPasswordUnlockSubtitle;
+
+  /// No description provided for @deviceLockRemovedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone no longer has a screen lock. Use your vault password, then set a screen lock or an app PIN.'**
+  String get deviceLockRemovedNotice;
+
+  /// No description provided for @confirmVaultPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm vault password'**
+  String get confirmVaultPasswordTitle;
+
+  /// No description provided for @confirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirmAction;
 
   /// No description provided for @passwordLabel.
   ///
@@ -2136,19 +2238,19 @@ abstract class AppLocalizations {
   /// No description provided for @biometricVaultUnlockTitle.
   ///
   /// In en, this message translates to:
-  /// **'Unlock vault with biometrics'**
+  /// **'Unlock vault with screen lock or biometrics'**
   String get biometricVaultUnlockTitle;
 
   /// No description provided for @biometricVaultUnlockHint.
   ///
   /// In en, this message translates to:
-  /// **'Use device authentication instead of entering your vault password.'**
+  /// **'Use screen lock or biometrics instead of entering your vault password.'**
   String get biometricVaultUnlockHint;
 
   /// No description provided for @biometricVaultUnlockUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Enable device authentication first.'**
+  /// **'Set up a screen lock or biometrics first.'**
   String get biometricVaultUnlockUnavailable;
 
   /// No description provided for @pinCreateTitle.
@@ -2205,6 +2307,12 @@ abstract class AppLocalizations {
   /// **'Too many attempts. Try again in {seconds}s.'**
   String pinRetryAfter(int seconds);
 
+  /// No description provided for @pinRetryAfterMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Try again in {minutes}m {seconds}s.'**
+  String pinRetryAfterMinutes(int minutes, int seconds);
+
   /// No description provided for @pinDigitsEntered.
   ///
   /// In en, this message translates to:
@@ -2232,7 +2340,7 @@ abstract class AppLocalizations {
   /// No description provided for @pinSettingHint.
   ///
   /// In en, this message translates to:
-  /// **'Unlock with a PIN, or use it as a fallback for biometrics.'**
+  /// **'Unlock with a PIN, or use it as a fallback for your screen lock or biometrics.'**
   String get pinSettingHint;
 
   /// No description provided for @pinRemoveTitle.
@@ -2244,31 +2352,37 @@ abstract class AppLocalizations {
   /// No description provided for @pinRemoveHint.
   ///
   /// In en, this message translates to:
-  /// **'Remove the PIN. App lock stays on if biometrics are enabled.'**
+  /// **'Remove the PIN. App lock stays on if a screen lock or biometrics are enabled.'**
   String get pinRemoveHint;
 
   /// No description provided for @appAuthenticationUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Set an app PIN or enroll biometrics first.'**
+  /// **'Set up a screen lock or biometrics, or set an app PIN, first.'**
   String get appAuthenticationUnavailable;
+
+  /// No description provided for @deviceAuthPasswordNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Without a screen lock or app PIN, Authora asks for your vault password every time it needs to verify you or unlock.'**
+  String get deviceAuthPasswordNotice;
 
   /// No description provided for @useBiometrics.
   ///
   /// In en, this message translates to:
-  /// **'Use biometrics'**
+  /// **'Use screen lock or biometrics'**
   String get useBiometrics;
 
   /// No description provided for @useBiometricsHint.
   ///
   /// In en, this message translates to:
-  /// **'Try biometrics first; keep your PIN as a fallback.'**
+  /// **'Try your screen lock or biometrics first; keep your PIN as a fallback.'**
   String get useBiometricsHint;
 
   /// No description provided for @biometricSwitchFailed.
   ///
   /// In en, this message translates to:
-  /// **'Could not switch. Enroll biometrics in device settings and complete both checks.'**
+  /// **'Could not switch. Set up a screen lock or biometrics in device settings and complete both checks.'**
   String get biometricSwitchFailed;
 
   /// No description provided for @decryptingVault.
@@ -2312,6 +2426,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use PIN'**
   String get usePin;
+
+  /// No description provided for @useVaultPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Use vault password'**
+  String get useVaultPassword;
 
   /// No description provided for @transferText.
   ///
@@ -2394,13 +2514,13 @@ abstract class AppLocalizations {
   /// No description provided for @biometricsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Biometrics'**
+  /// **'Screen lock or biometrics'**
   String get biometricsTitle;
 
   /// No description provided for @biometricsSettingHint.
   ///
   /// In en, this message translates to:
-  /// **'Use your fingerprint or face to unlock Authora.'**
+  /// **'Use your screen lock, fingerprint, or face to unlock Authora.'**
   String get biometricsSettingHint;
 
   /// No description provided for @appPinTitle.
@@ -2456,6 +2576,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This device has no screen lock. Without the app PIN, you will need your vault password every time you open Authora. The encrypted database stays protected.'**
   String get removePinWithoutDeviceLockMessage;
+
+  /// No description provided for @removePinSwitchToScreenLockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove app PIN?'**
+  String get removePinSwitchToScreenLockTitle;
+
+  /// No description provided for @removePinSwitchToScreenLockMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock stays on. After you remove the PIN, unlock Authora with your phone\'s screen lock or biometrics.'**
+  String get removePinSwitchToScreenLockMessage;
+
+  /// No description provided for @appLockExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock is on when your screen lock or biometrics, or an app PIN, is enabled.'**
+  String get appLockExplanation;
+
+  /// No description provided for @vaultMissingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved accounts not found'**
+  String get vaultMissingTitle;
+
+  /// No description provided for @vaultMissingExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'The encrypted database for this install is missing, so saved accounts cannot be opened here. Set up Authora again, then restore your accounts from a .authora backup.'**
+  String get vaultMissingExplanation;
+
+  /// No description provided for @vaultMissingError.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved accounts are unavailable on this install.'**
+  String get vaultMissingError;
+
+  /// No description provided for @vaultResetAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Authora'**
+  String get vaultResetAction;
+
+  /// No description provided for @vaultResetConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Authora?'**
+  String get vaultResetConfirmTitle;
+
+  /// No description provided for @vaultResetConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved accounts are gone from this install because the encrypted database does not exist. This only clears the leftover security settings so Authora can be set up again. You can restore your accounts from a .authora backup afterwards.'**
+  String get vaultResetConfirmMessage;
+
+  /// No description provided for @vaultResetConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset and set up again'**
+  String get vaultResetConfirmAction;
+
+  /// No description provided for @accountMenuManageSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage'**
+  String get accountMenuManageSection;
+
+  /// No description provided for @accountMenuShareSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get accountMenuShareSection;
+
+  /// No description provided for @accountMenuDangerSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Danger'**
+  String get accountMenuDangerSection;
+
+  /// No description provided for @transferExportSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Export'**
+  String get transferExportSection;
+
+  /// No description provided for @transferImportSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get transferImportSection;
 }
 
 class _AppLocalizationsDelegate

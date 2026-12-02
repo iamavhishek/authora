@@ -133,6 +133,11 @@ class EnrollmentParser {
 
   EnrollmentResult _parseTotpOrSteam(Uri uri) {
     final encoder = uri.queryParameters['encoder']?.toLowerCase();
+    // An explicit `encoder=totp` forces plain TOTP even for a "Steam"
+    // issuer, matching what the manual entry form means by the TOTP kind.
+    if (encoder == 'totp') {
+      return _parseTotp(uri);
+    }
     final issuer = _labelParts(uri, allowEmptyLabel: true).issuer;
     if (encoder == 'steam' ||
         uri.queryParameters.containsKey('steam') ||

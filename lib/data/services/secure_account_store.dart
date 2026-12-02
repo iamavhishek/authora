@@ -262,10 +262,89 @@ class SecureAccountStore {
     return value == null ? null : value == 'true';
   }
 
+  /// Whether the SQLCipher key survived but its database and every legacy
+  /// payload did not.
+  ///
+  /// All three conditions are required so a path change or a half-migrated
+  /// vault is never treated as orphaned. Only reads existence: no key material
+  /// is decrypted, so this is safe before the app-access challenge.
+  Future<bool> isOrphaned() async {
+    final vault = _sqlVault;
+    if (vault == null) return false;
+    final root = await _sqlRoot();
+    if (root == null) return false;
+    if (await _hasLegacyPayload()) return false;
+    return !await vault.databaseFileExists();
+  }
+
+  Future<bool> _hasLegacyPayload() async {
+    if (await _storage.read(key: _accountsKey) != null) return true;
+    if (await _storage.read(key: _stagingKey) != null) return true;
+    final storage = _storage;
+    if (storage is DriftAccountPayloadStorage) {
+      return storage.hasAccountRows();
+    }
+    return false;
+  }
+
+  /// Deletes the leftover key metadata for an orphaned vault.
+  ///
+  /// Refuses unless [isOrphaned] still holds, so a database that exists (or a
+  /// mixed/partially migrated vault) can never be discarded. The database file
+  /// itself is untouched: it does not exist. Best-effort key deletion never
+  /// prompts and never blocks recovery.
+  Future<void> discardOrphanedVault() async {
+    if (!await isOrphaned()) {
+      throw StateError('The encrypted database is still present.');
+    }
+    final root = await _sqlRoot();
+    if (root == null) {
+      throw StateError('No encrypted vault was found.');
+    }
+    final cipher = _vaultCipher;
+    String? keyId;
+    if (cipher != null) {
+      keyId = cipher.envelope(root)['keyId'] as String;
+    }
+    _accessGuard.lock();
+    if (cipher != null && keyId != null) {
+      await cipher.discardKey(keyId);
+    }
+    await _storage.delete(key: _sqlRootKey);
+    await _storage.delete(key: passwordProtectionKey);
+    await _storage.delete(key: 'authly.accounts.vault.authenticated');
+  }
+
   bool passwordProtectedFromRoot(String? root) =>
       root != null &&
       _vaultCipher != null &&
       _vaultCipher.envelope(root)['passwordProtected'] == true;
+
+  /// Whether this session can access the vault right now: the access guard is
+  /// unlocked, an encryption key is loaded, and SQLCipher (when used) has an
+  /// open database. Used so onboarding never completes around a locked vault.
+  Future<bool> isVaultReady() async {
+    if (!_accessGuard.isUnlocked) return false;
+    final cipher = _vaultCipher;
+    if (cipher == null || !cipher.hasUnlockedKey) return false;
+    final root = await _sqlRoot();
+    if (root == null) return true;
+    return _sqlVault?.isOpen ?? false;
+  }
+
+  /// Verifies [password] against the unlocked vault's password-wrapped key.
+  ///
+  /// Throws [FormatException] for a wrong password so the password dialog can
+  /// show its "incorrect password" message. A locked vault is never unlocked
+  /// by this check: the guard throws before any key material is inspected.
+  Future<void> verifyVaultPassword(String password) async {
+    _accessGuard.requireUnlocked();
+    final root = await _sqlRoot() ?? await _storage.read(key: _accountsKey);
+    if (root == null || _vaultCipher == null) {
+      throw StateError('Your vault password is unavailable.');
+    }
+    await _vaultCipher.verifyExportPassword(root, password);
+  }
 
   Future<void> setVaultPassword(String password) => _serialize(() async {
     final error = TransferPasswordCipher.validate(password);

@@ -34,6 +34,24 @@
   "transferInvalid": "Use a valid Authora .authora, JSON or SQL export (version 1).",
   "transferTooLarge": "Import files must be smaller than 5 MB.",
   "transferNoAccounts": "There are no accounts to export.",
+  "transferTooManyAccounts": "A backup can hold at most 1,000 accounts.",
+  "transferAccountIdTooLong": "An account ID is too long to export.",
+  "transferExportTooLarge": "The backup is too large. Keep it under 5 MB.",
+  "transferNotesTooLong": "Notes for account {issuer} ({label}) are too long. Notes can be at most 10,000 characters.",
+  "@transferNotesTooLong": {
+    "description": "Export validation names the account with over-long notes",
+    "placeholders": {
+      "issuer": {
+        "type": "String",
+        "example": "GitHub"
+      },
+      "label": {
+        "type": "String",
+        "example": "dev@example.com"
+      }
+    }
+  },
+  "notesTooLong": "Notes can be at most 10,000 characters.",
   "transferFailed": "Transfer failed. Check file permissions, unlock Authora and try again.",
   "transferImported": "{added} accounts imported. {skipped} duplicates skipped.",
   "@transferImported": {
@@ -48,7 +66,7 @@
   },
   "appTitle": "Authora",
   "settingsTitle": "Settings",
-  "appearanceSection": "APPEARANCE",
+  "appearanceSection": "Appearance",
   "appTheme": "App theme",
   "appThemeSubtitle": "Choose how Authora looks",
   "themeSystem": "System",
@@ -71,7 +89,7 @@
   "accentCrimson": "Crimson",
   "securityPrivacySection": "SECURITY & PRIVACY",
   "requireDeviceAuth": "App lock",
-  "requireDeviceAuthSubtitle": "Use biometrics or your app PIN to open Authora",
+  "requireDeviceAuthSubtitle": "Use your screen lock or biometrics, or your app PIN, to open Authora",
   "screenPrivacy": "Screen privacy",
   "screenPrivacyUnavailable": "Screen privacy is unavailable on this platform",
   "screenPrivacyIos": "Hide Authora in the app switcher",
@@ -80,13 +98,21 @@
   "hideCodesSubtitle": "Display codes as ### ###",
   "showNextCode": "Show next code",
   "showNextCodeSubtitle": "Preview the code coming after the current one",
-  "dataSection": "DATA",
+  "dataSection": "Data",
   "trashSubtitle": "Restore or permanently delete accounts",
-  "aboutSection": "ABOUT",
+  "aboutSection": "About",
   "localEncryptedStorage": "Local encrypted storage",
   "localEncryptedStorageSubtitle": "Secrets never leave this device",
-  "versionNumber": "Version 1.0.0",
-  "languageSection": "LANGUAGE",
+  "versionNumber": "Version {version}",
+  "@versionNumber": {
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "1.0.0"
+      }
+    }
+  },
+  "languageSection": "Language",
   "appLanguage": "App language",
   "appLanguageSubtitle": "Choose your preferred language",
   "languageSystem": "System",
@@ -123,6 +149,7 @@
   "couldNotUpdateAccount": "Could not update account.",
   "showCodesInSettings": "Show verification codes in Settings to copy.",
   "codeCopied": "{issuer} code copied",
+  "codeCopyFailed": "Could not copy the code. Try again.",
   "@codeCopied": {
     "description": "Snackbar confirming a code was copied",
     "placeholders": {
@@ -219,8 +246,8 @@
   "makeItYours": "Make it yours",
   "makeItYoursDesc": "A few preferences to make Authora feel like yours.",
   "setProtection": "Protect your accounts",
-  "setProtectionDesc": "Protect app access with biometrics or an app PIN.",
-  "requireDeviceAuthOnboardingSubtitle": "Use biometrics or your app PIN to open Authora",
+  "setProtectionDesc": "Protect app access with your screen lock, biometrics, or an app PIN.",
+  "requireDeviceAuthOnboardingSubtitle": "Use your screen lock or biometrics, or your app PIN, to open Authora",
   "authoraLocked": "Authora is locked",
   "verifyIdentity": "Verify your identity to view your codes.",
   "authenticating": "Authenticating…",
@@ -253,6 +280,7 @@
   "trashEmpty": "Trash is empty",
   "trashEmptyBody": "Deleted accounts will appear here until you remove them permanently.",
   "noQrInImage": "No QR code found in that image.",
+  "couldNotOpenPhotos": "Could not open your photos.",
   "weakKeyTitle": "Weak key",
   "importAnyway": "{message}\n\nImport it anyway?",
   "@importAnyway": {
@@ -271,9 +299,9 @@
   "scanQr": "Scan QR",
   "setupKey": "Setup key",
   "saveAccount": "Save account",
-  "editAccount": "Edit",
-  "qrCodeAction": "QR Code",
-  "addTagAction": "Add Tag",
+  "editAccount": "Edit account",
+  "qrCodeAction": "Show QR code",
+  "addTagAction": "Add tag",
   "tagsLabel": "Tags",
   "addNewTag": "Add new",
   "tagName": "Tag name",
@@ -336,6 +364,8 @@
   "counterHint": "0",
   "steamNotice": "Steam Guard offline login codes only. Trade and market confirmations are not supported.",
   "showSetupKey": "Show setup key",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
   "hideSetupKey": "Hide setup key",
   "protectionShowCodes": "Show codes",
   "protectionEnablePreview": "Enable preview",
@@ -390,8 +420,20 @@
   "searchIcons": "Search icons",
   "automaticIcon": "Automatic icon",
   "noIconsFound": "No icons found",
-  "moveToTrashTitle": "Move to Trash?",
-  "moveToTrashBody": "Move {issuer} to Trash? You can restore it later.",
+  "accountInTrashTitle": "Already in Trash",
+  "accountInTrashBody": "{issuer} is in your Trash. Restore it to use it again.",
+  "@accountInTrashBody": {
+    "placeholders": {
+      "issuer": {
+        "type": "String"
+      }
+    }
+  },
+  "accountAlreadyAddedTitle": "Already added",
+  "accountAlreadyAddedBody": "This account is already in your list.",
+  "restoreFromTrashAction": "Restore from Trash",
+  "moveToTrashTitle": "Move to trash?",
+  "moveToTrashBody": "Move {issuer} to trash? You can restore it later.",
   "@moveToTrashBody": {
     "placeholders": {
       "issuer": {
@@ -399,14 +441,17 @@
       }
     }
   },
-  "moveToTrashAction": "Move to Trash",
+  "moveToTrashAction": "Move to trash",
   "brandIconsCredit": "Brand icons",
   "vaultPasswordTitle": "Create your vault password",
   "vaultPasswordRules": "Use 8–64 characters with an uppercase letter, a lowercase letter, a number, and a special character.",
-  "vaultPasswordSetupHint": "This password protects all your account keys and encrypted exports. Keep it safe: it cannot be recovered. On devices without an app PIN, biometrics, or screen lock, you must enter it each time you open Authora.",
+  "vaultPasswordSetupHint": "This password protects all your account keys and encrypted exports. Keep it safe: it cannot be recovered. On devices without an app PIN, screen lock, or biometrics, you must enter it each time you open Authora.",
   "vaultPasswordUnlockHint": "Enter the vault password you created during setup.",
   "vaultPasswordOnboardingHint": "Create a vault password when you finish setup. It protects every account key and your .authora exports.",
   "vaultPasswordUnlockSubtitle": "Enter your vault password to unlock your account keys.",
+  "deviceLockRemovedNotice": "This phone no longer has a screen lock. Use your vault password, then set a screen lock or an app PIN.",
+  "confirmVaultPasswordTitle": "Confirm vault password",
+  "confirmAction": "Confirm",
   "passwordLabel": "Password",
   "confirmPasswordLabel": "Confirm password",
   "passwordRequired": "Enter your password.",
@@ -428,9 +473,9 @@
   "passwordChecklistMatch": "Passwords match",
   "passwordRequirementsNotMet": "Meet all password requirements.",
   "vaultPasswordIncorrect": "Password does not match. Try your vault password again.",
-  "biometricVaultUnlockTitle": "Unlock vault with biometrics",
-  "biometricVaultUnlockHint": "Use device authentication instead of entering your vault password.",
-  "biometricVaultUnlockUnavailable": "Enable device authentication first.",
+  "biometricVaultUnlockTitle": "Unlock vault with screen lock or biometrics",
+  "biometricVaultUnlockHint": "Use screen lock or biometrics instead of entering your vault password.",
+  "biometricVaultUnlockUnavailable": "Set up a screen lock or biometrics first.",
   "pinCreateTitle": "Create your app PIN",
   "pinConfirmTitle": "Confirm your PIN",
   "pinEnterTitle": "Enter your app PIN",
@@ -440,16 +485,28 @@
   "pinIncorrect": "Incorrect PIN. Try again.",
   "pinUnavailable": "Could not verify or save the PIN. Please try again.",
   "pinRetryAfter": "Too many attempts. Try again in {seconds}s.",
+  "pinRetryAfterMinutes": "Too many attempts. Try again in {minutes}m {seconds}s.",
   "pinDigitsEntered": "{count} of 6 PIN digits entered",
   "pinDeleteDigit": "Delete last digit",
   "pinSetTitle": "Set app PIN",
   "pinChangeTitle": "Change app PIN",
-  "pinSettingHint": "Unlock with a PIN, or use it as a fallback for biometrics.",
+  "pinSettingHint": "Unlock with a PIN, or use it as a fallback for your screen lock or biometrics.",
   "pinRemoveTitle": "Remove app PIN",
-  "pinRemoveHint": "Remove the PIN. App lock stays on if biometrics are enabled.",
-  "appAuthenticationUnavailable": "Set an app PIN or enroll biometrics first.",
+  "pinRemoveHint": "Remove the PIN. App lock stays on if a screen lock or biometrics are enabled.",
+  "appAuthenticationUnavailable": "Set up a screen lock or biometrics, or set an app PIN, first.",
+  "deviceAuthPasswordNotice": "Without a screen lock or app PIN, Authora asks for your vault password every time it needs to verify you or unlock.",
   "@pinRetryAfter": {
     "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "@pinRetryAfterMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
       "seconds": {
         "type": "int"
       }
@@ -462,9 +519,9 @@
       }
     }
   },
-  "useBiometrics": "Use biometrics",
-  "useBiometricsHint": "Try biometrics first; keep your PIN as a fallback.",
-  "biometricSwitchFailed": "Could not switch. Enroll biometrics in device settings and complete both checks.",
+  "useBiometrics": "Use screen lock or biometrics",
+  "useBiometricsHint": "Try your screen lock or biometrics first; keep your PIN as a fallback.",
+  "biometricSwitchFailed": "Could not switch. Set up a screen lock or biometrics in device settings and complete both checks.",
   "decryptingVault": "Decrypting your vault…",
   "securingVault": "Securing your vault…",
   "securingVaultHint": "Creating your password protection. This may take a few seconds.",
@@ -472,6 +529,7 @@
   "onlineServiceIcons": "Online service icons",
   "onlineServiceIconsDescription": "Download logos from thesvg.org. This shares service names and your IP address. Off uses initials.",
   "usePin": "Use PIN",
+  "useVaultPassword": "Use vault password",
   "transferText": "Plain text (.txt)",
   "transferTextHint": "One otpauth URI per line, with account tags and notes",
   "clearSearch": "Clear search",
@@ -487,8 +545,8 @@
   "galleryQrHint": "Choose a saved QR code or screenshot.",
   "manualKeyHint": "Type or paste a setup key.",
   "securitySection": "Security",
-  "biometricsTitle": "Biometrics",
-  "biometricsSettingHint": "Use your fingerprint or face to unlock Authora.",
+  "biometricsTitle": "Screen lock or biometrics",
+  "biometricsSettingHint": "Use your screen lock, fingerprint, or face to unlock Authora.",
   "appPinTitle": "App PIN",
   "pinManageHint": "Change or remove your app PIN.",
   "privacySection": "Privacy",
@@ -497,5 +555,20 @@
   "otherExportFormats": "Other export formats",
   "readableExportHint": "These files are readable without a password. Keep them private.",
   "removePinWithoutDeviceLockTitle": "Remove app PIN?",
-  "removePinWithoutDeviceLockMessage": "This device has no screen lock. Without the app PIN, you will need your vault password every time you open Authora. The encrypted database stays protected."
+  "removePinWithoutDeviceLockMessage": "This device has no screen lock. Without the app PIN, you will need your vault password every time you open Authora. The encrypted database stays protected.",
+  "removePinSwitchToScreenLockTitle": "Remove app PIN?",
+  "removePinSwitchToScreenLockMessage": "App lock stays on. After you remove the PIN, unlock Authora with your phone's screen lock or biometrics.",
+  "appLockExplanation": "App lock is on when your screen lock or biometrics, or an app PIN, is enabled.",
+  "vaultMissingTitle": "Saved accounts not found",
+  "vaultMissingExplanation": "The encrypted database for this install is missing, so saved accounts cannot be opened here. Set up Authora again, then restore your accounts from a .authora backup.",
+  "vaultMissingError": "Your saved accounts are unavailable on this install.",
+  "vaultResetAction": "Reset Authora",
+  "vaultResetConfirmTitle": "Reset Authora?",
+  "vaultResetConfirmMessage": "Your saved accounts are gone from this install because the encrypted database does not exist. This only clears the leftover security settings so Authora can be set up again. You can restore your accounts from a .authora backup afterwards.",
+  "vaultResetConfirmAction": "Reset and set up again",
+  "accountMenuManageSection": "Manage",
+  "accountMenuShareSection": "Share",
+  "accountMenuDangerSection": "Danger",
+  "transferExportSection": "Export",
+  "transferImportSection": "Import"
 }

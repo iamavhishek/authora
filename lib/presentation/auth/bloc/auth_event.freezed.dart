@@ -52,7 +52,7 @@ extension AuthEventPatterns on AuthEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AuthLoad value)?  load,TResult Function( AuthRefresh value)?  refresh,TResult Function( AuthLock value)?  lock,TResult Function( AuthResume value)?  resume,TResult Function( AuthUnlock value)?  unlock,TResult Function( AuthCompleteOnboarding value)?  completeOnboarding,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AuthLoad value)?  load,TResult Function( AuthRefresh value)?  refresh,TResult Function( AuthLock value)?  lock,TResult Function( AuthResume value)?  resume,TResult Function( AuthUnlock value)?  unlock,TResult Function( AuthCompleteOnboarding value)?  completeOnboarding,TResult Function( AuthResetVault value)?  resetVault,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case AuthLoad() when load != null:
@@ -61,7 +61,8 @@ return refresh(_that);case AuthLock() when lock != null:
 return lock(_that);case AuthResume() when resume != null:
 return resume(_that);case AuthUnlock() when unlock != null:
 return unlock(_that);case AuthCompleteOnboarding() when completeOnboarding != null:
-return completeOnboarding(_that);case _:
+return completeOnboarding(_that);case AuthResetVault() when resetVault != null:
+return resetVault(_that);case _:
   return orElse();
 
 }
@@ -79,7 +80,7 @@ return completeOnboarding(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AuthLoad value)  load,required TResult Function( AuthRefresh value)  refresh,required TResult Function( AuthLock value)  lock,required TResult Function( AuthResume value)  resume,required TResult Function( AuthUnlock value)  unlock,required TResult Function( AuthCompleteOnboarding value)  completeOnboarding,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AuthLoad value)  load,required TResult Function( AuthRefresh value)  refresh,required TResult Function( AuthLock value)  lock,required TResult Function( AuthResume value)  resume,required TResult Function( AuthUnlock value)  unlock,required TResult Function( AuthCompleteOnboarding value)  completeOnboarding,required TResult Function( AuthResetVault value)  resetVault,}){
 final _that = this;
 switch (_that) {
 case AuthLoad():
@@ -88,7 +89,8 @@ return refresh(_that);case AuthLock():
 return lock(_that);case AuthResume():
 return resume(_that);case AuthUnlock():
 return unlock(_that);case AuthCompleteOnboarding():
-return completeOnboarding(_that);}
+return completeOnboarding(_that);case AuthResetVault():
+return resetVault(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -102,7 +104,7 @@ return completeOnboarding(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AuthLoad value)?  load,TResult? Function( AuthRefresh value)?  refresh,TResult? Function( AuthLock value)?  lock,TResult? Function( AuthResume value)?  resume,TResult? Function( AuthUnlock value)?  unlock,TResult? Function( AuthCompleteOnboarding value)?  completeOnboarding,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AuthLoad value)?  load,TResult? Function( AuthRefresh value)?  refresh,TResult? Function( AuthLock value)?  lock,TResult? Function( AuthResume value)?  resume,TResult? Function( AuthUnlock value)?  unlock,TResult? Function( AuthCompleteOnboarding value)?  completeOnboarding,TResult? Function( AuthResetVault value)?  resetVault,}){
 final _that = this;
 switch (_that) {
 case AuthLoad() when load != null:
@@ -111,7 +113,8 @@ return refresh(_that);case AuthLock() when lock != null:
 return lock(_that);case AuthResume() when resume != null:
 return resume(_that);case AuthUnlock() when unlock != null:
 return unlock(_that);case AuthCompleteOnboarding() when completeOnboarding != null:
-return completeOnboarding(_that);case _:
+return completeOnboarding(_that);case AuthResetVault() when resetVault != null:
+return resetVault(_that);case _:
   return null;
 
 }
@@ -128,15 +131,16 @@ return completeOnboarding(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  load,TResult Function()?  refresh,TResult Function()?  lock,TResult Function()?  resume,TResult Function( Future<String?> Function()? requestPassword,  bool usePin)?  unlock,TResult Function( Future<String?> Function() requestPassword)?  completeOnboarding,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  load,TResult Function()?  refresh,TResult Function( bool immediate)?  lock,TResult Function()?  resume,TResult Function( Future<String?> Function()? requestPassword,  bool usePin,  bool useVaultPassword)?  unlock,TResult Function( Future<String?> Function() requestPassword)?  completeOnboarding,TResult Function()?  resetVault,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AuthLoad() when load != null:
 return load();case AuthRefresh() when refresh != null:
 return refresh();case AuthLock() when lock != null:
-return lock();case AuthResume() when resume != null:
+return lock(_that.immediate);case AuthResume() when resume != null:
 return resume();case AuthUnlock() when unlock != null:
-return unlock(_that.requestPassword,_that.usePin);case AuthCompleteOnboarding() when completeOnboarding != null:
-return completeOnboarding(_that.requestPassword);case _:
+return unlock(_that.requestPassword,_that.usePin,_that.useVaultPassword);case AuthCompleteOnboarding() when completeOnboarding != null:
+return completeOnboarding(_that.requestPassword);case AuthResetVault() when resetVault != null:
+return resetVault();case _:
   return orElse();
 
 }
@@ -154,15 +158,16 @@ return completeOnboarding(_that.requestPassword);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  load,required TResult Function()  refresh,required TResult Function()  lock,required TResult Function()  resume,required TResult Function( Future<String?> Function()? requestPassword,  bool usePin)  unlock,required TResult Function( Future<String?> Function() requestPassword)  completeOnboarding,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  load,required TResult Function()  refresh,required TResult Function( bool immediate)  lock,required TResult Function()  resume,required TResult Function( Future<String?> Function()? requestPassword,  bool usePin,  bool useVaultPassword)  unlock,required TResult Function( Future<String?> Function() requestPassword)  completeOnboarding,required TResult Function()  resetVault,}) {final _that = this;
 switch (_that) {
 case AuthLoad():
 return load();case AuthRefresh():
 return refresh();case AuthLock():
-return lock();case AuthResume():
+return lock(_that.immediate);case AuthResume():
 return resume();case AuthUnlock():
-return unlock(_that.requestPassword,_that.usePin);case AuthCompleteOnboarding():
-return completeOnboarding(_that.requestPassword);}
+return unlock(_that.requestPassword,_that.usePin,_that.useVaultPassword);case AuthCompleteOnboarding():
+return completeOnboarding(_that.requestPassword);case AuthResetVault():
+return resetVault();}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -176,15 +181,16 @@ return completeOnboarding(_that.requestPassword);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  load,TResult? Function()?  refresh,TResult? Function()?  lock,TResult? Function()?  resume,TResult? Function( Future<String?> Function()? requestPassword,  bool usePin)?  unlock,TResult? Function( Future<String?> Function() requestPassword)?  completeOnboarding,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  load,TResult? Function()?  refresh,TResult? Function( bool immediate)?  lock,TResult? Function()?  resume,TResult? Function( Future<String?> Function()? requestPassword,  bool usePin,  bool useVaultPassword)?  unlock,TResult? Function( Future<String?> Function() requestPassword)?  completeOnboarding,TResult? Function()?  resetVault,}) {final _that = this;
 switch (_that) {
 case AuthLoad() when load != null:
 return load();case AuthRefresh() when refresh != null:
 return refresh();case AuthLock() when lock != null:
-return lock();case AuthResume() when resume != null:
+return lock(_that.immediate);case AuthResume() when resume != null:
 return resume();case AuthUnlock() when unlock != null:
-return unlock(_that.requestPassword,_that.usePin);case AuthCompleteOnboarding() when completeOnboarding != null:
-return completeOnboarding(_that.requestPassword);case _:
+return unlock(_that.requestPassword,_that.usePin,_that.useVaultPassword);case AuthCompleteOnboarding() when completeOnboarding != null:
+return completeOnboarding(_that.requestPassword);case AuthResetVault() when resetVault != null:
+return resetVault();case _:
   return null;
 
 }
@@ -252,29 +258,65 @@ int get hashCode => runtimeType.hashCode;
 
 
 class AuthLock implements AuthEvent {
-  const AuthLock();
+  const AuthLock({this.immediate = false});
   
 
+@JsonKey() final  bool immediate;
 
-
+/// Create a copy of AuthEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AuthLockCopyWith<AuthLock> get copyWith => _$AuthLockCopyWithImpl<AuthLock>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthLock);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthLock&&(identical(other.immediate, immediate) || other.immediate == immediate));
 }
 
 
 @override
-int get hashCode => runtimeType.hashCode;
+int get hashCode {
+    return Object.hash(runtimeType,immediate);
+}
 
 
 
 }
 
+/// @nodoc
+abstract mixin class $AuthLockCopyWith<$Res> implements $AuthEventCopyWith<$Res> {
+  factory $AuthLockCopyWith(AuthLock value, $Res Function(AuthLock) _then) = _$AuthLockCopyWithImpl;
+@useResult
+$Res call({
+ bool immediate
+});
 
 
+
+
+}
+/// @nodoc
+class _$AuthLockCopyWithImpl<$Res>
+    implements $AuthLockCopyWith<$Res> {
+  _$AuthLockCopyWithImpl(this._self, this._then);
+
+  final AuthLock _self;
+  final $Res Function(AuthLock) _then;
+
+/// Create a copy of AuthEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? immediate = null,}) {
+  return _then(AuthLock(
+immediate: null == immediate ? _self.immediate : immediate // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+
+}
 
 /// @nodoc
 
@@ -308,11 +350,12 @@ int get hashCode => runtimeType.hashCode;
 
 
 class AuthUnlock implements AuthEvent {
-  const AuthUnlock({this.requestPassword, this.usePin = false});
+  const AuthUnlock({this.requestPassword, this.usePin = false, this.useVaultPassword = false});
   
 
  final  Future<String?> Function()? requestPassword;
 @JsonKey() final  bool usePin;
+@JsonKey() final  bool useVaultPassword;
 
 /// Create a copy of AuthEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -324,13 +367,13 @@ $AuthUnlockCopyWith<AuthUnlock> get copyWith => _$AuthUnlockCopyWithImpl<AuthUnl
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthUnlock&&(identical(other.requestPassword, requestPassword) || other.requestPassword == requestPassword)&&(identical(other.usePin, usePin) || other.usePin == usePin));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthUnlock&&(identical(other.requestPassword, requestPassword) || other.requestPassword == requestPassword)&&(identical(other.usePin, usePin) || other.usePin == usePin)&&(identical(other.useVaultPassword, useVaultPassword) || other.useVaultPassword == useVaultPassword));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,requestPassword,usePin);
+    return Object.hash(runtimeType,requestPassword,usePin,useVaultPassword);
 }
 
 
@@ -342,7 +385,7 @@ abstract mixin class $AuthUnlockCopyWith<$Res> implements $AuthEventCopyWith<$Re
   factory $AuthUnlockCopyWith(AuthUnlock value, $Res Function(AuthUnlock) _then) = _$AuthUnlockCopyWithImpl;
 @useResult
 $Res call({
- Future<String?> Function()? requestPassword, bool usePin
+ Future<String?> Function()? requestPassword, bool usePin, bool useVaultPassword
 });
 
 
@@ -359,10 +402,11 @@ class _$AuthUnlockCopyWithImpl<$Res>
 
 /// Create a copy of AuthEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? requestPassword = freezed,Object? usePin = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? requestPassword = freezed,Object? usePin = null,Object? useVaultPassword = null,}) {
   return _then(AuthUnlock(
 requestPassword: freezed == requestPassword ? _self.requestPassword : requestPassword // ignore: cast_nullable_to_non_nullable
 as Future<String?> Function()?,usePin: null == usePin ? _self.usePin : usePin // ignore: cast_nullable_to_non_nullable
+as bool,useVaultPassword: null == useVaultPassword ? _self.useVaultPassword : useVaultPassword // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -433,5 +477,33 @@ as Future<String?> Function(),
 
 
 }
+
+/// @nodoc
+
+
+class AuthResetVault implements AuthEvent {
+  const AuthResetVault();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthResetVault);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+
+
+}
+
+
+
 
 // dart format on

@@ -374,11 +374,12 @@ void main() {
         tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
       );
       final harness = TestAppHarness();
-      await harness.initialize();
+      await harness.initialize(secureScreenLock: false);
       addTearDown(harness.dispose);
+      final en = AppLocalizationsEn();
       await harness.security.setupVaultPassword(() async => 'Vault123!');
       await harness.security.setOnboardingComplete();
-      expect(await harness.security.canAuthenticate(), isFalse);
+      expect(await harness.security.canProtectApp(), isFalse);
       appRouter.go('/');
       await tester.pumpWidget(harness.app);
       await _waitFor(tester, find.text('Integration service'));
@@ -404,7 +405,7 @@ void main() {
         tester,
         () => query.state.appPinEnabled && query.state.appLockEnabled,
       );
-      expect(await harness.security.canAuthenticate(), isTrue);
+      expect(await harness.security.canProtectApp(), isTrue);
       expect(harness.accountData, encryptedAccounts);
       expect(harness.keyData, encryptedKeys);
 
@@ -442,12 +443,17 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('app-pin-remove')));
       await _waitFor(tester, find.byType(AppPinDialog));
       await _pressPin(tester, '174829');
+      await _waitFor(
+        tester,
+        find.text(en.removePinWithoutDeviceLockMessage),
+      );
+      await tester.tap(find.text(en.remove));
       await _waitUntil(
         tester,
         () => !query.state.appPinEnabled && !query.state.appLockEnabled,
       );
       expect(await harness.security.hasAppPin(), isFalse);
-      expect(await harness.security.canAuthenticate(), isFalse);
+      expect(await harness.security.canProtectApp(), isFalse);
       expect(harness.accountData, encryptedAccounts);
       expect(harness.keyData, encryptedKeys);
       expect(

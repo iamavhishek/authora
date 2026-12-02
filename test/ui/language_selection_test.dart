@@ -1,4 +1,5 @@
 import 'package:authora/data/repositories/security_repository.dart';
+import 'package:authora/l10n/app_localizations_en.dart';
 import 'package:authora/l10n/localizations.dart';
 import 'package:authora/presentation/security/bloc/mutation/security_mutation_bloc.dart';
 import 'package:authora/presentation/security/bloc/query/security_query_bloc.dart';
@@ -16,25 +17,30 @@ Future<void> _pumpSettings(
   _MockSecurityRepository security, {
   Locale locale = const Locale('ne'),
   Size size = const Size(800, 2400),
+  bool hasDeviceLock = true,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
+  when(security.hasDeviceLock).thenAnswer((_) async => hasDeviceLock);
   await tester.pumpWidget(
-    MaterialApp(
-      locale: locale,
-      localizationsDelegates: appLocalizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: MultiBlocProvider(
-        providers: [
-          BlocProvider(
-            create: (_) =>
-                SecurityQueryBloc(security)
-                  ..add(const SecurityQueryEvent.load()),
-          ),
-          BlocProvider(create: (_) => SecurityMutationBloc(security)),
-        ],
-        child: const SettingsScreen(),
+    RepositoryProvider<SecurityRepository>.value(
+      value: security,
+      child: MaterialApp(
+        locale: locale,
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (_) =>
+                  SecurityQueryBloc(security)
+                    ..add(const SecurityQueryEvent.load()),
+            ),
+            BlocProvider(create: (_) => SecurityMutationBloc(security)),
+          ],
+          child: const SettingsScreen(),
+        ),
       ),
     ),
   );
@@ -74,10 +80,19 @@ void main() {
         size: Size(width, 800),
       );
       final row = find.byKey(const ValueKey('accent-color-row'));
+      await tester.scrollUntilVisible(
+        row,
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
       expect(
         tester
-            .widget<ListView>(
-              find.descendant(of: row, matching: find.byType(ListView)),
+            .widget<SingleChildScrollView>(
+              find.descendant(
+                of: row,
+                matching: find.byType(SingleChildScrollView),
+              ),
             )
             .scrollDirection,
         Axis.horizontal,
@@ -88,19 +103,16 @@ void main() {
         tester.getRect(find.text('Slate')).overlaps(tester.getRect(row)),
         isTrue,
       );
+      await tester.ensureVisible(find.text('Show all'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Show all'));
       await tester.pumpAndSettle();
-      expect(find.byType(Dialog), width >= 600 ? findsOneWidget : findsNothing);
-      expect(
-        find.byType(BottomSheet),
-        width < 600 ? findsOneWidget : findsNothing,
-      );
+      expect(find.byType(BottomSheet), findsNothing);
       expect(find.text('Slate'), findsNWidgets(2));
       await tester.tap(find.text('Mint').last);
       await tester.pumpAndSettle();
       verify(() => security.setAccentColor('mint')).called(1);
-      expect(find.byType(Dialog), findsNothing);
-      expect(find.byType(BottomSheet), findsNothing);
+      expect(find.text('Slate'), findsNWidgets(1));
       expect(tester.takeException(), isNull);
     });
   }
@@ -130,7 +142,7 @@ void main() {
     expect(find.text('सेटिङ'), findsOneWidget);
     expect(find.text('एपको भाषा'), findsOneWidget);
     expect(find.text('भेरिफिकेसन कोड'), findsNothing);
-    expect(find.text('बायोमेट्रिक्स'), findsOneWidget);
+    expect(find.text('स्क्रिन लक वा बायोमेट्रिक्स'), findsOneWidget);
     expect(
       tester
           .widget<ChoiceChip>(find.byKey(const ValueKey('language-ne')))
@@ -197,4 +209,39 @@ void main() {
 
     verify(() => security.setLocaleCode('ne')).called(1);
   });
+
+  testWidgets(
+    'explains the vault-password fallback without a screen lock or app PIN',
+    (tester) async {
+      final security = _MockSecurityRepository();
+      when(security.loadSettings).thenAnswer(
+        (_) async => const SecuritySettings(
+          appLockEnabled: false,
+          screenPrivacyEnabled: true,
+          hideCodes: false,
+          showNextCode: false,
+          themeMode: 'system',
+          accentColor: 'emerald',
+          deviceAccent: null,
+          onboardingComplete: true,
+          localeCode: 'en',
+        ),
+      );
+      when(
+        () => security.setScreenPrivacyEnabled(any()),
+      ).thenAnswer((_) async {});
+
+      await _pumpSettings(
+        tester,
+        security,
+        locale: const Locale('en'),
+        hasDeviceLock: false,
+      );
+
+      expect(
+        find.text(AppLocalizationsEn().deviceAuthPasswordNotice),
+        findsOneWidget,
+      );
+    },
+  );
 }

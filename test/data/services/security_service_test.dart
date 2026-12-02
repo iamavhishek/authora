@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:authora/data/services/app_pin_service.dart';
 import 'package:authora/data/services/remembered_vault_password.dart';
 import 'package:authora/data/services/secure_account_store.dart';
 import 'package:authora/data/services/security_service.dart';
@@ -21,11 +24,13 @@ void main() {
   late SecurityService service;
   late _Storage settings;
   late _Remembered remembered;
+  late Map<String, String> settingsValues;
 
   setUp(() {
     auth = _LocalAuthentication();
     when(auth.getAvailableBiometrics)
         .thenAnswer((_) async => [BiometricType.fingerprint]);
+    when(auth.isDeviceSupported).thenAnswer((_) async => true);
     store = _SecureAccountStore();
     settings = _Storage();
     remembered = _Remembered();
@@ -36,6 +41,8 @@ void main() {
     when(remembered.hasRecord).thenAnswer((_) async => false);
     when(remembered.needsPinMigration).thenAnswer((_) async => false);
     when(remembered.hasProtectedBiometricRecord).thenAnswer((_) async => false);
+    when(() => remembered.writeAuthenticates()).thenAnswer((_) async => false);
+    when(remembered.reset).thenAnswer((_) async {});
     when(() => remembered.write(any(), any())).thenAnswer((_) async {});
     when(
       () => remembered.write(
@@ -51,13 +58,15 @@ void main() {
       accountStore: store,
     );
     when(store.requiresPassword).thenAnswer((_) async => false);
+    when(store.isVaultReady).thenAnswer((_) async => true);
     when(store.usesSqlCipher).thenAnswer((_) async => false);
     when(store.databaseUnlockCredential).thenAnswer((_) async => null);
     when(() => store.accessEpoch).thenReturn(1);
     when(store.recoverLegacyPassword).thenAnswer((_) async => null);
     when(store.requiresAuthentication).thenAnswer((_) async => true);
     when(store.prepareUnlock).thenAnswer((_) async {});
-    final settingsValues = <String, String>{};
+    when(store.isOrphaned).thenAnswer((_) async => false);
+    settingsValues = <String, String>{};
     when(
       () => settings.read(key: any(named: 'key')),
     ).thenAnswer((call) async => settingsValues[call.namedArguments[#key]]);
@@ -79,7 +88,7 @@ void main() {
       () => auth.authenticate(
         localizedReason: 'Unlock Authora to view your verification codes',
         persistAcrossBackgrounding: true,
-        biometricOnly: true,
+        biometricOnly: any(named: 'biometricOnly', that: isFalse),
       ),
     ).thenAnswer((_) async => true);
   });
@@ -87,7 +96,7 @@ void main() {
   Future<bool> challenge() => auth.authenticate(
     localizedReason: 'Unlock Authora to view your verification codes',
     persistAcrossBackgrounding: true,
-    biometricOnly: true,
+    biometricOnly: any(named: 'biometricOnly', that: isFalse),
   );
 
   test('missing saved password keeps the vault locked', () async {
@@ -415,6 +424,7 @@ void main() {
     'an app PIN allows authentication when no biometrics are enrolled',
     () async {
       when(auth.getAvailableBiometrics).thenAnswer((_) async => []);
+      when(auth.isDeviceSupported).thenAnswer((_) async => false);
       expect(await service.canAuthenticate(), isFalse);
       when(() => settings.read(key: 'tokn.app_pin.v1'))
           .thenAnswer((_) async => 'configured');
@@ -474,6 +484,7 @@ void main() {
   });
 
   test('missing device support reports cannot authenticate', () async {
+    when(auth.isDeviceSupported).thenAnswer((_) async => false);
     when(auth.getAvailableBiometrics).thenThrow(Exception('unsupported'));
     expect(await service.canAuthenticate(), isFalse);
   });
@@ -492,7 +503,7 @@ void main() {
     Future<bool> nepaliChallenge() => auth.authenticate(
       localizedReason: 'भेरिफिकेसन कोड हेर्न Authora खोल्नुहोस्',
       persistAcrossBackgrounding: true,
-      biometricOnly: true,
+      biometricOnly: any(named: 'biometricOnly', that: isFalse),
     );
     when(nepaliChallenge).thenAnswer((_) async => true);
     expect(await service.authenticate(), isTrue);
@@ -660,4 +671,408 @@ void main() {
       verifyNever(store.prepareUnlock);
     },
   );
+
+  test(
+    'recovery verifies the vault password without an app access challenge and repairs the record',
+    () async {
+      when(() => settings.read(key: 'authly.app_lock.enabled'))
+          .thenAnswer((_) async => 'true');
+      when(() => settings.read(key: 'tokn.biometric.enabled'))
+          .thenAnswer((_) async => 'true');
+      when(store.requiresPassword).thenAnswer((_) async => true);
+      when(() => store.accessEpoch).thenReturn(1);
+      when(() => store.prepareUnlock(password: 'Vault123!'))
+          .thenAnswer((_) async {});
+      var requested = 0;
+      expect(
+        await service.recoverWithPassword(() async {
+          requested++;
+          return 'Vault123!';
+        }),
+        isTrue,
+      );
+      expect(requested, 1);
+      verifyNever(challenge);
+      verifyInOrder([
+        () => store.prepareUnlock(password: 'Vault123!'),
+        remembered.reset,
+        () => remembered.write(
+          'Vault123!',
+          RememberedUnlock.biometric,
+        ),
+      ]);
+    },
+  );
+
+  test(
+    'recovery with a wrong password resets nothing and keeps the vault locked',
+    () async {
+      when(store.requiresPassword).thenAnswer((_) async => true);
+      when(() => store.accessEpoch).thenReturn(1);
+      when(() => store.prepareUnlock(password: 'Wrong123!'))
+          .thenThrow(const FormatException());
+      expect(
+        await service.recoverWithPassword(() async => 'Wrong123!'),
+        isFalse,
+      );
+      verifyNever(remembered.reset);
+      verifyNever(
+        () => remembered.write(
+          any(),
+          any(),
+          pinFallback: any(named: 'pinFallback'),
+        ),
+      );
+      verifyNever(challenge);
+    },
+  );
+
+  test('cancelling the recovery password resets nothing', () async {
+    when(store.requiresPassword).thenAnswer((_) async => true);
+    when(() => store.accessEpoch).thenReturn(1);
+    expect(await service.recoverWithPassword(() async => null), isFalse);
+    verifyNever(store.prepareUnlock);
+    verifyNever(remembered.reset);
+    verifyNever(challenge);
+  });
+
+  test(
+    'recovery still unlocks when the remembered credential cannot be saved',
+    () async {
+      when(store.requiresPassword).thenAnswer((_) async => true);
+      when(() => store.accessEpoch).thenReturn(1);
+      when(() => store.prepareUnlock(password: 'Vault123!'))
+          .thenAnswer((_) async {});
+      when(() => remembered.write(any(), any())).thenThrow(
+        StateError('Cancelled'),
+      );
+      when(
+        () => remembered.write(
+          any(),
+          any(),
+          pinFallback: any(named: 'pinFallback'),
+        ),
+      ).thenThrow(StateError('Cancelled'));
+      expect(
+        await service.recoverWithPassword(() async => 'Vault123!'),
+        isTrue,
+      );
+      verify(remembered.reset).called(1);
+      verify(() => store.prepareUnlock(password: 'Vault123!')).called(1);
+    },
+  );
+
+  test('recovery requires a vault password and an account store', () async {
+    when(store.requiresPassword).thenAnswer((_) async => false);
+    var requested = false;
+    expect(
+      await service.recoverWithPassword(() async {
+        requested = true;
+        return 'Vault123!';
+      }),
+      isFalse,
+    );
+    expect(requested, isFalse);
+    final noStore = SecurityService(
+      rememberedPassword: remembered,
+      storage: settings,
+      localAuthentication: auth,
+    );
+    expect(
+      await noStore.recoverWithPassword(() async => 'Vault123!'),
+      isFalse,
+    );
+    verifyNever(store.prepareUnlock);
+  });
+
+  test(
+    'backgrounding while asking for the recovery password discards the unlock',
+    () async {
+      when(store.requiresPassword).thenAnswer((_) async => true);
+      var epoch = 1;
+      when(() => store.accessEpoch).thenAnswer((_) => epoch);
+      expect(
+        await service.recoverWithPassword(() async {
+          epoch++;
+          return 'Vault123!';
+        }),
+        isFalse,
+      );
+      verifyNever(store.prepareUnlock);
+      verifyNever(remembered.reset);
+    },
+  );
+
+  test(
+    'finalizing the unlock ignores a convenience credential failure',
+    () async {
+      when(store.requiresPassword).thenAnswer((_) async => true);
+      when(store.usesSqlCipher).thenAnswer((_) async => true);
+      when(store.databaseUnlockCredential).thenAnswer(
+        (_) async => '${SecureAccountStore.databaseCredentialPrefix}{}',
+      );
+      when(() => store.accessEpoch).thenReturn(1);
+      when(() => store.prepareUnlock(password: 'Vault123!'))
+          .thenAnswer((_) async {});
+      when(() => store.finishPasswordUnlock(1)).thenAnswer((_) async {});
+      when(() => remembered.write(any(), any())).thenThrow(
+        StateError('Cancelled'),
+      );
+      when(
+        () => remembered.write(
+          any(),
+          any(),
+          pinFallback: any(named: 'pinFallback'),
+        ),
+      ).thenThrow(StateError('Cancelled'));
+      expect(
+        await service.recoverWithPassword(() async => 'Vault123!'),
+        isTrue,
+      );
+      await expectLater(service.finalizeAccountUnlock(), completes);
+    },
+  );
+
+  group('app lock changes are all-or-nothing', () {
+    void storePlaintextPin() {
+      settingsValues[AppPinService.storageKey] = jsonEncode({
+        'pin': '111111',
+        'failures': 0,
+        'blockedUntil': 0,
+        'blockedFor': 0,
+      });
+    }
+
+    void storeDeviceRecord() {
+      settingsValues[RememberedVaultPassword.recordKey] = jsonEncode({
+        'mode': 'device',
+        'password': 'Vault123!',
+      });
+    }
+
+    void storeBiometricRecord() {
+      settingsValues[RememberedVaultPassword.recordKey] = jsonEncode({
+        'mode': 'biometric',
+        'password': 'Vault123!',
+        'pinFallback': true,
+      });
+    }
+
+    void failRememberedWrite() {
+      when(
+        () => remembered.write(
+          any(),
+          any(),
+          pinFallback: any(named: 'pinFallback'),
+        ),
+      ).thenThrow(StateError('Cancelled'));
+      when(() => remembered.write(any(), any()))
+          .thenThrow(StateError('Cancelled'));
+    }
+
+    test('setAppPin rolls back the PIN and flags on a failed write', () async {
+      storePlaintextPin();
+      storeBiometricRecord();
+      settingsValues['authly.app_lock.enabled'] = 'true';
+      settingsValues['tokn.biometric.enabled'] = 'true';
+      when(() => remembered.read(any(), pin: any(named: 'pin')))
+          .thenAnswer((call) async {
+            if (call.namedArguments[#pin] == '111111') return 'Vault123!';
+            throw StateError('The PIN must be verified first.');
+          });
+      expect((await service.verifyAppPin('111111')).verified, isTrue);
+      final before = Map.of(settingsValues);
+      failRememberedWrite();
+
+      await expectLater(
+        service.setAppPin('222222'),
+        throwsA(isA<StateError>()),
+      );
+
+      expect(settingsValues, before);
+      when(() => remembered.write(any(), any())).thenAnswer((_) async {});
+      when(
+        () => remembered.write(
+          any(),
+          any(),
+          pinFallback: any(named: 'pinFallback'),
+        ),
+      ).thenAnswer((_) async {});
+      // Restoring the in-memory PIN is what lets this lookup succeed.
+      await service.setAppLockEnabled(false);
+      expect((await service.verifyAppPin('111111')).verified, isTrue);
+      expect((await service.verifyAppPin('222222')).verified, isFalse);
+    });
+
+    test('removeAppPin keeps the old PIN when the write fails', () async {
+      storePlaintextPin();
+      storeBiometricRecord();
+      settingsValues['authly.app_lock.enabled'] = 'true';
+      settingsValues['tokn.biometric.enabled'] = 'true';
+      when(() => remembered.read(any(), pin: any(named: 'pin')))
+          .thenAnswer((_) async => 'Vault123!');
+      final before = Map.of(settingsValues);
+      failRememberedWrite();
+
+      await expectLater(service.removeAppPin(), throwsA(isA<StateError>()));
+
+      expect(settingsValues, before);
+      expect((await service.verifyAppPin('111111')).verified, isTrue);
+    });
+
+    test('switchToBiometrics leaves no flags on a failed write', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      storeDeviceRecord();
+      when(() => remembered.read(any(), pin: any(named: 'pin')))
+          .thenAnswer((_) async => 'Vault123!');
+      when(() => remembered.writeAuthenticates()).thenAnswer((_) async => true);
+      final before = Map.of(settingsValues);
+      failRememberedWrite();
+
+      await expectLater(
+        service.switchToBiometrics(),
+        throwsA(isA<StateError>()),
+      );
+
+      expect(settingsValues, before);
+      verifyNever(challenge);
+      expect(settingsValues['tokn.biometric.enabled'], isNull);
+      expect(settingsValues['authly.app_lock.enabled'], isNull);
+    });
+
+    test('disableBiometrics leaves the record on a failed write', () async {
+      storePlaintextPin();
+      storeBiometricRecord();
+      settingsValues['authly.app_lock.enabled'] = 'true';
+      settingsValues['tokn.biometric.enabled'] = 'true';
+      when(() => remembered.read(any(), pin: any(named: 'pin')))
+          .thenAnswer((_) async => 'Vault123!');
+      service.setPinAuthentication(() async => true);
+      final before = Map.of(settingsValues);
+      failRememberedWrite();
+
+      await expectLater(
+        service.disableBiometrics(),
+        throwsA(isA<StateError>()),
+      );
+
+      expect(settingsValues, before);
+      expect((await service.verifyAppPin('111111')).verified, isTrue);
+    });
+
+    test('enabling app lock leaves it off when the write fails', () async {
+      storeDeviceRecord();
+      when(() => remembered.read(any(), pin: any(named: 'pin')))
+          .thenAnswer((_) async => 'Vault123!');
+      final before = Map.of(settingsValues);
+      failRememberedWrite();
+
+      await expectLater(
+        service.setAppLockEnabled(true),
+        throwsA(isA<StateError>()),
+      );
+
+      expect(settingsValues, before);
+      expect(settingsValues['authly.app_lock.enabled'], isNull);
+    });
+  });
+
+  group('loadCriticalSettings never opens the vault', () {
+    test('a missing marker trusts only a completed onboarding', () async {
+      settingsValues['authly.app_lock.enabled'] = 'true';
+      var snapshot = await service.loadCriticalSettings();
+      expect(snapshot.vaultPasswordEnabled, isFalse);
+
+      settingsValues['authly.onboarding.complete'] = 'false';
+      snapshot = await service.loadCriticalSettings();
+      expect(snapshot.vaultPasswordEnabled, isFalse);
+
+      settingsValues['authly.onboarding.complete'] = 'true';
+      snapshot = await service.loadCriticalSettings();
+      expect(snapshot.vaultPasswordEnabled, isTrue);
+    });
+
+    test('an explicit marker stays authoritative', () async {
+      settingsValues['authly.app_lock.enabled'] = 'true';
+      settingsValues['authly.onboarding.complete'] = 'false';
+      settingsValues[SecureAccountStore.passwordProtectionKey] = 'true';
+      expect(
+        (await service.loadCriticalSettings()).vaultPasswordEnabled,
+        isTrue,
+      );
+
+      settingsValues[SecureAccountStore.passwordProtectionKey] = 'false';
+      expect(
+        (await service.loadCriticalSettings()).vaultPasswordEnabled,
+        isFalse,
+      );
+    });
+
+    test('privacy-critical preferences load with the snapshot', () async {
+      settingsValues['authly.hide_codes.enabled'] = 'true';
+      settingsValues['authly.show_account_name.enabled'] = 'false';
+      final snapshot = await service.loadCriticalSettings();
+      expect(snapshot.hideCodes, isTrue);
+      expect(snapshot.showAccountName, isFalse);
+
+      settingsValues.remove('authly.hide_codes.enabled');
+      settingsValues.remove('authly.show_account_name.enabled');
+      final defaults = await service.loadCriticalSettings();
+      expect(defaults.hideCodes, isFalse);
+      expect(defaults.showAccountName, isTrue);
+    });
+  });
+
+  group('orphaned vault', () {
+    test('loadCriticalSettings reports the orphaned flag', () async {
+      when(store.isOrphaned).thenAnswer((_) async => true);
+      expect((await service.loadCriticalSettings()).vaultOrphaned, isTrue);
+
+      when(store.isOrphaned).thenAnswer((_) async => false);
+      expect((await service.loadCriticalSettings()).vaultOrphaned, isFalse);
+    });
+
+    test('reset clears security settings and keeps appearance', () async {
+      when(store.discardOrphanedVault).thenAnswer((_) async {});
+      settingsValues['authly.app_lock.enabled'] = 'true';
+      settingsValues['tokn.biometric.enabled'] = 'true';
+      settingsValues['authly.onboarding.complete'] = 'true';
+      settingsValues['tokn.app_pin.v1'] = 'pin';
+      settingsValues['authly.theme_mode'] = 'dark';
+      settingsValues['authly.accent_color'] = 'indigo';
+      settingsValues['authly.locale'] = 'ne';
+
+      await service.resetOrphanedVault();
+
+      verify(store.discardOrphanedVault).called(1);
+      verify(remembered.reset).called(1);
+      verify(store.clearVaultKey).called(1);
+      expect(settingsValues.containsKey('authly.app_lock.enabled'), isFalse);
+      expect(settingsValues.containsKey('tokn.biometric.enabled'), isFalse);
+      expect(settingsValues.containsKey('authly.onboarding.complete'), isFalse);
+      expect(settingsValues.containsKey('tokn.app_pin.v1'), isFalse);
+      expect(settingsValues['authly.theme_mode'], 'dark');
+      expect(settingsValues['authly.accent_color'], 'indigo');
+      expect(settingsValues['authly.locale'], 'ne');
+    });
+
+    test('a refused discard leaves the security settings untouched', () async {
+      when(store.discardOrphanedVault).thenThrow(
+        StateError('The encrypted database is still present.'),
+      );
+      settingsValues['authly.app_lock.enabled'] = 'true';
+      settingsValues['authly.onboarding.complete'] = 'true';
+
+      await expectLater(
+        service.resetOrphanedVault(),
+        throwsStateError,
+      );
+
+      expect(settingsValues['authly.app_lock.enabled'], 'true');
+      expect(settingsValues['authly.onboarding.complete'], 'true');
+      verifyNever(remembered.reset);
+      verifyNever(store.clearVaultKey);
+    });
+  });
 }

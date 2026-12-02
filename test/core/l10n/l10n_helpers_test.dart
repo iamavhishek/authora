@@ -58,5 +58,39 @@ void main() {
         'काउन्टर 8 को कोड बन्यो।',
       );
     });
+
+    test('translates backup validation and vault password messages', () {
+      expect(
+        localizeMessage(ne, 'Notes can be at most 10,000 characters.'),
+        ne.notesTooLong,
+      );
+      expect(
+        localizeMessage(ne, 'A backup can hold at most 1,000 accounts.'),
+        ne.transferTooManyAccounts,
+      );
+      expect(
+        localizeMessage(ne, 'An account ID is too long to export.'),
+        ne.transferAccountIdTooLong,
+      );
+      expect(
+        localizeMessage(
+          ne,
+          'The backup is too large. Keep it under 5 MB.',
+        ),
+        ne.transferExportTooLarge,
+      );
+      expect(
+        localizeMessage(
+          ne,
+          'Notes for account GitHub (dev@example.com) are too long. '
+          'Notes can be at most 10,000 characters.',
+        ),
+        ne.transferNotesTooLong('GitHub', 'dev@example.com'),
+      );
+      expect(
+        localizeMessage(ne, 'Incorrect vault password.'),
+        ne.vaultPasswordIncorrect,
+      );
+    });
   });
 }

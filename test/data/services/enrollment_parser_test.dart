@@ -228,6 +228,20 @@ void main() {
     expect(plain.account.config, isA<SteamConfig>());
   });
 
+  test('encoder=totp forces plain TOTP even for a Steam issuer', () {
+    final draft = success(
+      'otpauth://totp/Steam:user?secret=JBSWY3DPEHPK3PXP'
+      '&issuer=Steam&encoder=totp',
+    );
+    expect(draft.account.config, isA<TotpConfig>());
+    expect(draft.legacyMessage, isNull);
+    // Scanned/imported URIs without the marker keep today's behaviour.
+    final scanned = success(
+      'otpauth://totp/Steam:user?secret=JBSWY3DPEHPK3PXP&issuer=Steam',
+    );
+    expect(scanned.account.config, isA<SteamConfig>());
+  });
+
   test('rejects oversized enrollment input', () {
     expect(
       parser.parse('otpauth://totp/x?secret=${'A' * 9000}').failure?.kind,

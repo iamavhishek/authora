@@ -34,6 +34,24 @@
   "transferInvalid": "मान्य Authora JSON वा SQL निर्यात (संस्करण १) प्रयोग गर्नुहोस्।",
   "transferTooLarge": "आयात फाइल ५ MB भन्दा सानो हुनुपर्छ।",
   "transferNoAccounts": "निर्यात गर्न खाता छैन।",
+  "transferTooManyAccounts": "ब्याकअपमा बढीमा १,००० खाता राख्न सकिन्छ।",
+  "transferAccountIdTooLong": "निर्यात गर्न खाताको आईडी धेरै लामो छ।",
+  "transferExportTooLarge": "ब्याकअप धेरै ठूलो छ। यसलाई ५ MB भन्दा कम राख्नुहोस्।",
+  "transferNotesTooLong": "{issuer} ({label}) का नोटहरू धेरै लामो छन्। नोटहरू बढीमा १०,००० अक्षरका हुन सक्छन्।",
+  "@transferNotesTooLong": {
+    "description": "Export validation names the account with over-long notes",
+    "placeholders": {
+      "issuer": {
+        "type": "String",
+        "example": "GitHub"
+      },
+      "label": {
+        "type": "String",
+        "example": "dev@example.com"
+      }
+    }
+  },
+  "notesTooLong": "नोटहरू बढीमा १०,००० अक्षरका हुन सक्छन्।",
   "transferFailed": "स्थानान्तरण असफल भयो। फाइल अनुमति जाँच्नुहोस्, Authora अनलक गरी फेरि प्रयास गर्नुहोस्।",
   "transferImported": "{added} खाता आयात भयो। {skipped} दोहोरिएका खाता छोडियो।",
   "@transferImported": {
@@ -71,7 +89,7 @@
   "accentCrimson": "गाढा रातो",
   "securityPrivacySection": "सुरक्षा र गोपनीयता",
   "requireDeviceAuth": "एप लक",
-  "requireDeviceAuthSubtitle": "Authora खोल्न बायोमेट्रिक वा एप पिन प्रयोग गर्नुहोस्",
+  "requireDeviceAuthSubtitle": "Authora खोल्न स्क्रिन लक वा बायोमेट्रिक्स, वा एप पिन प्रयोग गर्नुहोस्",
   "screenPrivacy": "स्क्रिन गोप्य राख्ने",
   "screenPrivacyUnavailable": "यो फोनमा स्क्रिन गोप्य राख्ने सुविधा छैन",
   "screenPrivacyIos": "एप स्विचरमा Authora को स्क्रिन नदेखाउने",
@@ -85,7 +103,15 @@
   "aboutSection": "एपबारे",
   "localEncryptedStorage": "फोनमै सुरक्षित",
   "localEncryptedStorageSubtitle": "तपाईंका गोप्य कुञ्जी यो फोनबाट बाहिर जाँदैनन्",
-  "versionNumber": "संस्करण 1.0.0",
+  "versionNumber": "संस्करण {version}",
+  "@versionNumber": {
+    "placeholders": {
+      "version": {
+        "type": "String",
+        "example": "1.0.0"
+      }
+    }
+  },
   "languageSection": "भाषा",
   "appLanguage": "एपको भाषा",
   "appLanguageSubtitle": "आफूलाई मन पर्ने भाषा छान्नुहोस्",
@@ -123,6 +149,7 @@
   "couldNotUpdateAccount": "खाता अपडेट गर्न सकिएन।",
   "showCodesInSettings": "कपी गर्न पहिले सेटिङमा गएर कोड देखिने बनाउनुहोस्।",
   "codeCopied": "{issuer} को कोड कपी भयो",
+  "codeCopyFailed": "कोड कपी गर्न सकिएन। फेरि प्रयास गर्नुहोस्।",
   "@codeCopied": {
     "description": "Snackbar confirming a code was copied",
     "placeholders": {
@@ -219,8 +246,8 @@
   "makeItYours": "आफ्नो मनपर्ने बनाउनुहोस्",
   "makeItYoursDesc": "Authora लाई आफ्नो रुचिअनुसार मिलाउनुहोस्।",
   "setProtection": "आफ्ना खाताहरू सुरक्षित राख्नुहोस्",
-  "setProtectionDesc": "बायोमेट्रिक वा एप पिनबाट एप पहुँच सुरक्षित गर्नुहोस्।",
-  "requireDeviceAuthOnboardingSubtitle": "Authora खोल्न बायोमेट्रिक वा एप पिन प्रयोग गर्नुहोस्",
+  "setProtectionDesc": "स्क्रिन लक, बायोमेट्रिक्स वा एप पिनबाट एप पहुँच सुरक्षित गर्नुहोस्।",
+  "requireDeviceAuthOnboardingSubtitle": "Authora खोल्न स्क्रिन लक वा बायोमेट्रिक्स, वा एप पिन प्रयोग गर्नुहोस्",
   "authoraLocked": "Authora लक छ",
   "verifyIdentity": "कोड हेर्न आफ्नो पहिचान प्रमाणित गर्नुहोस्।",
   "authenticating": "जाँच हुँदैछ…",
@@ -253,6 +280,7 @@
   "trashEmpty": "ट्र्यास खाली छ",
   "trashEmptyBody": "मेटिएका खाता तपाईंले सधैँका लागि नमेटेसम्म यहीँ रहन्छन्।",
   "noQrInImage": "यो फोटोमा QR कोड भेटिएन।",
+  "couldNotOpenPhotos": "तपाईंका फोटोहरू खोल्न सकिएन।",
   "weakKeyTitle": "कमजोर कुञ्जी",
   "importAnyway": "{message}\n\nतैपनि थप्ने?",
   "@importAnyway": {
@@ -336,6 +364,8 @@
   "counterHint": "0",
   "steamNotice": "यसले Steam Guard को लगइन कोड मात्र दिन्छ। ट्रेड र मार्केटको पुष्टि गर्न मिल्दैन।",
   "showSetupKey": "सेटअप कुञ्जी देखाउनुहोस्",
+  "showPassword": "पासवर्ड देखाउनुहोस्",
+  "hidePassword": "पासवर्ड लुकाउनुहोस्",
   "hideSetupKey": "सेटअप कुञ्जी लुकाउनुहोस्",
   "protectionShowCodes": "कोड देखाउनुहोस्",
   "protectionEnablePreview": "पहिल्यै देखाउनुहोस्",
@@ -391,6 +421,11 @@
   "automaticIcon": "स्वचालित आइकन",
   "noIconsFound": "कुनै आइकन भेटिएन",
   "moveToTrashTitle": "रद्दीटोकरीमा सार्ने?",
+  "accountInTrashTitle": "रद्दीटोकरीमा पहिले नै छ",
+  "accountInTrashBody": "{issuer} तपाईंको रद्दीटोकरीमा छ। फेरि प्रयोग गर्न पुनर्स्थापना गर्नुहोस्।",
+  "accountAlreadyAddedTitle": "पहिले नै थपिएको",
+  "accountAlreadyAddedBody": "यो खाता पहिले नै तपाईंको सूचीमा छ।",
+  "restoreFromTrashAction": "रद्दीटोकरीबाट पुनर्स्थापना गर्नुहोस्",
   "moveToTrashBody": "{issuer} लाई रद्दीटोकरीमा सार्ने? तपाईं पछि पुनर्स्थापना गर्न सक्नुहुन्छ।",
   "@moveToTrashBody": {
     "placeholders": {
@@ -403,10 +438,13 @@
   "brandIconsCredit": "ब्रान्ड आइकनहरू",
   "vaultPasswordTitle": "आफ्नो भल्ट पासवर्ड बनाउनुहोस्",
   "vaultPasswordRules": "८–६४ अक्षर प्रयोग गर्नुहोस्: एउटा ठूलो अक्षर, सानो अक्षर, अंक र विशेष चिन्ह आवश्यक छ।",
-  "vaultPasswordSetupHint": "यो पासवर्डले तपाईंका सबै खाता कुञ्जी र इन्क्रिप्ट गरिएका निर्यात सुरक्षित गर्छ। यसलाई सुरक्षित राख्नुहोस्: यो पुनः प्राप्त गर्न सकिँदैन। एप पिन, बायोमेट्रिक्स वा स्क्रिन लक नभएका यन्त्रमा, Authora खोल्दा हरेक पटक यो प्रविष्ट गर्नुपर्छ।",
+  "vaultPasswordSetupHint": "यो पासवर्डले तपाईंका सबै खाता कुञ्जी र इन्क्रिप्ट गरिएका निर्यात सुरक्षित गर्छ। यसलाई सुरक्षित राख्नुहोस्: यो पुनः प्राप्त गर्न सकिँदैन। एप पिन, स्क्रिन लक वा बायोमेट्रिक्स नभएका यन्त्रमा, Authora खोल्दा हरेक पटक यो प्रविष्ट गर्नुपर्छ।",
   "vaultPasswordUnlockHint": "सेटअप गर्दा बनाएको भल्ट पासवर्ड हाल्नुहोस्।",
   "vaultPasswordOnboardingHint": "सेटअप पूरा गर्दा भल्ट पासवर्ड बनाउनुहोस्। यसले सबै खाता कुञ्जी र .authora निर्यात सुरक्षित गर्छ।",
   "vaultPasswordUnlockSubtitle": "खाता कुञ्जी अनलक गर्न भल्ट पासवर्ड हाल्नुहोस्।",
+  "deviceLockRemovedNotice": "यो फोनमा अब स्क्रिन लक छैन। आफ्नो भल्ट पासवर्ड प्रयोग गर्नुहोस्, त्यसपछि स्क्रिन लक वा एप पिन सेट गर्नुहोस्।",
+  "confirmVaultPasswordTitle": "भल्ट पासवर्ड पुष्टि गर्नुहोस्",
+  "confirmAction": "पुष्टि गर्नुहोस्",
   "passwordLabel": "पासवर्ड",
   "confirmPasswordLabel": "पासवर्ड पुष्टि गर्नुहोस्",
   "passwordRequired": "आफ्नो पासवर्ड हाल्नुहोस्।",
@@ -428,9 +466,9 @@
   "passwordChecklistMatch": "पासवर्डहरू मिल्छन्",
   "passwordRequirementsNotMet": "पासवर्डका सबै सर्त पूरा गर्नुहोस्।",
   "vaultPasswordIncorrect": "पासवर्ड मिलेन। आफ्नो भल्ट पासवर्ड फेरि हाल्नुहोस्।",
-  "biometricVaultUnlockTitle": "बायोमेट्रिकबाट भल्ट खोल्नुहोस्",
-  "biometricVaultUnlockHint": "भल्ट पासवर्डको सट्टा उपकरण प्रमाणीकरण प्रयोग गर्नुहोस्।",
-  "biometricVaultUnlockUnavailable": "पहिले उपकरण प्रमाणीकरण सक्षम गर्नुहोस्।",
+  "biometricVaultUnlockTitle": "स्क्रिन लक वा बायोमेट्रिक्सबाट भल्ट खोल्नुहोस्",
+  "biometricVaultUnlockHint": "भल्ट पासवर्ड नहाली स्क्रिन लक वा बायोमेट्रिक्स प्रयोग गर्नुहोस्।",
+  "biometricVaultUnlockUnavailable": "पहिले स्क्रिन लक वा बायोमेट्रिक्स सेटअप गर्नुहोस्।",
   "pinCreateTitle": "एप पिन बनाउनुहोस्",
   "pinConfirmTitle": "पिन पुष्टि गर्नुहोस्",
   "pinEnterTitle": "एप पिन प्रविष्ट गर्नुहोस्",
@@ -440,16 +478,28 @@
   "pinIncorrect": "गलत पिन। फेरि प्रयास गर्नुहोस्।",
   "pinUnavailable": "पिन जाँच वा बचत गर्न सकिएन। फेरि प्रयास गर्नुहोस्।",
   "pinRetryAfter": "धेरै प्रयास भए। {seconds} सेकेन्डपछि फेरि प्रयास गर्नुहोस्।",
+  "pinRetryAfterMinutes": "धेरै प्रयास भए। {minutes} मिनेट {seconds} सेकेन्डपछि फेरि प्रयास गर्नुहोस्।",
   "pinDigitsEntered": "पिनका ६ मध्ये {count} अंक प्रविष्ट भए",
   "pinDeleteDigit": "अन्तिम अंक मेटाउनुहोस्",
   "pinSetTitle": "एप पिन राख्नुहोस्",
   "pinChangeTitle": "एप पिन बदल्नुहोस्",
-  "pinSettingHint": "PIN बाट खोल्नुहोस् वा बायोमेट्रिक्सको विकल्पको रूपमा प्रयोग गर्नुहोस्।",
+  "pinSettingHint": "PIN बाट खोल्नुहोस् वा स्क्रिन लक वा बायोमेट्रिक्सको विकल्पको रूपमा प्रयोग गर्नुहोस्।",
   "pinRemoveTitle": "एप पिन हटाउनुहोस्",
-  "pinRemoveHint": "PIN हटाउनुहोस्। बायोमेट्रिक्स सक्षम भए एप लक चालु रहन्छ।",
-  "appAuthenticationUnavailable": "एप पिन राख्नुहोस् वा बायोमेट्रिक सेटअप गर्नुहोस्।",
+  "pinRemoveHint": "PIN हटाउनुहोस्। स्क्रिन लक वा बायोमेट्रिक्स सक्षम भए एप लक चालु रहन्छ।",
+  "appAuthenticationUnavailable": "पहिले स्क्रिन लक वा बायोमेट्रिक्स सेटअप गर्नुहोस्, वा एप पिन राख्नुहोस्।",
+  "deviceAuthPasswordNotice": "स्क्रिन लक वा एप पिन नभएको अवस्थामा, Authora ले तपाईंलाई प्रमाणित गर्न वा अनलक गर्न आवश्यक पर्दा हरेक पटक भल्ट पासवर्ड सोध्नेछ।",
   "@pinRetryAfter": {
     "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "@pinRetryAfterMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
       "seconds": {
         "type": "int"
       }
@@ -462,9 +512,9 @@
       }
     }
   },
-  "useBiometrics": "बायोमेट्रिक्स प्रयोग गर्नुहोस्",
-  "useBiometricsHint": "पहिले बायोमेट्रिक्स प्रयास गर्नुहोस्; विकल्पको रूपमा PIN राख्नुहोस्।",
-  "biometricSwitchFailed": "परिवर्तन गर्न सकिएन। उपकरण सेटिङमा बायोमेट्रिक्स दर्ता गरी दुवै जाँच पूरा गर्नुहोस्।",
+  "useBiometrics": "स्क्रिन लक वा बायोमेट्रिक्स प्रयोग गर्नुहोस्",
+  "useBiometricsHint": "पहिले स्क्रिन लक वा बायोमेट्रिक्स प्रयास गर्नुहोस्; विकल्पको रूपमा PIN राख्नुहोस्।",
+  "biometricSwitchFailed": "परिवर्तन गर्न सकिएन। उपकरण सेटिङमा स्क्रिन लक वा बायोमेट्रिक्स सेटअप गरी दुवै जाँच पूरा गर्नुहोस्।",
   "decryptingVault": "भल्ट डिक्रिप्ट हुँदैछ…",
   "securingVault": "तपाईंको भल्ट सुरक्षित गर्दैछौँ…",
   "securingVaultHint": "पासवर्ड सुरक्षा तयार गर्दैछौँ। केही सेकेन्ड लाग्न सक्छ।",
@@ -472,6 +522,7 @@
   "onlineServiceIcons": "अनलाइन सेवाका आइकनहरू",
   "onlineServiceIconsDescription": "thesvg.org बाट लोगो डाउनलोड गर्नुहोस्। यसले सेवाका नाम र तपाईंको IP ठेगाना साझा गर्छ। बन्द हुँदा नामको पहिलो अक्षर देखिन्छ।",
   "usePin": "PIN प्रयोग गर्नुहोस्",
+  "useVaultPassword": "भल्ट पासवर्ड प्रयोग गर्नुहोस्",
   "transferText": "सादा पाठ (.txt)",
   "transferTextHint": "प्रत्येक लाइनमा खाताका ट्याग र नोटसहित एउटा otpauth URI",
   "clearSearch": "खोज हटाउनुहोस्",
@@ -487,8 +538,8 @@
   "galleryQrHint": "सुरक्षित QR कोड वा स्क्रिनसट छान्नुहोस्।",
   "manualKeyHint": "सेटअप कुञ्जी लेख्नुहोस् वा टाँस्नुहोस्।",
   "securitySection": "सुरक्षा",
-  "biometricsTitle": "बायोमेट्रिक्स",
-  "biometricsSettingHint": "Authora खोल्न औँठाछाप वा अनुहार प्रयोग गर्नुहोस्।",
+  "biometricsTitle": "स्क्रिन लक वा बायोमेट्रिक्स",
+  "biometricsSettingHint": "Authora खोल्न स्क्रिन लक, औँठाछाप वा अनुहार प्रयोग गर्नुहोस्।",
   "appPinTitle": "एप पिन",
   "pinManageHint": "आफ्नो एप पिन परिवर्तन वा हटाउनुहोस्।",
   "privacySection": "गोपनीयता",
@@ -497,5 +548,20 @@
   "otherExportFormats": "अन्य निर्यात ढाँचा",
   "readableExportHint": "यी फाइलहरू पासवर्डबिना पढ्न मिल्छ। निजी राख्नुहोस्।",
   "removePinWithoutDeviceLockTitle": "एप पिन हटाउने?",
-  "removePinWithoutDeviceLockMessage": "यो यन्त्रमा स्क्रिन लक छैन। एप पिन बिना, Authora खोल्दा हरेक पटक तपाईंको भल्ट पासवर्ड चाहिनेछ। इन्क्रिप्टेड डाटाबेस सुरक्षित रहन्छ।"
+  "removePinWithoutDeviceLockMessage": "यो यन्त्रमा स्क्रिन लक छैन। एप पिन बिना, Authora खोल्दा हरेक पटक तपाईंको भल्ट पासवर्ड चाहिनेछ। इन्क्रिप्टेड डाटाबेस सुरक्षित रहन्छ।",
+  "removePinSwitchToScreenLockTitle": "एप पिन हटाउने?",
+  "removePinSwitchToScreenLockMessage": "एप लक चालु रहन्छ। पिन हटाएपछि, Authora खोल्न आफ्नो फोनको स्क्रिन लक वा बायोमेट्रिक्स प्रयोग गर्नुहोस्।",
+  "appLockExplanation": "तपाईंको स्क्रिन लक वा बायोमेट्रिक्स, वा एप पिन सक्षम भएमा एप लक चालु हुन्छ।",
+  "vaultMissingTitle": "सुरक्षित खाताहरू भेटिएनन्",
+  "vaultMissingExplanation": "यो इन्स्टलको इन्क्रिप्टेड डाटाबेस छैन, त्यसैले यहाँ सुरक्षित खाताहरू खोल्न सकिँदैन। Authora फेरि सेटअप गर्नुहोस्, त्यसपछि .authora ब्याकअपबाट खाताहरू पुनःस्थापना गर्नुहोस्।",
+  "vaultMissingError": "यो इन्स्टलमा तपाईंका सुरक्षित खाताहरू उपलब्ध छैनन्।",
+  "vaultResetAction": "Authora रिसेट गर्नुहोस्",
+  "vaultResetConfirmTitle": "Authora रिसेट गर्ने हो?",
+  "vaultResetConfirmMessage": "इन्क्रिप्टेड डाटाबेस नभएकाले यो इन्स्टलबाट तपाईंका सुरक्षित खाताहरू गइसकेका छन्। यसले बाँकी रहेका सुरक्षा सेटिङहरू मात्र हटाउँछ, ताकि Authora फेरि सेटअप गर्न सकियोस्। पछि .authora ब्याकअपबाट खाताहरू पुनःस्थापना गर्न सकिन्छ।",
+  "vaultResetConfirmAction": "रिसेट गरेर फेरि सेटअप गर्नुहोस्",
+  "accountMenuManageSection": "व्यवस्थापन",
+  "accountMenuShareSection": "साझा",
+  "accountMenuDangerSection": "खतरा",
+  "transferExportSection": "निर्यात",
+  "transferImportSection": "आयात"
 }
