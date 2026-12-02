@@ -318,6 +318,7 @@ class SettingsScreen extends StatelessWidget {
     BuildContext context,
     SecurityQueryState state, {
     VoidCallback? onSelected,
+    double cardWidth = 72,
   }) {
     void choose(String value) {
       onSelected?.call();
@@ -332,6 +333,7 @@ class SettingsScreen extends StatelessWidget {
             : Color(state.deviceAccent!),
         selected: state.accentColor == 'system',
         isDevice: true,
+        width: cardWidth,
         onTap: () => choose('system'),
       ),
       for (final entry in AppTheme.accentColors.entries)
@@ -339,6 +341,7 @@ class SettingsScreen extends StatelessWidget {
           label: _accentLabel(context, entry.key),
           color: entry.value,
           selected: state.accentColor == entry.key,
+          width: cardWidth,
           onTap: () => choose(entry.key),
         ),
     ];
@@ -380,14 +383,26 @@ class SettingsScreen extends StatelessWidget {
                 const SizedBox(height: AppSpace.md),
                 Flexible(
                   child: SingleChildScrollView(
-                    child: Wrap(
-                      spacing: AppSpace.md,
-                      runSpacing: AppSpace.md,
-                      children: _accentChoices(
-                        context,
-                        state,
-                        onSelected: () => Navigator.of(overlayContext).pop(),
-                      ),
+                    child: LayoutBuilder(
+                      builder: (_, constraints) {
+                        // Four equal columns that fill the card.
+                        const columns = 4;
+                        final width =
+                            (constraints.maxWidth -
+                                (columns - 1) * AppSpace.md) /
+                            columns;
+                        return Wrap(
+                          spacing: AppSpace.md,
+                          runSpacing: AppSpace.md,
+                          children: _accentChoices(
+                            context,
+                            state,
+                            cardWidth: width,
+                            onSelected: () =>
+                                Navigator.of(overlayContext).pop(),
+                          ),
+                        );
+                      },
                     ),
                   ),
                 ),
@@ -778,7 +793,9 @@ class _AccentChoice extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.isDevice = false,
+    this.width = 72,
   });
+  final double width;
   final String label;
   final Color color;
   final bool selected;
@@ -795,7 +812,7 @@ class _AccentChoice extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppRadius.control),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        width: 72,
+        width: width,
         padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(
           color: selected ? color.withValues(alpha: .12) : Colors.transparent,
