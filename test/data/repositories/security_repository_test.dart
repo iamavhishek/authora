@@ -12,7 +12,6 @@ SecuritySettingsSnapshot _snapshot({bool hideCodes = false}) =>
       appLockEnabled: false,
       vaultPasswordEnabled: false,
       biometricUnlockEnabled: false,
-      appPinEnabled: false,
       screenPrivacyEnabled: true,
       hideCodes: hideCodes,
       showNextCode: false,

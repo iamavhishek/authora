@@ -228,7 +228,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get requireDeviceAuthSubtitle =>
-      'Authora खोल्न स्क्रिन लक वा बायोमेट्रिक्स, वा एप पिन प्रयोग गर्नुहोस्';
+      'Authora खोल्न आफ्नो स्क्रिन लक वा बायोमेट्रिक्स प्रयोग गर्नुहोस्';
 
   @override
   String get screenPrivacy => 'स्क्रिन गोप्य राख्ने';
@@ -584,11 +584,11 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get setProtectionDesc =>
-      'स्क्रिन लक, बायोमेट्रिक्स वा एप पिनबाट एप पहुँच सुरक्षित गर्नुहोस्।';
+      'स्क्रिन लक वा बायोमेट्रिक्सले एप पहुँच सुरक्षित गर्नुहोस्।';
 
   @override
   String get requireDeviceAuthOnboardingSubtitle =>
-      'Authora खोल्न स्क्रिन लक वा बायोमेट्रिक्स, वा एप पिन प्रयोग गर्नुहोस्';
+      'Authora खोल्न आफ्नो स्क्रिन लक वा बायोमेट्रिक्स प्रयोग गर्नुहोस्';
 
   @override
   String get authoraLocked => 'Authora लक छ';
@@ -1077,7 +1077,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get vaultPasswordSetupHint =>
-      'यो पासवर्डले तपाईंका सबै खाता कुञ्जी र इन्क्रिप्ट गरिएका निर्यात सुरक्षित गर्छ। यसलाई सुरक्षित राख्नुहोस्: यो पुनः प्राप्त गर्न सकिँदैन। एप पिन, स्क्रिन लक वा बायोमेट्रिक्स नभएका यन्त्रमा, Authora खोल्दा हरेक पटक यो प्रविष्ट गर्नुपर्छ।';
+      'यो पासवर्डले तपाईंका सबै खाता कुञ्जी र इन्क्रिप्ट गरिएका निर्यात सुरक्षित गर्छ। यसलाई सुरक्षित राख्नुहोस्: यो पुनः प्राप्त गर्न सकिँदैन। स्क्रिन लक वा बायोमेट्रिक्स नभएका यन्त्रमा, Authora खोल्दा हरेक पटक यो प्रविष्ट गर्नुपर्छ।';
 
   @override
   String get vaultPasswordUnlockHint =>
@@ -1093,7 +1093,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get deviceLockRemovedNotice =>
-      'यो फोनमा अब स्क्रिन लक छैन। आफ्नो भल्ट पासवर्ड प्रयोग गर्नुहोस्, त्यसपछि स्क्रिन लक वा एप पिन सेट गर्नुहोस्।';
+      'यो फोनमा अब स्क्रिन लक छैन। आफ्नो भल्ट पासवर्ड प्रयोग गर्नुहोस्, त्यसपछि फोन सेटिङमा स्क्रिन लक सेट गर्नुहोस्।';
 
   @override
   String get confirmVaultPasswordTitle => 'भल्ट पासवर्ड पुष्टि गर्नुहोस्';
@@ -1181,81 +1181,15 @@ class AppLocalizationsNe extends AppLocalizations {
       'पहिले स्क्रिन लक वा बायोमेट्रिक्स सेटअप गर्नुहोस्।';
 
   @override
-  String get pinCreateTitle => 'एप पिन बनाउनुहोस्';
-
-  @override
-  String get pinConfirmTitle => 'पिन पुष्टि गर्नुहोस्';
-
-  @override
-  String get pinEnterTitle => 'एप पिन प्रविष्ट गर्नुहोस्';
-
-  @override
-  String get pinSetupHint =>
-      'एप पहुँच र संवेदनशील सेटिङहरू सुरक्षित गर्न छ अंक छान्नुहोस्।';
-
-  @override
-  String get pinUnlockHint =>
-      'आफ्नो पहिचान पुष्टि गर्न Authora पिन प्रयोग गर्नुहोस्।';
-
-  @override
-  String get pinMismatch => 'पिनहरू मिलेनन्। फेरि प्रयास गर्नुहोस्।';
-
-  @override
-  String get pinIncorrect => 'गलत पिन। फेरि प्रयास गर्नुहोस्।';
-
-  @override
-  String get pinUnavailable =>
-      'पिन जाँच वा बचत गर्न सकिएन। फेरि प्रयास गर्नुहोस्।';
-
-  @override
-  String pinRetryAfter(int seconds) {
-    return 'धेरै प्रयास भए। $seconds सेकेन्डपछि फेरि प्रयास गर्नुहोस्।';
-  }
-
-  @override
-  String pinRetryAfterMinutes(int minutes, int seconds) {
-    return 'धेरै प्रयास भए। $minutes मिनेट $seconds सेकेन्डपछि फेरि प्रयास गर्नुहोस्।';
-  }
-
-  @override
-  String pinDigitsEntered(int count) {
-    return 'पिनका ६ मध्ये $count अंक प्रविष्ट भए';
-  }
-
-  @override
-  String get pinDeleteDigit => 'अन्तिम अंक मेटाउनुहोस्';
-
-  @override
-  String get pinSetTitle => 'एप पिन राख्नुहोस्';
-
-  @override
-  String get pinChangeTitle => 'एप पिन बदल्नुहोस्';
-
-  @override
-  String get pinSettingHint =>
-      'PIN बाट खोल्नुहोस् वा स्क्रिन लक वा बायोमेट्रिक्सको विकल्पको रूपमा प्रयोग गर्नुहोस्।';
-
-  @override
-  String get pinRemoveTitle => 'एप पिन हटाउनुहोस्';
-
-  @override
-  String get pinRemoveHint =>
-      'PIN हटाउनुहोस्। स्क्रिन लक वा बायोमेट्रिक्स सक्षम भए एप लक चालु रहन्छ।';
-
-  @override
   String get appAuthenticationUnavailable =>
-      'पहिले स्क्रिन लक वा बायोमेट्रिक्स सेटअप गर्नुहोस्, वा एप पिन राख्नुहोस्।';
+      'पहिले स्क्रिन लक वा बायोमेट्रिक्स सेट गर्नुहोस्।';
 
   @override
   String get deviceAuthPasswordNotice =>
-      'स्क्रिन लक वा एप पिन नभएको अवस्थामा, Authora ले तपाईंलाई प्रमाणित गर्न वा अनलक गर्न आवश्यक पर्दा हरेक पटक भल्ट पासवर्ड सोध्नेछ।';
+      'एप लक बन्द हुँदा, Authora ले तपाईंलाई प्रमाणित गर्न वा अनलक गर्न आवश्यक पर्दा हरेक पटक भल्ट पासवर्ड सोध्नेछ।';
 
   @override
   String get useBiometrics => 'स्क्रिन लक वा बायोमेट्रिक्स प्रयोग गर्नुहोस्';
-
-  @override
-  String get useBiometricsHint =>
-      'पहिले स्क्रिन लक वा बायोमेट्रिक्स प्रयास गर्नुहोस्; विकल्पको रूपमा PIN राख्नुहोस्।';
 
   @override
   String get biometricSwitchFailed =>
@@ -1281,9 +1215,6 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get onlineServiceIconsDescription =>
       'thesvg.org बाट लोगो डाउनलोड गर्नुहोस्। यसले सेवाका नाम र तपाईंको IP ठेगाना साझा गर्छ। बन्द हुँदा नामको पहिलो अक्षर देखिन्छ।';
-
-  @override
-  String get usePin => 'PIN प्रयोग गर्नुहोस्';
 
   @override
   String get useVaultPassword => 'भल्ट पासवर्ड प्रयोग गर्नुहोस्';
@@ -1341,12 +1272,6 @@ class AppLocalizationsNe extends AppLocalizations {
       'Authora खोल्न स्क्रिन लक, औँठाछाप वा अनुहार प्रयोग गर्नुहोस्।';
 
   @override
-  String get appPinTitle => 'एप पिन';
-
-  @override
-  String get pinManageHint => 'आफ्नो एप पिन परिवर्तन वा हटाउनुहोस्।';
-
-  @override
   String get privacySection => 'गोपनीयता';
 
   @override
@@ -1363,22 +1288,8 @@ class AppLocalizationsNe extends AppLocalizations {
       'यी फाइलहरू पासवर्डबिना पढ्न मिल्छ। निजी राख्नुहोस्।';
 
   @override
-  String get removePinWithoutDeviceLockTitle => 'एप पिन हटाउने?';
-
-  @override
-  String get removePinWithoutDeviceLockMessage =>
-      'यो यन्त्रमा स्क्रिन लक छैन। एप पिन बिना, Authora खोल्दा हरेक पटक तपाईंको भल्ट पासवर्ड चाहिनेछ। इन्क्रिप्टेड डाटाबेस सुरक्षित रहन्छ।';
-
-  @override
-  String get removePinSwitchToScreenLockTitle => 'एप पिन हटाउने?';
-
-  @override
-  String get removePinSwitchToScreenLockMessage =>
-      'एप लक चालु रहन्छ। पिन हटाएपछि, Authora खोल्न आफ्नो फोनको स्क्रिन लक वा बायोमेट्रिक्स प्रयोग गर्नुहोस्।';
-
-  @override
   String get appLockExplanation =>
-      'तपाईंको स्क्रिन लक वा बायोमेट्रिक्स, वा एप पिन सक्षम भएमा एप लक चालु हुन्छ।';
+      'स्क्रिन लक वा बायोमेट्रिक्स सक्षम भएमा एप लक चालु हुन्छ।';
 
   @override
   String get vaultMissingTitle => 'सुरक्षित खाताहरू भेटिएनन्';

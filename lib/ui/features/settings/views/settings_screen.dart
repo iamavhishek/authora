@@ -15,7 +15,7 @@ import 'package:authora/ui/core/design/app_section_header.dart';
 import 'package:authora/ui/core/design/app_tile.dart';
 import 'package:authora/ui/core/design/design_tokens.dart';
 import 'package:authora/ui/core/online_icons_toggle.dart';
-import 'package:authora/ui/features/security/views/app_pin_setting.dart';
+import 'package:authora/ui/features/security/views/biometric_setting.dart';
 import 'package:authora/ui/features/security/views/device_lock_builder.dart';
 import 'package:authora/ui/features/security/views/device_lock_notice.dart';
 import 'package:authora/ui/features/security/views/security_protection_confirmation.dart';
@@ -32,9 +32,6 @@ class SettingsScreen extends StatelessWidget {
   ) => BlocListener<SecurityMutationBloc, SecurityMutationState>(
     listener: (context, mutation) {
       if (mutation.status == SecurityMutationStatus.success) {
-        context.read<SecurityQueryBloc>().add(
-          const SecurityQueryEvent.refresh(),
-        );
         if (mutation.message case final message?) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(localizeMessage(context.l10n, message))),
@@ -64,6 +61,26 @@ class SettingsScreen extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
                 children: [
+                  if (state.status == SecurityQueryStatus.error) ...[
+                    Card(
+                      color: Theme.of(context).colorScheme.errorContainer,
+                      child: ListTile(
+                        leading: Icon(
+                          LucideIcons.triangleAlert,
+                          color: Theme.of(context).colorScheme.onErrorContainer,
+                        ),
+                        title: Text(l10n.couldNotLoadSecurity),
+                        trailing: TextButton(
+                          onPressed: () =>
+                              context.read<SecurityQueryBloc>().add(
+                                const SecurityQueryEvent.load(),
+                              ),
+                          child: Text(l10n.retry),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpace.lg),
+                  ],
                   AppSectionHeader(l10n.securitySection),
                   DeviceLockBuilder(
                     builder: (context, hasDeviceLock) => AppGroup(
@@ -75,15 +92,10 @@ class SettingsScreen extends StatelessWidget {
                         // still be turned off).
                         if (hasDeviceLock || state.biometricUnlockEnabled)
                           const BiometricSetting(),
-                        AppPinSetting(
-                          enabled: state.appPinEnabled,
-                          showBiometrics: false,
-                          onOpen: () => context.pushNamed(RouteNames.appPin),
-                        ),
                       ],
                     ),
                   ),
-                  DeviceLockNotice(show: !state.appPinEnabled),
+                  DeviceLockNotice(show: !state.biometricUnlockEnabled),
                   const SizedBox(height: AppSpace.xl),
                   AppSectionHeader(l10n.privacySection),
                   AppGroup(
@@ -262,10 +274,20 @@ class SettingsScreen extends StatelessWidget {
                         title: l10n.brandIconsCredit,
                         subtitle: 'The SVG · https://thesvg.org/',
                       ),
-                      AppTile.info(
-                        icon: LucideIcons.info,
-                        title: l10n.appTitle,
-                        subtitle: l10n.versionNumber(appVersion),
+                      FutureBuilder<String>(
+                        future: appVersion,
+                        builder: (context, snapshot) {
+                          final version = snapshot.data;
+                          return AppTile.info(
+                            icon: LucideIcons.info,
+                            title: l10n.appTitle,
+                            subtitle: l10n.versionNumber(
+                              version == null || version.isEmpty
+                                  ? '…'
+                                  : version,
+                            ),
+                          );
+                        },
                       ),
                     ],
                   ),

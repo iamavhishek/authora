@@ -4,10 +4,13 @@ part 'security_mutation_event.freezed.dart';
 
 @Freezed(toStringOverride: false)
 sealed class SecurityMutationEvent with _$SecurityMutationEvent {
-  const factory SecurityMutationEvent.copySensitiveCode(String code) =
-      SecurityMutationCopySensitiveCode;
+  const factory SecurityMutationEvent.createVaultPassword({
+    required Future<String?> Function() requestPassword,
+  }) = SecurityMutationCreateVaultPassword;
   const factory SecurityMutationEvent.setAppLock(bool enabled) =
       SecurityMutationSetAppLock;
+  const factory SecurityMutationEvent.setBiometrics(bool enabled) =
+      SecurityMutationSetBiometrics;
   const factory SecurityMutationEvent.setScreenPrivacy(bool enabled) =
       SecurityMutationSetScreenPrivacy;
   const factory SecurityMutationEvent.setCodesHidden(bool hidden) =

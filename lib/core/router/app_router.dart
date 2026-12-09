@@ -15,7 +15,6 @@ import 'package:authora/presentation/trash/bloc/query/trash_query_event.dart';
 import 'package:authora/ui/features/add_account/views/add_account_sheet.dart';
 import 'package:authora/ui/features/add_account/views/edit_account_page.dart';
 import 'package:authora/ui/features/home/views/home_screen.dart';
-import 'package:authora/ui/features/security/views/app_pin_screen.dart';
 import 'package:authora/ui/features/settings/views/settings_screen.dart';
 import 'package:authora/ui/features/tags/views/tags_screen.dart';
 import 'package:authora/ui/features/transfer/views/account_transfer_screen.dart';
@@ -54,11 +53,6 @@ final GoRouter appRouter = GoRouter(
       name: RouteNames.settings,
       path: RoutePaths.settings,
       builder: (context, state) => const SettingsScreen(),
-    ),
-    GoRoute(
-      name: RouteNames.appPin,
-      path: RoutePaths.appPin,
-      builder: (context, state) => const AppPinScreen(),
     ),
     GoRoute(
       name: RouteNames.tags,

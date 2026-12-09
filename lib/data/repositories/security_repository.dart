@@ -1,4 +1,3 @@
-import 'package:authora/data/services/app_pin_service.dart';
 import 'package:authora/data/services/security_service.dart';
 
 class SecuritySettings {
@@ -13,7 +12,6 @@ class SecuritySettings {
     required this.onboardingComplete,
     this.vaultPasswordEnabled = false,
     this.biometricUnlockEnabled = false,
-    this.appPinEnabled = false,
     this.localeCode = 'system',
     this.tapToCopyEnabled = false,
     this.copyWhenHiddenEnabled = false,
@@ -21,12 +19,11 @@ class SecuritySettings {
     this.showAccountName = true,
     this.accountSort = 'oldest',
     this.gridViewEnabled = false,
-    this.vaultOrphaned = false,
+    this.vaultMissing = false,
   });
   final bool appLockEnabled;
   final bool vaultPasswordEnabled;
   final bool biometricUnlockEnabled;
-  final bool appPinEnabled;
   final bool screenPrivacyEnabled;
   final bool hideCodes;
   final bool showNextCode;
@@ -41,7 +38,7 @@ class SecuritySettings {
   final int? deviceAccent;
   final bool onboardingComplete;
   final String localeCode;
-  final bool vaultOrphaned;
+  final bool vaultMissing;
 }
 
 class SecurityRepository {
@@ -89,7 +86,6 @@ class SecurityRepository {
         appLockEnabled: snapshot.appLockEnabled,
         vaultPasswordEnabled: snapshot.vaultPasswordEnabled,
         biometricUnlockEnabled: snapshot.biometricUnlockEnabled,
-        appPinEnabled: snapshot.appPinEnabled,
         screenPrivacyEnabled: snapshot.screenPrivacyEnabled,
         hideCodes: snapshot.hideCodes,
         showNextCode: snapshot.showNextCode,
@@ -104,25 +100,24 @@ class SecurityRepository {
         deviceAccent: snapshot.deviceAccent,
         onboardingComplete: snapshot.onboardingComplete,
         localeCode: snapshot.localeCode,
-        vaultOrphaned: snapshot.vaultOrphaned,
+        vaultMissing: snapshot.vaultMissing,
       );
 
   Future<bool> canAuthenticate() => _service.canAuthenticate();
   Future<bool> canProtectApp() => _service.canProtectApp();
   Future<bool> hasBiometrics() => _service.hasBiometrics();
   Future<bool> hasDeviceLock() => _service.hasDeviceLock();
-  Future<bool> hasAppPin() => _service.hasAppPin();
-  Future<void> setAppPin(String pin) => _mutate(() => _service.setAppPin(pin));
-  Future<void> removeAppPin() => _mutate(_service.removeAppPin);
+  Future<bool> isAppLockEnabled() => _service.isAppLockEnabled();
+  Future<bool> isBiometricUnlockEnabled() =>
+      _service.isBiometricUnlockEnabled();
   Future<bool> disableBiometrics() => _mutate(_service.disableBiometrics);
   Future<bool> switchToBiometrics() => _mutate(_service.switchToBiometrics);
-  Future<PinVerification> verifyAppPin(String pin) =>
-      _service.verifyAppPin(pin);
-  Future<Duration> lockRemaining() => _service.lockRemaining();
-  void setPinAuthentication(Future<bool> Function()? callback) =>
-      _service.setPinAuthentication(callback);
   void setPasswordConfirmation(Future<bool> Function()? callback) =>
       _service.setPasswordConfirmation(callback);
+  void setPasswordRequester(Future<String?> Function()? callback) =>
+      _service.setPasswordRequester(callback);
+  bool get hasPasswordRequester => _service.hasPasswordRequester;
+  Future<String?> requestVaultPassword() => _service.requestVaultPassword();
   Future<bool> authenticate() => _service.authenticate();
   Future<void> verifyVaultPassword(String password) =>
       _service.verifyVaultPassword(password);
@@ -132,15 +127,12 @@ class SecurityRepository {
       _service.setupVaultPassword(requestPassword);
   Future<bool> isVaultReady() => _service.isVaultReady();
   Future<bool> unlockWithPassword(
-    Future<String?> Function() requestPassword, {
-    bool usePin = false,
-  }) => _service.unlockWithPassword(requestPassword, usePin: usePin);
+    Future<String?> Function() requestPassword,
+  ) => _service.unlockWithPassword(requestPassword);
   Future<bool> recoverWithPassword(
     Future<String?> Function() requestPassword,
   ) => _service.recoverWithPassword(requestPassword);
-  Future<bool> unlockAccounts({bool usePin = false}) => usePin
-      ? _service.unlockAccounts(usePin: true)
-      : _service.unlockAccounts();
+  Future<bool> unlockAccounts() => _service.unlockAccounts();
   void setVaultUnlockStarted(void Function()? callback) =>
       _service.setVaultUnlockStarted(callback);
   void clearVaultKey() => _service.clearVaultKey();

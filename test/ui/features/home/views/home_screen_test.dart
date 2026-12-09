@@ -37,6 +37,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:reactive_forms/reactive_forms.dart';
 
+import '../../../../support/security_mutation_sync.dart';
+
 class _MockSecureStorage extends Mock implements FlutterSecureStorage {}
 
 class _MockSecurityRepository extends Mock implements SecurityRepository {}
@@ -193,40 +195,42 @@ Future<_MockSecurityRepository> _pumpHome(
         ],
         // MaterialApp.router so editor navigation uses the real named
         // routes (/edit/:id), exactly as in production.
-        child: MaterialApp.router(
-          localizationsDelegates: appLocalizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          routerConfig: GoRouter(
-            routes: [
-              GoRoute(
-                path: '/',
-                builder: (context, state) => const HomeScreen(),
-              ),
-              if (withPlaceholderRoute)
+        child: SecurityMutationSync(
+          child: MaterialApp.router(
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            routerConfig: GoRouter(
+              routes: [
                 GoRoute(
-                  path: '/other',
-                  builder: (context, state) =>
-                      const Scaffold(body: Text('Other')),
+                  path: '/',
+                  builder: (context, state) => const HomeScreen(),
                 ),
-              GoRoute(
-                path: '/edit/:id',
-                name: RouteNames.editAccount,
-                builder: (context, state) {
-                  final accountId = state.pathParameters['id']!;
-                  return BlocProvider(
-                    create: (_) =>
-                        AccountDetailsQueryBloc(repository)
-                          ..add(AccountDetailsRequested(accountId)),
-                    child: EditAccountPage(accountId: accountId),
-                  );
-                },
-              ),
-            ],
-          ),
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context)
-                .copyWith(textScaler: TextScaler.linear(textScale)),
-            child: child!,
+                if (withPlaceholderRoute)
+                  GoRoute(
+                    path: '/other',
+                    builder: (context, state) =>
+                        const Scaffold(body: Text('Other')),
+                  ),
+                GoRoute(
+                  path: '/edit/:id',
+                  name: RouteNames.editAccount,
+                  builder: (context, state) {
+                    final accountId = state.pathParameters['id']!;
+                    return BlocProvider(
+                      create: (_) =>
+                          AccountDetailsQueryBloc(repository)
+                            ..add(AccountDetailsRequested(accountId)),
+                      child: EditAccountPage(accountId: accountId),
+                    );
+                  },
+                ),
+              ],
+            ),
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(textScale)),
+              child: child!,
+            ),
           ),
         ),
       ),

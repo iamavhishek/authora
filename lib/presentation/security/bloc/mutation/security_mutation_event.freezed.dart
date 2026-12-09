@@ -52,12 +52,13 @@ extension SecurityMutationEventPatterns on SecurityMutationEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SecurityMutationCopySensitiveCode value)?  copySensitiveCode,TResult Function( SecurityMutationSetAppLock value)?  setAppLock,TResult Function( SecurityMutationSetScreenPrivacy value)?  setScreenPrivacy,TResult Function( SecurityMutationSetCodesHidden value)?  setCodesHidden,TResult Function( SecurityMutationSetNextCodeShown value)?  setNextCodeShown,TResult Function( SecurityMutationSetOnlineIcons value)?  setOnlineIcons,TResult Function( SecurityMutationSetCopyWhenHidden value)?  setCopyWhenHidden,TResult Function( SecurityMutationSetTapToCopy value)?  setTapToCopy,TResult Function( SecurityMutationSetAccountNameShown value)?  setAccountNameShown,TResult Function( SecurityMutationSetAccountSort value)?  setAccountSort,TResult Function( SecurityMutationSetGridView value)?  setGridView,TResult Function( SecurityMutationSetThemeMode value)?  setThemeMode,TResult Function( SecurityMutationSetAccentColor value)?  setAccentColor,TResult Function( SecurityMutationSetLocaleCode value)?  setLocaleCode,TResult Function( SecurityMutationReset value)?  reset,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SecurityMutationCreateVaultPassword value)?  createVaultPassword,TResult Function( SecurityMutationSetAppLock value)?  setAppLock,TResult Function( SecurityMutationSetBiometrics value)?  setBiometrics,TResult Function( SecurityMutationSetScreenPrivacy value)?  setScreenPrivacy,TResult Function( SecurityMutationSetCodesHidden value)?  setCodesHidden,TResult Function( SecurityMutationSetNextCodeShown value)?  setNextCodeShown,TResult Function( SecurityMutationSetOnlineIcons value)?  setOnlineIcons,TResult Function( SecurityMutationSetCopyWhenHidden value)?  setCopyWhenHidden,TResult Function( SecurityMutationSetTapToCopy value)?  setTapToCopy,TResult Function( SecurityMutationSetAccountNameShown value)?  setAccountNameShown,TResult Function( SecurityMutationSetAccountSort value)?  setAccountSort,TResult Function( SecurityMutationSetGridView value)?  setGridView,TResult Function( SecurityMutationSetThemeMode value)?  setThemeMode,TResult Function( SecurityMutationSetAccentColor value)?  setAccentColor,TResult Function( SecurityMutationSetLocaleCode value)?  setLocaleCode,TResult Function( SecurityMutationReset value)?  reset,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case SecurityMutationCopySensitiveCode() when copySensitiveCode != null:
-return copySensitiveCode(_that);case SecurityMutationSetAppLock() when setAppLock != null:
-return setAppLock(_that);case SecurityMutationSetScreenPrivacy() when setScreenPrivacy != null:
+case SecurityMutationCreateVaultPassword() when createVaultPassword != null:
+return createVaultPassword(_that);case SecurityMutationSetAppLock() when setAppLock != null:
+return setAppLock(_that);case SecurityMutationSetBiometrics() when setBiometrics != null:
+return setBiometrics(_that);case SecurityMutationSetScreenPrivacy() when setScreenPrivacy != null:
 return setScreenPrivacy(_that);case SecurityMutationSetCodesHidden() when setCodesHidden != null:
 return setCodesHidden(_that);case SecurityMutationSetNextCodeShown() when setNextCodeShown != null:
 return setNextCodeShown(_that);case SecurityMutationSetOnlineIcons() when setOnlineIcons != null:
@@ -88,12 +89,13 @@ return reset(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SecurityMutationCopySensitiveCode value)  copySensitiveCode,required TResult Function( SecurityMutationSetAppLock value)  setAppLock,required TResult Function( SecurityMutationSetScreenPrivacy value)  setScreenPrivacy,required TResult Function( SecurityMutationSetCodesHidden value)  setCodesHidden,required TResult Function( SecurityMutationSetNextCodeShown value)  setNextCodeShown,required TResult Function( SecurityMutationSetOnlineIcons value)  setOnlineIcons,required TResult Function( SecurityMutationSetCopyWhenHidden value)  setCopyWhenHidden,required TResult Function( SecurityMutationSetTapToCopy value)  setTapToCopy,required TResult Function( SecurityMutationSetAccountNameShown value)  setAccountNameShown,required TResult Function( SecurityMutationSetAccountSort value)  setAccountSort,required TResult Function( SecurityMutationSetGridView value)  setGridView,required TResult Function( SecurityMutationSetThemeMode value)  setThemeMode,required TResult Function( SecurityMutationSetAccentColor value)  setAccentColor,required TResult Function( SecurityMutationSetLocaleCode value)  setLocaleCode,required TResult Function( SecurityMutationReset value)  reset,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SecurityMutationCreateVaultPassword value)  createVaultPassword,required TResult Function( SecurityMutationSetAppLock value)  setAppLock,required TResult Function( SecurityMutationSetBiometrics value)  setBiometrics,required TResult Function( SecurityMutationSetScreenPrivacy value)  setScreenPrivacy,required TResult Function( SecurityMutationSetCodesHidden value)  setCodesHidden,required TResult Function( SecurityMutationSetNextCodeShown value)  setNextCodeShown,required TResult Function( SecurityMutationSetOnlineIcons value)  setOnlineIcons,required TResult Function( SecurityMutationSetCopyWhenHidden value)  setCopyWhenHidden,required TResult Function( SecurityMutationSetTapToCopy value)  setTapToCopy,required TResult Function( SecurityMutationSetAccountNameShown value)  setAccountNameShown,required TResult Function( SecurityMutationSetAccountSort value)  setAccountSort,required TResult Function( SecurityMutationSetGridView value)  setGridView,required TResult Function( SecurityMutationSetThemeMode value)  setThemeMode,required TResult Function( SecurityMutationSetAccentColor value)  setAccentColor,required TResult Function( SecurityMutationSetLocaleCode value)  setLocaleCode,required TResult Function( SecurityMutationReset value)  reset,}){
 final _that = this;
 switch (_that) {
-case SecurityMutationCopySensitiveCode():
-return copySensitiveCode(_that);case SecurityMutationSetAppLock():
-return setAppLock(_that);case SecurityMutationSetScreenPrivacy():
+case SecurityMutationCreateVaultPassword():
+return createVaultPassword(_that);case SecurityMutationSetAppLock():
+return setAppLock(_that);case SecurityMutationSetBiometrics():
+return setBiometrics(_that);case SecurityMutationSetScreenPrivacy():
 return setScreenPrivacy(_that);case SecurityMutationSetCodesHidden():
 return setCodesHidden(_that);case SecurityMutationSetNextCodeShown():
 return setNextCodeShown(_that);case SecurityMutationSetOnlineIcons():
@@ -120,12 +122,13 @@ return reset(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SecurityMutationCopySensitiveCode value)?  copySensitiveCode,TResult? Function( SecurityMutationSetAppLock value)?  setAppLock,TResult? Function( SecurityMutationSetScreenPrivacy value)?  setScreenPrivacy,TResult? Function( SecurityMutationSetCodesHidden value)?  setCodesHidden,TResult? Function( SecurityMutationSetNextCodeShown value)?  setNextCodeShown,TResult? Function( SecurityMutationSetOnlineIcons value)?  setOnlineIcons,TResult? Function( SecurityMutationSetCopyWhenHidden value)?  setCopyWhenHidden,TResult? Function( SecurityMutationSetTapToCopy value)?  setTapToCopy,TResult? Function( SecurityMutationSetAccountNameShown value)?  setAccountNameShown,TResult? Function( SecurityMutationSetAccountSort value)?  setAccountSort,TResult? Function( SecurityMutationSetGridView value)?  setGridView,TResult? Function( SecurityMutationSetThemeMode value)?  setThemeMode,TResult? Function( SecurityMutationSetAccentColor value)?  setAccentColor,TResult? Function( SecurityMutationSetLocaleCode value)?  setLocaleCode,TResult? Function( SecurityMutationReset value)?  reset,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SecurityMutationCreateVaultPassword value)?  createVaultPassword,TResult? Function( SecurityMutationSetAppLock value)?  setAppLock,TResult? Function( SecurityMutationSetBiometrics value)?  setBiometrics,TResult? Function( SecurityMutationSetScreenPrivacy value)?  setScreenPrivacy,TResult? Function( SecurityMutationSetCodesHidden value)?  setCodesHidden,TResult? Function( SecurityMutationSetNextCodeShown value)?  setNextCodeShown,TResult? Function( SecurityMutationSetOnlineIcons value)?  setOnlineIcons,TResult? Function( SecurityMutationSetCopyWhenHidden value)?  setCopyWhenHidden,TResult? Function( SecurityMutationSetTapToCopy value)?  setTapToCopy,TResult? Function( SecurityMutationSetAccountNameShown value)?  setAccountNameShown,TResult? Function( SecurityMutationSetAccountSort value)?  setAccountSort,TResult? Function( SecurityMutationSetGridView value)?  setGridView,TResult? Function( SecurityMutationSetThemeMode value)?  setThemeMode,TResult? Function( SecurityMutationSetAccentColor value)?  setAccentColor,TResult? Function( SecurityMutationSetLocaleCode value)?  setLocaleCode,TResult? Function( SecurityMutationReset value)?  reset,}){
 final _that = this;
 switch (_that) {
-case SecurityMutationCopySensitiveCode() when copySensitiveCode != null:
-return copySensitiveCode(_that);case SecurityMutationSetAppLock() when setAppLock != null:
-return setAppLock(_that);case SecurityMutationSetScreenPrivacy() when setScreenPrivacy != null:
+case SecurityMutationCreateVaultPassword() when createVaultPassword != null:
+return createVaultPassword(_that);case SecurityMutationSetAppLock() when setAppLock != null:
+return setAppLock(_that);case SecurityMutationSetBiometrics() when setBiometrics != null:
+return setBiometrics(_that);case SecurityMutationSetScreenPrivacy() when setScreenPrivacy != null:
 return setScreenPrivacy(_that);case SecurityMutationSetCodesHidden() when setCodesHidden != null:
 return setCodesHidden(_that);case SecurityMutationSetNextCodeShown() when setNextCodeShown != null:
 return setNextCodeShown(_that);case SecurityMutationSetOnlineIcons() when setOnlineIcons != null:
@@ -155,11 +158,12 @@ return reset(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String code)?  copySensitiveCode,TResult Function( bool enabled)?  setAppLock,TResult Function( bool enabled)?  setScreenPrivacy,TResult Function( bool hidden)?  setCodesHidden,TResult Function( bool shown)?  setNextCodeShown,TResult Function( bool enabled)?  setOnlineIcons,TResult Function( bool enabled)?  setCopyWhenHidden,TResult Function( bool enabled)?  setTapToCopy,TResult Function( bool shown)?  setAccountNameShown,TResult Function( String sort)?  setAccountSort,TResult Function( bool enabled)?  setGridView,TResult Function( String mode)?  setThemeMode,TResult Function( String color)?  setAccentColor,TResult Function( String code)?  setLocaleCode,TResult Function()?  reset,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( Future<String?> Function() requestPassword)?  createVaultPassword,TResult Function( bool enabled)?  setAppLock,TResult Function( bool enabled)?  setBiometrics,TResult Function( bool enabled)?  setScreenPrivacy,TResult Function( bool hidden)?  setCodesHidden,TResult Function( bool shown)?  setNextCodeShown,TResult Function( bool enabled)?  setOnlineIcons,TResult Function( bool enabled)?  setCopyWhenHidden,TResult Function( bool enabled)?  setTapToCopy,TResult Function( bool shown)?  setAccountNameShown,TResult Function( String sort)?  setAccountSort,TResult Function( bool enabled)?  setGridView,TResult Function( String mode)?  setThemeMode,TResult Function( String color)?  setAccentColor,TResult Function( String code)?  setLocaleCode,TResult Function()?  reset,required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case SecurityMutationCopySensitiveCode() when copySensitiveCode != null:
-return copySensitiveCode(_that.code);case SecurityMutationSetAppLock() when setAppLock != null:
-return setAppLock(_that.enabled);case SecurityMutationSetScreenPrivacy() when setScreenPrivacy != null:
+case SecurityMutationCreateVaultPassword() when createVaultPassword != null:
+return createVaultPassword(_that.requestPassword);case SecurityMutationSetAppLock() when setAppLock != null:
+return setAppLock(_that.enabled);case SecurityMutationSetBiometrics() when setBiometrics != null:
+return setBiometrics(_that.enabled);case SecurityMutationSetScreenPrivacy() when setScreenPrivacy != null:
 return setScreenPrivacy(_that.enabled);case SecurityMutationSetCodesHidden() when setCodesHidden != null:
 return setCodesHidden(_that.hidden);case SecurityMutationSetNextCodeShown() when setNextCodeShown != null:
 return setNextCodeShown(_that.shown);case SecurityMutationSetOnlineIcons() when setOnlineIcons != null:
@@ -190,11 +194,12 @@ return reset();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String code)  copySensitiveCode,required TResult Function( bool enabled)  setAppLock,required TResult Function( bool enabled)  setScreenPrivacy,required TResult Function( bool hidden)  setCodesHidden,required TResult Function( bool shown)  setNextCodeShown,required TResult Function( bool enabled)  setOnlineIcons,required TResult Function( bool enabled)  setCopyWhenHidden,required TResult Function( bool enabled)  setTapToCopy,required TResult Function( bool shown)  setAccountNameShown,required TResult Function( String sort)  setAccountSort,required TResult Function( bool enabled)  setGridView,required TResult Function( String mode)  setThemeMode,required TResult Function( String color)  setAccentColor,required TResult Function( String code)  setLocaleCode,required TResult Function()  reset,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( Future<String?> Function() requestPassword)  createVaultPassword,required TResult Function( bool enabled)  setAppLock,required TResult Function( bool enabled)  setBiometrics,required TResult Function( bool enabled)  setScreenPrivacy,required TResult Function( bool hidden)  setCodesHidden,required TResult Function( bool shown)  setNextCodeShown,required TResult Function( bool enabled)  setOnlineIcons,required TResult Function( bool enabled)  setCopyWhenHidden,required TResult Function( bool enabled)  setTapToCopy,required TResult Function( bool shown)  setAccountNameShown,required TResult Function( String sort)  setAccountSort,required TResult Function( bool enabled)  setGridView,required TResult Function( String mode)  setThemeMode,required TResult Function( String color)  setAccentColor,required TResult Function( String code)  setLocaleCode,required TResult Function()  reset,}) {final _that = this;
 switch (_that) {
-case SecurityMutationCopySensitiveCode():
-return copySensitiveCode(_that.code);case SecurityMutationSetAppLock():
-return setAppLock(_that.enabled);case SecurityMutationSetScreenPrivacy():
+case SecurityMutationCreateVaultPassword():
+return createVaultPassword(_that.requestPassword);case SecurityMutationSetAppLock():
+return setAppLock(_that.enabled);case SecurityMutationSetBiometrics():
+return setBiometrics(_that.enabled);case SecurityMutationSetScreenPrivacy():
 return setScreenPrivacy(_that.enabled);case SecurityMutationSetCodesHidden():
 return setCodesHidden(_that.hidden);case SecurityMutationSetNextCodeShown():
 return setNextCodeShown(_that.shown);case SecurityMutationSetOnlineIcons():
@@ -221,11 +226,12 @@ return reset();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String code)?  copySensitiveCode,TResult? Function( bool enabled)?  setAppLock,TResult? Function( bool enabled)?  setScreenPrivacy,TResult? Function( bool hidden)?  setCodesHidden,TResult? Function( bool shown)?  setNextCodeShown,TResult? Function( bool enabled)?  setOnlineIcons,TResult? Function( bool enabled)?  setCopyWhenHidden,TResult? Function( bool enabled)?  setTapToCopy,TResult? Function( bool shown)?  setAccountNameShown,TResult? Function( String sort)?  setAccountSort,TResult? Function( bool enabled)?  setGridView,TResult? Function( String mode)?  setThemeMode,TResult? Function( String color)?  setAccentColor,TResult? Function( String code)?  setLocaleCode,TResult? Function()?  reset,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( Future<String?> Function() requestPassword)?  createVaultPassword,TResult? Function( bool enabled)?  setAppLock,TResult? Function( bool enabled)?  setBiometrics,TResult? Function( bool enabled)?  setScreenPrivacy,TResult? Function( bool hidden)?  setCodesHidden,TResult? Function( bool shown)?  setNextCodeShown,TResult? Function( bool enabled)?  setOnlineIcons,TResult? Function( bool enabled)?  setCopyWhenHidden,TResult? Function( bool enabled)?  setTapToCopy,TResult? Function( bool shown)?  setAccountNameShown,TResult? Function( String sort)?  setAccountSort,TResult? Function( bool enabled)?  setGridView,TResult? Function( String mode)?  setThemeMode,TResult? Function( String color)?  setAccentColor,TResult? Function( String code)?  setLocaleCode,TResult? Function()?  reset,}) {final _that = this;
 switch (_that) {
-case SecurityMutationCopySensitiveCode() when copySensitiveCode != null:
-return copySensitiveCode(_that.code);case SecurityMutationSetAppLock() when setAppLock != null:
-return setAppLock(_that.enabled);case SecurityMutationSetScreenPrivacy() when setScreenPrivacy != null:
+case SecurityMutationCreateVaultPassword() when createVaultPassword != null:
+return createVaultPassword(_that.requestPassword);case SecurityMutationSetAppLock() when setAppLock != null:
+return setAppLock(_that.enabled);case SecurityMutationSetBiometrics() when setBiometrics != null:
+return setBiometrics(_that.enabled);case SecurityMutationSetScreenPrivacy() when setScreenPrivacy != null:
 return setScreenPrivacy(_that.enabled);case SecurityMutationSetCodesHidden() when setCodesHidden != null:
 return setCodesHidden(_that.hidden);case SecurityMutationSetNextCodeShown() when setNextCodeShown != null:
 return setNextCodeShown(_that.shown);case SecurityMutationSetOnlineIcons() when setOnlineIcons != null:
@@ -249,29 +255,29 @@ return reset();case _:
 /// @nodoc
 
 
-class SecurityMutationCopySensitiveCode implements SecurityMutationEvent {
-  const SecurityMutationCopySensitiveCode(this.code);
+class SecurityMutationCreateVaultPassword implements SecurityMutationEvent {
+  const SecurityMutationCreateVaultPassword({required this.requestPassword});
   
 
- final  String code;
+ final  Future<String?> Function() requestPassword;
 
 /// Create a copy of SecurityMutationEvent
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$SecurityMutationCopySensitiveCodeCopyWith<SecurityMutationCopySensitiveCode> get copyWith => _$SecurityMutationCopySensitiveCodeCopyWithImpl<SecurityMutationCopySensitiveCode>(this, _$identity);
+$SecurityMutationCreateVaultPasswordCopyWith<SecurityMutationCreateVaultPassword> get copyWith => _$SecurityMutationCreateVaultPasswordCopyWithImpl<SecurityMutationCreateVaultPassword>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is SecurityMutationCopySensitiveCode&&(identical(other.code, code) || other.code == code));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SecurityMutationCreateVaultPassword&&(identical(other.requestPassword, requestPassword) || other.requestPassword == requestPassword));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,code);
+    return Object.hash(runtimeType,requestPassword);
 }
 
 
@@ -279,11 +285,11 @@ int get hashCode {
 }
 
 /// @nodoc
-abstract mixin class $SecurityMutationCopySensitiveCodeCopyWith<$Res> implements $SecurityMutationEventCopyWith<$Res> {
-  factory $SecurityMutationCopySensitiveCodeCopyWith(SecurityMutationCopySensitiveCode value, $Res Function(SecurityMutationCopySensitiveCode) _then) = _$SecurityMutationCopySensitiveCodeCopyWithImpl;
+abstract mixin class $SecurityMutationCreateVaultPasswordCopyWith<$Res> implements $SecurityMutationEventCopyWith<$Res> {
+  factory $SecurityMutationCreateVaultPasswordCopyWith(SecurityMutationCreateVaultPassword value, $Res Function(SecurityMutationCreateVaultPassword) _then) = _$SecurityMutationCreateVaultPasswordCopyWithImpl;
 @useResult
 $Res call({
- String code
+ Future<String?> Function() requestPassword
 });
 
 
@@ -291,19 +297,19 @@ $Res call({
 
 }
 /// @nodoc
-class _$SecurityMutationCopySensitiveCodeCopyWithImpl<$Res>
-    implements $SecurityMutationCopySensitiveCodeCopyWith<$Res> {
-  _$SecurityMutationCopySensitiveCodeCopyWithImpl(this._self, this._then);
+class _$SecurityMutationCreateVaultPasswordCopyWithImpl<$Res>
+    implements $SecurityMutationCreateVaultPasswordCopyWith<$Res> {
+  _$SecurityMutationCreateVaultPasswordCopyWithImpl(this._self, this._then);
 
-  final SecurityMutationCopySensitiveCode _self;
-  final $Res Function(SecurityMutationCopySensitiveCode) _then;
+  final SecurityMutationCreateVaultPassword _self;
+  final $Res Function(SecurityMutationCreateVaultPassword) _then;
 
 /// Create a copy of SecurityMutationEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? code = null,}) {
-  return _then(SecurityMutationCopySensitiveCode(
-null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
-as String,
+@pragma('vm:prefer-inline') $Res call({Object? requestPassword = null,}) {
+  return _then(SecurityMutationCreateVaultPassword(
+requestPassword: null == requestPassword ? _self.requestPassword : requestPassword // ignore: cast_nullable_to_non_nullable
+as Future<String?> Function(),
   ));
 }
 
@@ -366,6 +372,70 @@ class _$SecurityMutationSetAppLockCopyWithImpl<$Res>
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') $Res call({Object? enabled = null,}) {
   return _then(SecurityMutationSetAppLock(
+null == enabled ? _self.enabled : enabled // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class SecurityMutationSetBiometrics implements SecurityMutationEvent {
+  const SecurityMutationSetBiometrics(this.enabled);
+  
+
+ final  bool enabled;
+
+/// Create a copy of SecurityMutationEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SecurityMutationSetBiometricsCopyWith<SecurityMutationSetBiometrics> get copyWith => _$SecurityMutationSetBiometricsCopyWithImpl<SecurityMutationSetBiometrics>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SecurityMutationSetBiometrics&&(identical(other.enabled, enabled) || other.enabled == enabled));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,enabled);
+}
+
+
+
+}
+
+/// @nodoc
+abstract mixin class $SecurityMutationSetBiometricsCopyWith<$Res> implements $SecurityMutationEventCopyWith<$Res> {
+  factory $SecurityMutationSetBiometricsCopyWith(SecurityMutationSetBiometrics value, $Res Function(SecurityMutationSetBiometrics) _then) = _$SecurityMutationSetBiometricsCopyWithImpl;
+@useResult
+$Res call({
+ bool enabled
+});
+
+
+
+
+}
+/// @nodoc
+class _$SecurityMutationSetBiometricsCopyWithImpl<$Res>
+    implements $SecurityMutationSetBiometricsCopyWith<$Res> {
+  _$SecurityMutationSetBiometricsCopyWithImpl(this._self, this._then);
+
+  final SecurityMutationSetBiometrics _self;
+  final $Res Function(SecurityMutationSetBiometrics) _then;
+
+/// Create a copy of SecurityMutationEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? enabled = null,}) {
+  return _then(SecurityMutationSetBiometrics(
 null == enabled ? _self.enabled : enabled // ignore: cast_nullable_to_non_nullable
 as bool,
   ));

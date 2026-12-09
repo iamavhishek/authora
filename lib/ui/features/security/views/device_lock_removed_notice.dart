@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Explains that the phone's screen lock disappeared while app lock is on, so
-/// the vault password is the only way in until a lock or app PIN is restored.
+/// the vault password is the only way in until a screen lock is restored.
 ///
 /// The note is only built when [show] is true; the device-lock check runs once
 /// per lock-screen appearance and is cached for the lifetime of this widget.

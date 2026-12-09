@@ -55,11 +55,20 @@ class _FakeClock {
   }
 }
 
+void _setPasswordRequester(
+  _MockSecurityRepository repository,
+  Future<String?> Function() request,
+) {
+  when(() => repository.hasPasswordRequester).thenReturn(true);
+  when(repository.requestVaultPassword).thenAnswer((_) => request());
+}
+
 void main() {
   late _MockSecurityRepository repository;
 
   setUp(() {
     repository = _MockSecurityRepository();
+    when(() => repository.hasPasswordRequester).thenReturn(false);
     when(repository.unlockAccounts).thenAnswer((_) async => false);
     when(repository.isVaultReady).thenAnswer((_) async => true);
     when(repository.finalizeAccountUnlock).thenAnswer((_) async {});
@@ -88,14 +97,14 @@ void main() {
       bloc.add(const AuthEvent.resume());
     },
     expect: () => [
-      const AuthState(status: AuthStatus.loading),
+      const AuthState(lifecycle: AuthLifecycle.loading),
       const AuthState(
-        status: AuthStatus.loaded,
+        lifecycle: AuthLifecycle.ready,
         secretsAccessible: true,
       ),
-      const AuthState(status: AuthStatus.loaded),
+      const AuthState(lifecycle: AuthLifecycle.ready),
       const AuthState(
-        status: AuthStatus.loaded,
+        lifecycle: AuthLifecycle.ready,
         secretsAccessible: true,
       ),
     ],
@@ -163,16 +172,16 @@ void main() {
       addTearDown(bloc.close);
       bloc.add(const AuthEvent.load());
       await bloc.stream.firstWhere(
-        (s) => s.status == AuthStatus.authenticating,
+        (s) => s.activity == AuthActivity.authenticating,
       );
       await Future<void>.delayed(Duration.zero);
-      expect(bloc.state.status, AuthStatus.authenticating);
+      expect(bloc.state.activity, AuthActivity.authenticating);
       started!();
-      expect(bloc.state.status, AuthStatus.decrypting);
+      expect(bloc.state.activity, AuthActivity.decrypting);
       expect(bloc.state.secretsAccessible, isFalse);
       bloc.add(const AuthEvent.lock());
       await bloc.stream.firstWhere(
-        (s) => s.status == AuthStatus.loaded,
+        (s) => s.lifecycle == AuthLifecycle.ready,
       );
       expect(bloc.state.isLocked, isTrue);
       pending.complete(true);
@@ -271,7 +280,7 @@ void main() {
     verify(repository.clearVaultKey).called(1);
     bloc.add(const AuthEvent.resume());
     await bloc.stream.firstWhere(
-      (s) => s.status == AuthStatus.authenticating,
+      (s) => s.activity == AuthActivity.authenticating,
     );
     await bloc.stream.firstWhere((s) => s.secretsAccessible);
     verify(repository.unlockAccounts).called(2);
@@ -331,11 +340,11 @@ void main() {
     addTearDown(bloc.close);
     bloc.add(const AuthEvent.load());
     await bloc.stream.firstWhere(
-      (s) => s.status == AuthStatus.authenticating,
+      (s) => s.activity == AuthActivity.authenticating,
     );
     bloc.add(const AuthEvent.lock());
     await bloc.stream.firstWhere(
-      (s) => s.isLocked && s.status == AuthStatus.loaded,
+      (s) => s.isLocked && s.lifecycle == AuthLifecycle.ready,
     );
     expect(bloc.state.covered, isFalse);
     verify(repository.clearVaultKey).called(1);
@@ -356,7 +365,7 @@ void main() {
     await locked;
     verify(repository.clearVaultKey).called(greaterThanOrEqualTo(1));
     await bloc.stream.firstWhere(
-      (s) => s.status == AuthStatus.authenticating,
+      (s) => s.activity == AuthActivity.authenticating,
     );
     await bloc.stream.firstWhere((s) => s.secretsAccessible);
     verify(repository.unlockAccounts).called(2);
@@ -400,12 +409,12 @@ void main() {
     addTearDown(bloc.close);
     bloc.add(const AuthEvent.load());
     await bloc.stream.firstWhere(
-      (s) => s.status == AuthStatus.loading,
+      (s) => s.lifecycle == AuthLifecycle.loading,
     );
     bloc.add(const AuthEvent.lock());
     await Future<void>.delayed(Duration.zero);
     settings.complete(lockedSettings);
-    await bloc.stream.firstWhere((s) => s.status == AuthStatus.loaded);
+    await bloc.stream.firstWhere((s) => s.lifecycle == AuthLifecycle.ready);
     expect(bloc.state.isLocked, isTrue);
     expect(bloc.state.secretsAccessible, isFalse);
     verifyNever(repository.unlockAccounts);
@@ -419,13 +428,13 @@ void main() {
     addTearDown(bloc.close);
     bloc.add(const AuthEvent.load());
     await bloc.stream.firstWhere(
-      (s) => s.status == AuthStatus.loading,
+      (s) => s.lifecycle == AuthLifecycle.loading,
     );
     bloc.add(const AuthEvent.resume());
     await Future<void>.delayed(Duration.zero);
     expect(bloc.state.secretsAccessible, isFalse);
     settings.complete(lockedSettings);
-    await bloc.stream.firstWhere((s) => s.errorMessage != null);
+    await bloc.stream.firstWhere((s) => s.error != null);
     expect(bloc.state.secretsAccessible, isFalse);
   });
 
@@ -439,11 +448,11 @@ void main() {
       addTearDown(bloc.close);
       bloc.add(const AuthEvent.load());
       await bloc.stream.firstWhere(
-        (s) => s.status == AuthStatus.authenticating,
+        (s) => s.activity == AuthActivity.authenticating,
       );
       bloc.add(const AuthEvent.lock());
       await bloc.stream.firstWhere(
-        (s) => s.status == AuthStatus.loaded,
+        (s) => s.lifecycle == AuthLifecycle.ready,
       );
       authentication.complete(true);
       await Future<void>.delayed(const Duration(milliseconds: 10));
@@ -458,9 +467,9 @@ void main() {
     final bloc = AuthBloc(repository);
     addTearDown(bloc.close);
     bloc.add(const AuthEvent.load());
-    await bloc.stream.firstWhere((s) => s.errorMessage != null);
+    await bloc.stream.firstWhere((s) => s.error != null);
     bloc.add(const AuthEvent.refresh());
-    await bloc.stream.firstWhere((s) => s.errorMessage == null);
+    await bloc.stream.firstWhere((s) => s.error == null);
     expect(bloc.state.isLocked, isTrue);
     expect(bloc.state.secretsAccessible, isFalse);
   });
@@ -479,73 +488,13 @@ void main() {
     bloc.add(const AuthEvent.load());
     await started.future;
     bloc.add(const AuthEvent.lock());
-    await bloc.stream.firstWhere((s) => s.status == AuthStatus.loaded);
+    await bloc.stream.firstWhere((s) => s.lifecycle == AuthLifecycle.ready);
     migration.complete();
     await Future<void>.delayed(const Duration(milliseconds: 10));
     expect(bloc.state.isLocked, isTrue);
     expect(bloc.state.secretsAccessible, isFalse);
     verify(repository.clearVaultKey).called(greaterThanOrEqualTo(1));
   });
-  test(
-    'password setup survives native suspension without a second unlock',
-    () async {
-      final passwordSetup = Completer<bool>();
-      when(() => repository.setupVaultPassword(any()))
-          .thenAnswer((_) => passwordSetup.future);
-      when(repository.setOnboardingComplete).thenAnswer((_) async {});
-      final bloc = AuthBloc(repository);
-      addTearDown(bloc.close);
-      bloc.add(const AuthEvent.load());
-      await bloc.stream.firstWhere((s) => s.secretsAccessible);
-      bloc.add(
-        AuthEvent.completeOnboarding(requestPassword: () async => 'Vault123!'),
-      );
-      await bloc.stream.firstWhere(
-        (s) => s.status == AuthStatus.settingPassword,
-      );
-      bloc.suspendForNativeInteraction();
-      await bloc.stream.firstWhere((s) => s.nativeSuspended);
-      expect(bloc.state.secretsAccessible, isTrue);
-      passwordSetup.complete(true);
-      await bloc.stream.firstWhere((s) => s.onboardingComplete);
-      expect(bloc.state.isLocked, isFalse);
-      bloc.add(const AuthEvent.resume());
-      await bloc.stream.firstWhere((s) => !s.nativeSuspended);
-      expect(bloc.state.secretsAccessible, isTrue);
-      verifyNever(repository.unlockAccounts);
-      verifyNever(repository.clearVaultKey);
-      verify(repository.setOnboardingComplete).called(1);
-    },
-  );
-
-  test(
-    'real background during password setup cannot finish into home',
-    () async {
-      final passwordSetup = Completer<bool>();
-      when(() => repository.setupVaultPassword(any()))
-          .thenAnswer((_) => passwordSetup.future);
-      final bloc = AuthBloc(repository);
-      addTearDown(bloc.close);
-      bloc.add(const AuthEvent.load());
-      await bloc.stream.firstWhere((s) => s.secretsAccessible);
-      bloc.add(
-        AuthEvent.completeOnboarding(requestPassword: () async => 'Vault123!'),
-      );
-      await bloc.stream.firstWhere(
-        (s) => s.status == AuthStatus.settingPassword,
-      );
-      bloc.add(const AuthEvent.lock());
-      await bloc.stream.firstWhere((s) => !s.secretsAccessible);
-      passwordSetup.complete(true);
-      await Future<void>.delayed(Duration.zero);
-      expect(bloc.state.onboardingComplete, isFalse);
-      expect(bloc.state.secretsAccessible, isFalse);
-      expect(bloc.state.vaultPasswordEnabled, isTrue);
-      expect(bloc.state.isLocked, isTrue);
-      verifyNever(repository.setOnboardingComplete);
-    },
-  );
-
   test(
     'native resume during authentication never starts a second challenge',
     () async {
@@ -556,14 +505,14 @@ void main() {
       addTearDown(bloc.close);
       bloc.add(const AuthEvent.load());
       await bloc.stream.firstWhere(
-        (s) => s.status == AuthStatus.authenticating,
+        (s) => s.activity == AuthActivity.authenticating,
       );
       bloc.suspendForNativeInteraction();
       await bloc.stream.firstWhere((s) => s.nativeSuspended);
       bloc.add(const AuthEvent.resume());
       await bloc.stream.firstWhere((s) => !s.nativeSuspended);
       challenge.complete(false);
-      await bloc.stream.firstWhere((s) => s.errorMessage != null);
+      await bloc.stream.firstWhere((s) => s.error != null);
       verify(repository.unlockAccounts).called(1);
     },
   );
@@ -585,13 +534,20 @@ void main() {
         ),
       );
       when(repository.unlockAccounts).thenAnswer((_) async => false);
-      when(() => repository.recoverWithPassword(any()))
-          .thenAnswer((_) async => true);
+      String? entered;
+      when(() => repository.recoverWithPassword(any())).thenAnswer((
+        invocation,
+      ) async {
+        final request =
+            invocation.positionalArguments.single as Future<String?> Function();
+        entered = await request();
+        return entered == 'Vault123!';
+      });
       when(repository.finalizeAccountUnlock).thenAnswer((_) async {});
       final bloc = AuthBloc(repository);
       addTearDown(bloc.close);
       bloc.add(const AuthEvent.load());
-      await bloc.stream.firstWhere((s) => s.errorMessage != null);
+      await bloc.stream.firstWhere((s) => s.error != null);
       expect(bloc.state.isLocked, isTrue);
       bloc.add(
         AuthEvent.unlock(
@@ -601,6 +557,7 @@ void main() {
       );
       await bloc.stream.firstWhere((s) => s.secretsAccessible);
       expect(bloc.state.isLocked, isFalse);
+      expect(entered, 'Vault123!');
       verify(() => repository.recoverWithPassword(any())).called(1);
       verifyNever(() => repository.unlockWithPassword(any()));
       verify(repository.finalizeAccountUnlock).called(1);
@@ -636,7 +593,7 @@ void main() {
       });
       final bloc = AuthBloc(repository);
       addTearDown(bloc.close);
-      bloc.setPasswordRequester(() async => 'Vault123!');
+      _setPasswordRequester(repository, () async => 'Vault123!');
       bloc.add(const AuthEvent.load());
       await bloc.stream.firstWhere((s) => s.secretsAccessible);
       expect(entered, 'Vault123!');
@@ -661,14 +618,16 @@ void main() {
     });
     final bloc = AuthBloc(repository);
     addTearDown(bloc.close);
-    bloc.setPasswordRequester(() async => null);
+    _setPasswordRequester(repository, () async => null);
     bloc.add(const AuthEvent.load());
-    await bloc.stream.firstWhere((s) => s.status == AuthStatus.authenticating);
+    await bloc.stream.firstWhere(
+      (s) => s.activity == AuthActivity.authenticating,
+    );
     await Future<void>.delayed(const Duration(milliseconds: 10));
     expect(prompts, 1);
     expect(bloc.state.isLocked, isTrue);
     // A cancel is not a failure: the lock screen stays quiet.
-    expect(bloc.state.errorMessage, isNull);
+    expect(bloc.state.error, isNull);
     bloc.add(const AuthEvent.resume());
     await Future<void>.delayed(const Duration(milliseconds: 10));
     expect(prompts, 1);
@@ -702,11 +661,11 @@ void main() {
       });
       final bloc = AuthBloc(repository);
       addTearDown(bloc.close);
-      bloc.setPasswordRequester(() async => 'Wrong123!');
+      _setPasswordRequester(repository, () async => 'Wrong123!');
       bloc.add(const AuthEvent.load());
-      final state = await bloc.stream.firstWhere((s) => s.errorMessage != null);
+      final state = await bloc.stream.firstWhere((s) => s.error != null);
       expect(entered, 'Wrong123!');
-      expect(state.errorMessage, 'Incorrect vault password.');
+      expect(state.error, AuthError.incorrectPassword);
       expect(state.isLocked, isTrue);
       expect(state.secretsAccessible, isFalse);
       verify(() => repository.unlockWithPassword(any())).called(1);
@@ -726,16 +685,16 @@ void main() {
       });
       final bloc = AuthBloc(repository);
       addTearDown(bloc.close);
-      bloc.setPasswordRequester(() async => null);
+      _setPasswordRequester(repository, () async => null);
       bloc.add(const AuthEvent.load());
       await bloc.stream.firstWhere(
-        (s) => s.status == AuthStatus.authenticating,
+        (s) => s.activity == AuthActivity.authenticating,
       );
       final state = await bloc.stream.firstWhere(
-        (s) => s.status == AuthStatus.loaded,
+        (s) => s.lifecycle == AuthLifecycle.ready,
       );
       expect(state.isLocked, isTrue);
-      expect(state.errorMessage, isNull);
+      expect(state.error, isNull);
     },
   );
 
@@ -745,10 +704,10 @@ void main() {
         .thenAnswer((_) async => false);
     final bloc = AuthBloc(repository);
     addTearDown(bloc.close);
-    bloc.setPasswordRequester(() async => 'Vault123!');
+    _setPasswordRequester(repository, () async => 'Vault123!');
     bloc.add(const AuthEvent.load());
-    final state = await bloc.stream.firstWhere((s) => s.errorMessage != null);
-    expect(state.errorMessage, 'Authentication was not completed.');
+    final state = await bloc.stream.firstWhere((s) => s.error != null);
+    expect(state.error, AuthError.authenticationNotCompleted);
     expect(state.isLocked, isTrue);
     verify(() => repository.unlockWithPassword(any())).called(1);
   });
@@ -775,57 +734,24 @@ void main() {
       });
       final bloc = AuthBloc(repository);
       addTearDown(bloc.close);
-      bloc.setPasswordRequester(() async => null);
+      _setPasswordRequester(repository, () async => null);
       bloc.add(const AuthEvent.load());
       await bloc.stream.firstWhere(
-        (s) => s.status == AuthStatus.authenticating,
+        (s) => s.activity == AuthActivity.authenticating,
       );
-      await bloc.stream.firstWhere((s) => s.status == AuthStatus.loaded);
+      await bloc.stream.firstWhere((s) => s.lifecycle == AuthLifecycle.ready);
       bloc.add(
         AuthEvent.unlock(
           useVaultPassword: true,
           requestPassword: () async => 'Wrong123!',
         ),
       );
-      final state = await bloc.stream.firstWhere((s) => s.errorMessage != null);
+      final state = await bloc.stream.firstWhere((s) => s.error != null);
       expect(entered, 'Wrong123!');
-      expect(state.errorMessage, 'Incorrect vault password.');
+      expect(state.error, AuthError.incorrectPassword);
       verify(() => repository.recoverWithPassword(any())).called(1);
     },
   );
-
-  test('a wrong password after the app PIN is reported', () async {
-    when(repository.loadSettings).thenAnswer((_) async => passwordSettings);
-    when(() => repository.unlockWithPassword(any()))
-        .thenAnswer((_) async => false);
-    String? entered;
-    when(() => repository.unlockWithPassword(any(), usePin: true)).thenAnswer((
-      invocation,
-    ) async {
-      final request =
-          invocation.positionalArguments.single as Future<String?> Function();
-      entered = await request();
-      return entered == 'Vault123!';
-    });
-    final bloc = AuthBloc(repository);
-    addTearDown(bloc.close);
-    bloc.setPasswordRequester(() async => null);
-    bloc.add(const AuthEvent.load());
-    await bloc.stream.firstWhere(
-      (s) => s.status == AuthStatus.authenticating,
-    );
-    await bloc.stream.firstWhere((s) => s.status == AuthStatus.loaded);
-    bloc.add(
-      AuthEvent.unlock(
-        usePin: true,
-        requestPassword: () async => 'Wrong123!',
-      ),
-    );
-    final state = await bloc.stream.firstWhere((s) => s.errorMessage != null);
-    expect(entered, 'Wrong123!');
-    expect(state.errorMessage, 'Incorrect vault password.');
-    verify(() => repository.unlockWithPassword(any(), usePin: true)).called(1);
-  });
 
   test('a real background lock allows one new prompt on resume', () async {
     when(repository.loadSettings).thenAnswer((_) async => passwordSettings);
@@ -842,15 +768,19 @@ void main() {
     });
     final bloc = AuthBloc(repository);
     addTearDown(bloc.close);
-    bloc.setPasswordRequester(() async => null);
+    _setPasswordRequester(repository, () async => null);
     bloc.add(const AuthEvent.load());
-    await bloc.stream.firstWhere((s) => s.status == AuthStatus.authenticating);
+    await bloc.stream.firstWhere(
+      (s) => s.activity == AuthActivity.authenticating,
+    );
     await Future<void>.delayed(const Duration(milliseconds: 10));
     expect(prompts, 1);
     bloc.add(const AuthEvent.lock());
     await Future<void>.delayed(const Duration(milliseconds: 10));
     bloc.add(const AuthEvent.resume());
-    await bloc.stream.firstWhere((s) => s.status == AuthStatus.authenticating);
+    await bloc.stream.firstWhere(
+      (s) => s.activity == AuthActivity.authenticating,
+    );
     await Future<void>.delayed(const Duration(milliseconds: 10));
     expect(prompts, 2);
     verify(() => repository.unlockWithPassword(any())).called(2);
@@ -873,16 +803,16 @@ void main() {
       });
       final bloc = AuthBloc(repository);
       addTearDown(bloc.close);
-      bloc.setPasswordRequester(() async => null);
+      _setPasswordRequester(repository, () async => null);
       bloc.add(const AuthEvent.load());
       await bloc.stream.firstWhere(
-        (s) => s.status == AuthStatus.authenticating,
+        (s) => s.activity == AuthActivity.authenticating,
       );
       await Future<void>.delayed(const Duration(milliseconds: 10));
       expect(prompts, 1);
       bloc.add(const AuthEvent.unlock());
       await bloc.stream.firstWhere(
-        (s) => s.status == AuthStatus.authenticating,
+        (s) => s.activity == AuthActivity.authenticating,
       );
       await Future<void>.delayed(const Duration(milliseconds: 10));
       expect(prompts, 2);
@@ -902,7 +832,7 @@ void main() {
           deviceAccent: null,
           onboardingComplete: orphaned,
           localeCode: 'ne',
-          vaultOrphaned: orphaned,
+          vaultMissing: orphaned,
         );
 
     test('does not auto-unlock and exposes the reset state', () async {
@@ -916,7 +846,7 @@ void main() {
       await Future<void>.delayed(Duration.zero);
       expect(state.isLocked, isTrue);
       expect(state.secretsAccessible, isFalse);
-      expect(state.errorMessage, AuthBloc.vaultMissingMessage);
+      expect(state.error, AuthError.vaultMissing);
       verifyNever(repository.unlockAccounts);
       verifyNever(() => repository.unlockWithPassword(any()));
     });
@@ -976,8 +906,8 @@ void main() {
       bloc.add(const AuthEvent.resetVault());
       final state = await bloc.stream.firstWhere(
         (s) =>
-            s.status == AuthStatus.loaded &&
-            s.errorMessage == 'Security settings could not be updated.',
+            s.lifecycle == AuthLifecycle.ready &&
+            s.error == AuthError.updateFailed,
       );
 
       expect(state.vaultMissing, isTrue);

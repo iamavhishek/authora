@@ -38,7 +38,7 @@ String localizedScreenPrivacyDescription(AppLocalizations l10n) {
 String localizeMessage(AppLocalizations l10n, String? message) {
   if (message == null || message.isEmpty) return l10n.changesSaved;
   switch (message) {
-    case 'Set an app PIN or enroll biometrics first.':
+    case 'Set up a screen lock or biometrics first.':
       return l10n.appAuthenticationUnavailable;
     case 'Changes saved.':
       return l10n.changesSaved;
@@ -84,6 +84,8 @@ String localizeMessage(AppLocalizations l10n, String? message) {
       return l10n.msgAuthCopyWhenHidden;
     case 'Authenticate to enable tap to copy.':
       return l10n.msgAuthTapToCopy;
+    case 'Biometric authentication could not be updated.':
+      return l10n.biometricSwitchFailed;
     case 'Authenticate to show account names.':
       return l10n.msgAuthShowAccountNames;
     case 'Authenticate to show the next code.':
@@ -106,10 +108,6 @@ String localizeMessage(AppLocalizations l10n, String? message) {
       return l10n.changesSaved;
     case 'Counter updated.':
       return l10n.changesSaved;
-    case 'PIN saved in the encrypted vault.':
-      return l10n.savePin;
-    case 'Stored PIN removed.':
-      return l10n.removeSavedPin;
     case 'The change could not be saved.':
       return l10n.couldNotUpdateAccount;
     case 'The code could not be generated.':

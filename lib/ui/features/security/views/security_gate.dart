@@ -6,9 +6,9 @@ import 'package:authora/data/repositories/security_repository.dart';
 import 'package:authora/presentation/auth/bloc/auth_bloc.dart';
 import 'package:authora/presentation/auth/bloc/auth_event.dart';
 import 'package:authora/presentation/auth/bloc/auth_state.dart';
+import 'package:authora/ui/core/auth_error_text.dart';
 import 'package:authora/ui/core/authora_logo.dart';
 import 'package:authora/ui/core/design/app_dialog.dart';
-import 'package:authora/ui/features/security/views/app_pin_dialog.dart';
 import 'package:authora/ui/features/security/views/device_lock_removed_notice.dart';
 import 'package:authora/ui/features/security/views/vault_decrypting_screen.dart';
 import 'package:authora/ui/features/splash/views/splash_screen.dart';
@@ -27,10 +27,10 @@ class SecurityGate extends StatefulWidget {
 class _SecurityGateState extends State<SecurityGate>
     with WidgetsBindingObserver {
   bool _splashComplete = false;
-  final _pinNavigator = GlobalKey<NavigatorState>();
+  bool _appMounted = false;
+  final _gateNavigator = GlobalKey<NavigatorState>();
   final List<Route<dynamic>> _gateRoutes = [];
-  bool _pinDialogOpen = false;
-  AuthBloc? _security;
+  SecurityRepository? _promptRepository;
   NativeInteractionTracker? _tracker;
   AppLifecycleState? _lifecycle;
   Timer? _nativeCompletionCheck;
@@ -38,15 +38,13 @@ class _SecurityGateState extends State<SecurityGate>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final security = context.read<AuthBloc>();
-    if (!identical(security, _security)) {
-      _security?.setPinAuthentication(null);
-      _security?.setPasswordConfirmation(null);
-      _security?.setPasswordRequester(null);
-      _security = security;
-      security.setPinAuthentication(_requestPin);
-      security.setPasswordConfirmation(_confirmVaultPassword);
-      security.setPasswordRequester(_requestVaultPassword);
+    final repository = context.read<SecurityRepository>();
+    if (!identical(repository, _promptRepository)) {
+      _promptRepository?.setPasswordConfirmation(null);
+      _promptRepository?.setPasswordRequester(null);
+      _promptRepository = repository;
+      repository.setPasswordConfirmation(_confirmVaultPassword);
+      repository.setPasswordRequester(_requestVaultPassword);
     }
     final tracker = context.read<NativeInteractionTracker>();
     if (identical(tracker, _tracker)) return;
@@ -67,33 +65,8 @@ class _SecurityGateState extends State<SecurityGate>
     });
   }
 
-  Future<bool> _requestPin() async {
-    if (_pinDialogOpen) return false;
-    while (mounted && !_splashComplete) {
-      await Future<void>.delayed(const Duration(milliseconds: 100));
-    }
-    if (!mounted || _pinNavigator.currentState?.overlay == null) return false;
-    _pinDialogOpen = true;
-    try {
-      final repository = context.read<SecurityRepository>();
-      final result = await _pushGateRoute<String>(
-        DialogRoute<String>(
-          context: _pinNavigator.currentState!.overlay!.context,
-          barrierDismissible: false,
-          builder: (_) => AppPinDialog(
-            verify: repository.verifyAppPin,
-            lockRemaining: repository.lockRemaining,
-          ),
-        ),
-      );
-      return result == 'verified';
-    } finally {
-      _pinDialogOpen = false;
-    }
-  }
-
   Future<String?> _requestVaultPassword() async {
-    final overlay = _pinNavigator.currentState?.overlay;
+    final overlay = _gateNavigator.currentState?.overlay;
     if (!mounted || overlay == null) return null;
     // This navigator survives lock-screen/decryption transitions.
     return _pushGateRoute<String>(
@@ -105,41 +78,35 @@ class _SecurityGateState extends State<SecurityGate>
     );
   }
 
-  /// Confirms the vault password for a sensitive action when no app PIN or
-  /// screen lock is available. The dialog's own verify step ensures a wrong
-  /// password shows the "incorrect password" message instead of a success.
+  /// Confirms the vault password for a sensitive action when no screen lock
+  /// is available. The dialog's own verify step ensures a wrong password
+  /// shows the "incorrect password" message instead of a success.
   Future<bool> _confirmVaultPassword() async {
-    if (_pinDialogOpen) return false;
     while (mounted && !_splashComplete) {
       await Future<void>.delayed(const Duration(milliseconds: 100));
     }
     if (!mounted) return false;
-    final overlay = _pinNavigator.currentState?.overlay;
+    final overlay = _gateNavigator.currentState?.overlay;
     if (overlay == null) return false;
     final repository = context.read<SecurityRepository>();
-    _pinDialogOpen = true;
-    try {
-      final result = await _pushGateRoute<String>(
-        DialogRoute<String>(
-          context: overlay.context,
-          barrierDismissible: false,
-          builder: (_) => TransferPasswordDialog(
-            creating: false,
-            vault: true,
-            verifyPassword: repository.verifyVaultPassword,
-          ),
+    final result = await _pushGateRoute<String>(
+      DialogRoute<String>(
+        context: overlay.context,
+        barrierDismissible: false,
+        builder: (_) => TransferPasswordDialog(
+          creating: false,
+          vault: true,
+          verifyPassword: repository.verifyVaultPassword,
         ),
-      );
-      return result != null;
-    } finally {
-      _pinDialogOpen = false;
-    }
+      ),
+    );
+    return result != null;
   }
 
   /// Pushes a gate-owned dialog route while remembering it so a background lock
   /// can remove every open dialog instead of popping an arbitrary route.
   Future<T?> _pushGateRoute<T>(Route<T> route) async {
-    final navigator = _pinNavigator.currentState;
+    final navigator = _gateNavigator.currentState;
     if (navigator == null) return null;
     _gateRoutes.add(route);
     try {
@@ -153,7 +120,7 @@ class _SecurityGateState extends State<SecurityGate>
   /// the route's `popped` future (with its `currentResult`, i.e. null here), so
   /// the awaiting request resolves as a cancellation.
   void _dismissGateDialogs() {
-    final navigator = _pinNavigator.currentState;
+    final navigator = _gateNavigator.currentState;
     final routes = List<Route<dynamic>>.of(_gateRoutes);
     _gateRoutes.clear();
     if (navigator == null) return;
@@ -174,9 +141,8 @@ class _SecurityGateState extends State<SecurityGate>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _tracker?.removeListener(_nativeInteractionFinished);
-    _security?.setPinAuthentication(null);
-    _security?.setPasswordConfirmation(null);
-    _security?.setPasswordRequester(null);
+    _promptRepository?.setPasswordConfirmation(null);
+    _promptRepository?.setPasswordRequester(null);
     _dismissGateDialogs();
     _nativeCompletionCheck?.cancel();
     super.dispose();
@@ -184,14 +150,18 @@ class _SecurityGateState extends State<SecurityGate>
 
   @override
   Future<bool> didPopRoute() async {
-    if (_gateRoutes.isEmpty) return false;
-    final navigator = _pinNavigator.currentState;
-    if (navigator != null) {
-      // A busy PIN dialog denies the pop through its PopScope; the back press is
-      // still consumed here so the app does not exit.
-      await navigator.maybePop();
+    if (_gateRoutes.isNotEmpty) {
+      final navigator = _gateNavigator.currentState;
+      if (navigator != null) {
+        // A busy gate dialog denies the pop through its PopScope; the back press
+        // is still consumed here so the app does not exit.
+        await navigator.maybePop();
+      }
+      return true;
     }
-    return true;
+    // Never let a hidden router pop its stack while the gate covers it.
+    final page = context.read<AuthBloc>().state.page;
+    return page != AuthPage.app && page != AuthPage.onboarding;
   }
 
   @override
@@ -237,218 +207,198 @@ class _SecurityGateState extends State<SecurityGate>
   Widget build(
     BuildContext context,
   ) => Navigator(
-    key: _pinNavigator,
+    key: _gateNavigator,
     pages: [
       MaterialPage<void>(
         child: BlocBuilder<AuthBloc, AuthState>(
           builder: (context, state) {
-            if (!_splashComplete ||
-                state.status == AuthStatus.initial ||
-                state.status == AuthStatus.loading) {
-              return SplashScreen(
-                onComplete: () {
-                  if (mounted) setState(() => _splashComplete = true);
-                },
+            final page = state.page;
+            if (page == AuthPage.app || page == AuthPage.onboarding) {
+              _appMounted = true;
+            }
+            if (!_splashComplete || page == AuthPage.splash) {
+              return _withAppLayer(
+                overlay: SplashScreen(
+                  onComplete: () {
+                    if (mounted) setState(() => _splashComplete = true);
+                  },
+                ),
+                visible: false,
               );
-            } else if (state.status == AuthStatus.decrypting) {
-              return const VaultDecryptingScreen();
-            } else if (!state.isLocked) {
+            } else if (state.activity == AuthActivity.decrypting) {
+              return _withAppLayer(
+                overlay: const VaultDecryptingScreen(),
+                visible: false,
+              );
+            } else if (page == AuthPage.onboarding || page == AuthPage.app) {
               final covered = state.nativeSuspended || state.covered;
-              return Stack(
-                fit: StackFit.expand,
-                children: [
-                  Offstage(offstage: covered, child: widget.child),
-                  if (covered)
-                    const Scaffold(
-                      key: ValueKey('vault-cover'),
-                      body: SizedBox.expand(),
-                    ),
-                ],
+              return _withAppLayer(
+                overlay: covered
+                    ? const Scaffold(
+                        key: ValueKey('vault-cover'),
+                        body: SizedBox.expand(),
+                      )
+                    : null,
+                visible: !covered,
               );
             }
             final l10n = context.l10n;
             final missing = state.vaultMissing;
-            final pinOnly =
-                state.appLockEnabled &&
-                state.appPinEnabled &&
-                !state.biometricUnlockEnabled;
             final vaultOnly =
                 !state.appLockEnabled && state.vaultPasswordEnabled;
-            final unlockIcon = pinOnly
-                ? LucideIcons.grid2x2
-                : vaultOnly
+            final unlockIcon = vaultOnly
                 ? LucideIcons.keyRound
                 : LucideIcons.fingerprint;
-            return Navigator(
-              pages: [
-                MaterialPage<void>(
-                  child: Builder(
-                    builder: (context) => Scaffold(
-                      body: SafeArea(
-                        child: Center(
-                          child: SingleChildScrollView(
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 400),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 32,
+            return _withAppLayer(
+              overlay: Navigator(
+                pages: [
+                  MaterialPage<void>(
+                    child: Builder(
+                      builder: (context) => Scaffold(
+                        body: SafeArea(
+                          child: Center(
+                            child: SingleChildScrollView(
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 400,
                                 ),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    CircleAvatar(
-                                      radius: 44,
-                                      backgroundColor: Theme.of(context)
-                                          .colorScheme
-                                          .primaryContainer,
-                                      child: const AuthoraLogo(size: 56),
-                                    ),
-                                    const SizedBox(height: 24),
-                                    Text(
-                                      missing
-                                          ? l10n.vaultMissingTitle
-                                          : l10n.authoraLocked,
-                                      style: const TextStyle(
-                                        fontSize: 26,
-                                        fontWeight: FontWeight.w700,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 32,
+                                  ),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      CircleAvatar(
+                                        radius: 44,
+                                        backgroundColor: Theme.of(context)
+                                            .colorScheme
+                                            .primaryContainer,
+                                        child: const AuthoraLogo(size: 56),
                                       ),
-                                      textAlign: TextAlign.center,
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      missing
-                                          ? l10n.vaultMissingExplanation
-                                          : pinOnly
-                                          ? l10n.pinUnlockHint
-                                          : vaultOnly
-                                          ? l10n.vaultPasswordUnlockSubtitle
-                                          : l10n.verifyIdentity,
-                                      textAlign: TextAlign.center,
-                                    ),
-                                    DeviceLockRemovedNotice(
-                                      show:
-                                          !missing &&
-                                          state.appLockEnabled &&
-                                          !state.appPinEnabled &&
-                                          state.vaultPasswordEnabled,
-                                    ),
-                                    if (state.errorMessage != null &&
-                                        !(missing &&
-                                            state.errorMessage ==
-                                                AuthBloc
-                                                    .vaultMissingMessage)) ...[
-                                      const SizedBox(height: 16),
+                                      const SizedBox(height: 24),
                                       Text(
-                                        localizeMessage(
-                                          l10n,
-                                          state.errorMessage,
+                                        missing
+                                            ? l10n.vaultMissingTitle
+                                            : l10n.authoraLocked,
+                                        style: const TextStyle(
+                                          fontSize: 26,
+                                          fontWeight: FontWeight.w700,
                                         ),
                                         textAlign: TextAlign.center,
-                                        style: TextStyle(
-                                          color: Theme.of(context)
-                                              .colorScheme
-                                              .error,
-                                        ),
                                       ),
-                                    ],
-                                    const SizedBox(height: 24),
-                                    if (missing) ...[
-                                      FilledButton.icon(
-                                        key: const ValueKey('vault-reset'),
-                                        style: FilledButton.styleFrom(
-                                          backgroundColor: Theme.of(
-                                            context,
-                                          ).colorScheme.error,
-                                          foregroundColor: Theme.of(
-                                            context,
-                                          ).colorScheme.onError,
-                                        ),
-                                        onPressed:
-                                            state.status ==
-                                                AuthStatus.authenticating
-                                            ? null
-                                            : () => _confirmVaultReset(context),
-                                        icon: const Icon(LucideIcons.refreshCw),
-                                        label: Text(l10n.vaultResetAction),
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        missing
+                                            ? l10n.vaultMissingExplanation
+                                            : vaultOnly
+                                            ? l10n.vaultPasswordUnlockSubtitle
+                                            : l10n.verifyIdentity,
+                                        textAlign: TextAlign.center,
                                       ),
-                                    ] else ...[
-                                      FilledButton.icon(
-                                        key: const ValueKey('vault-unlock'),
-                                        onPressed:
-                                            state.status ==
-                                                AuthStatus.authenticating
-                                            ? null
-                                            : () => context.read<AuthBloc>().add(
-                                                state.status == AuthStatus.error
-                                                    ? const AuthEvent.load()
-                                                    : AuthEvent.unlock(
-                                                        requestPassword:
-                                                            state
-                                                                .vaultPasswordEnabled
-                                                            ? _requestVaultPassword
-                                                            : null,
-                                                      ),
-                                              ),
-                                        icon: Icon(unlockIcon),
-                                        label: Text(
-                                          state.status ==
-                                                  AuthStatus.authenticating
-                                              ? l10n.authenticating
-                                              : state.status == AuthStatus.error
-                                              ? l10n.retry
-                                              : l10n.unlock,
-                                        ),
+                                      DeviceLockRemovedNotice(
+                                        show:
+                                            !missing &&
+                                            state.appLockEnabled &&
+                                            !state.biometricUnlockEnabled &&
+                                            state.vaultPasswordEnabled,
                                       ),
-                                      if (state.appPinEnabled &&
-                                          state.appLockEnabled &&
-                                          state.biometricUnlockEnabled)
-                                        TextButton.icon(
-                                          key: const ValueKey('vault-use-pin'),
+                                      if (state.error != null &&
+                                          !(missing &&
+                                              state.error ==
+                                                  AuthError.vaultMissing)) ...[
+                                        const SizedBox(height: 16),
+                                        Text(
+                                          authErrorText(l10n, state.error!),
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .error,
+                                          ),
+                                        ),
+                                      ],
+                                      const SizedBox(height: 24),
+                                      if (missing) ...[
+                                        FilledButton.icon(
+                                          key: const ValueKey('vault-reset'),
+                                          style: FilledButton.styleFrom(
+                                            backgroundColor: Theme.of(
+                                              context,
+                                            ).colorScheme.error,
+                                            foregroundColor: Theme.of(
+                                              context,
+                                            ).colorScheme.onError,
+                                          ),
                                           onPressed:
-                                              state.status ==
-                                                  AuthStatus.authenticating
+                                              state.activity ==
+                                                  AuthActivity.authenticating
+                                              ? null
+                                              : () =>
+                                                    _confirmVaultReset(context),
+                                          icon: const Icon(
+                                            LucideIcons.refreshCw,
+                                          ),
+                                          label: Text(l10n.vaultResetAction),
+                                        ),
+                                      ] else ...[
+                                        FilledButton.icon(
+                                          key: const ValueKey('vault-unlock'),
+                                          onPressed:
+                                              state.activity ==
+                                                  AuthActivity.authenticating
                                               ? null
                                               : () => context.read<AuthBloc>().add(
-                                                  AuthEvent.unlock(
-                                                    usePin: true,
-                                                    requestPassword:
-                                                        state
-                                                            .vaultPasswordEnabled
-                                                        ? _requestVaultPassword
-                                                        : null,
-                                                  ),
+                                                  state.lifecycle ==
+                                                          AuthLifecycle.failed
+                                                      ? const AuthEvent.load()
+                                                      : AuthEvent.unlock(
+                                                          requestPassword:
+                                                              state
+                                                                  .vaultPasswordEnabled
+                                                              ? _requestVaultPassword
+                                                              : null,
+                                                        ),
                                                 ),
-                                          icon: const Icon(
-                                            LucideIcons.grid2x2,
+                                          icon: Icon(unlockIcon),
+                                          label: Text(
+                                            state.activity ==
+                                                    AuthActivity.authenticating
+                                                ? l10n.authenticating
+                                                : state.lifecycle ==
+                                                      AuthLifecycle.failed
+                                                ? l10n.retry
+                                                : l10n.unlock,
                                           ),
-                                          label: Text(l10n.usePin),
                                         ),
-                                      if (state.appLockEnabled &&
-                                          state.vaultPasswordEnabled)
-                                        TextButton(
-                                          key: const ValueKey(
-                                            'vault-use-password',
-                                          ),
-                                          onPressed:
-                                              state.status ==
-                                                  AuthStatus.authenticating
-                                              ? null
-                                              : () => context
-                                                    .read<AuthBloc>()
-                                                    .add(
-                                                      AuthEvent.unlock(
-                                                        useVaultPassword: true,
-                                                        requestPassword:
-                                                            _requestVaultPassword,
+                                        if (state.appLockEnabled &&
+                                            state.vaultPasswordEnabled)
+                                          TextButton(
+                                            key: const ValueKey(
+                                              'vault-use-password',
+                                            ),
+                                            onPressed:
+                                                state.activity ==
+                                                    AuthActivity.authenticating
+                                                ? null
+                                                : () => context
+                                                      .read<AuthBloc>()
+                                                      .add(
+                                                        AuthEvent.unlock(
+                                                          useVaultPassword:
+                                                              true,
+                                                          requestPassword:
+                                                              _requestVaultPassword,
+                                                        ),
                                                       ),
-                                                    ),
-                                          child: Text(
-                                            l10n.useVaultPassword,
+                                            child: Text(
+                                              l10n.useVaultPassword,
+                                            ),
                                           ),
-                                        ),
+                                      ],
                                     ],
-                                  ],
+                                  ),
                                 ),
                               ),
                             ),
@@ -457,9 +407,10 @@ class _SecurityGateState extends State<SecurityGate>
                       ),
                     ),
                   ),
-                ),
-              ],
-              onDidRemovePage: (_) {},
+                ],
+                onDidRemovePage: (_) {},
+              ),
+              visible: false,
             );
           },
         ),
@@ -467,4 +418,21 @@ class _SecurityGateState extends State<SecurityGate>
     ],
     onDidRemovePage: (_) {},
   );
+
+  /// Keeps the app (and its router stack) mounted under the lock/decrypt/splash
+  /// overlay. Replacing the subtree instead would drop Home -> Settings and
+  /// leave the next screen with no back target.
+  Widget _withAppLayer({required Widget? overlay, required bool visible}) {
+    if (!_appMounted) return overlay ?? const SizedBox.shrink();
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Offstage(
+          offstage: !visible,
+          child: TickerMode(enabled: visible, child: widget.child),
+        ),
+        ?overlay,
+      ],
+    );
+  }
 }

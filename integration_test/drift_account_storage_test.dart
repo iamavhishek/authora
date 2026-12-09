@@ -98,16 +98,14 @@ void main() {
         accountStore: store,
         nativeInteractionTracker: tracker,
       );
-      await security.setAppPin('174829');
-      security.setPinAuthentication(() async => false);
       guard.lock();
       expect(await security.unlockAccounts(), isFalse);
       expect(database.reads, 0);
       expect(legacyData[DriftAccountPayloadStorage.accountsKey], ciphertext);
-      security.setPinAuthentication(
-        () async => (await security.verifyAppPin('174829')).verified,
+      expect(
+        await security.unlockWithPassword(() async => 'Vault123!'),
+        isTrue,
       );
-      expect(await security.unlockAccounts(), isTrue);
       await security.finalizeAccountUnlock();
       expect(
         await database.readValue(DriftAccountPayloadStorage.accountsKey),
@@ -144,10 +142,10 @@ void main() {
         accountStore: store,
         nativeInteractionTracker: tracker,
       );
-      security.setPinAuthentication(
-        () async => (await security.verifyAppPin('174829')).verified,
+      expect(
+        await security.unlockWithPassword(() async => 'Vault123!'),
+        isTrue,
       );
-      expect(await security.unlockAccounts(), isTrue);
       await security.finalizeAccountUnlock();
       final restored = (await store.read()).single;
       expect(restored.notes, 'private note');

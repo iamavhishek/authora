@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Explains that the vault password is the only confirmation method when the
-/// phone has no screen lock and no app PIN.
+/// phone has no screen lock.
 ///
 /// The note is only built when [show] is true; the device-lock check runs once
 /// and is cached for the lifetime of this widget.

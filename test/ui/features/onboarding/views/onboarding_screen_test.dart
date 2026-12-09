@@ -7,7 +7,9 @@ import 'package:authora/l10n/app_localizations_en.dart';
 import 'package:authora/l10n/app_localizations_ne.dart';
 import 'package:authora/presentation/auth/bloc/auth_bloc.dart';
 import 'package:authora/presentation/auth/bloc/auth_event.dart';
+import 'package:authora/presentation/onboarding/bloc/onboarding_bloc.dart';
 import 'package:authora/presentation/security/bloc/mutation/security_mutation_bloc.dart';
+import 'package:authora/presentation/security/bloc/mutation/security_mutation_state.dart';
 import 'package:authora/presentation/security/bloc/query/security_query_bloc.dart';
 import 'package:authora/presentation/security/bloc/query/security_query_event.dart';
 import 'package:authora/ui/core/app_theme.dart';
@@ -15,6 +17,7 @@ import 'package:authora/ui/features/onboarding/views/onboarding_gate.dart';
 import 'package:authora/ui/features/onboarding/views/onboarding_screen.dart';
 import 'package:authora/ui/features/onboarding/views/onboarding_token_card.dart';
 import 'package:authora/ui/features/security/views/security_gate.dart';
+import 'package:authora/ui/features/security/views/vault_decrypting_screen.dart';
 import 'package:authora/ui/features/security/views/vault_password_setup_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -36,6 +39,7 @@ Future<void> _pump(
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.resetPhysicalSize);
+  var onboardingComplete = false;
   when(repository.loadSettings).thenAnswer(
     (_) async => SecuritySettings(
       appLockEnabled: appLockEnabled,
@@ -45,16 +49,20 @@ Future<void> _pump(
       themeMode: dark ? 'dark' : 'light',
       accentColor: 'emerald',
       deviceAccent: null,
-      onboardingComplete: false,
+      onboardingComplete: onboardingComplete,
       localeCode: locale,
     ),
   );
   when(() => repository.setScreenPrivacyEnabled(any()))
       .thenAnswer((_) async {});
   when(repository.unlockAccounts).thenAnswer((_) async => true);
+  when(() => repository.hasPasswordRequester).thenReturn(false);
   when(repository.isVaultReady).thenAnswer((_) async => true);
   when(repository.finalizeAccountUnlock).thenAnswer((_) async {});
   when(repository.hasDeviceLock).thenAnswer((_) async => true);
+  when(repository.setOnboardingComplete).thenAnswer((_) async {
+    onboardingComplete = true;
+  });
   final router = GoRouter(
     routes: [
       GoRoute(
@@ -78,17 +86,35 @@ Future<void> _pump(
           BlocProvider(
             create: (_) => AuthBloc(repository)..add(const AuthEvent.load()),
           ),
+          BlocProvider(
+            create: (context) => OnboardingBloc(
+              initialSecurity: context.read<SecurityMutationBloc>().state,
+            ),
+          ),
         ],
-        child: MaterialApp.router(
-          routerConfig: router,
-          theme: dark ? AppTheme.dark('emerald') : AppTheme.light('emerald'),
-          locale: Locale(locale),
-          localizationsDelegates: appLocalizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context)
-                .copyWith(textScaler: TextScaler.linear(scale)),
-            child: OnboardingGate(child: child!),
+        // Mirrors the root composition: a successful vault setup refreshes
+        // the auth read model so the gate can leave onboarding.
+        child: BlocListener<SecurityMutationBloc, SecurityMutationState>(
+          listenWhen: (previous, current) =>
+              previous.status != current.status ||
+              previous.operation != current.operation,
+          listener: (context, mutation) {
+            if (mutation.status == SecurityMutationStatus.success &&
+                mutation.operation == SecurityMutationOperation.vaultSetup) {
+              context.read<AuthBloc>().add(const AuthEvent.refresh());
+            }
+          },
+          child: MaterialApp.router(
+            routerConfig: router,
+            theme: dark ? AppTheme.dark('emerald') : AppTheme.light('emerald'),
+            locale: Locale(locale),
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(scale)),
+              child: OnboardingGate(child: child!),
+            ),
           ),
         ),
       ),
@@ -123,9 +149,11 @@ Future<void> _pumpGates(
   when(() => repository.setScreenPrivacyEnabled(any()))
       .thenAnswer((_) async {});
   when(repository.unlockAccounts).thenAnswer((_) async => false);
+  when(() => repository.hasPasswordRequester).thenReturn(false);
   when(repository.isVaultReady).thenAnswer((_) async => true);
   when(repository.finalizeAccountUnlock).thenAnswer((_) async {});
   when(repository.hasDeviceLock).thenAnswer((_) async => true);
+  when(repository.setOnboardingComplete).thenAnswer((_) async {});
   final tracker = NativeInteractionTracker();
   addTearDown(tracker.dispose);
   await tester.pumpWidget(
@@ -144,12 +172,28 @@ Future<void> _pumpGates(
             BlocProvider(
               create: (_) => AuthBloc(repository)..add(const AuthEvent.load()),
             ),
+            BlocProvider(
+              create: (context) => OnboardingBloc(
+                initialSecurity: context.read<SecurityMutationBloc>().state,
+              ),
+            ),
           ],
-          child: const MaterialApp(
-            localizationsDelegates: appLocalizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            home: SecurityGate(
-              child: OnboardingGate(child: SizedBox.shrink()),
+          child: BlocListener<SecurityMutationBloc, SecurityMutationState>(
+            listenWhen: (previous, current) =>
+                previous.status != current.status ||
+                previous.operation != current.operation,
+            listener: (context, mutation) {
+              if (mutation.status == SecurityMutationStatus.success &&
+                  mutation.operation == SecurityMutationOperation.vaultSetup) {
+                context.read<AuthBloc>().add(const AuthEvent.refresh());
+              }
+            },
+            child: const MaterialApp(
+              localizationsDelegates: appLocalizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: SecurityGate(
+                child: OnboardingGate(child: SizedBox.shrink()),
+              ),
             ),
           ),
         ),
@@ -224,7 +268,6 @@ void main() {
       if (configured != null) await secured.future;
       return configured != null;
     });
-    when(repository.setOnboardingComplete).thenAnswer((_) async {});
     await _pump(tester, repository);
     final l10n = AppLocalizationsEn();
     for (var i = 0; i < 3; i++) {
@@ -411,29 +454,50 @@ void main() {
     final repository = _Repository();
     when(() => repository.setupVaultPassword(any()))
         .thenAnswer((_) async => true);
-    final pending = Completer<void>();
-    when(repository.setOnboardingComplete).thenAnswer((_) => pending.future);
     await _pump(tester, repository);
+    var onboarded = false;
+    when(repository.loadSettings).thenAnswer(
+      (_) async => SecuritySettings(
+        appLockEnabled: false,
+        screenPrivacyEnabled: true,
+        hideCodes: false,
+        showNextCode: false,
+        themeMode: 'light',
+        accentColor: 'emerald',
+        deviceAccent: null,
+        onboardingComplete: onboarded,
+        localeCode: 'en',
+      ),
+    );
+    final pending = Completer<void>();
+    var attempts = 0;
+    when(repository.setOnboardingComplete).thenAnswer((_) async {
+      attempts++;
+      if (attempts == 1) return pending.future;
+      onboarded = true;
+    });
     final l10n = AppLocalizationsEn();
     for (var i = 0; i < 3; i++) {
       await _next(tester, l10n);
     }
     await tester.tap(find.text(l10n.finishSetup));
     await tester.pump();
-    expect(
-      tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
-      isNull,
-    );
+    // Provisioning runs as a securing screen; no button can be pressed again.
+    expect(find.byType(VaultDecryptingScreen), findsOneWidget);
+    expect(find.text(l10n.finishSetup), findsNothing);
     pending.completeError(StateError('failed'));
     await tester.pumpAndSettle();
+    expect(find.byType(VaultDecryptingScreen), findsNothing);
+    expect(find.text(l10n.msgSecurityUpdateFailed), findsOneWidget);
     expect(
       tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
       isNotNull,
     );
-    when(repository.setOnboardingComplete).thenAnswer((_) async {});
     await tester.tap(find.text(l10n.finishSetup));
     await tester.pumpAndSettle();
     verify(repository.setOnboardingComplete).called(2);
+    expect(find.byType(VaultDecryptingScreen), findsNothing);
+    expect(find.text('Home'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

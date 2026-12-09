@@ -35,6 +35,26 @@ Keeping them separate avoids bloated Blocs with mixed "loading list" + "submitti
 
 ---
 
+## Auth & Security Ownership
+
+The auth boundary is split deliberately. Do not merge these responsibilities:
+
+| Concern | Owner |
+|---|---|
+| Auth page selection (splash/lock/onboarding/app), lock/unlock, vault key lifecycle, background grace window, native suspension, orphaned vault, reading `onboardingComplete` for page selection | `AuthBloc` |
+| Read model for persisted security settings and app preferences | `SecurityQueryBloc` |
+| Every persisted security write: vault password provisioning, marking onboarding security complete, app lock, PIN, biometrics, privacy toggles, theme, locale, sort, layout | `SecurityMutationBloc` |
+| Onboarding wizard presentation only (page, busy, error) | `OnboardingBloc` |
+
+Rules:
+
+- **One writer.** UI never calls a settings write on `SecurityRepository`; it dispatches a `SecurityMutationEvent`. Ephemeral commands with no persisted state (clipboard copy) are the only exception. Vault password provisioning and the `onboardingComplete` write follow the same rule.
+- **One sync point.** Cross-Bloc coordination lives only in `lib/app.dart`. A successful mutation refreshes `SecurityQueryBloc`, and a successful vault setup also tells `AuthBloc` to re-read the persisted flags; lock-critical changes on `SecurityQueryBloc` refresh `AuthBloc`; `AuthBloc` lock changes reload or clear the account query Blocs. Screens must not trigger refreshes themselves.
+- **Fail closed.** `AuthBloc` keeps its own snapshot of lock-critical flags. The security gate must render correctly even when the settings read model failed to load, so this duplication is intentional and one-way: settings flow into the auth snapshot, never the reverse.
+- **Onboarding.** `OnboardingBloc` owns wizard presentation only; it never calls security operations directly. The screen dispatches security mutations, and the root listener refreshes `AuthBloc` once vault provisioning succeeds.
+
+---
+
 ## Folder Structure
 
 ```

@@ -14,7 +14,10 @@ import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_m
 import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_event.dart';
 import 'package:authora/presentation/authenticator/bloc/query/authenticator_query_bloc.dart';
 import 'package:authora/presentation/authenticator/bloc/query/authenticator_query_event.dart';
+import 'package:authora/presentation/onboarding/bloc/onboarding_bloc.dart';
 import 'package:authora/presentation/security/bloc/mutation/security_mutation_bloc.dart';
+import 'package:authora/presentation/security/bloc/mutation/security_mutation_event.dart';
+import 'package:authora/presentation/security/bloc/mutation/security_mutation_state.dart';
 import 'package:authora/presentation/security/bloc/query/security_query_bloc.dart';
 import 'package:authora/presentation/security/bloc/query/security_query_event.dart';
 import 'package:authora/presentation/security/bloc/query/security_query_state.dart';
@@ -90,6 +93,11 @@ class AuthoraApp extends StatelessWidget {
           create: (_) =>
               AuthBloc(securityRepository)..add(const AuthEvent.load()),
         ),
+        BlocProvider(
+          create: (context) => OnboardingBloc(
+            initialSecurity: context.read<SecurityMutationBloc>().state,
+          ),
+        ),
       ],
       child: BlocListener<AuthBloc, AuthState>(
         listenWhen: (previous, current) =>
@@ -101,6 +109,9 @@ class AuthoraApp extends StatelessWidget {
           } else {
             accountAccessGuard.lock();
             context.read<TagMutationBloc>().add(const TagMutationEvent.reset());
+            context.read<SecurityMutationBloc>().add(
+              const SecurityMutationEvent.reset(),
+            );
             if (state.isLocked) {
               context.read<AuthenticatorMutationBloc>().add(
                 const AuthenticatorMutationEvent.reset(),
@@ -120,6 +131,26 @@ class AuthoraApp extends StatelessWidget {
         },
         child: MultiBlocListener(
           listeners: [
+            BlocListener<SecurityMutationBloc, SecurityMutationState>(
+              listenWhen: (previous, current) =>
+                  previous.status != current.status,
+              listener: (context, state) {
+                if (state.status == SecurityMutationStatus.success) {
+                  context.read<SecurityQueryBloc>().add(
+                    const SecurityQueryEvent.refresh(),
+                  );
+                  if (state.operation == SecurityMutationOperation.vaultSetup) {
+                    context.read<AuthBloc>().add(const AuthEvent.refresh());
+                  }
+                } else if (state.status == SecurityMutationStatus.failure) {
+                  // A failed transaction may have rolled storage back; make the
+                  // UI show the persisted state instead of the attempted one.
+                  context.read<SecurityQueryBloc>().add(
+                    const SecurityQueryEvent.refresh(),
+                  );
+                }
+              },
+            ),
             BlocListener<AuthBloc, AuthState>(
               listenWhen: (previous, current) =>
                   !previous.onboardingComplete && current.onboardingComplete,
@@ -132,7 +163,6 @@ class AuthoraApp extends StatelessWidget {
                   previous.status == SecurityQueryStatus.loaded &&
                   current.status == SecurityQueryStatus.loaded &&
                   (previous.appLockEnabled != current.appLockEnabled ||
-                      previous.appPinEnabled != current.appPinEnabled ||
                       previous.biometricUnlockEnabled !=
                           current.biometricUnlockEnabled ||
                       previous.vaultPasswordEnabled !=
