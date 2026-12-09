@@ -82,6 +82,7 @@ class _AccountTokenPairState extends State<AccountTokenPair>
       fontSize: 32,
       fontWeight: FontWeight.w700,
       letterSpacing: 1.2,
+      fontFeatures: const [FontFeature.tabularFigures()],
       color: colors.onSurface,
     );
     return LayoutBuilder(

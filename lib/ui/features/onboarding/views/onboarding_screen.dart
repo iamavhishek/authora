@@ -1,4 +1,5 @@
 import 'package:authora/core/l10n/l10n_helpers.dart';
+import 'package:authora/design_system/tokens.dart';
 import 'package:authora/presentation/onboarding/bloc/onboarding_bloc.dart';
 import 'package:authora/presentation/onboarding/bloc/onboarding_event.dart';
 import 'package:authora/presentation/onboarding/bloc/onboarding_state.dart';
@@ -526,19 +527,12 @@ class _StepShell extends StatelessWidget {
         const SizedBox(height: 24),
         Text(
           title,
-          style: const TextStyle(
-            fontSize: 32,
-            height: 1.15,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -.8,
-          ),
+          style: Theme.of(context).textTheme.headlineLarge,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: Space.s2),
         Text(
           description,
-          style: TextStyle(
-            fontSize: 16,
-            height: 1.45,
+          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),

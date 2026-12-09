@@ -134,9 +134,7 @@ class _TransferPasswordDialogState extends State<TransferPasswordDialog> {
                   const SizedBox(height: AppSpace.md),
                   Text(
                     description,
-                    style: TextStyle(
-                      fontSize: 16,
-                      height: 1.45,
+                    style: theme.textTheme.bodyLarge?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),

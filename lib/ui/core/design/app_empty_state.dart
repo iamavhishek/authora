@@ -1,4 +1,4 @@
-import 'package:authora/ui/core/design/design_tokens.dart';
+import 'package:authora/design_system/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Centered illustration, title and message used by every empty list.
@@ -19,33 +19,31 @@ class AppEmptyState extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppSpace.xl),
+        padding: const EdgeInsets.all(Space.s3),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 88,
-              height: 88,
+              width: Space.s10,
+              height: Space.s10,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: scheme.primaryContainer,
               ),
-              child: Icon(icon, size: 40, color: scheme.primary),
+              child: Icon(icon, size: Sizes.controlMd, color: scheme.primary),
             ),
-            const SizedBox(height: AppSpace.xl),
+            const SizedBox(height: Space.s3),
             Text(
               title,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.titleLarge,
+              style: context.text.titleLarge,
             ),
-            const SizedBox(height: AppSpace.sm),
+            const SizedBox(height: Space.s1),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 14,
-                height: 1.45,
-                color: scheme.onSurfaceVariant,
+              style: context.text.bodyMedium?.copyWith(
+                color: context.colors.textSecondary,
               ),
             ),
           ],

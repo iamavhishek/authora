@@ -1,4 +1,4 @@
-import 'package:authora/ui/core/design/design_tokens.dart';
+import 'package:authora/design_system/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -117,135 +117,100 @@ class AppTile extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final accent = destructive ? scheme.error : (color ?? scheme.primary);
-    final titleStyle = TextStyle(
-      fontSize: 15,
-      fontWeight: FontWeight.w600,
+    final titleStyle = context.text.titleMedium?.copyWith(
       color: destructive
           ? scheme.error
           : selected
           ? scheme.primary
-          : scheme.onSurface,
+          : context.colors.textPrimary,
     );
-    final subtitleStyle = TextStyle(
-      fontSize: 13,
-      height: 1.35,
-      color: scheme.onSurfaceVariant,
+    final subtitleStyle = context.text.bodyMedium?.copyWith(
+      color: context.colors.textSecondary,
     );
-    final content = <Widget>[
-      if (icon != null) ...[
-        AppIconBadge(icon: icon!, color: accent),
-        const SizedBox(width: AppSpace.md),
-      ],
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(title, style: titleStyle),
-            if (subtitle case final subtitle?) ...[
-              const SizedBox(height: 2),
-              // Never truncate: some subtitles carry security guidance.
-              Text(subtitle, style: subtitleStyle),
-            ],
-          ],
-        ),
-      ),
-    ];
+    final trailing = _kind == _AppTileKind.toggle
+        ? Semantics(
+            label: title,
+            child: Switch(
+              value: value,
+              onChanged: _disabled ? null : onChanged,
+            ),
+          )
+        : _buildTrailing(context);
 
-    if (_kind == _AppTileKind.toggle) {
-      final toggle = Semantics(
-        label: title,
-        child: Switch(
-          value: value,
-          onChanged: _disabled ? null : onChanged,
-        ),
+    final titleWidget = Text(title, style: titleStyle);
+    // Never truncate: some subtitles carry security guidance.
+    final subtitleText = subtitle;
+    final subtitleWidget = subtitleText == null
+        ? null
+        : Text(subtitleText, style: subtitleStyle);
+
+    // With a subtitle, the title gets the full width and the trailing control
+    // sits on the subtitle line. Without one, the control shares the title line.
+    final Widget body;
+    if (subtitleWidget == null) {
+      body = Row(
+        children: [
+          Expanded(child: titleWidget),
+          if (trailing != null) ...[
+            const SizedBox(width: Space.s2),
+            trailing,
+          ],
+        ],
       );
-      final rowTap = _disabled
-          ? null
-          : (onOpen ?? () => onChanged?.call(!value));
-      return Opacity(
-        opacity: _disabled ? .38 : 1,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 56),
-          child: Row(
+    } else {
+      body = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          titleWidget,
+          const SizedBox(height: Space.s1),
+          Row(
             children: [
-              Expanded(
-                child: InkWell(
-                  onTap: rowTap,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      AppSpace.lg,
-                      AppSpace.lg,
-                      AppSpace.sm,
-                      AppSpace.lg,
-                    ),
-                    child: Row(children: content),
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(right: AppSpace.lg),
-                child: SizedBox(
-                  height: 44,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (onOpen != null)
-                        const VerticalDivider(
-                          width: AppSpace.xl,
-                          thickness: 1,
-                          indent: AppSpace.sm,
-                          endIndent: AppSpace.sm,
-                        ),
-                      toggle,
-                    ],
-                  ),
-                ),
-              ),
+              Expanded(child: subtitleWidget),
+              if (trailing != null) ...[
+                const SizedBox(width: Space.s2),
+                trailing,
+              ],
             ],
           ),
-        ),
+        ],
       );
     }
 
-    final trailing = _buildTrailing(context);
-    // 16 px on every side; the 56 px minimum covers the padding too, so a
-    // one-line row is 56 px, not 88.
-    Widget row = ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 56),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpace.lg),
-        child: Row(
-          children: [
-            ...content,
-            if (trailing != null) ...[
-              const SizedBox(width: AppSpace.sm),
-              trailing,
-            ],
-          ],
+    final onRowTap = _kind == _AppTileKind.toggle
+        ? (_disabled ? null : (onOpen ?? () => onChanged?.call(!value)))
+        : (_disabled ? null : onTap);
+
+    return Opacity(
+      opacity: _disabled ? .38 : 1,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: Sizes.rowMin),
+        child: InkWell(
+          onTap: onRowTap,
+          child: Padding(
+            padding: const EdgeInsets.all(Space.s2),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (icon != null) ...[
+                  AppIconBadge(icon: icon!, color: accent),
+                  const SizedBox(width: Space.s2),
+                ],
+                Expanded(child: body),
+              ],
+            ),
+          ),
         ),
       ),
     );
-    if (onTap != null) {
-      row = InkWell(onTap: _disabled ? null : onTap, child: row);
-    }
-    return Opacity(opacity: _disabled ? .38 : 1, child: row);
   }
 
   Widget? _buildTrailing(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final valueStyle = TextStyle(
-      fontSize: 14,
-      color: scheme.onSurfaceVariant,
+    final valueStyle = context.text.bodyMedium?.copyWith(
+      color: context.colors.textSecondary,
     );
     return switch (_kind) {
-      _AppTileKind.toggle => Semantics(
-        label: title,
-        child: Switch(
-          value: value,
-          onChanged: _disabled ? null : onChanged,
-        ),
-      ),
+      _AppTileKind.toggle => null,
       _AppTileKind.navigation =>
         trailingOverride ??
             Row(
@@ -253,12 +218,12 @@ class AppTile extends StatelessWidget {
               children: [
                 if (trailingValue case final value?) ...[
                   Text(value, style: valueStyle),
-                  const SizedBox(width: AppSpace.xs),
+                  const SizedBox(width: Space.s1),
                 ],
                 Icon(
                   LucideIcons.chevronRight,
-                  size: 20,
-                  color: scheme.onSurfaceVariant,
+                  size: Sizes.icon,
+                  color: context.colors.textSecondary,
                 ),
               ],
             ),
@@ -280,13 +245,13 @@ class AppIconBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final accent = color ?? Theme.of(context).colorScheme.primary;
     return Container(
-      width: 40,
-      height: 40,
+      width: Sizes.controlMd,
+      height: Sizes.controlMd,
       decoration: BoxDecoration(
         color: accent.withValues(alpha: .12),
-        borderRadius: BorderRadius.circular(AppRadius.control),
+        borderRadius: BorderRadius.circular(Radii.sm),
       ),
-      child: Icon(icon, color: accent, size: 20),
+      child: Icon(icon, color: accent, size: Sizes.icon),
     );
   }
 }

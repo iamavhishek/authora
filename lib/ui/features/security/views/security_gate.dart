@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:authora/core/l10n/l10n_helpers.dart';
 import 'package:authora/core/security/native_interaction_tracker.dart';
 import 'package:authora/data/repositories/security_repository.dart';
+import 'package:authora/design_system/tokens.dart';
 import 'package:authora/presentation/auth/bloc/auth_bloc.dart';
 import 'package:authora/presentation/auth/bloc/auth_event.dart';
 import 'package:authora/presentation/auth/bloc/auth_state.dart';
@@ -282,10 +283,7 @@ class _SecurityGateState extends State<SecurityGate>
                                         missing
                                             ? l10n.vaultMissingTitle
                                             : l10n.authoraLocked,
-                                        style: const TextStyle(
-                                          fontSize: 26,
-                                          fontWeight: FontWeight.w700,
-                                        ),
+                                        style: context.text.headlineMedium,
                                         textAlign: TextAlign.center,
                                       ),
                                       const SizedBox(height: 8),

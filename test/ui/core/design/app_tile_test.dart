@@ -87,4 +87,24 @@ void main() {
     expect(changed, isTrue);
     expect(opens, 1);
   });
+
+  testWidgets('AppTile.toggle puts the switch on the subtitle line', (
+    tester,
+  ) async {
+    await _pumpTile(
+      tester,
+      AppTile.toggle(
+        icon: LucideIcons.fingerprint,
+        title: 'Screen lock or biometrics',
+        subtitle:
+            'Use your screen lock, fingerprint, or face to unlock Authora.',
+        value: true,
+        onChanged: (_) {},
+      ),
+    );
+
+    final titleRect = tester.getRect(find.text('Screen lock or biometrics'));
+    final switchRect = tester.getRect(find.byType(Switch));
+    expect(switchRect.top, greaterThan(titleRect.bottom));
+  });
 }
