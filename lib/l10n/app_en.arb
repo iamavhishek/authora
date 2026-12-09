@@ -1,8 +1,4 @@
 {
-  "copyWhenHidden": "Copy when hidden",
-  "copyWhenHiddenSubtitle": "Allow copying codes while hidden. Enabling requires authentication.",
-  "msgAuthCopyWhenHidden": "Authenticate to enable copying hidden codes.",
-
   "@@locale": "en",
   "transferTitle": "Export & import",
   "transferSubtitle": "Back up accounts or bring them into Authora",
@@ -66,6 +62,12 @@
   },
   "appTitle": "Authora",
   "settingsTitle": "Settings",
+  "settingsSecuritySubtitle": "App lock and biometrics",
+  "settingsPrivacySubtitle": "Screen privacy and online icons",
+  "settingsCodesDisplaySubtitle": "Hide, preview and copy codes",
+  "settingsAppearanceSubtitle": "Theme, accent color and layout",
+  "settingsDataSubtitle": "Tags, export & import and trash",
+  "settingsAboutSubtitle": "Version, storage and credits",
   "appearanceSection": "Appearance",
   "appTheme": "App theme",
   "appThemeSubtitle": "Choose how Authora looks",
@@ -73,7 +75,8 @@
   "themeLight": "Light",
   "themeDark": "Dark",
   "accentColor": "Accent color",
-  "showAllColors": "Show all",
+  "showMoreColors": "Show more",
+  "showLessColors": "Show less",
   "accentDevice": "Device",
   "accentEmerald": "Emerald",
   "accentMint": "Mint",
@@ -147,7 +150,6 @@
   "addAccount": "Add account",
   "changesSaved": "Changes saved.",
   "couldNotUpdateAccount": "Could not update account.",
-  "showCodesInSettings": "Show verification codes in Settings to copy.",
   "codeCopied": "{issuer} code copied",
   "codeCopyFailed": "Could not copy the code. Try again.",
   "@codeCopied": {
@@ -431,7 +433,6 @@
   },
   "accountAlreadyAddedTitle": "Already added",
   "accountAlreadyAddedBody": "This account is already in your list.",
-  "restoreFromTrashAction": "Restore from Trash",
   "moveToTrashTitle": "Move to trash?",
   "moveToTrashBody": "Move {issuer} to trash? You can restore it later.",
   "@moveToTrashBody": {

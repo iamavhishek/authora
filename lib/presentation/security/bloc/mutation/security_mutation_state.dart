@@ -14,7 +14,6 @@ enum SecurityMutationOperation {
   codesHidden,
   nextCode,
   onlineIcons,
-  copyWhenHidden,
   tapToCopy,
   accountName,
   accountSort,

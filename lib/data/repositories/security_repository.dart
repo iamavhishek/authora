@@ -14,7 +14,6 @@ class SecuritySettings {
     this.biometricUnlockEnabled = false,
     this.localeCode = 'system',
     this.tapToCopyEnabled = false,
-    this.copyWhenHiddenEnabled = false,
     this.onlineIconsEnabled = false,
     this.showAccountName = true,
     this.accountSort = 'oldest',
@@ -28,7 +27,6 @@ class SecuritySettings {
   final bool hideCodes;
   final bool showNextCode;
   final bool tapToCopyEnabled;
-  final bool copyWhenHiddenEnabled;
   final bool onlineIconsEnabled;
   final bool showAccountName;
   final String accountSort;
@@ -89,7 +87,6 @@ class SecurityRepository {
         screenPrivacyEnabled: snapshot.screenPrivacyEnabled,
         hideCodes: snapshot.hideCodes,
         showNextCode: snapshot.showNextCode,
-        copyWhenHiddenEnabled: snapshot.copyWhenHiddenEnabled,
         tapToCopyEnabled: snapshot.tapToCopyEnabled,
         onlineIconsEnabled: snapshot.onlineIconsEnabled,
         showAccountName: snapshot.showAccountName,
@@ -145,8 +142,6 @@ class SecurityRepository {
       _mutate(() => _service.setScreenPrivacyEnabled(enabled));
   Future<void> setOnlineIconsEnabled(bool enabled) =>
       _mutate(() => _service.setOnlineIconsEnabled(enabled));
-  Future<void> setCopyWhenHiddenEnabled(bool enabled) =>
-      _mutate(() => _service.setCopyWhenHiddenEnabled(enabled));
   Future<void> setCodesHidden(bool hidden) =>
       _mutate(() => _service.setCodesHidden(hidden));
   Future<void> setNextCodeShown(bool shown) =>

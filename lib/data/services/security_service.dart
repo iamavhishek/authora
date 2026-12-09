@@ -16,7 +16,6 @@ class SecuritySettingsSnapshot {
     required this.screenPrivacyEnabled,
     required this.hideCodes,
     required this.showNextCode,
-    required this.copyWhenHiddenEnabled,
     required this.tapToCopyEnabled,
     required this.onlineIconsEnabled,
     required this.showAccountName,
@@ -36,7 +35,6 @@ class SecuritySettingsSnapshot {
   final bool screenPrivacyEnabled;
   final bool hideCodes;
   final bool showNextCode;
-  final bool copyWhenHiddenEnabled;
   final bool tapToCopyEnabled;
   final bool onlineIconsEnabled;
   final bool showAccountName;
@@ -59,7 +57,6 @@ class SecurityDeferredSettings {
   const SecurityDeferredSettings({
     required this.hideCodes,
     required this.showNextCode,
-    required this.copyWhenHiddenEnabled,
     required this.tapToCopyEnabled,
     required this.onlineIconsEnabled,
     required this.showAccountName,
@@ -69,7 +66,6 @@ class SecurityDeferredSettings {
 
   final bool hideCodes;
   final bool showNextCode;
-  final bool copyWhenHiddenEnabled;
   final bool tapToCopyEnabled;
   final bool onlineIconsEnabled;
   final bool showAccountName;
@@ -121,7 +117,6 @@ class SecurityService {
   bool _databaseCredentialRemembered = false;
   static const _onlineIconsKey = 'tokn.online_icons.enabled';
   static const _screenPrivacyKey = 'authly.screen_privacy.enabled';
-  static const _copyWhenHiddenKey = 'authly.copy_when_hidden.enabled';
   static const _hideCodesKey = 'authly.hide_codes.enabled';
   static const _showNextCodeKey = 'authly.show_next_code.enabled';
   static const _tapToCopyKey = 'authly.tap_to_copy.enabled';
@@ -245,7 +240,6 @@ class SecurityService {
       showAccountName: values[_showAccountNameKey] != 'false',
       // Filled in by [loadDeferredSettings] after the first frame.
       showNextCode: false,
-      copyWhenHiddenEnabled: false,
       tapToCopyEnabled: false,
       onlineIconsEnabled: false,
       accountSort: 'oldest',
@@ -292,7 +286,6 @@ class SecurityService {
     const keys = <String>[
       _hideCodesKey,
       _showNextCodeKey,
-      _copyWhenHiddenKey,
       _tapToCopyKey,
       _onlineIconsKey,
       _showAccountNameKey,
@@ -303,7 +296,6 @@ class SecurityService {
     return SecurityDeferredSettings(
       hideCodes: values[_hideCodesKey] == 'true',
       showNextCode: values[_showNextCodeKey] == 'true',
-      copyWhenHiddenEnabled: values[_copyWhenHiddenKey] == 'true',
       tapToCopyEnabled: values[_tapToCopyKey] == 'true',
       onlineIconsEnabled: values[_onlineIconsKey] == 'true',
       showAccountName: values[_showAccountNameKey] != 'false',
@@ -735,12 +727,6 @@ class SecurityService {
 
   Future<void> setOnlineIconsEnabled(bool enabled) =>
       _storage.write(key: _onlineIconsKey, value: enabled.toString());
-
-  Future<bool> isCopyWhenHiddenEnabled() async =>
-      await _storage.read(key: _copyWhenHiddenKey) == 'true';
-
-  Future<void> setCopyWhenHiddenEnabled(bool enabled) =>
-      _storage.write(key: _copyWhenHiddenKey, value: enabled.toString());
 
   Future<bool> areCodesHidden() async =>
       await _storage.read(key: _hideCodesKey) == 'true';

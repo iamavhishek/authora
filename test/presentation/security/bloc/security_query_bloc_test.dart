@@ -29,7 +29,6 @@ SecuritySettings _settings() => const SecuritySettings(
 SecurityDeferredSettings _deferred() => const SecurityDeferredSettings(
   hideCodes: true,
   showNextCode: true,
-  copyWhenHiddenEnabled: true,
   tapToCopyEnabled: true,
   onlineIconsEnabled: true,
   showAccountName: false,
@@ -119,7 +118,6 @@ void main() {
     expect(applied, isNonNegative, reason: 'deferred settings must load');
     for (final state in states.skip(applied)) {
       expect(state.showNextCode, isTrue);
-      expect(state.copyWhenHiddenEnabled, isTrue);
       expect(state.tapToCopyEnabled, isTrue);
       expect(state.onlineIconsEnabled, isTrue);
       expect(state.accountSort, 'nameAsc');
@@ -161,7 +159,6 @@ void main() {
       expect(bloc.state.hideCodes, isTrue);
       expect(bloc.state.showAccountName, isFalse);
       expect(bloc.state.showNextCode, isTrue);
-      expect(bloc.state.copyWhenHiddenEnabled, isTrue);
       expect(bloc.state.tapToCopyEnabled, isTrue);
       expect(bloc.state.onlineIconsEnabled, isTrue);
       expect(bloc.state.accountSort, 'nameAsc');

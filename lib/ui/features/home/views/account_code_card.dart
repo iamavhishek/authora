@@ -4,7 +4,6 @@ import 'package:authora/domain/models/generated_code.dart';
 import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_bloc.dart';
 import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_event.dart';
 import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_state.dart';
-import 'package:authora/presentation/security/bloc/query/security_query_bloc.dart';
 import 'package:authora/ui/core/account_service_icon.dart';
 import 'package:authora/ui/features/home/views/account_token_pair.dart';
 import 'package:material_ui/material_ui.dart';
@@ -198,15 +197,6 @@ class AccountCodeCard extends StatelessWidget {
 
   Future<void> _copyCode(BuildContext context, {String? code}) async {
     final l10n = context.l10n;
-    if (hideCode &&
-        !context.read<SecurityQueryBloc>().state.copyWhenHiddenEnabled) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(l10n.showCodesInSettings),
-        ),
-      );
-      return;
-    }
     final value = code ?? item.code;
     if (value.isEmpty) return;
     // Copy never advances an HOTP counter: only the visible code is copied.

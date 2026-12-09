@@ -28,28 +28,6 @@ class SecurityMutationBloc
         SecurityMutationOperation.onlineIcons,
       );
     });
-    on<SecurityMutationSetCopyWhenHidden>((event, emit) async {
-      emit(
-        state.copyWith(
-          status: SecurityMutationStatus.inProgress,
-          operation: SecurityMutationOperation.copyWhenHidden,
-        ),
-      );
-      if (event.enabled &&
-          !await _confirmAuthentication(
-            emit,
-            'Authenticate to enable copying hidden codes.',
-            SecurityMutationOperation.copyWhenHidden,
-          )) {
-        return;
-      }
-      await _save(
-        emit,
-        () => _repository.setCopyWhenHiddenEnabled(event.enabled),
-        null,
-        SecurityMutationOperation.copyWhenHidden,
-      );
-    });
     on<SecurityMutationSetTapToCopy>((event, emit) async {
       emit(
         state.copyWith(

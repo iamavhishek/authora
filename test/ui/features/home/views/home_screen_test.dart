@@ -138,7 +138,6 @@ Future<_MockSecurityRepository> _pumpHome(
       (_) async => SecurityDeferredSettings(
         hideCodes: hideCodes,
         showNextCode: showNextCode,
-        copyWhenHiddenEnabled: false,
         tapToCopyEnabled: tapToCopyEnabled,
         onlineIconsEnabled: false,
         showAccountName: showAccountName,
@@ -675,6 +674,25 @@ void main() {
       }
     });
   }
+  testWidgets('tap to copy copies hidden codes without a second setting', (
+    tester,
+  ) async {
+    final repository = await _seedRepository({});
+    final security = await _pumpHome(
+      tester,
+      repository,
+      hideCodes: true,
+    );
+    expect(find.text('### ###'), findsOneWidget);
+    await tester.tap(find.text('### ###'));
+    await tester.pump();
+    verify(() => security.copySensitiveCode(any())).called(1);
+    expect(
+      find.text('Show verification codes in Settings to copy.'),
+      findsNothing,
+    );
+  });
+
   testWidgets('renders type badges and formats per token kind', (
     tester,
   ) async {

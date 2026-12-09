@@ -15,6 +15,13 @@ import 'package:authora/presentation/trash/bloc/query/trash_query_event.dart';
 import 'package:authora/ui/features/add_account/views/add_account_sheet.dart';
 import 'package:authora/ui/features/add_account/views/edit_account_page.dart';
 import 'package:authora/ui/features/home/views/home_screen.dart';
+import 'package:authora/ui/features/settings/views/about_settings_page.dart';
+import 'package:authora/ui/features/settings/views/appearance_settings_page.dart';
+import 'package:authora/ui/features/settings/views/codes_display_settings_page.dart';
+import 'package:authora/ui/features/settings/views/data_settings_page.dart';
+import 'package:authora/ui/features/settings/views/language_settings_page.dart';
+import 'package:authora/ui/features/settings/views/privacy_settings_page.dart';
+import 'package:authora/ui/features/settings/views/security_settings_page.dart';
 import 'package:authora/ui/features/settings/views/settings_screen.dart';
 import 'package:authora/ui/features/tags/views/tags_screen.dart';
 import 'package:authora/ui/features/transfer/views/account_transfer_screen.dart';
@@ -53,6 +60,41 @@ final GoRouter appRouter = GoRouter(
       name: RouteNames.settings,
       path: RoutePaths.settings,
       builder: (context, state) => const SettingsScreen(),
+    ),
+    GoRoute(
+      name: RouteNames.securitySettings,
+      path: RoutePaths.securitySettings,
+      builder: (context, state) => const SecuritySettingsPage(),
+    ),
+    GoRoute(
+      name: RouteNames.privacySettings,
+      path: RoutePaths.privacySettings,
+      builder: (context, state) => const PrivacySettingsPage(),
+    ),
+    GoRoute(
+      name: RouteNames.codesDisplaySettings,
+      path: RoutePaths.codesDisplaySettings,
+      builder: (context, state) => const CodesDisplaySettingsPage(),
+    ),
+    GoRoute(
+      name: RouteNames.appearanceSettings,
+      path: RoutePaths.appearanceSettings,
+      builder: (context, state) => const AppearanceSettingsPage(),
+    ),
+    GoRoute(
+      name: RouteNames.languageSettings,
+      path: RoutePaths.languageSettings,
+      builder: (context, state) => const LanguageSettingsPage(),
+    ),
+    GoRoute(
+      name: RouteNames.dataSettings,
+      path: RoutePaths.dataSettings,
+      builder: (context, state) => const DataSettingsPage(),
+    ),
+    GoRoute(
+      name: RouteNames.aboutSettings,
+      path: RoutePaths.aboutSettings,
+      builder: (context, state) => const AboutSettingsPage(),
     ),
     GoRoute(
       name: RouteNames.tags,

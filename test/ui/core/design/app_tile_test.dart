@@ -88,6 +88,24 @@ void main() {
     expect(opens, 1);
   });
 
+  testWidgets('title-only row centers the icon with the title', (tester) async {
+    await _pumpTile(
+      tester,
+      AppTile.action(
+        icon: LucideIcons.pencil,
+        title: 'Edit account',
+        onTap: () {},
+      ),
+    );
+
+    final iconRect = tester.getRect(find.byIcon(LucideIcons.pencil));
+    final titleRect = tester.getRect(find.text('Edit account'));
+    expect(
+      iconRect.center.dy,
+      moreOrLessEquals(titleRect.center.dy, epsilon: 0.5),
+    );
+  });
+
   testWidgets('AppTile.toggle puts the switch on the subtitle line', (
     tester,
   ) async {

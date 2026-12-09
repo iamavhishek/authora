@@ -12,17 +12,6 @@ class AppLocalizationsNe extends AppLocalizations {
   AppLocalizationsNe([String locale = 'ne']) : super(locale);
 
   @override
-  String get copyWhenHidden => 'लुकाइएको बेला कपी गर्नुहोस्';
-
-  @override
-  String get copyWhenHiddenSubtitle =>
-      'लुकाइएका कोड कपी गर्न अनुमति दिनुहोस्। सक्षम गर्न प्रमाणीकरण आवश्यक छ।';
-
-  @override
-  String get msgAuthCopyWhenHidden =>
-      'लुकाइएका कोड कपी गर्न सक्षम बनाउन प्रमाणीकरण गर्नुहोस्।';
-
-  @override
   String get transferTitle => 'निर्यात र आयात';
 
   @override
@@ -158,6 +147,25 @@ class AppLocalizationsNe extends AppLocalizations {
   String get settingsTitle => 'सेटिङ';
 
   @override
+  String get settingsSecuritySubtitle => 'एप लक र बायोमेट्रिक्स';
+
+  @override
+  String get settingsPrivacySubtitle => 'स्क्रिन गोपनीयता र अनलाइन आइकन';
+
+  @override
+  String get settingsCodesDisplaySubtitle =>
+      'कोड लुकाउने, पूर्वावलोकन र प्रतिलिपि';
+
+  @override
+  String get settingsAppearanceSubtitle => 'थिम, मुख्य रङ र लेआउट';
+
+  @override
+  String get settingsDataSubtitle => 'ट्याग, ब्याकअप र ट्र्यास';
+
+  @override
+  String get settingsAboutSubtitle => 'संस्करण, भण्डारण र श्रेय';
+
+  @override
   String get appearanceSection => 'रूप र रङ';
 
   @override
@@ -179,7 +187,10 @@ class AppLocalizationsNe extends AppLocalizations {
   String get accentColor => 'मुख्य रङ';
 
   @override
-  String get showAllColors => 'सबै देखाउने';
+  String get showMoreColors => 'थप देखाउने';
+
+  @override
+  String get showLessColors => 'कम देखाउने';
 
   @override
   String get accentDevice => 'फोनको रङ';
@@ -387,10 +398,6 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get couldNotUpdateAccount => 'खाता अपडेट गर्न सकिएन।';
-
-  @override
-  String get showCodesInSettings =>
-      'कपी गर्न पहिले सेटिङमा गएर कोड देखिने बनाउनुहोस्।';
 
   @override
   String codeCopied(String issuer) {
@@ -1050,9 +1057,6 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get accountAlreadyAddedBody => 'यो खाता पहिले नै तपाईंको सूचीमा छ।';
-
-  @override
-  String get restoreFromTrashAction => 'रद्दीटोकरीबाट पुनर्स्थापना गर्नुहोस्';
 
   @override
   String get moveToTrashTitle => 'रद्दीटोकरीमा सार्ने?';
