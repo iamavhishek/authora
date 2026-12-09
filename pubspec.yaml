@@ -3,7 +3,7 @@ description: "Authora — a private, offline authenticator."
 
 publish_to: "none"
 
-version: 1.0.1+3
+version: 1.0.1+4
 
 environment:
   sdk: ^3.14.0
