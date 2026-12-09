@@ -1,4 +1,5 @@
 import 'package:authora/data/services/service_icon_loader.dart';
+import 'package:authora/design_system/tokens.dart';
 import 'package:authora/presentation/security/bloc/query/security_query_bloc.dart';
 import 'package:authora/presentation/security/bloc/query/security_query_state.dart';
 import 'package:authora/ui/core/the_svg_icon_catalog.dart';
@@ -33,19 +34,17 @@ class AccountServiceIcon extends StatelessWidget {
       issuer.trim().isEmpty
           ? '?'
           : issuer.trim().characters.first.toUpperCase(),
-      style: TextStyle(
+      style: theme.textTheme.titleMedium?.copyWith(
         color: scheme.onPrimaryContainer,
-        fontSize: 18,
-        fontWeight: FontWeight.w700,
       ),
     );
     return Container(
-      width: 40,
-      height: 40,
+      width: Sizes.controlMd,
+      height: Sizes.controlMd,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: imageUrl == null ? scheme.primaryContainer : Colors.transparent,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(Radii.sm),
       ),
       child: imageUrl == null
           ? fallback()

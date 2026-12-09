@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart' as legacy;
+import 'package:authora/design_system/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Hosts widgets from packages that still import `package:flutter/material.dart`
@@ -18,7 +19,7 @@ class LegacyMaterialBridge extends StatelessWidget {
     final dark = Theme.of(context).brightness == Brightness.dark;
     legacy.OutlineInputBorder border(Color color, [double width = 1]) =>
         legacy.OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(Radii.sm),
           borderSide: BorderSide(color: color, width: width),
         );
     // ignore: deprecated_member_use
@@ -31,16 +32,16 @@ class LegacyMaterialBridge extends StatelessWidget {
               filled: true,
               fillColor: dark ? scheme.surfaceContainerHigh : Colors.white,
               contentPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 14,
+                horizontal: Space.s2,
+                vertical: 12,
               ),
               prefixIconColor: scheme.onSurfaceVariant,
               suffixIconColor: scheme.onSurfaceVariant,
-              border: border(scheme.outlineVariant),
-              enabledBorder: border(scheme.outlineVariant),
-              focusedBorder: border(scheme.primary, 1.5),
+              border: border(scheme.outline),
+              enabledBorder: border(scheme.outline),
+              focusedBorder: border(scheme.primary, 2),
               errorBorder: border(scheme.error),
-              focusedErrorBorder: border(scheme.error, 1.5),
+              focusedErrorBorder: border(scheme.error, 2),
             ),
           ),
           child: legacy.Material(

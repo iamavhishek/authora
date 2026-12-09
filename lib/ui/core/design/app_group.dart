@@ -1,4 +1,4 @@
-import 'package:authora/ui/core/design/design_tokens.dart';
+import 'package:authora/design_system/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Rounded card that groups related rows, with an optional footer caption.
@@ -16,15 +16,15 @@ class AppGroup extends StatelessWidget {
   final Key? footerKey;
 
   /// Left inset of the hairlines; defaults to aligning with text that follows
-  /// a 40 px icon badge. Pass [AppSpace.lg] for rows without icons.
+  /// a 40 px icon badge. Pass [Space.s2] for rows without icons.
   final double? dividerIndent;
 
-  static const double _dividerIndent = AppSpace.lg + 40 + AppSpace.md;
+  static const double _dividerIndent = Space.s2 + Sizes.controlMd + Space.s2;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    const radius = BorderRadius.all(Radius.circular(AppRadius.card));
+    final radius = BorderRadius.circular(Radii.md);
     final rows = <Widget>[];
     for (var index = 0; index < children.length; index++) {
       if (index > 0) {
@@ -50,18 +50,16 @@ class AppGroup extends StatelessWidget {
         if (footer case final footer?)
           Padding(
             padding: const EdgeInsets.fromLTRB(
-              AppSpace.sm,
-              AppSpace.sm,
-              AppSpace.sm,
+              Space.s1,
+              Space.s1,
+              Space.s1,
               0,
             ),
             child: Text(
               footer,
               key: footerKey,
-              style: TextStyle(
-                fontSize: 12,
-                height: 1.4,
-                color: theme.colorScheme.onSurfaceVariant,
+              style: context.text.bodySmall?.copyWith(
+                color: context.colors.textSecondary,
               ),
             ),
           ),

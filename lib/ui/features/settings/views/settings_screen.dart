@@ -2,6 +2,7 @@ import 'package:authora/core/app_version.dart';
 import 'package:authora/core/l10n/l10n_helpers.dart';
 import 'package:authora/core/router/route_names.dart';
 import 'package:authora/data/services/security_service.dart';
+import 'package:authora/design_system/tokens.dart';
 import 'package:authora/presentation/security/bloc/mutation/security_mutation_bloc.dart';
 import 'package:authora/presentation/security/bloc/mutation/security_mutation_event.dart';
 import 'package:authora/presentation/security/bloc/mutation/security_mutation_state.dart';
@@ -462,17 +463,13 @@ class _ThemeSetting extends StatelessWidget {
                   children: [
                     Text(
                       l10n.appTheme,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: context.text.titleMedium,
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: Space.s1),
                     Text(
                       l10n.appThemeSubtitle,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      style: context.text.bodyMedium?.copyWith(
+                        color: context.colors.textSecondary,
                       ),
                     ),
                   ],
@@ -641,17 +638,13 @@ class _LanguageSetting extends StatelessWidget {
                   children: [
                     Text(
                       l10n.appLanguage,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: context.text.titleMedium,
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: Space.s1),
                     Text(
                       l10n.appLanguageSubtitle,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: scheme.onSurfaceVariant,
+                      style: context.text.bodyMedium?.copyWith(
+                        color: context.colors.textSecondary,
                       ),
                     ),
                   ],
@@ -717,7 +710,7 @@ class _LanguageSetting extends StatelessWidget {
                   side: BorderSide(
                     color: localeCode == option.code
                         ? scheme.primary
-                        : scheme.outlineVariant,
+                        : scheme.outline,
                   ),
                   onSelected: (_) => onSelected(option.code),
                 ),
@@ -863,13 +856,13 @@ class _AccentChoice extends StatelessWidget {
                 color: selected || isDevice ? Colors.white : Colors.transparent,
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: Space.s1),
             Text(
               label,
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+              style: context.text.labelMedium,
             ),
           ],
         ),

@@ -1,4 +1,4 @@
-import 'package:authora/ui/core/design/design_tokens.dart';
+import 'package:authora/design_system/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Shared title / message / actions layout for confirmations.
@@ -41,22 +41,22 @@ class AppDialogScaffold extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return AlertDialog(
       scrollable: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(AppRadius.sheet)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Radii.lg),
       ),
-      icon: icon == null ? null : Icon(icon, size: 32),
+      icon: icon == null ? null : Icon(icon, size: Sizes.iconLg),
       iconColor: destructive ? scheme.error : scheme.primary,
       title: Text(title),
       titlePadding: const EdgeInsets.fromLTRB(
-        AppSpace.xl,
-        AppSpace.xl,
-        AppSpace.xl,
+        Space.s3,
+        Space.s3,
+        Space.s3,
         0,
       ),
       contentPadding: const EdgeInsets.fromLTRB(
-        AppSpace.xl,
-        AppSpace.md,
-        AppSpace.xl,
+        Space.s3,
+        Space.s2,
+        Space.s3,
         0,
       ),
       content: Column(
@@ -65,23 +65,21 @@ class AppDialogScaffold extends StatelessWidget {
         children: [
           Text(message),
           if (note case final note?) ...[
-            const SizedBox(height: AppSpace.lg),
+            const SizedBox(height: Space.s2),
             Text(
               note,
-              style: TextStyle(
-                fontSize: 13,
-                height: 1.35,
-                color: scheme.onSurfaceVariant,
+              style: context.text.bodyMedium?.copyWith(
+                color: context.colors.textSecondary,
               ),
             ),
           ],
         ],
       ),
       actionsPadding: const EdgeInsets.fromLTRB(
-        AppSpace.xl,
-        AppSpace.sm,
-        AppSpace.xl,
-        AppSpace.xl,
+        Space.s3,
+        Space.s1,
+        Space.s3,
+        Space.s3,
       ),
       actionsAlignment: MainAxisAlignment.end,
       actions: [

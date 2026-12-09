@@ -1,4 +1,4 @@
-import 'package:authora/ui/core/design/design_tokens.dart';
+import 'package:authora/design_system/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Shows content in the app's one popup style: a rounded card floating at the
@@ -14,7 +14,7 @@ Future<T?> showAdaptivePopup<T>({
   double maxWidth = 440,
   bool isDismissible = true,
   bool showDragHandle = false,
-  EdgeInsets contentPadding = const EdgeInsets.all(16),
+  EdgeInsets contentPadding = const EdgeInsets.all(Space.s2),
 }) => showDialog<T>(
   useRootNavigator: false,
   context: context,
@@ -28,10 +28,10 @@ Future<T?> showAdaptivePopup<T>({
         alignment: Alignment.bottomCenter,
         child: Padding(
           padding: EdgeInsets.fromLTRB(
-            AppSpace.lg,
-            AppSpace.lg,
-            AppSpace.lg,
-            AppSpace.lg + media.viewInsets.bottom,
+            Space.s2,
+            Space.s2,
+            Space.s2,
+            Space.s2 + media.viewInsets.bottom,
           ),
           child: ConstrainedBox(
             constraints: BoxConstraints(
@@ -40,7 +40,7 @@ Future<T?> showAdaptivePopup<T>({
             ),
             child: Material(
               color: colors.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(AppRadius.sheet),
+              borderRadius: BorderRadius.circular(Radii.lg),
               clipBehavior: Clip.antiAlias,
               child: Padding(
                 padding: contentPadding,

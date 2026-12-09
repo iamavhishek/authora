@@ -1,8 +1,8 @@
+import 'package:authora/design_system/tokens.dart';
 import 'package:authora/ui/core/adaptive_popup.dart';
 import 'package:authora/ui/core/design/app_group.dart';
 import 'package:authora/ui/core/design/app_section_header.dart';
 import 'package:authora/ui/core/design/app_tile.dart';
-import 'package:authora/ui/core/design/design_tokens.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -66,7 +66,7 @@ Future<T?> showAppActionSheet<T>({
     final children = <Widget>[];
     for (var index = 0; index < sections.length; index++) {
       final section = sections[index];
-      if (index > 0) children.add(const SizedBox(height: AppSpace.xl));
+      if (index > 0) children.add(const SizedBox(height: Space.s3));
       if (section.header case final header?) {
         children.add(AppSectionHeader(header));
       }
@@ -74,7 +74,7 @@ Future<T?> showAppActionSheet<T>({
         AppGroup(
           dividerIndent: section.items.any((item) => item.icon != null)
               ? null
-              : AppSpace.lg,
+              : Space.s2,
           children: [
             for (final item in section.items)
               _AppActionSheetRow<T>(item: item, popupContext: popupContext),
@@ -99,17 +99,15 @@ Future<T?> showAppActionSheet<T>({
             ],
           ),
           if (subtitle case final subtitle?) ...[
-            const SizedBox(height: AppSpace.xs),
+            const SizedBox(height: Space.s1),
             Text(
               subtitle,
-              style: TextStyle(
-                fontSize: 13,
-                height: 1.35,
+              style: theme.textTheme.bodyMedium?.copyWith(
                 color: scheme.onSurfaceVariant,
               ),
             ),
           ],
-          const SizedBox(height: AppSpace.lg),
+          const SizedBox(height: Space.s2),
           ...children,
         ],
       ),

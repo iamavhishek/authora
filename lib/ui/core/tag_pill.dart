@@ -1,3 +1,4 @@
+import 'package:authora/design_system/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -8,7 +9,7 @@ class TagPill extends StatelessWidget {
     this.selected = false,
     this.icon,
     this.compact = false,
-    this.minHeight = 48,
+    this.minHeight = Sizes.touchMin,
     this.onTap,
   });
   final String label;
@@ -17,6 +18,7 @@ class TagPill extends StatelessWidget {
   final bool compact;
   final double minHeight;
   final VoidCallback? onTap;
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -27,22 +29,22 @@ class TagPill extends StatelessWidget {
       child: Material(
         color: selected ? colors.primary : colors.surfaceContainerLow,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(40),
+          borderRadius: BorderRadius.circular(Radii.full),
           side: BorderSide(
-            color: selected ? colors.primary : colors.outlineVariant,
+            color: selected ? colors.primary : colors.outline,
           ),
         ),
         child: InkWell(
-          borderRadius: BorderRadius.circular(40),
+          borderRadius: BorderRadius.circular(Radii.full),
           onTap: onTap,
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              minHeight: onTap == null ? 32 : minHeight,
+              minHeight: onTap == null ? Sizes.controlSm : minHeight,
             ),
             child: Padding(
               padding: EdgeInsets.symmetric(
-                horizontal: compact ? 12 : 20,
-                vertical: compact ? 6 : 8,
+                horizontal: compact ? Space.s2 : Space.s3,
+                vertical: Space.s1,
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -50,17 +52,16 @@ class TagPill extends StatelessWidget {
                   if (icon != null || selected) ...[
                     Icon(
                       icon ?? LucideIcons.check,
-                      size: 16,
+                      size: Sizes.iconSm,
                       color: foreground,
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: Space.s1),
                   ],
                   Flexible(
                     child: Text(
                       label,
-                      style: TextStyle(
+                      style: context.text.labelLarge?.copyWith(
                         color: foreground,
-                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),

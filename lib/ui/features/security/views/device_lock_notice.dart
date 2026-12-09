@@ -1,5 +1,6 @@
 import 'package:authora/core/l10n/l10n_helpers.dart';
 import 'package:authora/data/repositories/security_repository.dart';
+import 'package:authora/design_system/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -31,13 +32,16 @@ class _DeviceLockNoticeState extends State<DeviceLockNotice> {
         if (snapshot.data != false) return const SizedBox.shrink();
         return Padding(
           key: const ValueKey('device-lock-notice'),
-          padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
+          padding: const EdgeInsets.fromLTRB(
+            Space.s1,
+            Space.s1,
+            Space.s1,
+            0,
+          ),
           child: Text(
             context.l10n.deviceAuthPasswordNotice,
-            style: TextStyle(
-              fontSize: 12,
-              height: 1.4,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            style: context.text.bodySmall?.copyWith(
+              color: context.colors.textSecondary,
             ),
           ),
         );
