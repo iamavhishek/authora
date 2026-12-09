@@ -7,7 +7,7 @@ import 'package:authora/presentation/security/bloc/query/security_query_bloc.dar
 import 'package:authora/presentation/security/bloc/query/security_query_event.dart';
 import 'package:authora/ui/core/account_service_icon.dart';
 import 'package:authora/ui/features/onboarding/views/onboarding_screen.dart';
-import 'package:authora/ui/features/settings/views/settings_screen.dart';
+import 'package:authora/ui/features/settings/views/privacy_settings_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -47,7 +47,6 @@ void main() {
           (_) async => SecurityDeferredSettings(
             hideCodes: false,
             showNextCode: false,
-            copyWhenHiddenEnabled: false,
             tapToCopyEnabled: false,
             onlineIconsEnabled: saved,
             showAccountName: true,
@@ -82,7 +81,7 @@ void main() {
                 child: SecurityMutationSync(
                   child: onboarding
                       ? const OnboardingScreen()
-                      : const SettingsScreen(),
+                      : const PrivacySettingsPage(),
                 ),
               ),
             ),
@@ -118,7 +117,6 @@ void main() {
           matching: find.byType(Switch),
         );
         expect(tester.widget<Switch>(switchTile).value, isFalse);
-        expect(find.textContaining('thesvg.org'), findsOneWidget);
         await tester.tap(switchTile);
         await tester.pumpAndSettle();
         expect(saved, isTrue);
@@ -160,7 +158,6 @@ void main() {
       (_) async => SecurityDeferredSettings(
         hideCodes: false,
         showNextCode: false,
-        copyWhenHiddenEnabled: false,
         tapToCopyEnabled: false,
         onlineIconsEnabled: enabled,
         showAccountName: true,

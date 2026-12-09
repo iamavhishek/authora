@@ -112,62 +112,6 @@ void main() {
 
   for (final outcome in ['success', 'cancelled', 'unavailable', 'error']) {
     blocTest<SecurityMutationBloc, SecurityMutationState>(
-      'copy when hidden enabling requires auth: $outcome',
-      setUp: () {
-        when(repository.canAuthenticate)
-            .thenAnswer((_) async => outcome != 'unavailable');
-        if (outcome == 'error') {
-          when(repository.authenticate).thenThrow(StateError('auth failed'));
-        } else {
-          when(repository.authenticate)
-              .thenAnswer((_) async => outcome == 'success');
-        }
-        when(() => repository.setCopyWhenHiddenEnabled(true))
-            .thenAnswer((_) async {});
-      },
-      build: () => SecurityMutationBloc(repository),
-      act: (bloc) =>
-          bloc.add(const SecurityMutationEvent.setCopyWhenHidden(true)),
-      expect: () => [
-        _inProgress(SecurityMutationOperation.copyWhenHidden),
-        outcome == 'success'
-            ? _success(SecurityMutationOperation.copyWhenHidden)
-            : _failure(
-                SecurityMutationOperation.copyWhenHidden,
-                outcome == 'unavailable'
-                    ? 'Set up a screen lock or biometrics first.'
-                    : 'Authenticate to enable copying hidden codes.',
-              ),
-      ],
-      verify: (_) {
-        if (outcome == 'success') {
-          verify(() => repository.setCopyWhenHiddenEnabled(true)).called(1);
-        } else {
-          verifyNever(() => repository.setCopyWhenHiddenEnabled(any()));
-        }
-      },
-    );
-  }
-
-  blocTest<SecurityMutationBloc, SecurityMutationState>(
-    'copy when hidden can be disabled without authentication',
-    setUp: () =>
-        when(() => repository.setCopyWhenHiddenEnabled(false))
-            .thenAnswer((_) async {}),
-    build: () => SecurityMutationBloc(repository),
-    act: (bloc) =>
-        bloc.add(const SecurityMutationEvent.setCopyWhenHidden(false)),
-    expect: () => [
-      _inProgress(SecurityMutationOperation.copyWhenHidden),
-      _success(SecurityMutationOperation.copyWhenHidden),
-    ],
-    verify: (_) {
-      verify(() => repository.setCopyWhenHiddenEnabled(false)).called(1);
-      verifyNever(repository.authenticate);
-    },
-  );
-  for (final outcome in ['success', 'cancelled', 'unavailable', 'error']) {
-    blocTest<SecurityMutationBloc, SecurityMutationState>(
       'tap to copy enabling requires auth: $outcome',
       setUp: () {
         when(repository.canAuthenticate)
@@ -694,15 +638,6 @@ void main() {
     message: 'Authenticate to show the next code.',
     configure: configureStandardChallenge,
     verifyNotSaved: () => verifyNever(() => repository.setNextCodeShown(true)),
-  );
-  expectAuthExceptions(
-    name: 'copying hidden codes',
-    event: const SecurityMutationEvent.setCopyWhenHidden(true),
-    operation: SecurityMutationOperation.copyWhenHidden,
-    message: 'Authenticate to enable copying hidden codes.',
-    configure: configureStandardChallenge,
-    verifyNotSaved: () =>
-        verifyNever(() => repository.setCopyWhenHiddenEnabled(true)),
   );
   expectAuthExceptions(
     name: 'tap to copy',

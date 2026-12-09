@@ -163,7 +163,8 @@ class AppTile extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           titleWidget,
-          const SizedBox(height: Space.s1),
+          // 4 px optical: title and subtitle read as one text block.
+          const SizedBox(height: 4),
           Row(
             children: [
               Expanded(child: subtitleWidget),
@@ -190,7 +191,11 @@ class AppTile extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(Space.s2),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              // Title-only rows have no text block to top-align with, so the
+              // icon, title and trailing control share one center line.
+              crossAxisAlignment: subtitleWidget == null
+                  ? CrossAxisAlignment.center
+                  : CrossAxisAlignment.start,
               children: [
                 if (icon != null) ...[
                   AppIconBadge(icon: icon!, color: accent),

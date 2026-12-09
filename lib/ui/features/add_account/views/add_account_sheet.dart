@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:authora/core/l10n/l10n_helpers.dart';
 import 'package:authora/core/security/native_interaction_tracker.dart';
 import 'package:authora/data/services/temporary_file_cleanup.dart';
+import 'package:authora/design_system/tokens.dart';
 import 'package:authora/domain/models/account_editor_details.dart';
 import 'package:authora/domain/models/authenticator_config.dart';
 import 'package:authora/domain/models/enrollment_preview.dart';
@@ -565,7 +566,7 @@ class _ReviewScreen extends StatelessWidget {
                                 strokeWidth: 2,
                               ),
                             )
-                          : Text(l10n.restoreFromTrashAction),
+                          : Text(l10n.restoreAction),
                     ),
                   ),
                 ],
@@ -625,7 +626,7 @@ class _ExistingAccountNotice extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final l10n = context.l10n;
     final inTrash = preview.existingInTrash;
-    final color = inTrash ? scheme.tertiary : scheme.primary;
+    final color = inTrash ? context.colors.warning : scheme.primary;
     return Container(
       key: const ValueKey('existing-account-notice'),
       padding: const EdgeInsets.all(12),

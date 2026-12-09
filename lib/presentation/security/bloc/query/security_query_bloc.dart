@@ -51,7 +51,6 @@ class SecurityQueryBloc extends Bloc<SecurityQueryEvent, SecurityQueryState> {
         emit(
           state.copyWith(
             showNextCode: deferred.showNextCode,
-            copyWhenHiddenEnabled: deferred.copyWhenHiddenEnabled,
             tapToCopyEnabled: deferred.tapToCopyEnabled,
             onlineIconsEnabled: deferred.onlineIconsEnabled,
             accountSort: deferred.accountSort,

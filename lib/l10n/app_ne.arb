@@ -1,8 +1,4 @@
 {
-  "copyWhenHidden": "लुकाइएको बेला कपी गर्नुहोस्",
-  "copyWhenHiddenSubtitle": "लुकाइएका कोड कपी गर्न अनुमति दिनुहोस्। सक्षम गर्न प्रमाणीकरण आवश्यक छ।",
-  "msgAuthCopyWhenHidden": "लुकाइएका कोड कपी गर्न सक्षम बनाउन प्रमाणीकरण गर्नुहोस्।",
-
   "@@locale": "ne",
   "transferTitle": "निर्यात र आयात",
   "transferSubtitle": "खाताहरूको ब्याकअप वा Authora मा आयात",
@@ -66,6 +62,12 @@
   },
   "appTitle": "Authora",
   "settingsTitle": "सेटिङ",
+  "settingsSecuritySubtitle": "एप लक र बायोमेट्रिक्स",
+  "settingsPrivacySubtitle": "स्क्रिन गोपनीयता र अनलाइन आइकन",
+  "settingsCodesDisplaySubtitle": "कोड लुकाउने, पूर्वावलोकन र प्रतिलिपि",
+  "settingsAppearanceSubtitle": "थिम, मुख्य रङ र लेआउट",
+  "settingsDataSubtitle": "ट्याग, ब्याकअप र ट्र्यास",
+  "settingsAboutSubtitle": "संस्करण, भण्डारण र श्रेय",
   "appearanceSection": "रूप र रङ",
   "appTheme": "थिम",
   "appThemeSubtitle": "एप कस्तो देखियोस् छान्नुहोस्",
@@ -73,7 +75,8 @@
   "themeLight": "उज्यालो",
   "themeDark": "अँध्यारो",
   "accentColor": "मुख्य रङ",
-  "showAllColors": "सबै देखाउने",
+  "showMoreColors": "थप देखाउने",
+  "showLessColors": "कम देखाउने",
   "accentDevice": "फोनको रङ",
   "accentEmerald": "पन्ना हरियो",
   "accentMint": "पुदिना हरियो",
@@ -147,7 +150,6 @@
   "addAccount": "खाता थप्नुहोस्",
   "changesSaved": "परिवर्तन सुरक्षित भयो।",
   "couldNotUpdateAccount": "खाता अपडेट गर्न सकिएन।",
-  "showCodesInSettings": "कपी गर्न पहिले सेटिङमा गएर कोड देखिने बनाउनुहोस्।",
   "codeCopied": "{issuer} को कोड कपी भयो",
   "codeCopyFailed": "कोड कपी गर्न सकिएन। फेरि प्रयास गर्नुहोस्।",
   "@codeCopied": {
@@ -425,7 +427,6 @@
   "accountInTrashBody": "{issuer} तपाईंको रद्दीटोकरीमा छ। फेरि प्रयोग गर्न पुनर्स्थापना गर्नुहोस्।",
   "accountAlreadyAddedTitle": "पहिले नै थपिएको",
   "accountAlreadyAddedBody": "यो खाता पहिले नै तपाईंको सूचीमा छ।",
-  "restoreFromTrashAction": "रद्दीटोकरीबाट पुनर्स्थापना गर्नुहोस्",
   "moveToTrashBody": "{issuer} लाई रद्दीटोकरीमा सार्ने? तपाईं पछि पुनर्स्थापना गर्न सक्नुहुन्छ।",
   "@moveToTrashBody": {
     "placeholders": {

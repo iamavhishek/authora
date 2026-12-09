@@ -470,9 +470,9 @@ void main() {
     expect(find.text('Already in Trash'), findsOneWidget);
     // Nothing can be imported on top of it.
     expect(find.text('Import'), findsNothing);
-    await tester.ensureVisible(find.text('Restore from Trash'));
+    await tester.ensureVisible(find.text('Restore'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Restore from Trash'));
+    await tester.tap(find.text('Restore'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
     verify(() => repository.restore('old-1')).called(1);

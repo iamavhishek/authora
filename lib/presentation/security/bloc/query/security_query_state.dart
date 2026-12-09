@@ -20,7 +20,6 @@ abstract class SecurityQueryState with _$SecurityQueryState {
     // Privacy-critical defaults: until the critical settings load, behave as
     // if codes are hidden and account names are not shown.
     @Default(true) bool hideCodes,
-    @Default(false) bool copyWhenHiddenEnabled,
     @Default(false) bool showNextCode,
     @Default(false) bool tapToCopyEnabled,
     @Default(false) bool onlineIconsEnabled,

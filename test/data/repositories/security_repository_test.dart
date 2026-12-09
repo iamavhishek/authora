@@ -15,7 +15,6 @@ SecuritySettingsSnapshot _snapshot({bool hideCodes = false}) =>
       screenPrivacyEnabled: true,
       hideCodes: hideCodes,
       showNextCode: false,
-      copyWhenHiddenEnabled: false,
       tapToCopyEnabled: false,
       onlineIconsEnabled: false,
       showAccountName: true,

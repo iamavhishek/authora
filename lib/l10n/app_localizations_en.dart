@@ -12,17 +12,6 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get copyWhenHidden => 'Copy when hidden';
-
-  @override
-  String get copyWhenHiddenSubtitle =>
-      'Allow copying codes while hidden. Enabling requires authentication.';
-
-  @override
-  String get msgAuthCopyWhenHidden =>
-      'Authenticate to enable copying hidden codes.';
-
-  @override
   String get transferTitle => 'Export & import';
 
   @override
@@ -158,6 +147,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTitle => 'Settings';
 
   @override
+  String get settingsSecuritySubtitle => 'App lock and biometrics';
+
+  @override
+  String get settingsPrivacySubtitle => 'Screen privacy and online icons';
+
+  @override
+  String get settingsCodesDisplaySubtitle => 'Hide, preview and copy codes';
+
+  @override
+  String get settingsAppearanceSubtitle => 'Theme, accent color and layout';
+
+  @override
+  String get settingsDataSubtitle => 'Tags, export & import and trash';
+
+  @override
+  String get settingsAboutSubtitle => 'Version, storage and credits';
+
+  @override
   String get appearanceSection => 'Appearance';
 
   @override
@@ -179,7 +186,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accentColor => 'Accent color';
 
   @override
-  String get showAllColors => 'Show all';
+  String get showMoreColors => 'Show more';
+
+  @override
+  String get showLessColors => 'Show less';
 
   @override
   String get accentDevice => 'Device';
@@ -383,10 +393,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get couldNotUpdateAccount => 'Could not update account.';
-
-  @override
-  String get showCodesInSettings =>
-      'Show verification codes in Settings to copy.';
 
   @override
   String codeCopied(String issuer) {
@@ -1046,9 +1052,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountAlreadyAddedBody => 'This account is already in your list.';
-
-  @override
-  String get restoreFromTrashAction => 'Restore from Trash';
 
   @override
   String get moveToTrashTitle => 'Move to trash?';

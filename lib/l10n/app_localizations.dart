@@ -96,24 +96,6 @@ abstract class AppLocalizations {
     Locale('ne'),
   ];
 
-  /// No description provided for @copyWhenHidden.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy when hidden'**
-  String get copyWhenHidden;
-
-  /// No description provided for @copyWhenHiddenSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Allow copying codes while hidden. Enabling requires authentication.'**
-  String get copyWhenHiddenSubtitle;
-
-  /// No description provided for @msgAuthCopyWhenHidden.
-  ///
-  /// In en, this message translates to:
-  /// **'Authenticate to enable copying hidden codes.'**
-  String get msgAuthCopyWhenHidden;
-
   /// No description provided for @transferTitle.
   ///
   /// In en, this message translates to:
@@ -348,6 +330,42 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get settingsTitle;
 
+  /// No description provided for @settingsSecuritySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock and biometrics'**
+  String get settingsSecuritySubtitle;
+
+  /// No description provided for @settingsPrivacySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen privacy and online icons'**
+  String get settingsPrivacySubtitle;
+
+  /// No description provided for @settingsCodesDisplaySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide, preview and copy codes'**
+  String get settingsCodesDisplaySubtitle;
+
+  /// No description provided for @settingsAppearanceSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme, accent color and layout'**
+  String get settingsAppearanceSubtitle;
+
+  /// No description provided for @settingsDataSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags, export & import and trash'**
+  String get settingsDataSubtitle;
+
+  /// No description provided for @settingsAboutSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Version, storage and credits'**
+  String get settingsAboutSubtitle;
+
   /// No description provided for @appearanceSection.
   ///
   /// In en, this message translates to:
@@ -390,11 +408,17 @@ abstract class AppLocalizations {
   /// **'Accent color'**
   String get accentColor;
 
-  /// No description provided for @showAllColors.
+  /// No description provided for @showMoreColors.
   ///
   /// In en, this message translates to:
-  /// **'Show all'**
-  String get showAllColors;
+  /// **'Show more'**
+  String get showMoreColors;
+
+  /// No description provided for @showLessColors.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get showLessColors;
 
   /// No description provided for @accentDevice.
   ///
@@ -785,12 +809,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not update account.'**
   String get couldNotUpdateAccount;
-
-  /// No description provided for @showCodesInSettings.
-  ///
-  /// In en, this message translates to:
-  /// **'Show verification codes in Settings to copy.'**
-  String get showCodesInSettings;
 
   /// Snackbar confirming a code was copied
   ///
@@ -2021,12 +2039,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This account is already in your list.'**
   String get accountAlreadyAddedBody;
-
-  /// No description provided for @restoreFromTrashAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Restore from Trash'**
-  String get restoreFromTrashAction;
 
   /// No description provided for @moveToTrashTitle.
   ///

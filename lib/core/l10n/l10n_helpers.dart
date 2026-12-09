@@ -80,8 +80,6 @@ String localizeMessage(AppLocalizations l10n, String? message) {
       return l10n.msgCodesHidden;
     case 'Verification codes visible':
       return l10n.msgCodesVisible;
-    case 'Authenticate to enable copying hidden codes.':
-      return l10n.msgAuthCopyWhenHidden;
     case 'Authenticate to enable tap to copy.':
       return l10n.msgAuthTapToCopy;
     case 'Biometric authentication could not be updated.':
