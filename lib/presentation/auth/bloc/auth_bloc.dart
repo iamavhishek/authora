@@ -26,15 +26,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthLock>(_onLock);
     on<AuthResume>(_onResume);
     on<AuthUnlock>(_onUnlock);
-    on<AuthCompleteOnboarding>(_onCompleteOnboarding);
     on<AuthResetVault>(_onResetVault);
   }
   final SecurityRepository _repository;
-
-  /// Stable message shown when the SQLCipher key survived but its database did
-  /// not, so the UI can offer a reset instead of a broken unlock.
-  static const vaultMissingMessage =
-      'Your saved accounts are unavailable on this install.';
 
   /// How long keys may stay in memory after a genuine background transition.
   final Duration graceDuration;
@@ -46,12 +40,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final Duration Function() _monotonic;
   final Timer Function(Duration, void Function()) _timerFactory;
 
-  void setPinAuthentication(Future<bool> Function()? callback) =>
-      _repository.setPinAuthentication(callback);
-  void setPasswordConfirmation(Future<bool> Function()? callback) =>
-      _repository.setPasswordConfirmation(callback);
-  void setPasswordRequester(Future<String?> Function()? callback) =>
-      _passwordRequester = callback;
   bool _foreground = true;
   int _session = 0;
   int? _autoUnlockSession;
@@ -65,7 +53,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   DateTime? _nativeSince;
   Duration? _nativeMonotonicSince;
   Timer? _nativeTimer;
-  Future<String?> Function()? _passwordRequester;
 
   /// Starts at most one automatic unlock per lock session. A genuine background
   /// trip increments [_session] in [_performRealLock], so the next resume gets a
@@ -105,7 +92,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       state.copyWith(
         covered: true,
         nativeSuspended: false,
-        errorMessage: null,
+        error: null,
       ),
     );
   }
@@ -161,23 +148,18 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     _session++;
     emit(
       state.copyWith(
+        activity: AuthActivity.idle,
         covered: false,
         nativeSuspended: false,
         isLocked: state.appLockEnabled || state.vaultPasswordEnabled,
         secretsAccessible: false,
-        status:
-            (state.status == AuthStatus.authenticating ||
-                state.status == AuthStatus.decrypting ||
-                state.status == AuthStatus.settingPassword)
-            ? AuthStatus.loaded
-            : state.status,
-        errorMessage: null,
+        error: null,
       ),
     );
   }
 
   Future<void> _onLoad(AuthLoad event, Emitter<AuthState> emit) async {
-    emit(state.copyWith(status: AuthStatus.loading));
+    emit(state.copyWith(lifecycle: AuthLifecycle.loading));
     await _load(emit, unlockAfterLoad: true);
   }
 
@@ -190,14 +172,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }) async {
     try {
       final settings = await _repository.loadSettings();
-      final orphaned = settings.vaultOrphaned;
+      final orphaned = settings.vaultMissing;
       emit(
         state.copyWith(
-          status: _authenticationActive ? state.status : AuthStatus.loaded,
+          lifecycle: AuthLifecycle.ready,
           appLockEnabled: settings.appLockEnabled,
           vaultPasswordEnabled: settings.vaultPasswordEnabled,
           biometricUnlockEnabled: settings.biometricUnlockEnabled,
-          appPinEnabled: settings.appPinEnabled,
           onboardingComplete: settings.onboardingComplete,
           vaultMissing: orphaned,
           isLocked:
@@ -211,7 +192,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
               (_foreground || _nativeSuspended || _covered) &&
               (!(settings.appLockEnabled || settings.vaultPasswordEnabled) ||
                   (!unlockAfterLoad && state.secretsAccessible)),
-          errorMessage: orphaned ? vaultMissingMessage : null,
+          error: orphaned ? AuthError.vaultMissing : null,
         ),
       );
       if (!orphaned &&
@@ -227,12 +208,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       _repository.clearVaultKey();
       emit(
         state.copyWith(
-          status: AuthStatus.error,
+          lifecycle: AuthLifecycle.failed,
+          activity: AuthActivity.idle,
           covered: false,
           nativeSuspended: false,
           isLocked: true,
           secretsAccessible: false,
-          errorMessage: 'Security settings could not be loaded.',
+          error: AuthError.settingsLoadFailed,
         ),
       );
     }
@@ -249,7 +231,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     if (event.immediate ||
         !hasLock ||
         state.isLocked ||
-        state.status != AuthStatus.loaded ||
+        state.lifecycle != AuthLifecycle.ready ||
+        state.activity != AuthActivity.idle ||
         graceDuration <= Duration.zero) {
       _performRealLock(emit);
       return;
@@ -297,9 +280,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       emit(state.copyWith(covered: false));
       return;
     }
-    if (state.status == AuthStatus.initial ||
-        state.status == AuthStatus.loading ||
-        state.status == AuthStatus.error) {
+    if (state.lifecycle == AuthLifecycle.initial ||
+        state.lifecycle == AuthLifecycle.loading ||
+        state.lifecycle == AuthLifecycle.failed) {
       return;
     }
     if (!_authenticationActive &&
@@ -321,18 +304,22 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         !state.isLocked ||
         state.vaultMissing ||
         _authenticationActive ||
-        state.status == AuthStatus.error) {
+        state.lifecycle == AuthLifecycle.failed) {
       return;
     }
     emit(
       state.copyWith(
-        status: AuthStatus.authenticating,
-        errorMessage: null,
+        activity: AuthActivity.authenticating,
+        error: null,
       ),
     );
     final session = _session;
     _authenticationActive = true;
-    final requester = event.requestPassword ?? _passwordRequester;
+    final requester =
+        event.requestPassword ??
+        (_repository.hasPasswordRequester
+            ? _repository.requestVaultPassword
+            : null);
     final usePassword = requester != null && state.vaultPasswordEnabled;
     var passwordPrompted = false;
     String? passwordResult;
@@ -347,22 +334,15 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       if (!emit.isDone &&
           session == _session &&
           (_foreground || _nativeSuspended)) {
-        emit(state.copyWith(status: AuthStatus.decrypting));
+        emit(state.copyWith(activity: AuthActivity.decrypting));
       }
     });
     try {
       authenticated = !usePassword
-          ? (event.usePin
-                ? await _repository.unlockAccounts(usePin: true)
-                : await _repository.unlockAccounts())
+          ? await _repository.unlockAccounts()
           : event.useVaultPassword
           ? await _repository.recoverWithPassword(requestPassword)
-          : (event.usePin
-                ? await _repository.unlockWithPassword(
-                    requestPassword,
-                    usePin: true,
-                  )
-                : await _repository.unlockWithPassword(requestPassword));
+          : await _repository.unlockWithPassword(requestPassword);
     } catch (_) {
       authenticated = false;
     } finally {
@@ -375,7 +355,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
     if (!_foreground && !_nativeSuspended) {
       _repository.clearVaultKey();
-      emit(state.copyWith(status: AuthStatus.loaded));
+      emit(state.copyWith(activity: AuthActivity.idle));
       return;
     }
     if (authenticated) {
@@ -397,87 +377,19 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
     emit(
       state.copyWith(
-        status: AuthStatus.loaded,
+        lifecycle: AuthLifecycle.ready,
+        activity: AuthActivity.idle,
         isLocked: !authenticated,
         secretsAccessible: authenticated,
-        errorMessage: authenticated
+        error: authenticated
             ? null
             : passwordPrompted
-            ? (passwordResult == null ? null : 'Incorrect vault password.')
+            ? (passwordResult == null ? null : AuthError.incorrectPassword)
             : state.vaultPasswordEnabled && !state.appLockEnabled
             ? null
-            : 'Authentication was not completed.',
+            : AuthError.authenticationNotCompleted,
       ),
     );
-  }
-
-  Future<void> _onCompleteOnboarding(
-    AuthCompleteOnboarding event,
-    Emitter<AuthState> emit,
-  ) async {
-    if (!_foreground || state.isLocked || _authenticationActive) return;
-    final session = _session;
-    _authenticationActive = true;
-    emit(
-      state.copyWith(status: AuthStatus.settingPassword, errorMessage: null),
-    );
-    try {
-      final completed = await _repository.setupVaultPassword(
-        event.requestPassword,
-      );
-      if (!completed) {
-        if (session == _session && !emit.isDone) {
-          emit(state.copyWith(status: AuthStatus.loaded));
-        }
-        return;
-      }
-      if (session != _session || (!_foreground && !_nativeSuspended)) {
-        _repository.clearVaultKey();
-        emit(
-          state.copyWith(
-            status: AuthStatus.loaded,
-            vaultPasswordEnabled: true,
-            isLocked: true,
-            secretsAccessible: false,
-          ),
-        );
-        return;
-      }
-      // Never finish onboarding around a vault that is not actually open.
-      if (!await _repository.isVaultReady()) {
-        if (session == _session && !emit.isDone) {
-          emit(
-            state.copyWith(
-              status: AuthStatus.loaded,
-              errorMessage: 'Security settings could not be updated.',
-            ),
-          );
-        }
-        return;
-      }
-      await _repository.setOnboardingComplete();
-      if (session != _session || (!_foreground && !_nativeSuspended)) return;
-      emit(
-        state.copyWith(
-          status: AuthStatus.loaded,
-          vaultPasswordEnabled: true,
-          onboardingComplete: true,
-          isLocked: false,
-          secretsAccessible: true,
-        ),
-      );
-    } catch (_) {
-      if (session == _session && !emit.isDone) {
-        emit(
-          state.copyWith(
-            status: AuthStatus.loaded,
-            errorMessage: 'Security settings could not be updated.',
-          ),
-        );
-      }
-    } finally {
-      _authenticationActive = false;
-    }
   }
 
   Future<void> _onResetVault(
@@ -487,7 +399,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     if (!state.vaultMissing || _authenticationActive) return;
     _authenticationActive = true;
     emit(
-      state.copyWith(status: AuthStatus.authenticating, errorMessage: null),
+      state.copyWith(
+        activity: AuthActivity.authenticating,
+        error: null,
+      ),
     );
     try {
       await _repository.resetOrphanedVault();
@@ -496,10 +411,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       if (!emit.isDone) {
         emit(
           state.copyWith(
-            status: AuthStatus.loaded,
+            activity: AuthActivity.idle,
             isLocked: true,
             secretsAccessible: false,
-            errorMessage: 'Security settings could not be updated.',
+            error: AuthError.updateFailed,
           ),
         );
       }
@@ -507,6 +422,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
     _authenticationActive = false;
     if (isClosed) return;
+    emit(state.copyWith(activity: AuthActivity.idle));
     // Reload so onboarding appears and the orphaned lock screen disappears.
     await _load(emit);
   }

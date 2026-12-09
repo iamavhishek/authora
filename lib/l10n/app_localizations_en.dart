@@ -228,7 +228,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get requireDeviceAuthSubtitle =>
-      'Use your screen lock or biometrics, or your app PIN, to open Authora';
+      'Use your screen lock or biometrics to open Authora';
 
   @override
   String get screenPrivacy => 'Screen privacy';
@@ -584,11 +584,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get setProtectionDesc =>
-      'Protect app access with your screen lock, biometrics, or an app PIN.';
+      'Protect app access with your screen lock or biometrics.';
 
   @override
   String get requireDeviceAuthOnboardingSubtitle =>
-      'Use your screen lock or biometrics, or your app PIN, to open Authora';
+      'Use your screen lock or biometrics to open Authora';
 
   @override
   String get authoraLocked => 'Authora is locked';
@@ -1073,7 +1073,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vaultPasswordSetupHint =>
-      'This password protects all your account keys and encrypted exports. Keep it safe: it cannot be recovered. On devices without an app PIN, screen lock, or biometrics, you must enter it each time you open Authora.';
+      'This password protects all your account keys and encrypted exports. Keep it safe: it cannot be recovered. On devices without a screen lock or biometrics, you must enter it each time you open Authora.';
 
   @override
   String get vaultPasswordUnlockHint =>
@@ -1089,7 +1089,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deviceLockRemovedNotice =>
-      'This phone no longer has a screen lock. Use your vault password, then set a screen lock or an app PIN.';
+      'This phone no longer has a screen lock. Use your vault password, then set a screen lock in device settings.';
 
   @override
   String get confirmVaultPasswordTitle => 'Confirm vault password';
@@ -1177,80 +1177,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Set up a screen lock or biometrics first.';
 
   @override
-  String get pinCreateTitle => 'Create your app PIN';
-
-  @override
-  String get pinConfirmTitle => 'Confirm your PIN';
-
-  @override
-  String get pinEnterTitle => 'Enter your app PIN';
-
-  @override
-  String get pinSetupHint =>
-      'Choose six digits to protect app access and sensitive settings.';
-
-  @override
-  String get pinUnlockHint => 'Use your Authora PIN to verify your identity.';
-
-  @override
-  String get pinMismatch => 'PINs do not match. Try again.';
-
-  @override
-  String get pinIncorrect => 'Incorrect PIN. Try again.';
-
-  @override
-  String get pinUnavailable =>
-      'Could not verify or save the PIN. Please try again.';
-
-  @override
-  String pinRetryAfter(int seconds) {
-    return 'Too many attempts. Try again in ${seconds}s.';
-  }
-
-  @override
-  String pinRetryAfterMinutes(int minutes, int seconds) {
-    return 'Too many attempts. Try again in ${minutes}m ${seconds}s.';
-  }
-
-  @override
-  String pinDigitsEntered(int count) {
-    return '$count of 6 PIN digits entered';
-  }
-
-  @override
-  String get pinDeleteDigit => 'Delete last digit';
-
-  @override
-  String get pinSetTitle => 'Set app PIN';
-
-  @override
-  String get pinChangeTitle => 'Change app PIN';
-
-  @override
-  String get pinSettingHint =>
-      'Unlock with a PIN, or use it as a fallback for your screen lock or biometrics.';
-
-  @override
-  String get pinRemoveTitle => 'Remove app PIN';
-
-  @override
-  String get pinRemoveHint =>
-      'Remove the PIN. App lock stays on if a screen lock or biometrics are enabled.';
-
-  @override
   String get appAuthenticationUnavailable =>
-      'Set up a screen lock or biometrics, or set an app PIN, first.';
+      'Set up a screen lock or biometrics first.';
 
   @override
   String get deviceAuthPasswordNotice =>
-      'Without a screen lock or app PIN, Authora asks for your vault password every time it needs to verify you or unlock.';
+      'Without app lock, Authora asks for your vault password every time it needs to verify you or unlock.';
 
   @override
   String get useBiometrics => 'Use screen lock or biometrics';
-
-  @override
-  String get useBiometricsHint =>
-      'Try your screen lock or biometrics first; keep your PIN as a fallback.';
 
   @override
   String get biometricSwitchFailed =>
@@ -1275,9 +1210,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get onlineServiceIconsDescription =>
       'Download logos from thesvg.org. This shares service names and your IP address. Off uses initials.';
-
-  @override
-  String get usePin => 'Use PIN';
 
   @override
   String get useVaultPassword => 'Use vault password';
@@ -1335,12 +1267,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Use your screen lock, fingerprint, or face to unlock Authora.';
 
   @override
-  String get appPinTitle => 'App PIN';
-
-  @override
-  String get pinManageHint => 'Change or remove your app PIN.';
-
-  @override
   String get privacySection => 'Privacy';
 
   @override
@@ -1357,22 +1283,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'These files are readable without a password. Keep them private.';
 
   @override
-  String get removePinWithoutDeviceLockTitle => 'Remove app PIN?';
-
-  @override
-  String get removePinWithoutDeviceLockMessage =>
-      'This device has no screen lock. Without the app PIN, you will need your vault password every time you open Authora. The encrypted database stays protected.';
-
-  @override
-  String get removePinSwitchToScreenLockTitle => 'Remove app PIN?';
-
-  @override
-  String get removePinSwitchToScreenLockMessage =>
-      'App lock stays on. After you remove the PIN, unlock Authora with your phone\'s screen lock or biometrics.';
-
-  @override
   String get appLockExplanation =>
-      'App lock is on when your screen lock or biometrics, or an app PIN, is enabled.';
+      'App lock is on when your screen lock or biometrics are enabled.';
 
   @override
   String get vaultMissingTitle => 'Saved accounts not found';

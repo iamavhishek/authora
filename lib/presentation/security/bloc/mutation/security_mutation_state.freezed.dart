@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SecurityMutationState {
 
- SecurityMutationStatus get status; String? get message;
+ SecurityMutationStatus get status; SecurityMutationOperation? get operation; String? get message;
 /// Create a copy of SecurityMutationState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $SecurityMutationStateCopyWith<SecurityMutationState> get copyWith => _$Security
 @override
 bool operator ==(Object other) {
   final _this = this as SecurityMutationState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SecurityMutationState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.message, _this.message) || other.message == _this.message));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SecurityMutationState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.operation, _this.operation) || other.operation == _this.operation)&&(identical(other.message, _this.message) || other.message == _this.message));
 }
 
 
 @override
 int get hashCode {
   final _this = this as SecurityMutationState;
-  return Object.hash(runtimeType,_this.status,_this.message);
+  return Object.hash(runtimeType,_this.status,_this.operation,_this.message);
 }
 
 @override
 String toString() {
   final _this = this as SecurityMutationState;
-  return 'SecurityMutationState(status: ${_this.status}, message: ${_this.message})';
+  return 'SecurityMutationState(status: ${_this.status}, operation: ${_this.operation}, message: ${_this.message})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $SecurityMutationStateCopyWith<$Res>  {
   factory $SecurityMutationStateCopyWith(SecurityMutationState value, $Res Function(SecurityMutationState) _then) = _$SecurityMutationStateCopyWithImpl;
 @useResult
 $Res call({
- SecurityMutationStatus status, String? message
+ SecurityMutationStatus status, SecurityMutationOperation? operation, String? message
 });
 
 
@@ -68,10 +68,11 @@ class _$SecurityMutationStateCopyWithImpl<$Res>
 
 /// Create a copy of SecurityMutationState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? message = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? operation = freezed,Object? message = freezed,}) {
   return _then(SecurityMutationState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as SecurityMutationStatus,message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as SecurityMutationStatus,operation: freezed == operation ? _self.operation : operation // ignore: cast_nullable_to_non_nullable
+as SecurityMutationOperation?,message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -157,10 +158,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( SecurityMutationStatus status,  String? message)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( SecurityMutationStatus status,  SecurityMutationOperation? operation,  String? message)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SecurityMutationState() when $default != null:
-return $default(_that.status,_that.message);case _:
+return $default(_that.status,_that.operation,_that.message);case _:
   return orElse();
 
 }
@@ -178,10 +179,10 @@ return $default(_that.status,_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( SecurityMutationStatus status,  String? message)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( SecurityMutationStatus status,  SecurityMutationOperation? operation,  String? message)  $default,) {final _that = this;
 switch (_that) {
 case _SecurityMutationState():
-return $default(_that.status,_that.message);case _:
+return $default(_that.status,_that.operation,_that.message);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -198,10 +199,10 @@ return $default(_that.status,_that.message);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( SecurityMutationStatus status,  String? message)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( SecurityMutationStatus status,  SecurityMutationOperation? operation,  String? message)?  $default,) {final _that = this;
 switch (_that) {
 case _SecurityMutationState() when $default != null:
-return $default(_that.status,_that.message);case _:
+return $default(_that.status,_that.operation,_that.message);case _:
   return null;
 
 }
@@ -213,10 +214,11 @@ return $default(_that.status,_that.message);case _:
 
 
 class _SecurityMutationState implements SecurityMutationState {
-  const _SecurityMutationState({this.status = SecurityMutationStatus.idle, this.message});
+  const _SecurityMutationState({this.status = SecurityMutationStatus.idle, this.operation, this.message});
   
 
 @override@JsonKey() final  SecurityMutationStatus status;
+@override final  SecurityMutationOperation? operation;
 @override final  String? message;
 
 /// Create a copy of SecurityMutationState
@@ -229,18 +231,18 @@ _$SecurityMutationStateCopyWith<_SecurityMutationState> get copyWith => __$Secur
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SecurityMutationState&&(identical(other.status, status) || other.status == status)&&(identical(other.message, message) || other.message == message));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SecurityMutationState&&(identical(other.status, status) || other.status == status)&&(identical(other.operation, operation) || other.operation == operation)&&(identical(other.message, message) || other.message == message));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,status,message);
+    return Object.hash(runtimeType,status,operation,message);
 }
 
 @override
 String toString() {
-    return 'SecurityMutationState(status: $status, message: $message)';
+    return 'SecurityMutationState(status: $status, operation: $operation, message: $message)';
 }
 
 
@@ -251,7 +253,7 @@ abstract mixin class _$SecurityMutationStateCopyWith<$Res> implements $SecurityM
   factory _$SecurityMutationStateCopyWith(_SecurityMutationState value, $Res Function(_SecurityMutationState) _then) = __$SecurityMutationStateCopyWithImpl;
 @override @useResult
 $Res call({
- SecurityMutationStatus status, String? message
+ SecurityMutationStatus status, SecurityMutationOperation? operation, String? message
 });
 
 
@@ -268,10 +270,11 @@ class __$SecurityMutationStateCopyWithImpl<$Res>
 
 /// Create a copy of SecurityMutationState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? message = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? operation = freezed,Object? message = freezed,}) {
   return _then(_SecurityMutationState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as SecurityMutationStatus,message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as SecurityMutationStatus,operation: freezed == operation ? _self.operation : operation // ignore: cast_nullable_to_non_nullable
+as SecurityMutationOperation?,message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

@@ -159,7 +159,10 @@ void main() {
       throwsStateError,
     );
     expect(vault.isOpen, isFalse);
-    expect(await app.security.unlockAccounts(), isTrue);
+    expect(
+      await app.security.unlockWithPassword(() async => 'Vault123!'),
+      isTrue,
+    );
     await app.security.finalizeAccountUnlock();
     expect(await app.store.read(), original);
   });
@@ -189,14 +192,19 @@ void main() {
 
   test('password setup migrates and retains only key metadata outside the database', () async {
     await app.security.setupVaultPassword(() async => 'Vault123!');
+    await app.security.setAppLockEnabled(true);
     expect(await app.store.usesSqlCipher(), isTrue);
     expect(app.accountData['authly.accounts.v1'], isNull);
     expect((await app.store.read()).single.issuer, 'Integration service');
     final saved = jsonDecode(
       app.settingsData[RememberedVaultPassword.recordKey]!,
     );
+    // The metadata identifies the protected credential; the credential itself
+    // lives in the authentication-protected store.
+    expect(saved['mode'], 'biometric');
+    expect(saved['password'], isNull);
     expect(
-      saved['password'],
+      app.rememberedData[RememberedVaultPassword.recordKey],
       startsWith(SecureAccountStore.databaseCredentialPrefix),
     );
     expect(
@@ -228,6 +236,7 @@ void main() {
 
   test('routine unlock opens with the stored database key without reading the password wrapper', () async {
     await app.security.setupVaultPassword(() async => 'Vault123!');
+    await app.security.setAppLockEnabled(true);
     app.guard.lock();
     app.keyReads.clear();
     expect(await app.security.unlockAccounts(), isTrue);
@@ -238,13 +247,12 @@ void main() {
 
   test('a stale remembered database key allows explicit password recovery', () async {
     await app.security.setupVaultPassword(() async => 'Vault123!');
+    await app.security.setAppLockEnabled(true);
     final original = await app.store.read();
-    final saved = jsonDecode(
-      app.settingsData[RememberedVaultPassword.recordKey]!,
-    ) as Map<String, dynamic>;
-    saved['password'] =
+    // A stale protected credential is treated like an invalid key: the OS read
+    // succeeds, but the database rejects the key.
+    app.rememberedData[RememberedVaultPassword.recordKey] =
         '${SecureAccountStore.databaseCredentialPrefix}${jsonEncode({'keyId': 'obsolete-vault', 'key': base64Encode(List.filled(32, 1))})}';
-    app.settingsData[RememberedVaultPassword.recordKey] = jsonEncode(saved);
     app.guard.lock();
     var prompts = 0;
     expect(
@@ -257,8 +265,12 @@ void main() {
     expect(prompts, 1);
     await app.security.finalizeAccountUnlock();
     expect(await app.store.read(), original);
+    // The stale credential is left untouched; the password still unlocks.
     app.guard.lock();
-    expect(await app.security.unlockAccounts(), isTrue);
+    expect(
+      await app.security.unlockWithPassword(() async => 'Vault123!'),
+      isTrue,
+    );
     await app.security.finalizeAccountUnlock();
     expect(await app.store.read(), original);
   });
@@ -281,7 +293,10 @@ void main() {
       accounts.last.copyWith(label: 'Changed'),
     ]);
     app.guard.lock();
-    expect(await app.security.unlockAccounts(), isTrue);
+    expect(
+      await app.security.unlockWithPassword(() async => 'Vault123!'),
+      isTrue,
+    );
     await app.security.finalizeAccountUnlock();
     final restored = await app.store.read();
     expect(restored, [
@@ -306,6 +321,7 @@ void main() {
 
   test('backup after key unlock requires the vault password and remains compatible', () async {
     await app.security.setupVaultPassword(() async => 'Vault123!');
+    await app.security.setAppLockEnabled(true);
     app.guard.lock();
     expect(await app.security.unlockAccounts(), isTrue);
     await app.security.finalizeAccountUnlock();

@@ -2,12 +2,10 @@ import 'dart:async';
 
 import 'package:authora/core/security/native_interaction_tracker.dart';
 import 'package:authora/data/repositories/security_repository.dart';
-import 'package:authora/data/services/app_pin_service.dart';
 import 'package:authora/l10n/localizations.dart';
 import 'package:authora/l10n/app_localizations_en.dart';
 import 'package:authora/presentation/auth/bloc/auth_bloc.dart';
 import 'package:authora/presentation/auth/bloc/auth_event.dart';
-import 'package:authora/ui/features/security/views/app_pin_dialog.dart';
 import 'package:authora/ui/features/security/views/security_gate.dart';
 import 'package:authora/ui/features/security/views/vault_decrypting_screen.dart';
 import 'package:authora/ui/features/transfer/views/transfer_password_dialog.dart';
@@ -59,8 +57,21 @@ class _FakeClock {
 }
 
 class _GateCallbacks {
-  Future<bool> Function()? pin;
   Future<bool> Function()? confirmation;
+}
+
+/// Mirrors the production prompt registration: SecurityGate registers a vault
+/// password requester on the repository, and AuthBloc asks for it by getter.
+void _stubPasswordPrompt(_Repository repository) {
+  Future<String?> Function()? requester;
+  when(() => repository.setPasswordRequester(any())).thenAnswer((invocation) {
+    requester =
+        invocation.positionalArguments.single as Future<String?> Function()?;
+  });
+  when(() => repository.hasPasswordRequester).thenReturn(true);
+  when(repository.requestVaultPassword).thenAnswer(
+    (_) => requester?.call() ?? Future<String?>.value(),
+  );
 }
 
 const _gateUnlocked = SecuritySettings(
@@ -91,12 +102,9 @@ _pumpGate(
   bool hasDeviceLock = true,
 }) async {
   final callbacks = _GateCallbacks();
+  _stubPasswordPrompt(repository);
   when(repository.loadSettings).thenAnswer((_) async => settings);
   when(repository.hasDeviceLock).thenAnswer((_) async => hasDeviceLock);
-  when(() => repository.setPinAuthentication(any())).thenAnswer((invocation) {
-    callbacks.pin =
-        invocation.positionalArguments.single as Future<bool> Function()?;
-  });
   when(() => repository.setPasswordConfirmation(any())).thenAnswer((
     invocation,
   ) {
@@ -108,8 +116,6 @@ _pumpGate(
   when(
     repository.unlockAccounts,
   ).thenAnswer((_) => unlockAccounts?.call() ?? Future.value(false));
-  when(() => repository.unlockAccounts(usePin: true))
-      .thenAnswer((_) async => false);
   when(repository.finalizeAccountUnlock).thenAnswer((_) async {});
   final tracker = NativeInteractionTracker();
   final auth = bloc ?? AuthBloc(repository);
@@ -176,8 +182,11 @@ void main() {
     addTearDown(tracker.dispose);
     addTearDown(bloc.close);
     await tester.pumpWidget(
-      RepositoryProvider.value(
-        value: tracker,
+      MultiRepositoryProvider(
+        providers: [
+          RepositoryProvider.value(value: tracker),
+          RepositoryProvider<SecurityRepository>.value(value: repository),
+        ],
         child: BlocProvider.value(
           value: bloc,
           child: const MaterialApp(
@@ -316,66 +325,11 @@ void main() {
     },
   );
 
-  testWidgets(
-    'canceling biometrics exposes PIN fallback without retrying biometrics',
-    (tester) async {
-      final repository = _Repository();
-      when(repository.loadSettings).thenAnswer(
-        (_) async => const SecuritySettings(
-          appLockEnabled: true,
-          biometricUnlockEnabled: true,
-          appPinEnabled: true,
-          screenPrivacyEnabled: false,
-          hideCodes: false,
-          showNextCode: false,
-          themeMode: 'system',
-          accentColor: 'emerald',
-          deviceAccent: null,
-          onboardingComplete: true,
-        ),
-      );
-      when(() => repository.setScreenPrivacyEnabled(false))
-          .thenAnswer((_) async {});
-      when(repository.unlockAccounts).thenAnswer((_) async => false);
-      when(() => repository.unlockAccounts(usePin: true))
-          .thenAnswer((_) async => true);
-      when(repository.finalizeAccountUnlock).thenAnswer((_) async {});
-      final tracker = NativeInteractionTracker();
-      final bloc = AuthBloc(repository)..add(const AuthEvent.load());
-      addTearDown(tracker.dispose);
-      addTearDown(bloc.close);
-      await tester.pumpWidget(
-        MultiRepositoryProvider(
-          providers: [
-            RepositoryProvider<NativeInteractionTracker>.value(value: tracker),
-            RepositoryProvider<SecurityRepository>.value(value: repository),
-          ],
-          child: BlocProvider.value(
-            value: bloc,
-            child: const MaterialApp(
-              localizationsDelegates: appLocalizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              home: SecurityGate(child: Text('Unlocked home')),
-            ),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('Unlocked home'), findsNothing);
-      expect(find.text(AppLocalizationsEn().usePin), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('vault-use-pin')));
-      await tester.pumpAndSettle();
-      expect(find.text('Unlocked home'), findsOneWidget);
-      verify(repository.unlockAccounts).called(1);
-      verify(() => repository.unlockAccounts(usePin: true)).called(1);
-      expect(tester.takeException(), isNull);
-    },
-  );
-
   testWidgets('password recovery survives replacement of the locked screen', (
     tester,
   ) async {
     final repository = _Repository();
+    _stubPasswordPrompt(repository);
     String? entered;
     VoidCallback? vaultStarted;
     when(() => repository.setVaultUnlockStarted(any()))
@@ -442,8 +396,11 @@ void main() {
     );
     addTearDown(router.dispose);
     await tester.pumpWidget(
-      RepositoryProvider.value(
-        value: tracker,
+      MultiRepositoryProvider(
+        providers: [
+          RepositoryProvider.value(value: tracker),
+          RepositoryProvider<SecurityRepository>.value(value: repository),
+        ],
         child: BlocProvider(
           create: (_) => AuthBloc(repository)..add(const AuthEvent.load()),
           child: MaterialApp.router(
@@ -492,6 +449,7 @@ void main() {
     'vault password fallback shows while app lock is on and dispatches recovery',
     (tester) async {
       final repository = _Repository();
+      when(() => repository.hasPasswordRequester).thenReturn(false);
       when(repository.loadSettings).thenAnswer(
         (_) async => const SecuritySettings(
           appLockEnabled: true,
@@ -559,28 +517,6 @@ void main() {
     },
   );
 
-  void stubPinDialog(_Repository repository) {
-    when(() => repository.verifyAppPin(any()))
-        .thenAnswer((_) async => const PinVerification(false));
-    when(repository.lockRemaining).thenAnswer((_) async => Duration.zero);
-  }
-
-  testWidgets('Back closes the app PIN dialog', (tester) async {
-    final repository = _Repository();
-    stubPinDialog(repository);
-    final gate = await _pumpGate(tester, repository, settings: _gateUnlocked);
-    final pending = gate.callbacks.pin!();
-    await tester.pumpAndSettle();
-    expect(find.byType(AppPinDialog), findsOneWidget);
-
-    final handled = await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-    expect(handled, isTrue);
-    expect(find.byType(AppPinDialog), findsNothing);
-    expect(await pending, isFalse);
-    expect(tester.takeException(), isNull);
-  });
-
   testWidgets('Back closes the vault password dialog', (tester) async {
     final repository = _Repository();
     when(() => repository.unlockWithPassword(any())).thenAnswer((
@@ -612,7 +548,7 @@ void main() {
     expect(handled, isTrue);
     expect(find.byType(TransferPasswordDialog), findsNothing);
     expect(gate.bloc.state.isLocked, isTrue);
-    expect(gate.bloc.state.errorMessage, isNull);
+    expect(gate.bloc.state.error, isNull);
     expect(tester.takeException(), isNull);
   });
 
@@ -632,36 +568,6 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Back does not close a PIN dialog while it is verifying', (
-    tester,
-  ) async {
-    final repository = _Repository();
-    when(repository.lockRemaining).thenAnswer((_) async => Duration.zero);
-    final verification = Completer<PinVerification>();
-    when(() => repository.verifyAppPin(any()))
-        .thenAnswer((_) => verification.future);
-    final gate = await _pumpGate(tester, repository, settings: _gateUnlocked);
-    final pending = gate.callbacks.pin!();
-    await tester.pumpAndSettle();
-    for (var i = 0; i < 6; i++) {
-      await tester.tap(find.byKey(const ValueKey('pin-digit-1')));
-      await tester.pump();
-    }
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
-
-    final handled = await tester.binding.handlePopRoute();
-    await tester.pump();
-    expect(handled, isTrue);
-    expect(find.byType(AppPinDialog), findsOneWidget);
-
-    verification.complete(const PinVerification(false));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('pin-cancel')));
-    await tester.pumpAndSettle();
-    expect(await pending, isFalse);
-    expect(tester.takeException(), isNull);
-  });
-
   testWidgets('Back does nothing when no gate dialog is open', (tester) async {
     final repository = _Repository();
     await _pumpGate(tester, repository, settings: _gateUnlocked);
@@ -675,6 +581,7 @@ void main() {
     'a real lock closes an open password dialog and the next unlock works',
     (tester) async {
       final repository = _Repository();
+      _stubPasswordPrompt(repository);
       var prompts = 0;
       String? entered;
       var resolved = false;
@@ -797,32 +704,6 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('lock screen shows the PIN wording only with app lock on', (
-    tester,
-  ) async {
-    final repository = _Repository();
-    await _pumpGate(
-      tester,
-      repository,
-      settings: const SecuritySettings(
-        appLockEnabled: true,
-        appPinEnabled: true,
-        screenPrivacyEnabled: false,
-        hideCodes: false,
-        showNextCode: false,
-        themeMode: 'system',
-        accentColor: 'emerald',
-        deviceAccent: null,
-        onboardingComplete: true,
-      ),
-    );
-    final l10n = AppLocalizationsEn();
-    expect(find.text(l10n.pinUnlockHint), findsOneWidget);
-    expect(find.text(l10n.verifyIdentity), findsNothing);
-    expect(find.byIcon(LucideIcons.grid2x2), findsOneWidget);
-    expect(find.byIcon(LucideIcons.fingerprint), findsNothing);
-  });
-
   testWidgets('lock screen shows the vault wording when app lock is off', (
     tester,
   ) async {
@@ -834,7 +715,6 @@ void main() {
       repository,
       settings: const SecuritySettings(
         appLockEnabled: false,
-        appPinEnabled: true,
         vaultPasswordEnabled: true,
         screenPrivacyEnabled: false,
         hideCodes: false,
@@ -847,7 +727,6 @@ void main() {
     );
     final l10n = AppLocalizationsEn();
     expect(find.text(l10n.vaultPasswordUnlockSubtitle), findsOneWidget);
-    expect(find.text(l10n.pinUnlockHint), findsNothing);
     expect(find.byIcon(LucideIcons.keyRound), findsOneWidget);
     expect(find.byIcon(LucideIcons.grid2x2), findsNothing);
     expect(find.byIcon(LucideIcons.fingerprint), findsNothing);
@@ -874,7 +753,6 @@ void main() {
     );
     final l10n = AppLocalizationsEn();
     expect(find.text(l10n.verifyIdentity), findsOneWidget);
-    expect(find.text(l10n.pinUnlockHint), findsNothing);
     expect(find.byIcon(LucideIcons.fingerprint), findsOneWidget);
     expect(find.byIcon(LucideIcons.grid2x2), findsNothing);
   });
@@ -945,21 +823,6 @@ void main() {
 
   for (final testCase in <(String, SecuritySettings)>[
     (
-      'an app PIN is set',
-      const SecuritySettings(
-        appLockEnabled: true,
-        appPinEnabled: true,
-        vaultPasswordEnabled: true,
-        screenPrivacyEnabled: false,
-        hideCodes: false,
-        showNextCode: false,
-        themeMode: 'system',
-        accentColor: 'emerald',
-        deviceAccent: null,
-        onboardingComplete: true,
-      ),
-    ),
-    (
       'no vault password is set',
       const SecuritySettings(
         appLockEnabled: true,
@@ -1011,7 +874,6 @@ void main() {
   const orphanedSettings = SecuritySettings(
     appLockEnabled: true,
     vaultPasswordEnabled: true,
-    appPinEnabled: true,
     biometricUnlockEnabled: true,
     screenPrivacyEnabled: false,
     hideCodes: false,
@@ -1020,7 +882,7 @@ void main() {
     accentColor: 'emerald',
     deviceAccent: null,
     onboardingComplete: true,
-    vaultOrphaned: true,
+    vaultMissing: true,
   );
 
   testWidgets(
@@ -1079,6 +941,93 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('vault-reset-confirm')));
     await tester.pumpAndSettle();
     verify(repository.resetOrphanedVault).called(1);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('lock keeps the router back stack beneath the lock screen', (
+    tester,
+  ) async {
+    final repository = _Repository();
+    when(() => repository.hasPasswordRequester).thenReturn(false);
+    when(repository.loadSettings).thenAnswer(
+      (_) async => const SecuritySettings(
+        appLockEnabled: true,
+        vaultPasswordEnabled: true,
+        screenPrivacyEnabled: false,
+        hideCodes: false,
+        showNextCode: false,
+        themeMode: 'system',
+        accentColor: 'emerald',
+        deviceAccent: null,
+        onboardingComplete: true,
+      ),
+    );
+    when(repository.unlockAccounts).thenAnswer((_) async => true);
+    when(repository.finalizeAccountUnlock).thenAnswer((_) async {});
+    when(repository.hasDeviceLock).thenAnswer((_) async => true);
+    final tracker = NativeInteractionTracker();
+    final auth = AuthBloc(repository)..add(const AuthEvent.load());
+    addTearDown(tracker.dispose);
+    addTearDown(auth.close);
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) => Scaffold(
+            body: Center(
+              child: TextButton(
+                onPressed: () => context.push('/settings'),
+                child: const Text('Home'),
+              ),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: '/settings',
+          builder: (_, _) => const Scaffold(body: Text('Settings')),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      MultiRepositoryProvider(
+        providers: [
+          RepositoryProvider<NativeInteractionTracker>.value(value: tracker),
+          RepositoryProvider<SecurityRepository>.value(value: repository),
+        ],
+        child: BlocProvider.value(
+          value: auth,
+          child: MaterialApp.router(
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            routerConfig: router,
+            builder: (context, child) => SecurityGate(child: child!),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Home'), findsOneWidget);
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+    expect(find.text('Settings'), findsOneWidget);
+
+    auth.add(const AuthEvent.lock(immediate: true));
+    await tester.pumpAndSettle();
+    expect(find.text('Settings'), findsNothing);
+
+    // Back while locked is consumed, not applied to the hidden router.
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await tester.pumpAndSettle();
+
+    auth.add(const AuthEvent.resume());
+    await tester.pumpAndSettle();
+    expect(find.text('Settings'), findsOneWidget);
+
+    final handled = await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(handled, isTrue);
+    expect(find.text('Home'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

@@ -3,7 +3,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
@@ -79,8 +79,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -88,9 +87,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -492,7 +489,7 @@ abstract class AppLocalizations {
   /// No description provided for @requireDeviceAuthSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Use your screen lock or biometrics, or your app PIN, to open Authora'**
+  /// **'Use your screen lock or biometrics to open Authora'**
   String get requireDeviceAuthSubtitle;
 
   /// No description provided for @screenPrivacy.
@@ -1146,13 +1143,13 @@ abstract class AppLocalizations {
   /// No description provided for @setProtectionDesc.
   ///
   /// In en, this message translates to:
-  /// **'Protect app access with your screen lock, biometrics, or an app PIN.'**
+  /// **'Protect app access with your screen lock or biometrics.'**
   String get setProtectionDesc;
 
   /// No description provided for @requireDeviceAuthOnboardingSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Use your screen lock or biometrics, or your app PIN, to open Authora'**
+  /// **'Use your screen lock or biometrics to open Authora'**
   String get requireDeviceAuthOnboardingSubtitle;
 
   /// No description provided for @authoraLocked.
@@ -2070,7 +2067,7 @@ abstract class AppLocalizations {
   /// No description provided for @vaultPasswordSetupHint.
   ///
   /// In en, this message translates to:
-  /// **'This password protects all your account keys and encrypted exports. Keep it safe: it cannot be recovered. On devices without an app PIN, screen lock, or biometrics, you must enter it each time you open Authora.'**
+  /// **'This password protects all your account keys and encrypted exports. Keep it safe: it cannot be recovered. On devices without a screen lock or biometrics, you must enter it each time you open Authora.'**
   String get vaultPasswordSetupHint;
 
   /// No description provided for @vaultPasswordUnlockHint.
@@ -2094,7 +2091,7 @@ abstract class AppLocalizations {
   /// No description provided for @deviceLockRemovedNotice.
   ///
   /// In en, this message translates to:
-  /// **'This phone no longer has a screen lock. Use your vault password, then set a screen lock or an app PIN.'**
+  /// **'This phone no longer has a screen lock. Use your vault password, then set a screen lock in device settings.'**
   String get deviceLockRemovedNotice;
 
   /// No description provided for @confirmVaultPasswordTitle.
@@ -2253,118 +2250,16 @@ abstract class AppLocalizations {
   /// **'Set up a screen lock or biometrics first.'**
   String get biometricVaultUnlockUnavailable;
 
-  /// No description provided for @pinCreateTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Create your app PIN'**
-  String get pinCreateTitle;
-
-  /// No description provided for @pinConfirmTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm your PIN'**
-  String get pinConfirmTitle;
-
-  /// No description provided for @pinEnterTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter your app PIN'**
-  String get pinEnterTitle;
-
-  /// No description provided for @pinSetupHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose six digits to protect app access and sensitive settings.'**
-  String get pinSetupHint;
-
-  /// No description provided for @pinUnlockHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Use your Authora PIN to verify your identity.'**
-  String get pinUnlockHint;
-
-  /// No description provided for @pinMismatch.
-  ///
-  /// In en, this message translates to:
-  /// **'PINs do not match. Try again.'**
-  String get pinMismatch;
-
-  /// No description provided for @pinIncorrect.
-  ///
-  /// In en, this message translates to:
-  /// **'Incorrect PIN. Try again.'**
-  String get pinIncorrect;
-
-  /// No description provided for @pinUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not verify or save the PIN. Please try again.'**
-  String get pinUnavailable;
-
-  /// No description provided for @pinRetryAfter.
-  ///
-  /// In en, this message translates to:
-  /// **'Too many attempts. Try again in {seconds}s.'**
-  String pinRetryAfter(int seconds);
-
-  /// No description provided for @pinRetryAfterMinutes.
-  ///
-  /// In en, this message translates to:
-  /// **'Too many attempts. Try again in {minutes}m {seconds}s.'**
-  String pinRetryAfterMinutes(int minutes, int seconds);
-
-  /// No description provided for @pinDigitsEntered.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} of 6 PIN digits entered'**
-  String pinDigitsEntered(int count);
-
-  /// No description provided for @pinDeleteDigit.
-  ///
-  /// In en, this message translates to:
-  /// **'Delete last digit'**
-  String get pinDeleteDigit;
-
-  /// No description provided for @pinSetTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Set app PIN'**
-  String get pinSetTitle;
-
-  /// No description provided for @pinChangeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Change app PIN'**
-  String get pinChangeTitle;
-
-  /// No description provided for @pinSettingHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Unlock with a PIN, or use it as a fallback for your screen lock or biometrics.'**
-  String get pinSettingHint;
-
-  /// No description provided for @pinRemoveTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove app PIN'**
-  String get pinRemoveTitle;
-
-  /// No description provided for @pinRemoveHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove the PIN. App lock stays on if a screen lock or biometrics are enabled.'**
-  String get pinRemoveHint;
-
   /// No description provided for @appAuthenticationUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'Set up a screen lock or biometrics, or set an app PIN, first.'**
+  /// **'Set up a screen lock or biometrics first.'**
   String get appAuthenticationUnavailable;
 
   /// No description provided for @deviceAuthPasswordNotice.
   ///
   /// In en, this message translates to:
-  /// **'Without a screen lock or app PIN, Authora asks for your vault password every time it needs to verify you or unlock.'**
+  /// **'Without app lock, Authora asks for your vault password every time it needs to verify you or unlock.'**
   String get deviceAuthPasswordNotice;
 
   /// No description provided for @useBiometrics.
@@ -2372,12 +2267,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use screen lock or biometrics'**
   String get useBiometrics;
-
-  /// No description provided for @useBiometricsHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Try your screen lock or biometrics first; keep your PIN as a fallback.'**
-  String get useBiometricsHint;
 
   /// No description provided for @biometricSwitchFailed.
   ///
@@ -2420,12 +2309,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Download logos from thesvg.org. This shares service names and your IP address. Off uses initials.'**
   String get onlineServiceIconsDescription;
-
-  /// No description provided for @usePin.
-  ///
-  /// In en, this message translates to:
-  /// **'Use PIN'**
-  String get usePin;
 
   /// No description provided for @useVaultPassword.
   ///
@@ -2523,18 +2406,6 @@ abstract class AppLocalizations {
   /// **'Use your screen lock, fingerprint, or face to unlock Authora.'**
   String get biometricsSettingHint;
 
-  /// No description provided for @appPinTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'App PIN'**
-  String get appPinTitle;
-
-  /// No description provided for @pinManageHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Change or remove your app PIN.'**
-  String get pinManageHint;
-
   /// No description provided for @privacySection.
   ///
   /// In en, this message translates to:
@@ -2565,34 +2436,10 @@ abstract class AppLocalizations {
   /// **'These files are readable without a password. Keep them private.'**
   String get readableExportHint;
 
-  /// No description provided for @removePinWithoutDeviceLockTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove app PIN?'**
-  String get removePinWithoutDeviceLockTitle;
-
-  /// No description provided for @removePinWithoutDeviceLockMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'This device has no screen lock. Without the app PIN, you will need your vault password every time you open Authora. The encrypted database stays protected.'**
-  String get removePinWithoutDeviceLockMessage;
-
-  /// No description provided for @removePinSwitchToScreenLockTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove app PIN?'**
-  String get removePinSwitchToScreenLockTitle;
-
-  /// No description provided for @removePinSwitchToScreenLockMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'App lock stays on. After you remove the PIN, unlock Authora with your phone\'s screen lock or biometrics.'**
-  String get removePinSwitchToScreenLockMessage;
-
   /// No description provided for @appLockExplanation.
   ///
   /// In en, this message translates to:
-  /// **'App lock is on when your screen lock or biometrics, or an app PIN, is enabled.'**
+  /// **'App lock is on when your screen lock or biometrics are enabled.'**
   String get appLockExplanation;
 
   /// No description provided for @vaultMissingTitle.

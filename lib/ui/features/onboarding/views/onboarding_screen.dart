@@ -1,12 +1,11 @@
 import 'package:authora/core/l10n/l10n_helpers.dart';
-import 'package:authora/presentation/auth/bloc/auth_bloc.dart';
-import 'package:authora/presentation/auth/bloc/auth_event.dart';
-import 'package:authora/presentation/auth/bloc/auth_state.dart';
+import 'package:authora/presentation/onboarding/bloc/onboarding_bloc.dart';
+import 'package:authora/presentation/onboarding/bloc/onboarding_event.dart';
+import 'package:authora/presentation/onboarding/bloc/onboarding_state.dart';
 import 'package:authora/presentation/security/bloc/mutation/security_mutation_bloc.dart';
 import 'package:authora/presentation/security/bloc/mutation/security_mutation_event.dart';
 import 'package:authora/presentation/security/bloc/mutation/security_mutation_state.dart';
 import 'package:authora/presentation/security/bloc/query/security_query_bloc.dart';
-import 'package:authora/presentation/security/bloc/query/security_query_event.dart';
 import 'package:authora/presentation/security/bloc/query/security_query_state.dart';
 import 'package:authora/ui/core/app_theme.dart';
 import 'package:authora/ui/core/design/app_group.dart';
@@ -16,7 +15,6 @@ import 'package:authora/ui/core/design/design_tokens.dart';
 import 'package:authora/ui/core/online_icons_toggle.dart';
 import 'package:authora/ui/core/tag_pill.dart';
 import 'package:authora/ui/features/onboarding/views/onboarding_token_card.dart';
-import 'package:authora/ui/features/security/views/app_pin_setting.dart';
 import 'package:authora/ui/features/security/views/device_lock_builder.dart';
 import 'package:authora/ui/features/security/views/device_lock_notice.dart';
 import 'package:authora/ui/features/security/views/security_protection_confirmation.dart';
@@ -34,11 +32,7 @@ class OnboardingScreen extends StatefulWidget {
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _controller = PageController();
-  int _page = 0;
   bool _moving = false;
-  bool _securingVault = false;
-  String? _error;
-  static const _pageCount = 4;
 
   @override
   void dispose() {
@@ -46,251 +40,216 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.dispose();
   }
 
-  Future<void> _next() async {
+  Future<String?> _requestPassword() {
+    if (!mounted) return Future<String?>.value();
+    return Navigator.of(context).push<String>(
+      MaterialPageRoute(builder: (_) => const VaultPasswordSetupScreen()),
+    );
+  }
+
+  Future<void> _goTo(int page) async {
     if (_moving) return;
-    if (_page == _pageCount - 1) {
-      setState(() => _securingVault = false);
-      context.read<AuthBloc>().add(
-        AuthEvent.completeOnboarding(
-          requestPassword: () async {
-            if (!mounted) return null;
-            final password = await Navigator.of(context).push<String>(
-              MaterialPageRoute(
-                builder: (_) => const VaultPasswordSetupScreen(),
-              ),
-            );
-            if (mounted && password != null) {
-              setState(() => _securingVault = true);
-            }
-            return password;
-          },
-        ),
-      );
-      return;
-    }
     setState(() => _moving = true);
     if (MediaQuery.disableAnimationsOf(context)) {
-      _controller.jumpToPage(_page + 1);
-      setState(() => _moving = false);
+      _controller.jumpToPage(page);
+      if (mounted) setState(() => _moving = false);
       return;
     }
-    await _controller.nextPage(
-      duration: const Duration(milliseconds: 320),
+    await _controller.animateToPage(
+      page,
+      duration: const Duration(milliseconds: 300),
       curve: Curves.easeOutCubic,
     );
     if (mounted) setState(() => _moving = false);
   }
 
-  Future<void> _previous() async {
-    if (_moving || _page == 0) return;
-    setState(() => _moving = true);
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _controller.jumpToPage(_page - 1);
-    } else {
-      await _controller.previousPage(
-        duration: const Duration(milliseconds: 280),
-        curve: Curves.easeOut,
+  void _next(OnboardingState state) {
+    if (state.blocked || _moving) return;
+    if (state.page == OnboardingBloc.pageCount - 1) {
+      context.read<SecurityMutationBloc>().add(
+        SecurityMutationEvent.createVaultPassword(
+          requestPassword: _requestPassword,
+        ),
       );
+      return;
     }
-    if (mounted) setState(() => _moving = false);
+    _goTo(state.page + 1);
+  }
+
+  void _previous(OnboardingState state) {
+    if (state.blocked || _moving || state.page == 0) return;
+    _goTo(state.page - 1);
   }
 
   @override
-  Widget build(
-    BuildContext context,
-  ) {
-    final changingSettings = context.select(
-      (SecurityMutationBloc bloc) =>
-          bloc.state.status == SecurityMutationStatus.inProgress,
-    );
-    final settingPassword = context.select(
-      (AuthBloc bloc) => bloc.state.status == AuthStatus.settingPassword,
-    );
-    final busy = changingSettings || settingPassword;
-    return BlocListener<AuthBloc, AuthState>(
+  Widget build(BuildContext context) {
+    final state = context.watch<OnboardingBloc>().state;
+    final l10n = context.l10n;
+    final error = state.securityMessage == null
+        ? null
+        : localizeMessage(l10n, state.securityMessage);
+    final disabled = state.blocked || _moving;
+    return BlocListener<SecurityMutationBloc, SecurityMutationState>(
       listenWhen: (previous, current) =>
-          previous.errorMessage != current.errorMessage ||
-          previous.onboardingComplete != current.onboardingComplete,
-      listener: (context, auth) {
-        if (mounted) {
-          setState(
-            () => _error = auth.errorMessage == null
-                ? null
-                : localizeMessage(context.l10n, auth.errorMessage),
-          );
-        }
-      },
-      child: BlocListener<SecurityMutationBloc, SecurityMutationState>(
-        listener: (context, mutation) {
-          if (mutation.status == SecurityMutationStatus.success) {
-            setState(() => _error = null);
-            context.read<SecurityQueryBloc>().add(
-              const SecurityQueryEvent.refresh(),
-            );
-          } else if (mutation.status == SecurityMutationStatus.failure) {
-            setState(
-              () => _error = mutation.message == null
-                  ? context.l10n.onboardingSaveFailed
-                  : localizeMessage(context.l10n, mutation.message),
-            );
-          } else if (mutation.status == SecurityMutationStatus.inProgress) {
-            setState(() => _error = null);
-          }
-        },
-        child: _securingVault && settingPassword
-            ? const VaultDecryptingScreen(securing: true)
-            : Scaffold(
-                body: SafeArea(
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 560),
-                      child: Column(
-                        children: [
-                          Expanded(
-                            child: PageView(
-                              controller: _controller,
-                              physics: const NeverScrollableScrollPhysics(),
-                              onPageChanged: (value) =>
-                                  setState(() => _page = value),
-                              children: const [
-                                _WelcomeStep(),
-                                _PrivacyStep(),
-                                _AppearanceStep(),
-                                _SecurityStep(),
-                              ],
-                            ),
+          previous.status != current.status ||
+          previous.operation != current.operation,
+      listener: (context, mutation) => context.read<OnboardingBloc>().add(
+        OnboardingEvent.securityChanged(mutation),
+      ),
+      child: state.isFinishing
+          ? const VaultDecryptingScreen(securing: true)
+          : Scaffold(
+              body: SafeArea(
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 560),
+                    child: Column(
+                      children: [
+                        Expanded(
+                          child: PageView(
+                            controller: _controller,
+                            physics: const NeverScrollableScrollPhysics(),
+                            onPageChanged: (value) => context
+                                .read<OnboardingBloc>()
+                                .add(OnboardingEvent.pageChanged(value)),
+                            children: const [
+                              _WelcomeStep(),
+                              _PrivacyStep(),
+                              _AppearanceStep(),
+                              _SecurityStep(),
+                            ],
                           ),
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-                            child: Column(
-                              children: [
-                                Semantics(
-                                  label: context.l10n.pageOf(
-                                    _page + 1,
-                                    _pageCount,
-                                  ),
-                                  child: ExcludeSemantics(
-                                    child: Row(
-                                      children: [
-                                        for (
-                                          var index = 0;
-                                          index < _pageCount;
-                                          index++
-                                        ) ...[
-                                          if (index > 0)
-                                            const SizedBox(width: 8),
-                                          Expanded(
-                                            child: AnimatedContainer(
-                                              duration:
-                                                  MediaQuery.disableAnimationsOf(
-                                                    context,
-                                                  )
-                                                  ? Duration.zero
-                                                  : const Duration(
-                                                      milliseconds: 180,
-                                                    ),
-                                              height: 4,
-                                              decoration: BoxDecoration(
-                                                color: index <= _page
-                                                    ? Theme.of(context)
-                                                          .colorScheme
-                                                          .primary
-                                                    : Theme.of(context)
-                                                          .colorScheme
-                                                          .outlineVariant,
-                                                borderRadius:
-                                                    BorderRadius.circular(
-                                                      4,
-                                                    ),
-                                              ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+                          child: Column(
+                            children: [
+                              Semantics(
+                                label: l10n.pageOf(
+                                  state.page + 1,
+                                  OnboardingBloc.pageCount,
+                                ),
+                                child: ExcludeSemantics(
+                                  child: Row(
+                                    children: [
+                                      for (
+                                        var index = 0;
+                                        index < OnboardingBloc.pageCount;
+                                        index++
+                                      ) ...[
+                                        if (index > 0) const SizedBox(width: 8),
+                                        Expanded(
+                                          child: AnimatedContainer(
+                                            duration:
+                                                MediaQuery.disableAnimationsOf(
+                                                  context,
+                                                )
+                                                ? Duration.zero
+                                                : const Duration(
+                                                    milliseconds: 180,
+                                                  ),
+                                            height: 4,
+                                            decoration: BoxDecoration(
+                                              color: index <= state.page
+                                                  ? Theme.of(
+                                                      context,
+                                                    ).colorScheme.primary
+                                                  : Theme.of(
+                                                          context,
+                                                        )
+                                                        .colorScheme
+                                                        .outlineVariant,
+                                              borderRadius:
+                                                  BorderRadius.circular(4),
                                             ),
                                           ),
-                                        ],
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 20),
-                                if (_error != null) ...[
-                                  Semantics(
-                                    liveRegion: true,
-                                    child: Text(
-                                      _error!,
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .error,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 12),
-                                ],
-                                Row(
-                                  children: [
-                                    if (_page > 0)
-                                      TextButton(
-                                        onPressed: busy || _moving
-                                            ? null
-                                            : _previous,
-                                        child: Text(context.l10n.back),
-                                      ),
-                                    if (_page > 0) const SizedBox(width: 8),
-                                    Expanded(
-                                      child: FilledButton(
-                                        key: const ValueKey('onboarding-next'),
-                                        onPressed: busy || _moving
-                                            ? null
-                                            : _next,
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          children: [
-                                            Flexible(
-                                              child: Text(
-                                                _page == _pageCount - 1
-                                                    ? context.l10n.finishSetup
-                                                    : context
-                                                          .l10n
-                                                          .continueAction,
-                                              ),
-                                            ),
-                                            const SizedBox(width: 12),
-                                            if (busy)
-                                              SizedBox(
-                                                width: 18,
-                                                height: 18,
-                                                child:
-                                                    CircularProgressIndicator(
-                                                      strokeWidth: 2,
-                                                      color: Theme.of(context)
-                                                          .colorScheme
-                                                          .onSurfaceVariant,
-                                                    ),
-                                              )
-                                            else
-                                              Icon(
-                                                _page == _pageCount - 1
-                                                    ? LucideIcons.check
-                                                    : LucideIcons.arrowRight,
-                                                size: 20,
-                                              ),
-                                          ],
                                         ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 20),
+                              if (error != null) ...[
+                                Semantics(
+                                  liveRegion: true,
+                                  child: Text(
+                                    error,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .error,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                              ],
+                              Row(
+                                children: [
+                                  if (state.page > 0)
+                                    TextButton(
+                                      onPressed: disabled
+                                          ? null
+                                          : () => _previous(state),
+                                      child: Text(context.l10n.back),
+                                    ),
+                                  if (state.page > 0) const SizedBox(width: 8),
+                                  Expanded(
+                                    child: FilledButton(
+                                      key: const ValueKey('onboarding-next'),
+                                      onPressed: disabled
+                                          ? null
+                                          : () => _next(state),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Flexible(
+                                            child: Text(
+                                              state.page ==
+                                                      OnboardingBloc.pageCount -
+                                                          1
+                                                  ? context.l10n.finishSetup
+                                                  : context.l10n.continueAction,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 12),
+                                          if (state.blocked)
+                                            SizedBox(
+                                              width: 18,
+                                              height: 18,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                                color: Theme.of(
+                                                  context,
+                                                ).colorScheme.onSurfaceVariant,
+                                              ),
+                                            )
+                                          else
+                                            Icon(
+                                              state.page ==
+                                                      OnboardingBloc.pageCount -
+                                                          1
+                                                  ? LucideIcons.check
+                                                  : LucideIcons.arrowRight,
+                                              size: 20,
+                                            ),
+                                        ],
                                       ),
                                     ),
-                                  ],
-                                ),
-                              ],
-                            ),
+                                  ),
+                                ],
+                              ),
+                            ],
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
               ),
-      ),
+            ),
     );
   }
 }
@@ -475,11 +434,9 @@ class _SecurityStep extends StatelessWidget {
                 footer: l10n.appLockExplanation,
                 footerKey: const ValueKey('onboarding-app-lock-explanation'),
                 children: [
-                  // With no screen lock and no PIN there is nothing to turn
-                  // on, so the switch is hidden until one exists.
-                  if (hasDeviceLock ||
-                      state.appLockEnabled ||
-                      state.appPinEnabled)
+                  // With no screen lock there is nothing to turn on, so the
+                  // switch is hidden until one exists.
+                  if (hasDeviceLock || state.appLockEnabled)
                     AppTile.toggle(
                       icon: LucideIcons.lock,
                       title: l10n.requireDeviceAuth,
@@ -491,11 +448,10 @@ class _SecurityStep extends StatelessWidget {
                         enabled: value,
                       ),
                     ),
-                  AppPinSetting(enabled: state.appPinEnabled),
                 ],
               ),
             ),
-            DeviceLockNotice(show: !state.appPinEnabled),
+            DeviceLockNotice(show: !state.appLockEnabled),
             const SizedBox(height: AppSpace.xl),
             AppGroup(
               children: [
@@ -559,7 +515,7 @@ class _StepShell extends StatelessWidget {
             const SizedBox(width: 12),
             Flexible(
               child: Text(
-                context.l10n.pageOf(page, _OnboardingScreenState._pageCount),
+                context.l10n.pageOf(page, OnboardingBloc.pageCount),
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),

@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   // Independently calculated PBKDF2-HMAC-SHA256 vectors, including the
-  // existing Android vault format and the app PIN verifier's round count.
+  // existing Android vault format.
   final vectors = [
     (
       password: 'Vault123!',

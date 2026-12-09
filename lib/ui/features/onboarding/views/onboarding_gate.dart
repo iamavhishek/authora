@@ -40,14 +40,9 @@ class _OnboardingGateState extends State<OnboardingGate>
 
   @override
   Widget build(BuildContext context) => BlocBuilder<AuthBloc, AuthState>(
-    buildWhen: (previous, current) =>
-        previous.onboardingComplete != current.onboardingComplete ||
-        previous.status != current.status,
+    buildWhen: (previous, current) => previous.page != current.page,
     builder: (context, state) {
-      if (state.status != AuthStatus.initial &&
-          state.status != AuthStatus.loading &&
-          state.status != AuthStatus.error &&
-          !state.onboardingComplete) {
+      if (state.page == AuthPage.onboarding) {
         return Navigator(
           key: _navigatorKey,
           pages: const [MaterialPage<void>(child: OnboardingScreen())],

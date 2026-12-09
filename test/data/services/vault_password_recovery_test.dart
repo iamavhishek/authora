@@ -27,7 +27,7 @@ void main() {
   }
 
   test(
-    'lost protected record recovers with the vault password and repairs the record',
+    'lost protected record recovers with the vault password without a prompt',
     () async {
       final harness = await brokenBiometricHarness();
       // The normal unlock cannot reach the password prompt any more.
@@ -51,10 +51,9 @@ void main() {
       await harness.security.finalizeAccountUnlock();
       expect(harness.guard.isUnlocked, isTrue);
       expect(await harness.accounts.loadAccounts(), hasLength(1));
-      expect(
-        harness.rememberedData[RememberedVaultPassword.recordKey],
-        'Vault123!',
-      );
+      // Recovery must not write a convenience credential: that protected
+      // write would ask for biometrics again.
+      expect(harness.rememberedData, isEmpty);
       expect(
         jsonDecode(harness.settingsData[RememberedVaultPassword.recordKey]!),
         containsPair('mode', 'biometric'),
@@ -90,7 +89,7 @@ void main() {
   });
 
   test(
-    'the verified password still unlocks when the record cannot be re-saved',
+    'the verified password unlocks without touching the lost credential',
     () async {
       final harness = await brokenBiometricHarness();
       harness.failRememberedWrites = true;
@@ -100,12 +99,12 @@ void main() {
       );
       await harness.security.finalizeAccountUnlock();
       expect(await harness.accounts.loadAccounts(), hasLength(1));
-      // No half-written record may claim a protected biometric credential.
+      // No reusable credential is written and the lost one stays lost.
+      expect(harness.rememberedData, isEmpty);
       expect(
         harness.settingsData.containsKey(RememberedVaultPassword.recordKey),
-        isFalse,
+        isTrue,
       );
-      expect(harness.rememberedData, isEmpty);
     },
   );
 }

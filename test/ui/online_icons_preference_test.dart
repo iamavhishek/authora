@@ -1,8 +1,7 @@
 import 'package:authora/data/repositories/security_repository.dart';
 import 'package:authora/data/services/security_service.dart';
 import 'package:authora/l10n/localizations.dart';
-import 'package:authora/presentation/auth/bloc/auth_bloc.dart';
-import 'package:authora/presentation/auth/bloc/auth_event.dart';
+import 'package:authora/presentation/onboarding/bloc/onboarding_bloc.dart';
 import 'package:authora/presentation/security/bloc/mutation/security_mutation_bloc.dart';
 import 'package:authora/presentation/security/bloc/query/security_query_bloc.dart';
 import 'package:authora/presentation/security/bloc/query/security_query_event.dart';
@@ -13,6 +12,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../support/security_mutation_sync.dart';
 
 class _Repository extends Mock implements SecurityRepository {}
 
@@ -62,8 +63,6 @@ void main() {
         final query = SecurityQueryBloc(repository)
           ..add(const SecurityQueryEvent.load());
         final mutation = SecurityMutationBloc(repository);
-        final auth = AuthBloc(repository)..add(const AuthEvent.load());
-        addTearDown(auth.close);
         addTearDown(query.close);
         addTearDown(mutation.close);
         await tester.pumpWidget(
@@ -74,13 +73,17 @@ void main() {
               value: repository,
               child: MultiBlocProvider(
                 providers: [
-                  BlocProvider.value(value: auth),
                   BlocProvider.value(value: query),
                   BlocProvider.value(value: mutation),
+                  BlocProvider(
+                    create: (_) => OnboardingBloc(),
+                  ),
                 ],
-                child: onboarding
-                    ? const OnboardingScreen()
-                    : const SettingsScreen(),
+                child: SecurityMutationSync(
+                  child: onboarding
+                      ? const OnboardingScreen()
+                      : const SettingsScreen(),
+                ),
               ),
             ),
           ),

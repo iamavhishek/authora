@@ -10,6 +10,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../support/security_mutation_sync.dart';
+
 class _MockSecurityRepository extends Mock implements SecurityRepository {}
 
 Future<void> _pumpSettings(
@@ -39,7 +41,7 @@ Future<void> _pumpSettings(
             ),
             BlocProvider(create: (_) => SecurityMutationBloc(security)),
           ],
-          child: const SettingsScreen(),
+          child: const SecurityMutationSync(child: SettingsScreen()),
         ),
       ),
     ),
@@ -211,7 +213,7 @@ void main() {
   });
 
   testWidgets(
-    'explains the vault-password fallback without a screen lock or app PIN',
+    'explains the vault-password fallback without a screen lock',
     (tester) async {
       final security = _MockSecurityRepository();
       when(security.loadSettings).thenAnswer(

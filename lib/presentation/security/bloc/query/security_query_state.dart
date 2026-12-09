@@ -16,7 +16,6 @@ abstract class SecurityQueryState with _$SecurityQueryState {
     @Default(false) bool appLockEnabled,
     @Default(false) bool vaultPasswordEnabled,
     @Default(false) bool biometricUnlockEnabled,
-    @Default(false) bool appPinEnabled,
     @Default(true) bool screenPrivacyEnabled,
     // Privacy-critical defaults: until the critical settings load, behave as
     // if codes are hidden and account names are not shown.
@@ -32,8 +31,6 @@ abstract class SecurityQueryState with _$SecurityQueryState {
     @Default('emerald') String accentColor,
     @Default('system') String localeCode,
     int? deviceAccent,
-    @Default(false) bool onboardingComplete,
-    @Default(false) bool vaultOrphaned,
     String? errorMessage,
   }) = _SecurityQueryState;
 }

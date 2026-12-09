@@ -1,15 +1,12 @@
 import 'dart:convert';
 
 import 'package:authora/core/security/native_interaction_tracker.dart';
-import 'package:authora/data/services/crypto_compute.dart';
-import 'package:authora/data/services/password_key_derivation.dart';
-import 'package:cryptography/cryptography.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:local_auth/local_auth.dart';
 
-enum RememberedUnlock { device, pin, biometric }
+enum RememberedUnlock { device, biometric }
 
 /// Stores convenience credentials using the selected storage protection.
 class RememberedVaultPassword {
@@ -164,8 +161,14 @@ class RememberedVaultPassword {
     }
   }
 
-  Future<bool> canRememberFor(RememberedUnlock mode) async =>
-      mode == RememberedUnlock.pin || await canRemember();
+  /// Deletes the reusable convenience credential. Used when app lock is off,
+  /// where the vault password must be required again on every open.
+  Future<void> clear() async {
+    await storage.delete(key: recordKey);
+    await storage.delete(key: legacyKey);
+  }
+
+  Future<bool> canRememberFor(RememberedUnlock mode) => canRemember();
 
   static bool get supportsBiometricProtection =>
       !kIsWeb &&
@@ -181,14 +184,6 @@ class RememberedVaultPassword {
       await canUseProtectedCredential();
 
   Future<bool> hasRecord() async => await storage.read(key: recordKey) != null;
-
-  Future<bool> needsPinMigration() async {
-    final raw = await storage.read(key: recordKey);
-    if (raw == null) return false;
-    final data = jsonDecode(raw) as Map<String, dynamic>;
-    return data['mode'] == RememberedUnlock.pin.name &&
-        data['password'] == null;
-  }
 
   Future<bool> hasProtectedBiometricRecord() async {
     if (!supportsBiometricProtection) return false;
@@ -209,15 +204,12 @@ class RememberedVaultPassword {
         : legacyProtectedStorage;
   }
 
-  Future<String?> read(RememberedUnlock mode, {String? pin}) async {
+  Future<String?> read(RememberedUnlock mode) async {
     if (!await canRememberFor(mode)) return null;
     final raw = await storage.read(key: recordKey);
     if (raw == null) return null;
     final data = jsonDecode(raw) as Map<String, dynamic>;
-    if (data['mode'] != mode.name &&
-        !(mode == RememberedUnlock.pin && data['pinFallback'] == true)) {
-      return null;
-    }
+    if (data['mode'] != mode.name) return null;
     if (mode == RememberedUnlock.biometric) {
       if (!supportsBiometricProtection) return null;
       // A `none` record deliberately holds no reusable credential.
@@ -230,39 +222,10 @@ class RememberedVaultPassword {
       return tracker.run(() => target.read(key: recordKey));
     }
     if (data['password'] is String) return data['password'] as String;
-    if (mode != RememberedUnlock.pin) {
-      throw const FormatException('Invalid remembered unlock credential.');
-    }
-    // Compatibility only: unwrap an older PIN-encrypted record once.
-    // New PIN records rely on secure storage and the app PIN verifier.
-    if (pin == null || !RegExp(r'^\d{6}$').hasMatch(pin)) {
-      throw StateError('Verify your app PIN first.');
-    }
-    final key = await PasswordKeyDerivation.derive(
-      pin,
-      base64Decode(data['salt'] as String),
-      600000,
-    );
-    try {
-      return await CryptoCompute.decrypt(
-        SecretBox(
-          base64Decode(data['ciphertext'] as String),
-          nonce: base64Decode(data['nonce'] as String),
-          mac: Mac(base64Decode(data['mac'] as String)),
-        ),
-        await key.extractBytes(),
-        'tokn.remembered.pin.v2',
-      );
-    } finally {
-      key.destroy();
-    }
+    throw const FormatException('Invalid remembered unlock credential.');
   }
 
-  Future<void> write(
-    String password,
-    RememberedUnlock mode, {
-    bool pinFallback = false,
-  }) async {
+  Future<void> write(String password, RememberedUnlock mode) async {
     if (!await canRememberFor(mode)) {
       // Keep only the password-wrapped vault key on phones without a lock.
       // Do not initialize the authentication-bound store, even for deletion.
@@ -272,10 +235,6 @@ class RememberedVaultPassword {
     }
     final previousStore = await _protectedStoreInUse();
     final data = <String, dynamic>{'mode': mode.name};
-    if (mode == RememberedUnlock.biometric && pinFallback) {
-      data['pinFallback'] = true;
-      data['password'] = password;
-    }
     if (mode == RememberedUnlock.biometric) {
       final canProtect =
           supportsBiometricProtection && await canUseProtectedCredential();

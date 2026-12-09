@@ -94,7 +94,7 @@ failure to save the password-protection marker or key envelope.
 
 1. Set a passcode, disable biometrics for the app.
 2. Fresh-install and complete onboarding.
-3. Force-quit and reopen; unlock with the app PIN/vault password.
+3. Force-quit and reopen; unlock with the screen lock/biometrics or vault password.
 4. Toggle app lock off and on.
 5. Background the app past the grace period and return.
 
@@ -136,7 +136,7 @@ regression check for "existing installs must keep unlocking".
 
 ### 6. Reinstall (iOS Keychain survives, sandbox does not)
 
-1. On the current build, complete onboarding, add an account, set an app PIN.
+1. On the current build, complete onboarding, add an account, enable app lock.
 2. Delete the app from the Home Screen (not "Offload App").
 3. Reinstall the same build.
 4. Observe the first screen and try to unlock.

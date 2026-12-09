@@ -64,7 +64,7 @@ void main() {
       AppTile.toggle(
         key: const ValueKey('app-pin'),
         icon: LucideIcons.keyboard,
-        title: 'App PIN',
+        title: 'Account label',
         subtitle: 'Manage your PIN',
         value: false,
         onOpen: () => opens++,
@@ -72,7 +72,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('App PIN'));
+    await tester.tap(find.text('Account label'));
     await tester.pump();
     expect(opens, 1);
     expect(changed, isNull);

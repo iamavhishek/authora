@@ -8,8 +8,33 @@ import 'package:mocktail/mocktail.dart';
 
 class _MockSecurityRepository extends Mock implements SecurityRepository {}
 
+SecurityMutationState _inProgress(SecurityMutationOperation operation) =>
+    SecurityMutationState(
+      status: SecurityMutationStatus.inProgress,
+      operation: operation,
+    );
+
+SecurityMutationState _success(
+  SecurityMutationOperation operation, {
+  String? message,
+}) => SecurityMutationState(
+  status: SecurityMutationStatus.success,
+  operation: operation,
+  message: message,
+);
+
+SecurityMutationState _failure(
+  SecurityMutationOperation operation,
+  String message,
+) => SecurityMutationState(
+  status: SecurityMutationStatus.failure,
+  operation: operation,
+  message: message,
+);
+
 void main() {
   late _MockSecurityRepository repository;
+  late Future<String?> Function() requestPassword;
   setUp(() => repository = _MockSecurityRepository());
 
   blocTest<SecurityMutationBloc, SecurityMutationState>(
@@ -20,8 +45,8 @@ void main() {
     build: () => SecurityMutationBloc(repository),
     act: (bloc) => bloc.add(const SecurityMutationEvent.setGridView(true)),
     expect: () => [
-      const SecurityMutationState(status: SecurityMutationStatus.inProgress),
-      const SecurityMutationState(status: SecurityMutationStatus.success),
+      _inProgress(SecurityMutationOperation.gridView),
+      _success(SecurityMutationOperation.gridView),
     ],
     verify: (_) {
       verify(() => repository.setGridViewEnabled(true)).called(1);
@@ -48,17 +73,15 @@ void main() {
       act: (bloc) =>
           bloc.add(const SecurityMutationEvent.setAccountNameShown(true)),
       expect: () => [
-        const SecurityMutationState(status: SecurityMutationStatus.inProgress),
-        SecurityMutationState(
-          status: outcome == 'success'
-              ? SecurityMutationStatus.success
-              : SecurityMutationStatus.failure,
-          message: outcome == 'success'
-              ? null
-              : outcome == 'unavailable'
-              ? 'Set an app PIN or enroll biometrics first.'
-              : 'Authenticate to show account names.',
-        ),
+        _inProgress(SecurityMutationOperation.accountName),
+        outcome == 'success'
+            ? _success(SecurityMutationOperation.accountName)
+            : _failure(
+                SecurityMutationOperation.accountName,
+                outcome == 'unavailable'
+                    ? 'Set up a screen lock or biometrics first.'
+                    : 'Authenticate to show account names.',
+              ),
       ],
       verify: (_) {
         if (outcome == 'success') {
@@ -78,8 +101,8 @@ void main() {
     act: (bloc) =>
         bloc.add(const SecurityMutationEvent.setAccountNameShown(false)),
     expect: () => [
-      const SecurityMutationState(status: SecurityMutationStatus.inProgress),
-      const SecurityMutationState(status: SecurityMutationStatus.success),
+      _inProgress(SecurityMutationOperation.accountName),
+      _success(SecurityMutationOperation.accountName),
     ],
     verify: (_) {
       verify(() => repository.setAccountNameShown(false)).called(1);
@@ -106,17 +129,15 @@ void main() {
       act: (bloc) =>
           bloc.add(const SecurityMutationEvent.setCopyWhenHidden(true)),
       expect: () => [
-        const SecurityMutationState(status: SecurityMutationStatus.inProgress),
-        SecurityMutationState(
-          status: outcome == 'success'
-              ? SecurityMutationStatus.success
-              : SecurityMutationStatus.failure,
-          message: outcome == 'success'
-              ? null
-              : outcome == 'unavailable'
-              ? 'Set an app PIN or enroll biometrics first.'
-              : 'Authenticate to enable copying hidden codes.',
-        ),
+        _inProgress(SecurityMutationOperation.copyWhenHidden),
+        outcome == 'success'
+            ? _success(SecurityMutationOperation.copyWhenHidden)
+            : _failure(
+                SecurityMutationOperation.copyWhenHidden,
+                outcome == 'unavailable'
+                    ? 'Set up a screen lock or biometrics first.'
+                    : 'Authenticate to enable copying hidden codes.',
+              ),
       ],
       verify: (_) {
         if (outcome == 'success') {
@@ -137,8 +158,8 @@ void main() {
     act: (bloc) =>
         bloc.add(const SecurityMutationEvent.setCopyWhenHidden(false)),
     expect: () => [
-      const SecurityMutationState(status: SecurityMutationStatus.inProgress),
-      const SecurityMutationState(status: SecurityMutationStatus.success),
+      _inProgress(SecurityMutationOperation.copyWhenHidden),
+      _success(SecurityMutationOperation.copyWhenHidden),
     ],
     verify: (_) {
       verify(() => repository.setCopyWhenHiddenEnabled(false)).called(1);
@@ -163,17 +184,15 @@ void main() {
       build: () => SecurityMutationBloc(repository),
       act: (bloc) => bloc.add(const SecurityMutationEvent.setTapToCopy(true)),
       expect: () => [
-        const SecurityMutationState(status: SecurityMutationStatus.inProgress),
-        SecurityMutationState(
-          status: outcome == 'success'
-              ? SecurityMutationStatus.success
-              : SecurityMutationStatus.failure,
-          message: outcome == 'success'
-              ? null
-              : outcome == 'unavailable'
-              ? 'Set an app PIN or enroll biometrics first.'
-              : 'Authenticate to enable tap to copy.',
-        ),
+        _inProgress(SecurityMutationOperation.tapToCopy),
+        outcome == 'success'
+            ? _success(SecurityMutationOperation.tapToCopy)
+            : _failure(
+                SecurityMutationOperation.tapToCopy,
+                outcome == 'unavailable'
+                    ? 'Set up a screen lock or biometrics first.'
+                    : 'Authenticate to enable tap to copy.',
+              ),
       ],
       verify: (_) {
         if (outcome == 'success') {
@@ -193,13 +212,175 @@ void main() {
     build: () => SecurityMutationBloc(repository),
     act: (bloc) => bloc.add(const SecurityMutationEvent.setTapToCopy(false)),
     expect: () => [
-      const SecurityMutationState(status: SecurityMutationStatus.inProgress),
-      const SecurityMutationState(status: SecurityMutationStatus.success),
+      _inProgress(SecurityMutationOperation.tapToCopy),
+      _success(SecurityMutationOperation.tapToCopy),
     ],
     verify: (_) {
       verify(() => repository.setTapToCopyEnabled(false)).called(1);
       verifyNever(repository.authenticate);
     },
+  );
+
+  blocTest<SecurityMutationBloc, SecurityMutationState>(
+    'provisions the vault password and completes onboarding',
+    setUp: () {
+      requestPassword = () async => 'vault-password';
+      when(() => repository.setupVaultPassword(requestPassword))
+          .thenAnswer((_) async => true);
+      when(repository.isVaultReady).thenAnswer((_) async => true);
+      when(repository.setOnboardingComplete).thenAnswer((_) async {});
+    },
+    build: () => SecurityMutationBloc(repository),
+    act: (bloc) => bloc.add(
+      SecurityMutationEvent.createVaultPassword(
+        requestPassword: requestPassword,
+      ),
+    ),
+    expect: () => [
+      _inProgress(SecurityMutationOperation.vaultSetup),
+      _success(
+        SecurityMutationOperation.vaultSetup,
+        message: 'Onboarding complete',
+      ),
+    ],
+    verify: (_) {
+      verify(() => repository.setupVaultPassword(requestPassword)).called(1);
+      verify(repository.isVaultReady).called(1);
+      verify(repository.setOnboardingComplete).called(1);
+    },
+  );
+
+  blocTest<SecurityMutationBloc, SecurityMutationState>(
+    'a cancelled vault password setup returns to idle without an error',
+    setUp: () {
+      requestPassword = () async => null;
+      when(() => repository.setupVaultPassword(requestPassword))
+          .thenAnswer((_) async => false);
+    },
+    build: () => SecurityMutationBloc(repository),
+    act: (bloc) => bloc.add(
+      SecurityMutationEvent.createVaultPassword(
+        requestPassword: requestPassword,
+      ),
+    ),
+    expect: () => [
+      _inProgress(SecurityMutationOperation.vaultSetup),
+      const SecurityMutationState(
+        operation: SecurityMutationOperation.vaultSetup,
+      ),
+    ],
+    verify: (_) {
+      verify(() => repository.setupVaultPassword(requestPassword)).called(1);
+      verifyNever(repository.isVaultReady);
+      verifyNever(repository.setOnboardingComplete);
+    },
+  );
+
+  blocTest<SecurityMutationBloc, SecurityMutationState>(
+    'a vault that never becomes ready fails without completing onboarding',
+    setUp: () {
+      requestPassword = () async => 'vault-password';
+      when(() => repository.setupVaultPassword(requestPassword))
+          .thenAnswer((_) async => true);
+      when(repository.isVaultReady).thenAnswer((_) async => false);
+    },
+    build: () => SecurityMutationBloc(repository),
+    act: (bloc) => bloc.add(
+      SecurityMutationEvent.createVaultPassword(
+        requestPassword: requestPassword,
+      ),
+    ),
+    expect: () => [
+      _inProgress(SecurityMutationOperation.vaultSetup),
+      _failure(
+        SecurityMutationOperation.vaultSetup,
+        'Security settings could not be updated.',
+      ),
+    ],
+    verify: (_) => verifyNever(repository.setOnboardingComplete),
+  );
+
+  blocTest<SecurityMutationBloc, SecurityMutationState>(
+    'a thrown vault password setup ends in the generic failure',
+    setUp: () {
+      requestPassword = () async => 'vault-password';
+      when(() => repository.setupVaultPassword(requestPassword))
+          .thenThrow(StateError('vault failed'));
+    },
+    build: () => SecurityMutationBloc(repository),
+    act: (bloc) => bloc.add(
+      SecurityMutationEvent.createVaultPassword(
+        requestPassword: requestPassword,
+      ),
+    ),
+    expect: () => [
+      _inProgress(SecurityMutationOperation.vaultSetup),
+      _failure(
+        SecurityMutationOperation.vaultSetup,
+        'Security settings could not be updated.',
+      ),
+    ],
+    verify: (_) {
+      verify(() => repository.setupVaultPassword(requestPassword)).called(1);
+      verifyNever(repository.isVaultReady);
+      verifyNever(repository.setOnboardingComplete);
+    },
+  );
+
+  blocTest<SecurityMutationBloc, SecurityMutationState>(
+    'switches to biometrics and reports success',
+    setUp: () =>
+        when(repository.switchToBiometrics).thenAnswer((_) async => true),
+    build: () => SecurityMutationBloc(repository),
+    act: (bloc) => bloc.add(const SecurityMutationEvent.setBiometrics(true)),
+    expect: () => [
+      _inProgress(SecurityMutationOperation.biometrics),
+      _success(SecurityMutationOperation.biometrics),
+    ],
+    verify: (_) => verify(repository.switchToBiometrics).called(1),
+  );
+
+  blocTest<SecurityMutationBloc, SecurityMutationState>(
+    'disables biometrics and reports success',
+    setUp: () =>
+        when(repository.disableBiometrics).thenAnswer((_) async => true),
+    build: () => SecurityMutationBloc(repository),
+    act: (bloc) => bloc.add(const SecurityMutationEvent.setBiometrics(false)),
+    expect: () => [
+      _inProgress(SecurityMutationOperation.biometrics),
+      _success(SecurityMutationOperation.biometrics),
+    ],
+    verify: (_) => verify(repository.disableBiometrics).called(1),
+  );
+
+  blocTest<SecurityMutationBloc, SecurityMutationState>(
+    'a refused biometric switch ends in failure without a saved change',
+    setUp: () =>
+        when(repository.switchToBiometrics).thenAnswer((_) async => false),
+    build: () => SecurityMutationBloc(repository),
+    act: (bloc) => bloc.add(const SecurityMutationEvent.setBiometrics(true)),
+    expect: () => [
+      _inProgress(SecurityMutationOperation.biometrics),
+      _failure(
+        SecurityMutationOperation.biometrics,
+        'Biometric authentication could not be updated.',
+      ),
+    ],
+  );
+
+  blocTest<SecurityMutationBloc, SecurityMutationState>(
+    'a thrown biometric switch ends in the generic failure',
+    setUp: () =>
+        when(repository.disableBiometrics).thenThrow(StateError('failed')),
+    build: () => SecurityMutationBloc(repository),
+    act: (bloc) => bloc.add(const SecurityMutationEvent.setBiometrics(false)),
+    expect: () => [
+      _inProgress(SecurityMutationOperation.biometrics),
+      _failure(
+        SecurityMutationOperation.biometrics,
+        'Security settings could not be updated.',
+      ),
+    ],
   );
 
   blocTest<SecurityMutationBloc, SecurityMutationState>(
@@ -212,10 +393,10 @@ void main() {
     build: () => SecurityMutationBloc(repository),
     act: (bloc) => bloc.add(const SecurityMutationEvent.setAppLock(true)),
     expect: () => [
-      const SecurityMutationState(status: SecurityMutationStatus.inProgress),
-      const SecurityMutationState(
-        status: SecurityMutationStatus.failure,
-        message: 'Authenticate to enable app lock.',
+      _inProgress(SecurityMutationOperation.appLock),
+      _failure(
+        SecurityMutationOperation.appLock,
+        'Authenticate to enable app lock.',
       ),
     ],
     verify: (_) => verifyNever(() => repository.setAppLockEnabled(any())),
@@ -231,10 +412,10 @@ void main() {
     build: () => SecurityMutationBloc(repository),
     act: (bloc) => bloc.add(const SecurityMutationEvent.setAppLock(false)),
     expect: () => [
-      const SecurityMutationState(status: SecurityMutationStatus.inProgress),
-      const SecurityMutationState(
-        status: SecurityMutationStatus.failure,
-        message: 'Authenticate to disable app lock.',
+      _inProgress(SecurityMutationOperation.appLock),
+      _failure(
+        SecurityMutationOperation.appLock,
+        'Authenticate to disable app lock.',
       ),
     ],
     verify: (_) => verifyNever(() => repository.setAppLockEnabled(false)),
@@ -248,10 +429,10 @@ void main() {
     build: () => SecurityMutationBloc(repository),
     act: (bloc) => bloc.add(const SecurityMutationEvent.setAppLock(true)),
     expect: () => [
-      const SecurityMutationState(status: SecurityMutationStatus.inProgress),
-      const SecurityMutationState(
-        status: SecurityMutationStatus.failure,
-        message: 'Set an app PIN or enroll biometrics first.',
+      _inProgress(SecurityMutationOperation.appLock),
+      _failure(
+        SecurityMutationOperation.appLock,
+        'Set up a screen lock or biometrics first.',
       ),
     ],
     verify: (_) {
@@ -273,9 +454,9 @@ void main() {
     act: (bloc) =>
         bloc.add(const SecurityMutationEvent.setScreenPrivacy(false)),
     expect: () => [
-      const SecurityMutationState(status: SecurityMutationStatus.inProgress),
-      const SecurityMutationState(
-        status: SecurityMutationStatus.success,
+      _inProgress(SecurityMutationOperation.screenPrivacy),
+      _success(
+        SecurityMutationOperation.screenPrivacy,
         message: 'Screen privacy disabled',
       ),
     ],
@@ -295,10 +476,10 @@ void main() {
     act: (bloc) =>
         bloc.add(const SecurityMutationEvent.setScreenPrivacy(false)),
     expect: () => [
-      const SecurityMutationState(status: SecurityMutationStatus.inProgress),
-      const SecurityMutationState(
-        status: SecurityMutationStatus.failure,
-        message: 'Authenticate to disable screen privacy.',
+      _inProgress(SecurityMutationOperation.screenPrivacy),
+      _failure(
+        SecurityMutationOperation.screenPrivacy,
+        'Authenticate to disable screen privacy.',
       ),
     ],
     verify: (_) => verifyNever(() => repository.setScreenPrivacyEnabled(false)),
@@ -312,9 +493,9 @@ void main() {
     build: () => SecurityMutationBloc(repository),
     act: (bloc) => bloc.add(const SecurityMutationEvent.setCodesHidden(true)),
     expect: () => [
-      const SecurityMutationState(status: SecurityMutationStatus.inProgress),
-      const SecurityMutationState(
-        status: SecurityMutationStatus.success,
+      _inProgress(SecurityMutationOperation.codesHidden),
+      _success(
+        SecurityMutationOperation.codesHidden,
         message: 'Verification codes hidden',
       ),
     ],
@@ -329,10 +510,10 @@ void main() {
     build: () => SecurityMutationBloc(repository),
     act: (bloc) => bloc.add(const SecurityMutationEvent.setCodesHidden(false)),
     expect: () => [
-      const SecurityMutationState(status: SecurityMutationStatus.inProgress),
-      const SecurityMutationState(
-        status: SecurityMutationStatus.failure,
-        message: 'Authenticate to show verification codes.',
+      _inProgress(SecurityMutationOperation.codesHidden),
+      _failure(
+        SecurityMutationOperation.codesHidden,
+        'Authenticate to show verification codes.',
       ),
     ],
     verify: (_) => verifyNever(() => repository.setCodesHidden(false)),
@@ -350,9 +531,9 @@ void main() {
     build: () => SecurityMutationBloc(repository),
     act: (bloc) => bloc.add(const SecurityMutationEvent.setNextCodeShown(true)),
     expect: () => [
-      const SecurityMutationState(status: SecurityMutationStatus.inProgress),
-      const SecurityMutationState(
-        status: SecurityMutationStatus.success,
+      _inProgress(SecurityMutationOperation.nextCode),
+      _success(
+        SecurityMutationOperation.nextCode,
         message: 'Next code preview enabled',
       ),
     ],
@@ -367,10 +548,10 @@ void main() {
     build: () => SecurityMutationBloc(repository),
     act: (bloc) => bloc.add(const SecurityMutationEvent.setNextCodeShown(true)),
     expect: () => [
-      const SecurityMutationState(status: SecurityMutationStatus.inProgress),
-      const SecurityMutationState(
-        status: SecurityMutationStatus.failure,
-        message: 'Authenticate to show the next code.',
+      _inProgress(SecurityMutationOperation.nextCode),
+      _failure(
+        SecurityMutationOperation.nextCode,
+        'Authenticate to show the next code.',
       ),
     ],
     verify: (_) => verifyNever(() => repository.setNextCodeShown(true)),
@@ -386,10 +567,8 @@ void main() {
       const SecurityMutationEvent.setThemeMode('dark'),
     ),
     expect: () => [
-      const SecurityMutationState(status: SecurityMutationStatus.inProgress),
-      const SecurityMutationState(
-        status: SecurityMutationStatus.success,
-      ),
+      _inProgress(SecurityMutationOperation.theme),
+      _success(SecurityMutationOperation.theme),
     ],
   );
 
@@ -403,10 +582,8 @@ void main() {
       const SecurityMutationEvent.setAccentColor('system'),
     ),
     expect: () => [
-      const SecurityMutationState(status: SecurityMutationStatus.inProgress),
-      const SecurityMutationState(
-        status: SecurityMutationStatus.success,
-      ),
+      _inProgress(SecurityMutationOperation.accent),
+      _success(SecurityMutationOperation.accent),
     ],
   );
 
@@ -420,10 +597,8 @@ void main() {
       const SecurityMutationEvent.setLocaleCode('ne'),
     ),
     expect: () => [
-      const SecurityMutationState(status: SecurityMutationStatus.inProgress),
-      const SecurityMutationState(
-        status: SecurityMutationStatus.success,
-      ),
+      _inProgress(SecurityMutationOperation.locale),
+      _success(SecurityMutationOperation.locale),
     ],
     verify: (_) => verify(() => repository.setLocaleCode('ne')).called(1),
   );
@@ -456,6 +631,7 @@ void main() {
   void expectAuthExceptions({
     required String name,
     required SecurityMutationEvent event,
+    required SecurityMutationOperation operation,
     required String message,
     required void Function(bool capabilityThrows) configure,
     required void Function() verifyNotSaved,
@@ -468,13 +644,8 @@ void main() {
         build: () => SecurityMutationBloc(repository),
         act: (bloc) => bloc.add(event),
         expect: () => [
-          const SecurityMutationState(
-            status: SecurityMutationStatus.inProgress,
-          ),
-          SecurityMutationState(
-            status: SecurityMutationStatus.failure,
-            message: message,
-          ),
+          _inProgress(operation),
+          _failure(operation, message),
         ],
         verify: (_) => verifyNotSaved(),
       );
@@ -484,6 +655,7 @@ void main() {
   expectAuthExceptions(
     name: 'enabling app lock',
     event: const SecurityMutationEvent.setAppLock(true),
+    operation: SecurityMutationOperation.appLock,
     message: 'Authenticate to enable app lock.',
     configure: configureAppLockChallenge,
     verifyNotSaved: () =>
@@ -492,6 +664,7 @@ void main() {
   expectAuthExceptions(
     name: 'disabling app lock',
     event: const SecurityMutationEvent.setAppLock(false),
+    operation: SecurityMutationOperation.appLock,
     message: 'Authenticate to disable app lock.',
     configure: configureAppLockChallenge,
     verifyNotSaved: () =>
@@ -500,6 +673,7 @@ void main() {
   expectAuthExceptions(
     name: 'disabling screen privacy',
     event: const SecurityMutationEvent.setScreenPrivacy(false),
+    operation: SecurityMutationOperation.screenPrivacy,
     message: 'Authenticate to disable screen privacy.',
     configure: configureStandardChallenge,
     verifyNotSaved: () =>
@@ -508,6 +682,7 @@ void main() {
   expectAuthExceptions(
     name: 'showing verification codes',
     event: const SecurityMutationEvent.setCodesHidden(false),
+    operation: SecurityMutationOperation.codesHidden,
     message: 'Authenticate to show verification codes.',
     configure: configureStandardChallenge,
     verifyNotSaved: () => verifyNever(() => repository.setCodesHidden(false)),
@@ -515,6 +690,7 @@ void main() {
   expectAuthExceptions(
     name: 'showing the next code',
     event: const SecurityMutationEvent.setNextCodeShown(true),
+    operation: SecurityMutationOperation.nextCode,
     message: 'Authenticate to show the next code.',
     configure: configureStandardChallenge,
     verifyNotSaved: () => verifyNever(() => repository.setNextCodeShown(true)),
@@ -522,6 +698,7 @@ void main() {
   expectAuthExceptions(
     name: 'copying hidden codes',
     event: const SecurityMutationEvent.setCopyWhenHidden(true),
+    operation: SecurityMutationOperation.copyWhenHidden,
     message: 'Authenticate to enable copying hidden codes.',
     configure: configureStandardChallenge,
     verifyNotSaved: () =>
@@ -530,6 +707,7 @@ void main() {
   expectAuthExceptions(
     name: 'tap to copy',
     event: const SecurityMutationEvent.setTapToCopy(true),
+    operation: SecurityMutationOperation.tapToCopy,
     message: 'Authenticate to enable tap to copy.',
     configure: configureStandardChallenge,
     verifyNotSaved: () =>
@@ -538,6 +716,7 @@ void main() {
   expectAuthExceptions(
     name: 'showing account names',
     event: const SecurityMutationEvent.setAccountNameShown(true),
+    operation: SecurityMutationOperation.accountName,
     message: 'Authenticate to show account names.',
     configure: configureStandardChallenge,
     verifyNotSaved: () =>

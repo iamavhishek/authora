@@ -87,17 +87,6 @@ void main() {
     },
   );
 
-  test('Android without a screen lock retains an app PIN credential', () async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.android;
-    when(authentication.isDeviceSupported).thenAnswer((_) async => false);
-    await remembered.write('Vault123!', RememberedUnlock.pin);
-    expect(
-      await remembered.read(RememberedUnlock.pin, pin: '174829'),
-      'Vault123!',
-    );
-    verifyZeroInteractions(protected);
-  });
-
   test('first device-mode save never initializes biometric storage', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.android;
     await remembered.write('Vault123!', RememberedUnlock.device);
@@ -175,27 +164,6 @@ void main() {
     },
   );
 
-  test('dual mode keeps a separate PIN path without bypassing biometric cancellation', () async {
-    await remembered.write(
-      'Vault123!',
-      RememberedUnlock.biometric,
-      pinFallback: true,
-    );
-    expect(await remembered.hasProtectedBiometricRecord(), isTrue);
-    when(() => protected.read(key: RememberedVaultPassword.recordKey))
-        .thenThrow(StateError('Canceled'));
-    await expectLater(
-      remembered.read(RememberedUnlock.biometric),
-      throwsStateError,
-    );
-    clearInteractions(protected);
-    expect(await remembered.read(RememberedUnlock.pin), 'Vault123!');
-    verifyNever(() => protected.read(key: RememberedVaultPassword.recordKey));
-    await remembered.write('Vault123!', RememberedUnlock.pin);
-    expect(await remembered.hasProtectedBiometricRecord(), isFalse);
-    expect(protectedValues, isEmpty);
-  });
-
   test(
     'failed protected verification preserves legacy migration source',
     () async {
@@ -232,20 +200,6 @@ void main() {
       expect(protectedValues, isEmpty);
       expect(await remembered.read(RememberedUnlock.biometric), isNull);
       expect(await remembered.hasProtectedBiometricRecord(), isFalse);
-    },
-  );
-
-  test(
-    'PIN mode stores the password in secure storage without PIN wrapping',
-    () async {
-      await remembered.write('Vault123!', RememberedUnlock.pin);
-      final record = jsonDecode(
-        values[RememberedVaultPassword.recordKey]!,
-      ) as Map<String, dynamic>;
-      expect(record, {'mode': 'pin', 'password': 'Vault123!'});
-      expect(await remembered.read(RememberedUnlock.pin), 'Vault123!');
-      expect(await remembered.needsPinMigration(), isFalse);
-      expect(values.containsKey(RememberedVaultPassword.legacyKey), isFalse);
     },
   );
 

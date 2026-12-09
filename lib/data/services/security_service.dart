@@ -1,5 +1,4 @@
 import 'package:authora/core/security/native_interaction_tracker.dart';
-import 'package:authora/data/services/app_pin_service.dart';
 import 'package:authora/data/services/remembered_vault_password.dart';
 import 'package:authora/data/services/secure_account_store.dart';
 import 'package:authora/l10n/app_localizations_en.dart';
@@ -14,7 +13,6 @@ class SecuritySettingsSnapshot {
     required this.appLockEnabled,
     required this.vaultPasswordEnabled,
     required this.biometricUnlockEnabled,
-    required this.appPinEnabled,
     required this.screenPrivacyEnabled,
     required this.hideCodes,
     required this.showNextCode,
@@ -29,13 +27,12 @@ class SecuritySettingsSnapshot {
     required this.deviceAccent,
     required this.onboardingComplete,
     required this.localeCode,
-    this.vaultOrphaned = false,
+    this.vaultMissing = false,
   });
 
   final bool appLockEnabled;
   final bool vaultPasswordEnabled;
   final bool biometricUnlockEnabled;
-  final bool appPinEnabled;
   final bool screenPrivacyEnabled;
   final bool hideCodes;
   final bool showNextCode;
@@ -50,7 +47,7 @@ class SecuritySettingsSnapshot {
   final int? deviceAccent;
   final bool onboardingComplete;
   final String localeCode;
-  final bool vaultOrphaned;
+  final bool vaultMissing;
 }
 
 /// Non-critical preferences loaded after the first usable frame.
@@ -122,8 +119,6 @@ class SecurityService {
   late final RememberedVaultPassword _remembered;
   String? _sessionPassword;
   bool _databaseCredentialRemembered = false;
-  String? _verifiedPin;
-  int _credentialEpoch = 0;
   static const _onlineIconsKey = 'tokn.online_icons.enabled';
   static const _screenPrivacyKey = 'authly.screen_privacy.enabled';
   static const _copyWhenHiddenKey = 'authly.copy_when_hidden.enabled';
@@ -137,29 +132,35 @@ class SecurityService {
   static const _accentColorKey = 'authly.accent_color';
   static const _localeKey = 'authly.locale';
   static const _onboardingCompleteKey = 'authly.onboarding.complete';
+  static const _legacyAppPinKey = 'tokn.app_pin.v1';
   static const _securityChannel = MethodChannel('authly/security');
   final FlutterSecureStorage _storage;
   final LocalAuthentication _localAuthentication;
   final NativeInteractionTracker _nativeInteractionTracker;
   final SecureAccountStore? _accountStore;
-  late final _appPin = AppPinService(_storage);
-  Future<bool> Function()? _pinAuthentication;
   Future<bool> Function()? _passwordConfirmation;
+  Future<String?> Function()? _passwordRequester;
   void Function()? _vaultUnlockStarted;
 
   void setVaultUnlockStarted(void Function()? callback) =>
       _vaultUnlockStarted = callback;
 
-  void setPinAuthentication(Future<bool> Function()? callback) =>
-      _pinAuthentication = callback;
-
   /// Registers the interaction that confirms the vault password when a
-  /// sensitive action needs authentication and no app PIN or screen lock is
-  /// available. Return true only after the password was verified.
+  /// sensitive action needs authentication and no screen lock is available.
+  /// Return true only after the password was verified.
   void setPasswordConfirmation(Future<bool> Function()? callback) =>
       _passwordConfirmation = callback;
 
-  Future<bool> hasAppPin() => _appPin.isConfigured();
+  /// Registers the interaction that asks for the vault password during an
+  /// automatic unlock. Stored next to the other prompt callbacks so the Bloc
+  /// layer does not have to own UI closures.
+  void setPasswordRequester(Future<String?> Function()? callback) =>
+      _passwordRequester = callback;
+
+  bool get hasPasswordRequester => _passwordRequester != null;
+
+  Future<String?> requestVaultPassword() async =>
+      await _passwordRequester?.call();
 
   /// Loads only the settings needed to decide the lock state, paint the first
   /// usable frame and keep codes/account names private. Non-critical
@@ -171,7 +172,6 @@ class SecurityService {
     const keys = <String>[
       _appLockKey,
       _biometricKey,
-      AppPinService.storageKey,
       SecureAccountStore.sqlRootStorageKey,
       SecureAccountStore.passwordProtectionKey,
       _screenPrivacyKey,
@@ -185,13 +185,33 @@ class SecurityService {
     final accentFuture = _deviceAccentForStartup();
     final orphanedFuture = _isOrphanedVault();
     final values = await _readKeys(keys);
+    // The app PIN was removed. Existing installs that used it are migrated to
+    // "app lock off": the vault password is required, and the user can enable
+    // screen-lock/biometric app lock again from Settings.
+    if (values[_legacyAppPinKey] != null) {
+      await _storage.delete(key: _legacyAppPinKey);
+      await _storage.write(key: _appLockKey, value: 'false');
+      await _storage.write(key: _biometricKey, value: 'false');
+      await _remembered.clear();
+      values[_appLockKey] = 'false';
+      values[_biometricKey] = 'false';
+    }
     final deviceAccent = await accentFuture;
-    final vaultOrphaned = await orphanedFuture;
+    final vaultMissing = await orphanedFuture;
 
-    final appLockEnabled = values[_appLockKey] == 'true';
-    final appPinEnabled = values[AppPinService.storageKey] != null;
+    var appLockEnabled = values[_appLockKey] == 'true';
+    // A phone that lost its screen lock cannot use app lock any more. Turn it
+    // off instead of leaving a lock screen with no usable method.
+    if (appLockEnabled && !await hasDeviceLock()) {
+      await _storage.write(key: _appLockKey, value: 'false');
+      await _storage.write(key: _biometricKey, value: 'false');
+      await _remembered.clear();
+      values[_appLockKey] = 'false';
+      values[_biometricKey] = 'false';
+      appLockEnabled = false;
+    }
     final biometricUnlockEnabled =
-        appLockEnabled && (!appPinEnabled || values[_biometricKey] == 'true');
+        appLockEnabled && values[_biometricKey] == 'true';
 
     final root = values[SecureAccountStore.sqlRootStorageKey];
     final bool vaultPasswordEnabled;
@@ -216,7 +236,6 @@ class SecurityService {
       appLockEnabled: appLockEnabled,
       vaultPasswordEnabled: vaultPasswordEnabled,
       biometricUnlockEnabled: biometricUnlockEnabled,
-      appPinEnabled: appPinEnabled,
       screenPrivacyEnabled: supportsScreenPrivacy
           ? screenPrivacy == null || screenPrivacy == 'true'
           : false,
@@ -237,7 +256,7 @@ class SecurityService {
       onboardingComplete:
           values[_onboardingCompleteKey] == 'true' && vaultPasswordEnabled,
       localeCode: values[_localeKey] ?? 'system',
-      vaultOrphaned: vaultOrphaned,
+      vaultMissing: vaultMissing,
     );
   }
 
@@ -263,21 +282,13 @@ class SecurityService {
     await _storage.delete(key: _appLockKey);
     await _storage.delete(key: _biometricKey);
     await _storage.delete(key: _onboardingCompleteKey);
-    await _appPin.remove();
+    await _storage.delete(key: _legacyAppPinKey);
     await _remembered.reset();
     clearVaultKey();
   }
 
   /// Loads preferences that do not affect lock state or first paint.
   Future<SecurityDeferredSettings> loadDeferredSettings() async {
-    try {
-      // Users who unlock with biometrics and never type the PIN would
-      // otherwise keep a plaintext record forever.
-      await _appPin.migratePlaintext();
-    } catch (_) {
-      // Non-critical: a plaintext record stays valid until the next
-      // verification.
-    }
     const keys = <String>[
       _hideCodesKey,
       _showNextCodeKey,
@@ -312,7 +323,6 @@ class SecurityService {
   }
 
   static const _transactionalKeys = <String>[
-    AppPinService.storageKey,
     _biometricKey,
     _appLockKey,
     RememberedVaultPassword.recordKey,
@@ -326,7 +336,6 @@ class SecurityService {
   /// enough to point it back at the previous store after a failure.
   Future<T> _settingsTransaction<T>(Future<T> Function() body) async {
     final snapshot = await _readKeys(_transactionalKeys);
-    final verifiedPin = _verifiedPin;
     final databaseCredentialRemembered = _databaseCredentialRemembered;
     try {
       return await body();
@@ -339,7 +348,6 @@ class SecurityService {
           await _storage.write(key: key, value: value);
         }
       }
-      _verifiedPin = verifiedPin;
       _databaseCredentialRemembered = databaseCredentialRemembered;
       rethrow;
     }
@@ -353,98 +361,29 @@ class SecurityService {
     }
   }
 
-  Future<PinVerification> verifyAppPin(String pin) async {
-    final epoch = _credentialEpoch;
-    final result = await _appPin.verify(pin);
-    if (epoch != _credentialEpoch) {
-      return const PinVerification(false, interrupted: true);
-    }
-    _verifiedPin = result.verified ? pin : null;
-    return result;
-  }
-
-  Future<Duration> lockRemaining() => _appPin.lockRemaining();
-
   Future<RememberedUnlock> _unlockMode() async => !await isAppLockEnabled()
       ? RememberedUnlock.device
-      : await hasAppPin()
-      ? RememberedUnlock.pin
       : RememberedUnlock.biometric;
 
   Future<String?> _passwordForChange() async {
     final databaseKey = await _accountStore?.databaseUnlockCredential();
     if (databaseKey != null) return databaseKey;
     if (_sessionPassword != null) return _sessionPassword;
-    final saved = await _remembered.read(
-      await _unlockMode(),
-      pin: _verifiedPin,
-    );
+    final saved = await _remembered.read(await _unlockMode());
     if (saved != null || await _remembered.hasRecord()) return saved;
     return _storage.read(key: RememberedVaultPassword.legacyKey);
   }
 
-  Future<void> setAppPin(String pin) => _settingsTransaction(() async {
-    final password = await _passwordForChange();
-    final biometrics = await isBiometricUnlockEnabled();
-    // The protected write is the step that can prompt or fail, so it runs
-    // before the PIN and flags are touched.
-    if (password != null) {
-      await _remembered.write(
-        password,
-        biometrics ? RememberedUnlock.biometric : RememberedUnlock.pin,
-        pinFallback: biometrics,
-      );
-    }
-    await _appPin.setPin(pin);
-    await _storage.write(key: _biometricKey, value: biometrics.toString());
-    _verifiedPin = pin;
-    await _storage.write(key: _appLockKey, value: 'true');
-  });
-
-  Future<void> removeAppPin() => _settingsTransaction(() async {
-    final biometrics = await isBiometricUnlockEnabled();
-    final password = await _passwordForChange();
-    if (!biometrics) {
-      if (await hasDeviceLock()) {
-        // Keep app lock on by switching to the phone's screen lock. This is
-        // the same operation as switchToBiometrics; the caller already
-        // authenticated, and the protected write authenticates when possible.
-        if (!await _writeScreenLockUnlock(
-          password,
-          keepPinFallback: false,
-        )) {
-          throw StateError('Could not switch app lock to the screen lock.');
-        }
-      } else {
-        // No device lock remains: turn app lock off (the UI confirms first).
-        await setAppLockEnabled(false);
-      }
-    } else if (password != null) {
-      await _remembered.write(password, RememberedUnlock.biometric);
-    }
-    await _appPin.remove();
-    _verifiedPin = null;
-  });
-
   /// Writes the convenience credential and flags that make the phone's screen
   /// lock (or biometrics) the app-lock method. Must run inside a transaction.
-  Future<bool> _writeScreenLockUnlock(
-    String? password, {
-    bool keepPinFallback = true,
-  }) async {
+  Future<bool> _writeScreenLockUnlock(String? password) async {
     if ((!RememberedVaultPassword.supportsBiometricProtection ||
             password == null) &&
         !await authenticateBiometrics()) {
       return false;
     }
     if (password != null) {
-      await _remembered.write(
-        password,
-        RememberedUnlock.biometric,
-        // The PIN fallback keeps a software copy of the credential, so it is
-        // only written while a PIN will still exist afterwards.
-        pinFallback: keepPinFallback && await hasAppPin(),
-      );
+      await _remembered.write(password, RememberedUnlock.biometric);
     }
     await _storage.write(key: _biometricKey, value: 'true');
     await _storage.write(key: _appLockKey, value: 'true');
@@ -454,13 +393,13 @@ class SecurityService {
   Future<bool> switchToBiometrics() => _settingsTransaction(() async {
     if (!await hasDeviceLock()) return false;
     final password = await _passwordForChange();
-    // On Android the protected write itself authenticates; with no app PIN
-    // and a credential to protect, a separate OS prompt would only ask twice.
+    // On Android the protected write itself authenticates; with a credential
+    // to protect, a separate OS prompt would only ask twice.
     final writeAuthenticates =
-        !await hasAppPin() &&
-        password != null &&
-        await _remembered.writeAuthenticates();
-    if (!writeAuthenticates && !await authenticate()) return false;
+        password != null && await _remembered.writeAuthenticates();
+    if (!writeAuthenticates && !await authenticateAppLockChange(true)) {
+      return false;
+    }
     return _writeScreenLockUnlock(password);
   });
 
@@ -471,6 +410,21 @@ class SecurityService {
       return false;
     }
   }
+
+  Future<bool> isBiometricUnlockEnabled() async {
+    if (!await isAppLockEnabled()) return false;
+    // A removed phone screen lock must disable biometric app lock.
+    return hasDeviceLock();
+  }
+
+  Future<bool> disableBiometrics() => _settingsTransaction(() async {
+    if (!await authenticateAppLockChange(false)) return false;
+    await _remembered.clear();
+    _databaseCredentialRemembered = false;
+    await _storage.write(key: _biometricKey, value: 'false');
+    await _storage.write(key: _appLockKey, value: 'false');
+    return true;
+  });
 
   Future<bool> hasDeviceLock() async {
     try {
@@ -496,42 +450,20 @@ class SecurityService {
   Future<bool> isVaultReady() async =>
       await _accountStore?.isVaultReady() ?? false;
 
-  Future<bool> isBiometricUnlockEnabled() async {
-    if (!await isAppLockEnabled()) return false;
-    final value = await _storage.read(key: _biometricKey);
-    return !await hasAppPin() || value == 'true';
-  }
-
-  Future<bool> disableBiometrics() => _settingsTransaction(() async {
-    final pin = await hasAppPin();
-    if (!await authenticate()) return false;
-    final password = await _passwordForChange();
-    if (password != null) {
-      await _remembered.write(
-        password,
-        pin ? RememberedUnlock.pin : RememberedUnlock.device,
-      );
-    }
-    await _storage.write(key: _biometricKey, value: 'false');
-    if (!pin) await _storage.write(key: _appLockKey, value: 'false');
-    return true;
-  });
-
   Future<void> _rememberPassword(String password) async {
+    // Without app lock there is no reusable credential: the vault password is
+    // required on every open and before every sensitive action.
+    if (!await isAppLockEnabled()) {
+      await _remembered.clear();
+      _databaseCredentialRemembered = false;
+      return;
+    }
     // SQLCipher's raw database key is the convenience credential. The vault
     // password is retained only in memory for explicit-password operations.
     final databaseCredential = await _accountStore?.databaseUnlockCredential();
     if (databaseCredential != null && _databaseCredentialRemembered) return;
     final credential = databaseCredential ?? password;
-    if (await isBiometricUnlockEnabled()) {
-      await _remembered.write(
-        credential,
-        RememberedUnlock.biometric,
-        pinFallback: await hasAppPin(),
-      );
-    } else {
-      await _remembered.write(credential, await _unlockMode());
-    }
+    await _remembered.write(credential, RememberedUnlock.biometric);
     _databaseCredentialRemembered = databaseCredential != null;
   }
 
@@ -600,41 +532,31 @@ class SecurityService {
     return store.isVaultReady();
   }
 
-  Future<({bool authenticated, String? password})> _authenticateForUnlock({
-    bool usePin = false,
-  }) async {
+  Future<({bool authenticated, String? password})>
+  _authenticateForUnlock() async {
     if (!await isAppLockEnabled()) {
       return (authenticated: true, password: null);
     }
-    if (usePin) {
-      if (!await hasAppPin()) return (authenticated: false, password: null);
-      return (authenticated: await _authenticatePin(), password: null);
-    }
-    if (await isBiometricUnlockEnabled() &&
-        await _remembered.hasProtectedBiometricRecord()) {
+    if (await _remembered.hasProtectedBiometricRecord()) {
       // The OS-protected read authenticates and releases the credential in
       // one operation. Never precede it with a separate local_auth prompt.
       final password = await _remembered.read(RememberedUnlock.biometric);
       return (authenticated: password != null, password: password);
     }
-    // PIN, legacy migration, and platforms without protected storage still
-    // use their normal app-access challenge.
+    // Platforms without protected storage still use the device challenge.
     return (
-      authenticated: await isBiometricUnlockEnabled()
-          ? await authenticateBiometrics()
-          : await _authenticatePin(),
+      authenticated: await authenticateBiometrics(),
       password: null,
     );
   }
 
   Future<bool> unlockWithPassword(
-    Future<String?> Function() requestPassword, {
-    bool usePin = false,
-  }) async {
+    Future<String?> Function() requestPassword,
+  ) async {
     try {
       clearVaultKey();
       final epoch = _accountStore?.accessEpoch;
-      final access = await _authenticateForUnlock(usePin: usePin);
+      final access = await _authenticateForUnlock();
       if (!access.authenticated) return false;
       if (epoch != _accountStore?.accessEpoch) return false;
       if (!await hasVaultPassword()) return true;
@@ -663,14 +585,6 @@ class SecurityService {
       }
       _vaultUnlockStarted?.call();
       await store.prepareUnlock(password: password);
-      try {
-        await _rememberPassword(password);
-      } catch (_) {
-        // The password is already verified. A convenience credential failure
-        // (for example a cancelled biometric prompt) must not lock the user
-        // out again; a background lock still invalidates the unlock.
-        if (epoch != store.accessEpoch) return false;
-      }
       if (epoch != store.accessEpoch) return false;
       _sessionPassword = password;
       return true;
@@ -684,8 +598,8 @@ class SecurityService {
   /// access challenge (which may be unrecoverably broken when the OS
   /// invalidated the protected biometric credential).
   ///
-  /// A verified password also repairs the saved convenience credential so the
-  /// next unlock can use biometrics again.
+  /// A verified password unlocks immediately and never performs the
+  /// biometric-protected write.
   Future<bool> recoverWithPassword(
     Future<String?> Function() requestPassword,
   ) async {
@@ -708,21 +622,7 @@ class SecurityService {
         clearVaultKey();
         return false;
       }
-      // Only after the password is verified may the stale record be reset.
-      await _remembered.reset();
-      // _rememberPassword caches the SQLCipher credential, so force a real
-      // re-save after the reset.
-      _databaseCredentialRemembered = false;
-      try {
-        await _rememberPassword(password);
-      } catch (_) {
-        // The verified password still unlocks even when the convenience
-        // credential cannot be re-saved or the prompt was cancelled.
-        if (epoch != store.accessEpoch) {
-          clearVaultKey();
-          return false;
-        }
-      }
+      // Only after the password is verified is the vault considered open.
       if (epoch != store.accessEpoch) {
         clearVaultKey();
         return false;
@@ -735,11 +635,11 @@ class SecurityService {
     }
   }
 
-  Future<bool> unlockAccounts({bool usePin = false}) async {
+  Future<bool> unlockAccounts() async {
     try {
       clearVaultKey();
       final epoch = _accountStore?.accessEpoch;
-      final access = await _authenticateForUnlock(usePin: usePin);
+      final access = await _authenticateForUnlock();
       if (!access.authenticated) return false;
       if (epoch != _accountStore?.accessEpoch) return false;
       if (!await hasVaultPassword()) return true;
@@ -761,10 +661,12 @@ class SecurityService {
     int epoch, {
     String? protectedPassword,
   }) async {
+    // A leftover convenience record from an older app-lock setting must not
+    // unlock a vault that now requires the password.
+    if (!await isAppLockEnabled()) return false;
     final mode = await _unlockMode();
     if (!await _remembered.canRememberFor(mode)) return false;
-    final saved =
-        protectedPassword ?? await _remembered.read(mode, pin: _verifiedPin);
+    final saved = protectedPassword ?? await _remembered.read(mode);
 
     if (epoch != store.accessEpoch) return false;
     // Legacy records are accepted only for a one-time migration after the
@@ -788,10 +690,7 @@ class SecurityService {
     await store.prepareUnlock(password: password);
 
     if (epoch != store.accessEpoch) return false;
-    if (await store.usesSqlCipher() ||
-        saved == null ||
-        (mode == RememberedUnlock.pin &&
-            await _remembered.needsPinMigration())) {
+    if (await store.usesSqlCipher() || saved == null) {
       await _rememberPassword(password);
     }
     if (epoch != store.accessEpoch) return false;
@@ -800,10 +699,8 @@ class SecurityService {
   }
 
   void _clearSession() {
-    _credentialEpoch++;
     _sessionPassword = null;
     _databaseCredentialRemembered = false;
-    _verifiedPin = null;
   }
 
   void clearVaultKey() {
@@ -893,10 +790,9 @@ class SecurityService {
     }
   }
 
-  /// Whether the app can be protected by a method that does not depend on the
-  /// vault password: an app PIN or the phone's screen lock.
-  Future<bool> canProtectApp() async =>
-      await hasAppPin() || await hasDeviceLock();
+  /// Whether the app can be protected without the vault password: the phone's
+  /// screen lock or biometrics.
+  Future<bool> canProtectApp() => hasDeviceLock();
 
   Future<void> verifyVaultPassword(String password) async {
     final store = _accountStore;
@@ -904,14 +800,6 @@ class SecurityService {
       throw StateError('Your vault password is unavailable.');
     }
     await store.verifyVaultPassword(password);
-  }
-
-  Future<bool> _authenticatePin() async {
-    try {
-      return await _pinAuthentication?.call() ?? false;
-    } catch (_) {
-      return false;
-    }
   }
 
   Future<bool> _authenticatePassword() async {
@@ -923,8 +811,9 @@ class SecurityService {
   }
 
   Future<bool> authenticate() async {
-    if (await hasAppPin()) return _authenticatePin();
-    if (await hasDeviceLock()) {
+    // Without app lock the vault password is the only credential. The phone's
+    // screen lock must not silently stand in for it.
+    if (await isAppLockEnabled() && await hasDeviceLock()) {
       // A failed or cancelled OS prompt must never fall through to the vault
       // password: the user chose to authenticate with the screen lock.
       return authenticateBiometrics();
@@ -963,15 +852,19 @@ class SecurityService {
 
   Future<bool> authenticateAppLockChange(bool enabled) async {
     if (!await canProtectApp()) return false;
-    if (enabled && !await hasAppPin()) {
-      // Enabling app lock on Android with no PIN writes the protected
-      // credential, which already authenticates the user.
+    if (enabled) {
+      // Enabling app lock on Android writes the protected credential, which
+      // already authenticates the user.
       final password = await _passwordForChange();
       if (password != null && await _remembered.writeAuthenticates()) {
         return true;
       }
     }
-    return authenticate();
+    // App-lock changes verify with the phone's screen lock, or the vault
+    // password when no device lock is available.
+    if (await hasDeviceLock()) return authenticateBiometrics();
+    if (await hasVaultPassword()) return _authenticatePassword();
+    return false;
   }
 
   Future<void> copySensitiveCode(String code) async {
@@ -987,22 +880,21 @@ class SecurityService {
 
   Future<void> setAppLockEnabled(bool enabled) => _settingsTransaction(
     () async {
-      final password = await _passwordForChange();
-      if (password != null) {
-        final pin = await hasAppPin();
-        final biometricPreference = await _storage.read(key: _biometricKey);
-        final biometric = enabled && (biometricPreference == 'true' || !pin);
-        // The protected write runs before the flag so a cancelled prompt leaves
-        // the previous lock state intact.
-        await _remembered.write(
-          password,
-          !enabled
-              ? RememberedUnlock.device
-              : biometric
-              ? RememberedUnlock.biometric
-              : RememberedUnlock.pin,
-          pinFallback: biometric && pin,
-        );
+      if (enabled) {
+        final password = await _passwordForChange();
+        if (password != null) {
+          // The protected write runs before the flag so a cancelled prompt
+          // leaves the previous lock state intact.
+          await _remembered.write(password, RememberedUnlock.biometric);
+        }
+        await _storage.write(key: _biometricKey, value: 'true');
+      } else {
+        // App lock off means the vault password is required again. Remove the
+        // reusable credential before the flag so a failed delete cannot leave
+        // a silently unlockable vault.
+        await _remembered.clear();
+        _databaseCredentialRemembered = false;
+        await _storage.write(key: _biometricKey, value: 'false');
       }
       await _storage.write(key: _appLockKey, value: enabled.toString());
     },

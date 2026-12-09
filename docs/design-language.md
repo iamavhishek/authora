@@ -58,7 +58,7 @@ Section headers are sentence case in every language ("Security", not
 
 ## Navigation structure
 Settings, in this order:
-1. **Security** — Screen lock or biometrics, App PIN
+1. **Security** — Screen lock or biometrics, vault password
 2. **Privacy** — Screen privacy, Online service icons
 3. **Codes & display** — Hide codes, Show next code, Tap to copy, Show account name
 4. **Appearance** — Theme, Accent color
