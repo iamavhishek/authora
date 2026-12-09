@@ -115,7 +115,22 @@ void main() {
     expect(html, contains('&lt;script&gt;'));
     expect(html, isNot(contains('<script>')));
     expect(html, isNot(contains('<iframe>')));
+    expect(html, isNot(contains('<img')));
+    expect(html, contains('&quot;bad&quot;'));
     expect(html, contains('Content-Security-Policy'));
+    expect(html, contains('prefers-color-scheme:dark'));
+    expect(html, contains('<h1>Account export</h1>'));
+    expect(html, contains('class="account"'));
+    expect(html, contains('class="kind"'));
+    expect(html, contains('Scan with Authora'));
+    expect(html, contains('<dt>Algorithm</dt><dd>SHA1</dd>'));
+    expect(html, contains('<dt>Period</dt><dd>30s</dd>'));
+    expect(
+      html,
+      contains('<ul class="tags" aria-label="Tags"><li>Personal</li></ul>'),
+    );
+    expect(html, contains('class="notes"'));
+    expect(html, contains('1 account'));
     final qr = QrImage(
       QrCode(
         payload: QrPayload.fromString(
@@ -138,6 +153,16 @@ void main() {
       () => codec.decode(html, TransferFormat.html),
       throwsFormatException,
     );
+  });
+
+  test('HTML empty export renders an empty state', () {
+    final html = codec.encode(
+      AccountTransfer([], []),
+      TransferFormat.html,
+    );
+    expect(html, contains('No accounts in this export.'));
+    expect(html, contains('0 accounts'));
+    expect(html, contains('class="empty"'));
   });
 
   test(
