@@ -315,7 +315,7 @@ abstract class AppLocalizations {
   /// No description provided for @transferImported.
   ///
   /// In en, this message translates to:
-  /// **'{added} accounts imported. {skipped} duplicates skipped.'**
+  /// **'{added, plural, =1{1 account imported} other{{added} accounts imported}}. {skipped, plural, =1{1 duplicate skipped} other{{skipped} duplicates skipped}}.'**
   String transferImported(int added, int skipped);
 
   /// No description provided for @appTitle.
@@ -2525,6 +2525,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Import'**
   String get transferImportSection;
+
+  /// No description provided for @navCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Codes'**
+  String get navCodes;
+
+  /// No description provided for @navTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Tags'**
+  String get navTags;
+
+  /// No description provided for @navBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get navBackup;
+
+  /// No description provided for @appLockOn.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock on'**
+  String get appLockOn;
+
+  /// No description provided for @appLockOff.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock off'**
+  String get appLockOff;
+
+  /// No description provided for @settingsGroupProtection.
+  ///
+  /// In en, this message translates to:
+  /// **'Protection'**
+  String get settingsGroupProtection;
+
+  /// No description provided for @settingsGroupPersonalize.
+  ///
+  /// In en, this message translates to:
+  /// **'Personalize'**
+  String get settingsGroupPersonalize;
+
+  /// No description provided for @settingsGroupDataInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Data and info'**
+  String get settingsGroupDataInfo;
+
+  /// No description provided for @copyCodeTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy {issuer} code'**
+  String copyCodeTooltip(String issuer);
+
+  /// No description provided for @skipAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get skipAction;
+
+  /// No description provided for @advancedOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced options'**
+  String get advancedOptions;
+
+  /// No description provided for @transferWrongFilePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect password or damaged .authora file.'**
+  String get transferWrongFilePassword;
 }
 
 class _AppLocalizationsDelegate

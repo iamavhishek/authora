@@ -192,7 +192,7 @@ class AppColors extends ThemeExtension<AppColors> {
 // ---------------------------------------------------------------------------
 
 /// Authora's default accent. The user can replace it from the accent palette.
-const Color _brand = Color(0xFF0B8F64);
+const Color _brand = Color(0xFF0B7F5A);
 
 const Color _lightCanvas = Color(0xFFF4F6F8);
 const Color _darkCanvas = Color(0xFF11151B);

@@ -1,7 +1,7 @@
 /// Accent colors available for the app interface.
 class AccentPalette {
   static const colors = <String, int>{
-    'emerald': 0xFF0B8F64,
+    'emerald': 0xFF0B7F5A,
     'mint': 0xFF16A394,
     'cyan': 0xFF0891B2,
     'ocean': 0xFF1479E8,

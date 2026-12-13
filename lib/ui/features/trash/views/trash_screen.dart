@@ -124,7 +124,7 @@ class _TrashRow extends StatelessWidget {
             onPressed: () => context.read<AuthenticatorMutationBloc>().add(
               AuthenticatorMutationEvent.restore(account.id),
             ),
-            icon: const Icon(LucideIcons.history),
+            icon: Icon(LucideIcons.history, color: scheme.primary),
           ),
           IconButton(
             tooltip: l10n.deletePermanently,

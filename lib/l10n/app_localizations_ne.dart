@@ -1333,4 +1333,43 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get transferImportSection => 'आयात';
+
+  @override
+  String get navCodes => 'कोडहरू';
+
+  @override
+  String get navTags => 'ट्यागहरू';
+
+  @override
+  String get navBackup => 'ब्याकअप';
+
+  @override
+  String get appLockOn => 'एप लक सक्रिय';
+
+  @override
+  String get appLockOff => 'एप लक निष्क्रिय';
+
+  @override
+  String get settingsGroupProtection => 'सुरक्षा';
+
+  @override
+  String get settingsGroupPersonalize => 'अनुकूलन';
+
+  @override
+  String get settingsGroupDataInfo => 'डेटा र जानकारी';
+
+  @override
+  String copyCodeTooltip(String issuer) {
+    return '$issuer को कोड कपी गर्नुहोस्';
+  }
+
+  @override
+  String get skipAction => 'छोड्नुहोस्';
+
+  @override
+  String get advancedOptions => 'उन्नत विकल्पहरू';
+
+  @override
+  String get transferWrongFilePassword =>
+      'गलत पासवर्ड वा बिग्रेको .authora फाइल।';
 }

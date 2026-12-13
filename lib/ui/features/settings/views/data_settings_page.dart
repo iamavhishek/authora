@@ -20,13 +20,13 @@ class DataSettingsPage extends StatelessWidget {
             icon: LucideIcons.tag,
             title: context.l10n.manageTags,
             subtitle: context.l10n.manageTagsSubtitle,
-            onTap: () => context.pushNamed(RouteNames.tags),
+            onTap: () => context.goNamed(RouteNames.tags),
           ),
           AppTile.navigation(
             icon: LucideIcons.arrowDownUp,
             title: context.l10n.transferTitle,
             subtitle: context.l10n.transferSubtitle,
-            onTap: () => context.pushNamed(RouteNames.transfer),
+            onTap: () => context.goNamed(RouteNames.transfer),
           ),
           AppTile.navigation(
             icon: LucideIcons.trash2,

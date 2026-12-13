@@ -137,7 +137,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String transferImported(int added, int skipped) {
-    return '$added accounts imported. $skipped duplicates skipped.';
+    String _temp0 = intl.Intl.pluralLogic(
+      added,
+      locale: localeName,
+      other: '$added accounts imported',
+      one: '1 account imported',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      skipped,
+      locale: localeName,
+      other: '$skipped duplicates skipped',
+      one: '1 duplicate skipped',
+    );
+    return '$_temp0. $_temp1.';
   }
 
   @override
@@ -1327,4 +1339,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transferImportSection => 'Import';
+
+  @override
+  String get navCodes => 'Codes';
+
+  @override
+  String get navTags => 'Tags';
+
+  @override
+  String get navBackup => 'Backup';
+
+  @override
+  String get appLockOn => 'App lock on';
+
+  @override
+  String get appLockOff => 'App lock off';
+
+  @override
+  String get settingsGroupProtection => 'Protection';
+
+  @override
+  String get settingsGroupPersonalize => 'Personalize';
+
+  @override
+  String get settingsGroupDataInfo => 'Data and info';
+
+  @override
+  String copyCodeTooltip(String issuer) {
+    return 'Copy $issuer code';
+  }
+
+  @override
+  String get skipAction => 'Skip';
+
+  @override
+  String get advancedOptions => 'Advanced options';
+
+  @override
+  String get transferWrongFilePassword =>
+      'Incorrect password or damaged .authora file.';
 }

@@ -80,11 +80,6 @@ class AccountCodeCard extends StatelessWidget {
                                   ),
                                 ),
                                 _TypeBadge(kind: item.kind),
-                                if (_isTimed &&
-                                    item.secondsRemaining != null) ...[
-                                  const SizedBox(width: 8),
-                                  _CodeExpiry(seconds: item.secondsRemaining!),
-                                ],
                               ],
                             ),
                             if (showAccountName) ...[
@@ -108,22 +103,42 @@ class AccountCodeCard extends StatelessWidget {
                           ],
                         ),
                       ),
+                      if (_isTimed && item.secondsRemaining != null) ...[
+                        const SizedBox(width: 16),
+                        _CodeRing(
+                          seconds: item.secondsRemaining!,
+                          progress: item.progress ?? 1,
+                        ),
+                      ],
                     ],
                   ),
                   const SizedBox(height: 8),
                   if (_isHotp && item.code.isEmpty)
                     Text(context.l10n.generateToReveal)
                   else
-                    AccountTokenPair(
-                      code: item.code,
-                      nextCode: item.nextCode,
-                      kind: item.kind,
-                      hideCode: hideCode,
-                      showNextCode: showNextCode && !_isHotp && !_isSteam,
-                      nextLabel: context.l10n.nextLabel,
-                      onNextTap: tapToCopyEnabled && item.nextCode != null
-                          ? () => _copyCode(context, code: item.nextCode)
-                          : null,
+                    Row(
+                      children: [
+                        Expanded(
+                          child: AccountTokenPair(
+                            code: item.code,
+                            nextCode: item.nextCode,
+                            kind: item.kind,
+                            hideCode: hideCode,
+                            showNextCode: showNextCode && !_isHotp && !_isSteam,
+                            nextLabel: context.l10n.nextLabel,
+                            onNextTap: tapToCopyEnabled && item.nextCode != null
+                                ? () => _copyCode(context, code: item.nextCode)
+                                : null,
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: context.l10n.copyCodeTooltip(item.issuer),
+                          onPressed: item.code.isEmpty
+                              ? null
+                              : () => _copyCode(context),
+                          icon: const Icon(LucideIcons.copy),
+                        ),
+                      ],
                     ),
                   if (_isHotp) ...[
                     const SizedBox(height: 8),
@@ -158,38 +173,6 @@ class AccountCodeCard extends StatelessWidget {
               ),
             ),
           ),
-          if (_isTimed && (item.progress ?? 1) >= 0)
-            Positioned(
-              left: 0,
-              top: 0,
-              bottom: 0,
-              child: SizedBox(
-                width: 4,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: scheme.primary.withValues(alpha: .12),
-                  ),
-                  child: Align(
-                    alignment: Alignment.bottomCenter,
-                    child: TweenAnimationBuilder<double>(
-                      tween: Tween(end: item.progress ?? 1),
-                      duration: MediaQuery.disableAnimationsOf(context)
-                          ? Duration.zero
-                          : const Duration(seconds: 1),
-                      builder: (context, value, _) => FractionallySizedBox(
-                        heightFactor: value,
-                        widthFactor: 1,
-                        child: ColoredBox(
-                          color: (item.secondsRemaining ?? 30) <= 5
-                              ? scheme.error
-                              : scheme.primary,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
         ],
       ),
     );
@@ -216,29 +199,51 @@ class AccountCodeCard extends StatelessWidget {
   }
 }
 
-class _CodeExpiry extends StatelessWidget {
-  const _CodeExpiry({required this.seconds});
+/// Countdown ring: remaining seconds in the centre; the ring and number turn
+/// to the error color at five seconds or less (the number keeps the state
+/// readable without color).
+class _CodeRing extends StatelessWidget {
+  const _CodeRing({required this.seconds, required this.progress});
   final int seconds;
+  final double progress;
+
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final color = seconds <= 5 ? colors.error : colors.onSurfaceVariant;
+    final scheme = Theme.of(context).colorScheme;
+    final low = seconds <= 5;
+    final color = low ? scheme.error : scheme.primary;
     return Semantics(
       label: context.l10n.codeExpiresIn(seconds),
       excludeSemantics: true,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(LucideIcons.timer, size: 14, color: color),
-          const SizedBox(width: 4),
-          Text(
-            context.l10n.secondsShort(seconds),
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(
-              fontFeatures: const [FontFeature.tabularFigures()],
-              color: color,
+      child: SizedBox.square(
+        dimension: 40,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            TweenAnimationBuilder<double>(
+              tween: Tween(end: progress.clamp(0, 1)),
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(seconds: 1),
+              builder: (context, value, _) => SizedBox.expand(
+                child: CircularProgressIndicator(
+                  value: value,
+                  strokeWidth: 4,
+                  strokeCap: StrokeCap.round,
+                  color: color,
+                  backgroundColor: scheme.surfaceContainerHigh,
+                ),
+              ),
             ),
-          ),
-        ],
+            Text(
+              context.l10n.secondsShort(seconds),
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                fontFeatures: const [FontFeature.tabularFigures()],
+                color: low ? scheme.error : scheme.onSurface,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

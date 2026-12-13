@@ -9,7 +9,6 @@ import 'package:authora/presentation/tags/bloc/query/tag_query_state.dart';
 import 'package:authora/ui/core/tag_pill.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class AccountTagPicker extends StatelessWidget {
@@ -33,7 +32,6 @@ class AccountTagPicker extends StatelessWidget {
     var submitted = false;
     final form = GlobalKey<FormState>();
     final result = await showDialog<String>(
-      useRootNavigator: false,
       context: context,
       builder: (context) => BlocConsumer<TagMutationBloc, TagMutationState>(
         bloc: mutationBloc,
@@ -41,7 +39,7 @@ class AccountTagPicker extends StatelessWidget {
           if (submitted &&
               state.status == TagMutationStatus.success &&
               state.createdTag != null) {
-            context.pop(state.createdTag);
+            Navigator.of(context).pop(state.createdTag);
           }
         },
         builder: (context, state) {
@@ -82,7 +80,7 @@ class AccountTagPicker extends StatelessWidget {
             ),
             actions: [
               TextButton(
-                onPressed: busy ? null : () => context.pop(),
+                onPressed: busy ? null : () => Navigator.of(context).pop(),
                 child: Text(l10n.cancel),
               ),
               FilledButton(

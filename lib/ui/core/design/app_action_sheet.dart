@@ -3,7 +3,6 @@ import 'package:authora/ui/core/adaptive_popup.dart';
 import 'package:authora/ui/core/design/app_group.dart';
 import 'package:authora/ui/core/design/app_section_header.dart';
 import 'package:authora/ui/core/design/app_tile.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One selectable row inside an [AppActionSheetSection].
@@ -57,6 +56,7 @@ Future<T?> showAppActionSheet<T>({
   required BuildContext context,
   required String title,
   String? subtitle,
+  Widget? leading,
   required List<AppActionSheetSection<T>> sections,
 }) => showAdaptivePopup<T>(
   context: context,
@@ -87,25 +87,49 @@ Future<T?> showAppActionSheet<T>({
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(child: Text(title, style: theme.textTheme.titleLarge)),
-              IconButton(
-                tooltip: MaterialLocalizations.of(popupContext)
-                    .closeButtonTooltip,
-                onPressed: () => Navigator.of(popupContext).pop(),
-                icon: const Icon(LucideIcons.x),
-              ),
-            ],
-          ),
-          if (subtitle case final subtitle?) ...[
-            const SizedBox(height: Space.s1),
-            Text(
-              subtitle,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: scheme.onSurfaceVariant,
+          if (leading != null)
+            Row(
+              spacing: Space.s2,
+              children: [
+                leading,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(title, style: theme.textTheme.titleMedium),
+                      ),
+                      if (subtitle case final subtitle?)
+                        Text(
+                          subtitle,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            )
+          else ...[
+            Padding(
+              padding: const EdgeInsets.all(Space.s1),
+              child: Semantics(
+                header: true,
+                child: Text(title, style: theme.textTheme.headlineSmall),
               ),
             ),
+            if (subtitle case final subtitle?)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Space.s1),
+                child: Text(
+                  subtitle,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
           ],
           const SizedBox(height: Space.s2),
           ...children,

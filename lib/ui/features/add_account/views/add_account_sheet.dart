@@ -902,74 +902,37 @@ class _ManualAccountForm extends StatelessWidget {
         if (editing) ...[
           ReactiveValueListenableBuilder<String>(
             formControlName: 'iconSlug',
-            builder: (context, control, _) => ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: ConfiguredAccountServiceIcon(
-                issuer:
-                    (ReactiveForm.of(context) as FormGroup)
-                            .control('issuer')
-                            .value
-                        as String,
-                iconSlug: control.value ?? '',
-              ),
-              title: Text(l10n.accountIcon),
-              trailing: TextButton(
-                onPressed: () async {
-                  final selected = await showDialog<String>(
-                    useRootNavigator: false,
-                    context: context,
-                    builder: (_) => const AccountIconPicker(),
-                  );
-                  if (selected != null && context.mounted) {
-                    control.updateValue(selected);
-                  }
-                },
-                child: Text(l10n.changeIcon),
-              ),
+            builder: (context, control, _) => Row(
+              spacing: Space.s2,
+              children: [
+                ConfiguredAccountServiceIcon(
+                  issuer:
+                      (ReactiveForm.of(context) as FormGroup)
+                              .control('issuer')
+                              .value
+                          as String,
+                  iconSlug: control.value ?? '',
+                ),
+                Expanded(
+                  child: Text(l10n.accountIcon, style: context.text.bodyLarge),
+                ),
+                OutlinedButton(
+                  onPressed: () async {
+                    final selected = await showDialog<String>(
+                      context: context,
+                      builder: (_) => const AccountIconPicker(),
+                    );
+                    if (selected != null && context.mounted) {
+                      control.updateValue(selected);
+                    }
+                  },
+                  child: Text(l10n.changeIcon),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: Space.s2),
         ],
-        ReactiveDropdownField<_ManualKind>(
-          isExpanded: true,
-          selectedItemBuilder: (_) => [
-            for (final label in [
-              l10n.totpLabel,
-              l10n.hotpLabel,
-              l10n.steamLabel,
-            ])
-              Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
-          ],
-          icon: const Icon(LucideIcons.chevronDown),
-          formControlName: 'kind',
-          onChanged: (control) {
-            if (control.value == _ManualKind.hotp) {
-              final group = ReactiveForm.of(context) as FormGroup;
-              final digits = group.control('digits');
-              if ((digits.value as int? ?? 6) > 8) {
-                digits.updateValue(8);
-              }
-            }
-          },
-          decoration: legacy.InputDecoration(
-            labelText: l10n.accountType,
-          ),
-          items: [
-            legacy.DropdownMenuItem(
-              value: _ManualKind.totp,
-              child: Text(l10n.totpLabel),
-            ),
-            legacy.DropdownMenuItem(
-              value: _ManualKind.hotp,
-              child: Text(l10n.hotpLabel),
-            ),
-            legacy.DropdownMenuItem(
-              value: _ManualKind.steam,
-              child: Text(l10n.steamLabel),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
         ReactiveTextField<String>(
           formControlName: 'issuer',
           textInputAction: TextInputAction.next,
@@ -1007,34 +970,137 @@ class _ManualAccountForm extends StatelessWidget {
               kind: kind,
               showSecret: showSecret,
               onToggleSecret: onToggleSecret,
+              part: _KindPart.secret,
             );
           },
         ),
-        const SizedBox(height: 12),
-        ReactiveValueListenableBuilder<List<String>>(
-          formControlName: 'tags',
-          builder: (context, control, child) => AccountTagPicker(
-            value: control.value ?? const [],
-            onChanged: control.updateValue,
-            queryBloc: context.read<TagQueryBloc>(),
-            mutationBloc: context.read<TagMutationBloc>(),
-          ),
-        ),
-        const SizedBox(height: 12),
-        ReactiveTextField<String>(
-          formControlName: 'notes',
-          minLines: 2,
-          maxLines: 4,
-          maxLength: 10000,
-          decoration: legacy.InputDecoration(
-            labelText: l10n.notesLabel,
-            prefixIcon: const Icon(LucideIcons.notebookPen),
-          ),
+        const SizedBox(height: Space.s2),
+        _AdvancedSection(
+          initiallyExpanded: editing,
+          children: [
+            ReactiveDropdownField<_ManualKind>(
+              isExpanded: true,
+              selectedItemBuilder: (_) => [
+                for (final label in [
+                  l10n.totpLabel,
+                  l10n.hotpLabel,
+                  l10n.steamLabel,
+                ])
+                  Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+              ],
+              icon: const Icon(LucideIcons.chevronDown),
+              formControlName: 'kind',
+              onChanged: (control) {
+                if (control.value == _ManualKind.hotp) {
+                  final group = ReactiveForm.of(context) as FormGroup;
+                  final digits = group.control('digits');
+                  if ((digits.value as int? ?? 6) > 8) {
+                    digits.updateValue(8);
+                  }
+                }
+              },
+              decoration: legacy.InputDecoration(
+                labelText: l10n.accountType,
+              ),
+              items: [
+                legacy.DropdownMenuItem(
+                  value: _ManualKind.totp,
+                  child: Text(l10n.totpLabel),
+                ),
+                legacy.DropdownMenuItem(
+                  value: _ManualKind.hotp,
+                  child: Text(l10n.hotpLabel),
+                ),
+                legacy.DropdownMenuItem(
+                  value: _ManualKind.steam,
+                  child: Text(l10n.steamLabel),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            ReactiveValueListenableBuilder<_ManualKind>(
+              formControlName: 'kind',
+              builder: (context, kindControl, _) {
+                final kind = kindControl.value ?? _ManualKind.totp;
+                return _KindFields(
+                  editing: editing,
+                  kind: kind,
+                  showSecret: showSecret,
+                  onToggleSecret: onToggleSecret,
+                  part: _KindPart.advanced,
+                );
+              },
+            ),
+            const SizedBox(height: 12),
+            ReactiveValueListenableBuilder<List<String>>(
+              formControlName: 'tags',
+              builder: (context, control, child) => AccountTagPicker(
+                value: control.value ?? const [],
+                onChanged: control.updateValue,
+                queryBloc: context.read<TagQueryBloc>(),
+                mutationBloc: context.read<TagMutationBloc>(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            ReactiveTextField<String>(
+              formControlName: 'notes',
+              minLines: 2,
+              maxLines: 4,
+              maxLength: 10000,
+              decoration: legacy.InputDecoration(
+                labelText: l10n.notesLabel,
+                prefixIcon: const Icon(LucideIcons.notebookPen),
+              ),
+            ),
+          ],
         ),
       ],
     );
   }
 }
+
+/// "Advanced options" disclosure: keeps the first screen to three fields.
+class _AdvancedSection extends StatefulWidget {
+  const _AdvancedSection({
+    required this.children,
+    this.initiallyExpanded = false,
+  });
+
+  final List<Widget> children;
+  final bool initiallyExpanded;
+
+  @override
+  State<_AdvancedSection> createState() => _AdvancedSectionState();
+}
+
+class _AdvancedSectionState extends State<_AdvancedSection> {
+  late bool _expanded = widget.initiallyExpanded;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          key: const ValueKey('advanced-options'),
+          onPressed: () => setState(() => _expanded = !_expanded),
+          icon: Icon(
+            _expanded ? LucideIcons.chevronUp : LucideIcons.chevronDown,
+          ),
+          iconAlignment: IconAlignment.end,
+          label: Text(context.l10n.advancedOptions),
+        ),
+      ),
+      if (_expanded) ...[
+        const SizedBox(height: Space.s1),
+        ...widget.children,
+      ],
+    ],
+  );
+}
+
+enum _KindPart { secret, advanced }
 
 class _KindFields extends StatelessWidget {
   const _KindFields({
@@ -1042,7 +1108,9 @@ class _KindFields extends StatelessWidget {
     required this.kind,
     required this.showSecret,
     required this.onToggleSecret,
+    required this.part,
   });
+  final _KindPart part;
   final bool editing;
   final _ManualKind kind;
   final bool showSecret;
@@ -1051,40 +1119,48 @@ class _KindFields extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    if (part == _KindPart.secret) {
+      return Column(
+        children: [
+          ReactiveTextField<String>(
+            formControlName: 'secret',
+            textInputAction: TextInputAction.next,
+            autocorrect: false,
+            obscureText: !showSecret,
+            textCapitalization: kind == _ManualKind.steam
+                ? TextCapitalization.none
+                : TextCapitalization.characters,
+            validationMessages: {
+              ValidationMessage.required: (_) => l10n.enterSetupKeyValidation,
+            },
+            decoration: legacy.InputDecoration(
+              labelText: switch (kind) {
+                _ManualKind.steam => l10n.sharedSecret,
+                _ => l10n.setupKeyLabel,
+              },
+              hintText: switch (kind) {
+                _ManualKind.steam => l10n.steamHint,
+                _ => l10n.base32Hint,
+              },
+              prefixIcon: const Icon(LucideIcons.keyRound),
+              suffixIcon: editing
+                  ? const Icon(LucideIcons.lockKeyhole)
+                  : IconButton(
+                      tooltip: showSecret
+                          ? l10n.hideSetupKey
+                          : l10n.showSetupKey,
+                      onPressed: onToggleSecret,
+                      icon: Icon(
+                        showSecret ? LucideIcons.eyeOff : LucideIcons.eye,
+                      ),
+                    ),
+            ),
+          ),
+        ],
+      );
+    }
     return Column(
       children: [
-        ReactiveTextField<String>(
-          formControlName: 'secret',
-          textInputAction: TextInputAction.next,
-          autocorrect: false,
-          obscureText: !showSecret,
-          textCapitalization: kind == _ManualKind.steam
-              ? TextCapitalization.none
-              : TextCapitalization.characters,
-          validationMessages: {
-            ValidationMessage.required: (_) => l10n.enterSetupKeyValidation,
-          },
-          decoration: legacy.InputDecoration(
-            labelText: switch (kind) {
-              _ManualKind.steam => l10n.sharedSecret,
-              _ => l10n.setupKeyLabel,
-            },
-            hintText: switch (kind) {
-              _ManualKind.steam => l10n.steamHint,
-              _ => l10n.base32Hint,
-            },
-            prefixIcon: const Icon(LucideIcons.keyRound),
-            suffixIcon: editing
-                ? const Icon(LucideIcons.lockKeyhole)
-                : IconButton(
-                    tooltip: showSecret ? l10n.hideSetupKey : l10n.showSetupKey,
-                    onPressed: onToggleSecret,
-                    icon: Icon(
-                      showSecret ? LucideIcons.eyeOff : LucideIcons.eye,
-                    ),
-                  ),
-          ),
-        ),
         if (kind == _ManualKind.totp || kind == _ManualKind.hotp) ...[
           const SizedBox(height: 12),
           _ResponsiveFieldPair(

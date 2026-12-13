@@ -18,9 +18,12 @@ import 'package:authora/presentation/transfer/bloc/query/transfer_query_bloc.dar
 import 'package:authora/presentation/transfer/bloc/query/transfer_query_event.dart';
 import 'package:authora/presentation/transfer/bloc/query/transfer_query_state.dart';
 import 'package:authora/ui/core/design/app_dialog.dart';
+import 'package:authora/ui/core/design/app_banner.dart';
+import 'package:authora/ui/core/design/app_shell.dart';
 import 'package:authora/ui/core/design/app_group.dart';
 import 'package:authora/ui/core/design/app_section_header.dart';
 import 'package:authora/ui/core/design/app_tile.dart';
+import 'package:authora/design_system/tokens.dart';
 import 'package:authora/ui/core/design/design_tokens.dart';
 import 'package:authora/ui/features/transfer/views/transfer_format_tile.dart';
 import 'package:authora/ui/features/transfer/views/transfer_password_dialog.dart';
@@ -78,6 +81,7 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
   @override
   void dispose() {
     openedFiles.removeListener(_openPending);
+    appNavigationVisible.value = true;
     super.dispose();
   }
 
@@ -119,7 +123,6 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
   }) async {
     if (!context.mounted) return null;
     return showDialog<String>(
-      useRootNavigator: false,
       context: context,
       builder: (_) => TransferPasswordDialog(
         creating: creating,
@@ -137,7 +140,12 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
     return MultiBlocListener(
       listeners: [
         BlocListener<TransferQueryBloc, TransferQueryState>(
-          listener: (_, _) => _openPending(),
+          listener: (_, state) {
+            _openPending();
+            // The import review is a sub-step: hide the tab bar while it shows.
+            appNavigationVisible.value =
+                state.status != TransferQueryStatus.loaded;
+          },
         ),
         BlocListener<AuthBloc, AuthState>(
           listener: (context, state) {
@@ -162,6 +170,14 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
                 const AuthenticatorQueryEvent.refresh(),
               );
               context.read<TagQueryBloc>().add(const TagQueryEvent.refresh());
+              // This tab keeps its state while Home is shown: drop the staged
+              // review so it cannot be confirmed (or shown) a second time.
+              context.read<TransferQueryBloc>().add(
+                const TransferQueryEvent.clear(),
+              );
+              context.read<TransferMutationBloc>().add(
+                const TransferMutationEvent.reset(),
+              );
               context.go(RoutePaths.home);
             }
           },
@@ -348,26 +364,21 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
                           ),
                           const SizedBox(height: AppSpace.xl),
                           AppSectionHeader(l10n.transferExportSection),
-                          AppGroup(
-                            footer: l10n.recommendedBackup,
-                            children: [
-                              TransferFormatTile(
-                                icon: LucideIcons.lockKeyhole,
-                                title: l10n.encryptedTransferTitle,
-                                subtitle: l10n.encryptedTransferHint,
-                                onTap: busy
-                                    ? null
-                                    : () => _export(
-                                        context,
-                                        TransferFormat.authora,
-                                      ),
-                              ),
-                            ],
+                          _RecommendedExportCard(
+                            title: l10n.encryptedTransferTitle,
+                            hint: l10n.encryptedTransferHint,
+                            badge: l10n.recommendedBackup,
+                            action: l10n.transferExport,
+                            onExport: busy
+                                ? null
+                                : () => _export(
+                                    context,
+                                    TransferFormat.authora,
+                                  ),
                           ),
                           const SizedBox(height: AppSpace.xl),
                           AppSectionHeader(l10n.otherExportFormats),
                           AppGroup(
-                            footer: l10n.readableExportHint,
                             children: [
                               TransferFormatTile(
                                 icon: LucideIcons.braces,
@@ -407,6 +418,8 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
                               ),
                             ],
                           ),
+                          const SizedBox(height: Space.s2),
+                          AppBanner(message: l10n.readableExportHint),
                           const SizedBox(height: AppSpace.xl),
                           AppSectionHeader(l10n.transferImportSection),
                           AppGroup(
@@ -516,7 +529,89 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
         l10n.transferExportTooLarge,
       'Notes can be at most 10,000 characters.' => l10n.notesTooLong,
       'Incorrect vault password.' => l10n.vaultPasswordIncorrect,
+      'Incorrect password or damaged .authora file.' =>
+        l10n.transferWrongFilePassword,
       _ => l10n.transferFailed,
     };
+  }
+}
+
+/// Promoted backup option: brand-outlined card with its own export action.
+class _RecommendedExportCard extends StatelessWidget {
+  const _RecommendedExportCard({
+    required this.title,
+    required this.hint,
+    required this.badge,
+    required this.action,
+    required this.onExport,
+  });
+
+  final String title;
+  final String hint;
+  final String badge;
+  final String action;
+  final VoidCallback? onExport;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = context.scheme;
+    return Material(
+      color: scheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Radii.md),
+        side: BorderSide(color: scheme.primary, width: 2),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onExport,
+        child: Padding(
+          padding: const EdgeInsets.all(Space.s2),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: Space.s1,
+            children: [
+              Row(
+                spacing: Space.s2,
+                children: [
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: scheme.primary,
+                      borderRadius: BorderRadius.circular(Radii.sm),
+                    ),
+                    child: SizedBox.square(
+                      dimension: Sizes.controlMd,
+                      child: Icon(
+                        LucideIcons.lockKeyhole,
+                        color: scheme.onPrimary,
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Text(title, style: context.text.titleMedium),
+                  ),
+                ],
+              ),
+              Text(
+                badge,
+                style: context.text.labelMedium?.copyWith(
+                  color: context.colors.success,
+                ),
+              ),
+              Text(
+                hint,
+                style: context.text.bodyMedium?.copyWith(
+                  color: context.colors.textSecondary,
+                ),
+              ),
+              FilledButton.icon(
+                onPressed: onExport,
+                icon: const Icon(LucideIcons.download),
+                label: Text(action),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

@@ -5,9 +5,8 @@ import 'package:authora/presentation/security/bloc/mutation/security_mutation_ev
 import 'package:authora/presentation/security/bloc/query/security_query_bloc.dart';
 import 'package:authora/presentation/security/bloc/query/security_query_state.dart';
 import 'package:authora/ui/core/app_theme.dart';
-import 'package:authora/ui/core/design/app_group.dart';
+import 'package:authora/ui/core/design/app_segmented.dart';
 import 'package:authora/ui/core/design/app_section_header.dart';
-import 'package:authora/ui/core/design/app_tile.dart';
 import 'package:authora/ui/features/settings/views/settings_page_shell.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -21,8 +20,8 @@ class AppearanceSettingsPage extends StatefulWidget {
 }
 
 class _AppearanceSettingsPageState extends State<AppearanceSettingsPage> {
-  /// Device plus seven accents fill two rows of four.
-  static const _collapsedAccentCount = 7;
+  /// Device plus eleven accents fill two rows of six.
+  static const _collapsedAccentCount = 11;
   bool _showAllAccents = false;
 
   @override
@@ -32,72 +31,66 @@ class _AppearanceSettingsPageState extends State<AppearanceSettingsPage> {
       title: l10n.appearanceSection,
       content: (context, state) => [
         AppSectionHeader(l10n.appTheme),
-        AppGroup(
-          dividerIndent: Space.s2,
-          footer: l10n.appThemeSubtitle,
-          children: [
-            for (final option in [
-              (mode: 'system', label: l10n.themeSystem),
-              (mode: 'light', label: l10n.themeLight),
-              (mode: 'dark', label: l10n.themeDark),
-            ])
-              AppTile.action(
-                key: ValueKey('theme-${option.mode}'),
-                title: option.label,
-                selected: state.themeMode == option.mode,
-                trailingOverride: _selectedCheck(
-                  context,
-                  state.themeMode == option.mode,
-                ),
-                onTap: () => context.read<SecurityMutationBloc>().add(
-                  SecurityMutationEvent.setThemeMode(option.mode),
-                ),
-              ),
+        AppSegmented<String>(
+          key: const ValueKey('theme-setting'),
+          segments: [
+            AppSegment(
+              value: 'system',
+              icon: LucideIcons.smartphone,
+              label: l10n.themeSystem,
+            ),
+            AppSegment(
+              value: 'light',
+              icon: LucideIcons.sun,
+              label: l10n.themeLight,
+            ),
+            AppSegment(
+              value: 'dark',
+              icon: LucideIcons.moon,
+              label: l10n.themeDark,
+            ),
           ],
+          selected: state.themeMode,
+          onChanged: (value) => context.read<SecurityMutationBloc>().add(
+            SecurityMutationEvent.setThemeMode(value),
+          ),
+        ),
+        const SizedBox(height: Space.s1),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Space.s1),
+          child: Text(
+            l10n.appThemeSubtitle,
+            style: context.text.bodySmall?.copyWith(
+              color: context.colors.textSecondary,
+            ),
+          ),
         ),
         const SizedBox(height: Space.s3),
         AppSectionHeader(l10n.accentColor),
-        AppGroup(
-          dividerIndent: Space.s2,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(Space.s2),
-              child: _accentGrid(context, state),
+        _accentGrid(context, state),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton(
+            key: const ValueKey('accent-show-more'),
+            onPressed: () => setState(() => _showAllAccents = !_showAllAccents),
+            child: Text(
+              _showAllAccents ? l10n.showLessColors : l10n.showMoreColors,
             ),
-            TextButton(
-              key: const ValueKey('accent-show-more'),
-              onPressed: () =>
-                  setState(() => _showAllAccents = !_showAllAccents),
-              child: Text(
-                _showAllAccents ? l10n.showLessColors : l10n.showMoreColors,
-              ),
-            ),
-          ],
+          ),
         ),
         if (MediaQuery.sizeOf(context).width >= 600) ...[
           const SizedBox(height: Space.s3),
           AppSectionHeader(l10n.accountLayout),
-          AppGroup(
-            children: [
-              _AccountLayoutSetting(
-                gridViewEnabled: state.gridViewEnabled,
-                onChanged: (value) => context.read<SecurityMutationBloc>().add(
-                  SecurityMutationEvent.setGridView(value),
-                ),
-              ),
-            ],
+          _AccountLayoutSetting(
+            gridViewEnabled: state.gridViewEnabled,
+            onChanged: (value) => context.read<SecurityMutationBloc>().add(
+              SecurityMutationEvent.setGridView(value),
+            ),
           ),
         ],
       ],
     );
   }
-
-  Widget? _selectedCheck(BuildContext context, bool selected) => selected
-      ? Icon(
-          LucideIcons.check,
-          color: Theme.of(context).colorScheme.primary,
-        )
-      : null;
 
   Widget _accentGrid(BuildContext context, SecurityQueryState state) {
     final all = AppTheme.accentColors.entries.toList();
@@ -112,39 +105,34 @@ class _AppearanceSettingsPageState extends State<AppearanceSettingsPage> {
       visible[visible.length - 1] = selected.first;
     }
     final accents = _showAllAccents ? all : visible;
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        const columns = 4;
-        final width =
-            (constraints.maxWidth - (columns - 1) * Space.s1) / columns;
-        return Wrap(
-          spacing: Space.s1,
-          runSpacing: Space.s1,
-          children: [
-            _AccentChoice(
-              key: const ValueKey('accent-system'),
-              label: context.l10n.accentDevice,
-              color: state.deviceAccent == null
-                  ? Theme.of(context).colorScheme.primary
-                  : Color(state.deviceAccent!),
-              selected: state.accentColor == 'system',
-              isDevice: true,
-              width: width,
-              onTap: () => _setAccent(context, 'system'),
-            ),
-            for (final entry in accents)
-              _AccentChoice(
-                key: ValueKey('accent-${entry.key}'),
-                label: _accentLabel(context, entry.key),
-                color: entry.value,
-                selected: state.accentColor == entry.key,
-                width: width,
-                onTap: () => _setAccent(context, entry.key),
-              ),
-          ],
-        );
-      },
+    final scheme = Theme.of(context).colorScheme;
+    final deviceColor = state.deviceAccent == null
+        ? scheme.primary
+        : Color(state.deviceAccent!);
+    return GridView.count(
+      crossAxisCount: 6,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      mainAxisSpacing: Space.s1,
+      crossAxisSpacing: Space.s1,
+      children: [
+        _AccentSwatch(
+          key: const ValueKey('accent-system'),
+          label: context.l10n.accentDevice,
+          color: deviceColor,
+          selected: state.accentColor == 'system',
+          isDevice: true,
+          onTap: () => _setAccent(context, 'system'),
+        ),
+        for (final entry in accents)
+          _AccentSwatch(
+            key: ValueKey('accent-${entry.key}'),
+            label: _accentLabel(context, entry.key),
+            color: entry.value,
+            selected: state.accentColor == entry.key,
+            onTap: () => _setAccent(context, entry.key),
+          ),
+      ],
     );
   }
 
@@ -197,44 +185,37 @@ class _AccountLayoutSetting extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Padding(
-      padding: const EdgeInsets.all(Space.s2),
-      child: SizedBox(
-        width: double.infinity,
-        child: SegmentedButton<bool>(
-          key: const ValueKey('account-layout-setting'),
-          segments: [
-            ButtonSegment(
-              value: false,
-              icon: const Icon(LucideIcons.list),
-              label: Text(l10n.showListView),
-            ),
-            ButtonSegment(
-              value: true,
-              icon: const Icon(LucideIcons.layoutGrid),
-              label: Text(l10n.showGridView),
-            ),
-          ],
-          selected: {gridViewEnabled},
-          showSelectedIcon: false,
-          onSelectionChanged: (selection) => onChanged(selection.first),
+    return AppSegmented<bool>(
+      key: const ValueKey('account-layout-setting'),
+      segments: [
+        AppSegment(
+          value: false,
+          icon: LucideIcons.list,
+          label: l10n.showListView,
         ),
-      ),
+        AppSegment(
+          value: true,
+          icon: LucideIcons.layoutGrid,
+          label: l10n.showGridView,
+        ),
+      ],
+      selected: gridViewEnabled,
+      onChanged: onChanged,
     );
   }
 }
 
-class _AccentChoice extends StatelessWidget {
-  const _AccentChoice({
+/// Round accent swatch with a check (or sparkles for the device accent).
+class _AccentSwatch extends StatelessWidget {
+  const _AccentSwatch({
     super.key,
     required this.label,
     required this.color,
     required this.selected,
     required this.onTap,
     this.isDevice = false,
-    this.width = 72,
   });
-  final double width;
+
   final String label;
   final Color color;
   final bool selected;
@@ -248,47 +229,21 @@ class _AccentChoice extends StatelessWidget {
     button: true,
     child: InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(Radii.sm),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        width: width,
-        padding: const EdgeInsets.symmetric(vertical: Space.s1),
+      customBorder: const CircleBorder(),
+      child: Container(
         decoration: BoxDecoration(
-          color: selected ? color.withValues(alpha: .12) : Colors.transparent,
-          borderRadius: BorderRadius.circular(Radii.sm),
+          color: color,
+          shape: BoxShape.circle,
           border: Border.all(
             color: selected
-                ? color
-                : Theme.of(context).colorScheme.outlineVariant,
+                ? Theme.of(context).colorScheme.onSurface
+                : Colors.transparent,
             width: 2,
           ),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 28,
-              height: 28,
-              decoration: BoxDecoration(
-                color: color,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                isDevice ? LucideIcons.sparkles : LucideIcons.check,
-                size: 16,
-                color: selected || isDevice ? Colors.white : Colors.transparent,
-              ),
-            ),
-            const SizedBox(height: Space.s1),
-            Text(
-              label,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: context.text.labelMedium,
-            ),
-          ],
+        child: Icon(
+          isDevice ? LucideIcons.sparkles : LucideIcons.check,
+          color: selected || isDevice ? Colors.white : Colors.transparent,
         ),
       ),
     ),

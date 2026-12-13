@@ -118,7 +118,7 @@ Future<bool> showAppConfirmDialog(
   IconData? icon,
   Key? confirmKey,
   Key? cancelKey,
-  bool useRootNavigator = false,
+  bool useRootNavigator = true,
 }) async {
   final confirmed = await showDialog<bool>(
     context: context,

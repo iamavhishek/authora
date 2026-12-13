@@ -196,7 +196,6 @@ class _SecurityGateState extends State<SecurityGate>
       confirmLabel: l10n.vaultResetConfirmAction,
       cancelLabel: l10n.cancel,
       destructive: true,
-      useRootNavigator: true,
       cancelKey: const ValueKey('vault-reset-cancel'),
       confirmKey: const ValueKey('vault-reset-confirm'),
     );

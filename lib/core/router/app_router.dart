@@ -12,6 +12,7 @@ import 'package:authora/presentation/transfer/bloc/mutation/transfer_mutation_bl
 import 'package:authora/presentation/transfer/bloc/query/transfer_query_bloc.dart';
 import 'package:authora/presentation/trash/bloc/query/trash_query_bloc.dart';
 import 'package:authora/presentation/trash/bloc/query/trash_query_event.dart';
+import 'package:authora/ui/core/design/app_shell.dart';
 import 'package:authora/ui/features/add_account/views/add_account_sheet.dart';
 import 'package:authora/ui/features/add_account/views/edit_account_page.dart';
 import 'package:authora/ui/features/home/views/home_screen.dart';
@@ -51,15 +52,73 @@ Widget buildTrashRoute(BuildContext context) {
 final GoRouter appRouter = GoRouter(
   initialLocation: RoutePaths.home,
   routes: [
-    GoRoute(
-      name: RouteNames.home,
-      path: RoutePaths.home,
-      builder: (context, state) => const HomeScreen(),
-    ),
-    GoRoute(
-      name: RouteNames.settings,
-      path: RoutePaths.settings,
-      builder: (context, state) => const SettingsScreen(),
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, navigationShell) =>
+          AppShell(navigationShell: navigationShell),
+      branches: [
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              name: RouteNames.home,
+              path: RoutePaths.home,
+              builder: (context, state) => const HomeScreen(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              name: RouteNames.tags,
+              path: RoutePaths.tags,
+              builder: (context, state) => const TagsScreen(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              name: RouteNames.transfer,
+              path: RoutePaths.transfer,
+              builder: (context, state) {
+                final query = context.read<AuthBloc>();
+                final repository = AccountTransferRepository(
+                  accounts: context.read<AuthenticatorRepository>(),
+                  security: context.read<SecurityRepository>(),
+                  files: TransferFileService(
+                    context.read<NativeInteractionTracker>(),
+                    openedFiles: context.read<OpenedTransferService>(),
+                  ),
+                  waitForAccess: () async {
+                    if (!query.state.secretsAccessible) {
+                      await query.stream
+                          .firstWhere((state) => state.secretsAccessible)
+                          .timeout(const Duration(seconds: 5));
+                    }
+                  },
+                );
+                return MultiBlocProvider(
+                  providers: [
+                    BlocProvider(create: (_) => TransferQueryBloc(repository)),
+                    BlocProvider(
+                      create: (_) => TransferMutationBloc(repository),
+                    ),
+                  ],
+                  child: const AccountTransferScreen(),
+                );
+              },
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              name: RouteNames.settings,
+              path: RoutePaths.settings,
+              builder: (context, state) => const SettingsScreen(),
+            ),
+          ],
+        ),
+      ],
     ),
     GoRoute(
       name: RouteNames.securitySettings,
@@ -95,40 +154,6 @@ final GoRouter appRouter = GoRouter(
       name: RouteNames.aboutSettings,
       path: RoutePaths.aboutSettings,
       builder: (context, state) => const AboutSettingsPage(),
-    ),
-    GoRoute(
-      name: RouteNames.tags,
-      path: RoutePaths.tags,
-      builder: (context, state) => const TagsScreen(),
-    ),
-    GoRoute(
-      name: RouteNames.transfer,
-      path: RoutePaths.transfer,
-      builder: (context, state) {
-        final query = context.read<AuthBloc>();
-        final repository = AccountTransferRepository(
-          accounts: context.read<AuthenticatorRepository>(),
-          security: context.read<SecurityRepository>(),
-          files: TransferFileService(
-            context.read<NativeInteractionTracker>(),
-            openedFiles: context.read<OpenedTransferService>(),
-          ),
-          waitForAccess: () async {
-            if (!query.state.secretsAccessible) {
-              await query.stream
-                  .firstWhere((state) => state.secretsAccessible)
-                  .timeout(const Duration(seconds: 5));
-            }
-          },
-        );
-        return MultiBlocProvider(
-          providers: [
-            BlocProvider(create: (_) => TransferQueryBloc(repository)),
-            BlocProvider(create: (_) => TransferMutationBloc(repository)),
-          ],
-          child: const AccountTransferScreen(),
-        );
-      },
     ),
     GoRoute(
       name: RouteNames.trash,

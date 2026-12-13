@@ -49,7 +49,7 @@
   },
   "notesTooLong": "Notes can be at most 10,000 characters.",
   "transferFailed": "Transfer failed. Check file permissions, unlock Authora and try again.",
-  "transferImported": "{added} accounts imported. {skipped} duplicates skipped.",
+  "transferImported": "{added, plural, =1{1 account imported} other{{added} accounts imported}}. {skipped, plural, =1{1 duplicate skipped} other{{skipped} duplicates skipped}}.",
   "@transferImported": {
     "placeholders": {
       "added": {
@@ -520,9 +520,21 @@
   "accountsLoadFailed": "Could not load accounts",
   "accountsLoadFailedHint": "Try again to open your vault.",
   "codeExpiresIn": "Refreshes in {seconds} seconds",
-  "@codeExpiresIn": {"placeholders": {"seconds": {"type": "int"}}},
+  "@codeExpiresIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "secondsShort": "{seconds}s",
-  "@secondsShort": {"placeholders": {"seconds": {"type": "int"}}},
+  "@secondsShort": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "scanQrHint": "Scan the QR code shown by your service.",
   "galleryQrHint": "Choose a saved QR code or screenshot.",
   "manualKeyHint": "Type or paste a setup key.",
@@ -546,5 +558,24 @@
   "accountMenuShareSection": "Share",
   "accountMenuDangerSection": "Danger",
   "transferExportSection": "Export",
-  "transferImportSection": "Import"
+  "transferImportSection": "Import",
+  "navCodes": "Codes",
+  "navTags": "Tags",
+  "navBackup": "Backup",
+  "appLockOn": "App lock on",
+  "appLockOff": "App lock off",
+  "settingsGroupProtection": "Protection",
+  "settingsGroupPersonalize": "Personalize",
+  "settingsGroupDataInfo": "Data and info",
+  "copyCodeTooltip": "Copy {issuer} code",
+  "@copyCodeTooltip": {
+    "placeholders": {
+      "issuer": {
+        "type": "String"
+      }
+    }
+  },
+  "skipAction": "Skip",
+  "advancedOptions": "Advanced options",
+  "transferWrongFilePassword": "Incorrect password or damaged .authora file."
 }

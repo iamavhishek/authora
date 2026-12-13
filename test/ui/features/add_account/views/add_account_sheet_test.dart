@@ -115,7 +115,15 @@ Future<void> _pumpSheet(WidgetTester tester, {double textScale = 1}) async {
   await tester.pump();
 }
 
+Future<void> _openAdvanced(WidgetTester tester) async {
+  final toggle = find.byKey(const ValueKey('advanced-options'));
+  await tester.ensureVisible(toggle);
+  await tester.tap(toggle);
+  await tester.pump();
+}
+
 Future<void> _selectKind(WidgetTester tester, String label) async {
+  await _openAdvanced(tester);
   await tester.tap(find.text('Time-based (TOTP)'));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 200));
@@ -311,6 +319,8 @@ void main() {
   ) async {
     await _pumpSheet(tester);
     expect(find.text('Service'), findsOneWidget);
+    expect(find.text('Algorithm'), findsNothing);
+    await _openAdvanced(tester);
     expect(find.text('Algorithm'), findsOneWidget);
     expect(find.text('Period (seconds)'), findsOneWidget);
   });
@@ -323,6 +333,7 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await _pumpSheet(tester, textScale: 2);
+    await _openAdvanced(tester);
     await tester.scrollUntilVisible(
       find.text('Algorithm'),
       160,
@@ -569,6 +580,7 @@ void main() {
 
   testWidgets('notes field enforces the backup limit', (tester) async {
     await _pumpSheet(tester);
+    await _openAdvanced(tester);
     final notesField = find.byWidgetPredicate(
       (widget) =>
           widget is ReactiveTextField<String> &&
