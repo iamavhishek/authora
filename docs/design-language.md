@@ -82,7 +82,7 @@ raw values.
 | Text secondary | `#606A76` | `#A0A7AF` |
 | Border | `#E2E6EB` | `#30363D` |
 | Control border | `#606A76` | `#A0A7AF` |
-| Brand / accent | `#0B8F64` (default) | same seed (kept exact so the accent picker stays truthful) |
+| Brand / accent | `#0B7F5A` (default; 5.0:1 with white, `#0B8F64` was 4.1:1) | same seed (kept exact so the accent picker stays truthful) |
 | Success | `#15803D` | `#4ADE80` |
 | Warning | `#B45309` | `#FBBF24` |
 | Danger | `#BA2636` | `#FF7C85` |

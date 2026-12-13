@@ -19,10 +19,10 @@ import 'package:authora/presentation/tags/bloc/query/tag_query_bloc.dart';
 import 'package:authora/presentation/tags/bloc/query/tag_query_event.dart';
 import 'package:authora/ui/core/account_tag_picker.dart';
 import 'package:authora/ui/core/adaptive_popup.dart';
+import 'package:authora/ui/core/design/app_banner.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:qr/qr.dart';
 
 Future<void> showAccountEditor(
@@ -130,19 +130,15 @@ Future<void> showAccountQr(BuildContext context, String id) async {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.qrCodeAction,
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    l10n.qrCodeAction,
+                    style: Theme.of(context).textTheme.headlineSmall,
                   ),
-                  IconButton(
-                    onPressed: () => sheetContext.pop(),
-                    icon: const Icon(LucideIcons.x),
-                  ),
-                ],
+                ),
               ),
               const SizedBox(height: 16),
               ConstrainedBox(
@@ -157,7 +153,7 @@ Future<void> showAccountQr(BuildContext context, String id) async {
                 ),
               ),
               const SizedBox(height: 16),
-              Text(l10n.qrCodeDescription, textAlign: TextAlign.center),
+              AppBanner(message: l10n.qrCodeDescription),
             ],
           ),
         ),
@@ -266,7 +262,7 @@ class _AccountEditorState extends State<_AccountEditor> {
             const AuthenticatorQueryEvent.refresh(),
           );
           context.read<TagQueryBloc>().add(const TagQueryEvent.refresh());
-          context.pop();
+          Navigator.of(context).pop();
         } else if (state.status == TagMutationStatus.failure) {
           setState(() {
             _saving = false;
@@ -280,7 +276,7 @@ class _AccountEditorState extends State<_AccountEditor> {
             listener: (context, state) {
               if (!_saving || widget.tagsOnly) return;
               if (state.status == AuthenticatorMutationStatus.success) {
-                context.pop();
+                Navigator.of(context).pop();
               }
               if (state.status == AuthenticatorMutationStatus.failure) {
                 setState(() {

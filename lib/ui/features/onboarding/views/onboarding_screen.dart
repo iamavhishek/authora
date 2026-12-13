@@ -10,11 +10,11 @@ import 'package:authora/presentation/security/bloc/query/security_query_bloc.dar
 import 'package:authora/presentation/security/bloc/query/security_query_state.dart';
 import 'package:authora/ui/core/app_theme.dart';
 import 'package:authora/ui/core/design/app_group.dart';
+import 'package:authora/ui/core/design/app_segmented.dart';
 import 'package:authora/ui/core/design/app_section_header.dart';
 import 'package:authora/ui/core/design/app_tile.dart';
 import 'package:authora/ui/core/design/design_tokens.dart';
 import 'package:authora/ui/core/online_icons_toggle.dart';
-import 'package:authora/ui/core/tag_pill.dart';
 import 'package:authora/ui/features/onboarding/views/onboarding_token_card.dart';
 import 'package:authora/ui/features/security/views/device_lock_builder.dart';
 import 'package:authora/ui/features/security/views/device_lock_notice.dart';
@@ -106,6 +106,80 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     constraints: const BoxConstraints(maxWidth: 560),
                     child: Column(
                       children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            Space.s3,
+                            Space.s1,
+                            Space.s1,
+                            0,
+                          ),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              minHeight: Sizes.touchMin,
+                            ),
+                            child: Row(
+                              children: [
+                                Semantics(
+                                  label: l10n.pageOf(
+                                    state.page + 1,
+                                    OnboardingBloc.pageCount,
+                                  ),
+                                  child: ExcludeSemantics(
+                                    child: Row(
+                                      spacing: Space.s1,
+                                      children: [
+                                        for (
+                                          var index = 0;
+                                          index < OnboardingBloc.pageCount;
+                                          index++
+                                        )
+                                          AnimatedContainer(
+                                            duration:
+                                                MediaQuery.disableAnimationsOf(
+                                                  context,
+                                                )
+                                                ? Duration.zero
+                                                : Motion.base,
+                                            curve: Motion.easeOut,
+                                            width: index == state.page
+                                                ? Space.s3
+                                                : Space.s1,
+                                            height: Space.s1,
+                                            decoration: BoxDecoration(
+                                              color: index == state.page
+                                                  ? Theme.of(
+                                                      context,
+                                                    ).colorScheme.primary
+                                                  : Theme.of(
+                                                          context,
+                                                        )
+                                                        .colorScheme
+                                                        .outlineVariant,
+                                              borderRadius:
+                                                  BorderRadius.circular(
+                                                    Radii.full,
+                                                  ),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                const Spacer(),
+                                if (state.page < OnboardingBloc.pageCount - 1)
+                                  TextButton(
+                                    key: const ValueKey('onboarding-skip'),
+                                    onPressed: disabled
+                                        ? null
+                                        : () => _goTo(
+                                            OnboardingBloc.pageCount - 1,
+                                          ),
+                                    child: Text(l10n.skipAction),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
                         Expanded(
                           child: PageView(
                             controller: _controller,
@@ -122,55 +196,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           ),
                         ),
                         Padding(
-                          padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+                          padding: const EdgeInsets.fromLTRB(
+                            Space.s3,
+                            Space.s2,
+                            Space.s3,
+                            Space.s3,
+                          ),
                           child: Column(
                             children: [
-                              Semantics(
-                                label: l10n.pageOf(
-                                  state.page + 1,
-                                  OnboardingBloc.pageCount,
-                                ),
-                                child: ExcludeSemantics(
-                                  child: Row(
-                                    children: [
-                                      for (
-                                        var index = 0;
-                                        index < OnboardingBloc.pageCount;
-                                        index++
-                                      ) ...[
-                                        if (index > 0) const SizedBox(width: 8),
-                                        Expanded(
-                                          child: AnimatedContainer(
-                                            duration:
-                                                MediaQuery.disableAnimationsOf(
-                                                  context,
-                                                )
-                                                ? Duration.zero
-                                                : const Duration(
-                                                    milliseconds: 180,
-                                                  ),
-                                            height: 4,
-                                            decoration: BoxDecoration(
-                                              color: index <= state.page
-                                                  ? Theme.of(
-                                                      context,
-                                                    ).colorScheme.primary
-                                                  : Theme.of(
-                                                          context,
-                                                        )
-                                                        .colorScheme
-                                                        .outlineVariant,
-                                              borderRadius:
-                                                  BorderRadius.circular(4),
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 20),
                               if (error != null) ...[
                                 Semantics(
                                   liveRegion: true,
@@ -189,7 +222,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               Row(
                                 children: [
                                   if (state.page > 0)
-                                    TextButton(
+                                    OutlinedButton(
                                       onPressed: disabled
                                           ? null
                                           : () => _previous(state),
@@ -320,97 +353,134 @@ class _AppearanceStep extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             AppSectionHeader(l10n.appTheme),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final option in <String, String>{
-                  'system': l10n.themeSystem,
-                  'light': l10n.themeLight,
-                  'dark': l10n.themeDark,
-                }.entries)
-                  TagPill(
-                    label: option.value,
-                    compact: true,
-                    selected: state.themeMode == option.key,
-                    onTap: () => context.read<SecurityMutationBloc>().add(
-                      SecurityMutationEvent.setThemeMode(option.key),
-                    ),
-                  ),
+            AppSegmented<String>(
+              segments: [
+                AppSegment(
+                  value: 'system',
+                  icon: LucideIcons.smartphone,
+                  label: l10n.themeSystem,
+                ),
+                AppSegment(
+                  value: 'light',
+                  icon: LucideIcons.sun,
+                  label: l10n.themeLight,
+                ),
+                AppSegment(
+                  value: 'dark',
+                  icon: LucideIcons.moon,
+                  label: l10n.themeDark,
+                ),
               ],
+              selected: state.themeMode,
+              onChanged: (value) => context.read<SecurityMutationBloc>().add(
+                SecurityMutationEvent.setThemeMode(value),
+              ),
             ),
             const SizedBox(height: AppSpace.xl),
             AppSectionHeader(l10n.accentColor),
-            Wrap(
-              spacing: AppSpace.md,
-              runSpacing: AppSpace.md,
-              children: [
-                for (final entry in AppTheme.accentColors.entries)
-                  Builder(
-                    builder: (context) {
-                      final selected = state.accentColor == entry.key;
-                      return Semantics(
-                        label: '${l10n.accentColor}: ${entry.key}',
-                        selected: selected,
-                        button: true,
-                        child: InkWell(
-                          key: ValueKey('onboarding-accent-${entry.key}'),
-                          onTap: () => context.read<SecurityMutationBloc>().add(
-                            SecurityMutationEvent.setAccentColor(entry.key),
-                          ),
-                          borderRadius: BorderRadius.circular(24),
-                          child: Container(
-                            width: 40,
-                            height: 40,
-                            decoration: BoxDecoration(
-                              color: entry.value,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: selected
-                                    ? Theme.of(context).colorScheme.onSurface
-                                    : Colors.transparent,
-                                width: 2,
-                              ),
-                            ),
-                            child: selected
-                                ? const Icon(
-                                    LucideIcons.check,
-                                    color: Colors.white,
-                                  )
-                                : null,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-              ],
+            _AccentGrid(
+              selected: state.accentColor,
+              label: l10n.accentColor,
+              showMore: l10n.showMoreColors,
+              showLess: l10n.showLessColors,
+              onSelect: (name) => context.read<SecurityMutationBloc>().add(
+                SecurityMutationEvent.setAccentColor(name),
+              ),
             ),
             const SizedBox(height: AppSpace.xl),
             AppSectionHeader(l10n.appLanguage),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final option in <String, String>{
-                  'system': l10n.languageSystem,
-                  'en': l10n.languageEnglish,
-                  'ne': l10n.languageNepali,
-                }.entries)
-                  TagPill(
-                    label: option.value,
-                    compact: true,
-                    selected: state.localeCode == option.key,
-                    onTap: () => context.read<SecurityMutationBloc>().add(
-                      SecurityMutationEvent.setLocaleCode(option.key),
-                    ),
-                  ),
+            AppSegmented<String>(
+              segments: [
+                AppSegment(value: 'system', label: l10n.languageSystem),
+                AppSegment(value: 'en', label: l10n.languageEnglish),
+                AppSegment(value: 'ne', label: l10n.languageNepali),
               ],
+              selected: state.localeCode,
+              onChanged: (value) => context.read<SecurityMutationBloc>().add(
+                SecurityMutationEvent.setLocaleCode(value),
+              ),
             ),
           ],
         ),
       );
     },
   );
+}
+
+/// Six accents in an even grid; the rest sit behind "Show more colors".
+class _AccentGrid extends StatefulWidget {
+  const _AccentGrid({
+    required this.selected,
+    required this.label,
+    required this.showMore,
+    required this.showLess,
+    required this.onSelect,
+  });
+
+  final String selected;
+  final String label;
+  final String showMore;
+  final String showLess;
+  final ValueChanged<String> onSelect;
+
+  @override
+  State<_AccentGrid> createState() => _AccentGridState();
+}
+
+class _AccentGridState extends State<_AccentGrid> {
+  static const _collapsedCount = 6;
+  bool _all = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final entries = AppTheme.accentColors.entries.toList();
+    final visible = entries.take(_all ? entries.length : _collapsedCount);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        GridView.count(
+          crossAxisCount: 6,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          mainAxisSpacing: Space.s1,
+          crossAxisSpacing: Space.s1,
+          children: [
+            for (final entry in visible)
+              Semantics(
+                label: '${widget.label}: ${entry.key}',
+                selected: widget.selected == entry.key,
+                button: true,
+                child: InkWell(
+                  key: ValueKey('onboarding-accent-${entry.key}'),
+                  onTap: () => widget.onSelect(entry.key),
+                  customBorder: const CircleBorder(),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: entry.value,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: widget.selected == entry.key
+                            ? scheme.onSurface
+                            : Colors.transparent,
+                        width: 2,
+                      ),
+                    ),
+                    child: widget.selected == entry.key
+                        ? const Icon(LucideIcons.check, color: Colors.white)
+                        : null,
+                  ),
+                ),
+              ),
+          ],
+        ),
+        TextButton(
+          onPressed: () => setState(() => _all = !_all),
+          child: Text(_all ? widget.showLess : widget.showMore),
+        ),
+      ],
+    );
+  }
 }
 
 class _SecurityStep extends StatelessWidget {
@@ -497,34 +567,23 @@ class _StepShell extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primaryContainer,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Icon(
-                icon,
-                size: 24,
-                color: Theme.of(context).colorScheme.primary,
-              ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Container(
+            width: Sizes.controlLg + Space.s2,
+            height: Sizes.controlLg + Space.s2,
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.primaryContainer,
+              borderRadius: BorderRadius.circular(Radii.md),
             ),
-            const SizedBox(width: 12),
-            Flexible(
-              child: Text(
-                context.l10n.pageOf(page, OnboardingBloc.pageCount),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
+            child: Icon(
+              icon,
+              size: Sizes.iconLg,
+              color: Theme.of(context).colorScheme.primary,
             ),
-          ],
+          ),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: Space.s2),
         Text(
           title,
           style: Theme.of(context).textTheme.headlineLarge,

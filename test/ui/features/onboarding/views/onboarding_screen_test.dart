@@ -13,6 +13,7 @@ import 'package:authora/presentation/security/bloc/mutation/security_mutation_st
 import 'package:authora/presentation/security/bloc/query/security_query_bloc.dart';
 import 'package:authora/presentation/security/bloc/query/security_query_event.dart';
 import 'package:authora/ui/core/app_theme.dart';
+import 'package:authora/ui/core/design/app_segmented.dart';
 import 'package:authora/ui/features/onboarding/views/onboarding_gate.dart';
 import 'package:authora/ui/features/onboarding/views/onboarding_screen.dart';
 import 'package:authora/ui/features/onboarding/views/onboarding_token_card.dart';
@@ -240,7 +241,7 @@ void main() {
         expect(tester.takeException(), isNull);
         await _next(tester, l10n);
         expect(find.text(l10n.makeItYours), findsOneWidget);
-        expect(find.byType(SegmentedButton<String>), findsNothing);
+        expect(find.byType(AppSegmented<String>), findsNWidgets(2));
         expect(tester.takeException(), isNull);
         await _next(tester, l10n);
         expect(find.text(l10n.setProtection), findsOneWidget);

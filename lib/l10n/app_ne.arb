@@ -513,9 +513,21 @@
   "accountsLoadFailed": "खाताहरू लोड भएनन्",
   "accountsLoadFailedHint": "भल्ट खोल्न फेरि प्रयास गर्नुहोस्।",
   "codeExpiresIn": "{seconds} सेकेन्डमा नयाँ कोड आउँछ",
-  "@codeExpiresIn": {"placeholders": {"seconds": {"type": "int"}}},
+  "@codeExpiresIn": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "secondsShort": "{seconds} से.",
-  "@secondsShort": {"placeholders": {"seconds": {"type": "int"}}},
+  "@secondsShort": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "scanQrHint": "सेवाले देखाएको QR कोड स्क्यान गर्नुहोस्।",
   "galleryQrHint": "सुरक्षित QR कोड वा स्क्रिनसट छान्नुहोस्।",
   "manualKeyHint": "सेटअप कुञ्जी लेख्नुहोस् वा टाँस्नुहोस्।",
@@ -539,5 +551,24 @@
   "accountMenuShareSection": "साझा",
   "accountMenuDangerSection": "खतरा",
   "transferExportSection": "निर्यात",
-  "transferImportSection": "आयात"
+  "transferImportSection": "आयात",
+  "navCodes": "कोडहरू",
+  "navTags": "ट्यागहरू",
+  "navBackup": "ब्याकअप",
+  "appLockOn": "एप लक सक्रिय",
+  "appLockOff": "एप लक निष्क्रिय",
+  "settingsGroupProtection": "सुरक्षा",
+  "settingsGroupPersonalize": "अनुकूलन",
+  "settingsGroupDataInfo": "डेटा र जानकारी",
+  "copyCodeTooltip": "{issuer} को कोड कपी गर्नुहोस्",
+  "@copyCodeTooltip": {
+    "placeholders": {
+      "issuer": {
+        "type": "String"
+      }
+    }
+  },
+  "skipAction": "छोड्नुहोस्",
+  "advancedOptions": "उन्नत विकल्पहरू",
+  "transferWrongFilePassword": "गलत पासवर्ड वा बिग्रेको .authora फाइल।"
 }

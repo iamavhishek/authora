@@ -3,7 +3,7 @@ import 'package:authora/l10n/localizations.dart';
 import 'package:authora/presentation/security/bloc/mutation/security_mutation_bloc.dart';
 import 'package:authora/presentation/security/bloc/query/security_query_bloc.dart';
 import 'package:authora/presentation/security/bloc/query/security_query_event.dart';
-import 'package:authora/ui/core/design/app_tile.dart';
+import 'package:authora/ui/core/design/app_segmented.dart';
 import 'package:authora/ui/features/settings/views/appearance_settings_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -85,33 +85,30 @@ void main() {
       expect(find.text('App theme'), findsOneWidget);
       expect(find.text('Accent color'), findsOneWidget);
 
-      // Theme is a vertical list of full-width rows.
-      expect(find.byType(AppTile), findsNWidgets(3));
-      expect(
-        tester
-            .widget<AppTile>(find.byKey(const ValueKey('theme-system')))
-            .selected,
-        isTrue,
+      // Theme is one segmented control.
+      final themeControl = tester.widget<AppSegmented<String>>(
+        find.byKey(const ValueKey('theme-setting')),
       );
+      expect(themeControl.selected, 'system');
       await tester.tap(find.text('Dark'));
       await tester.pumpAndSettle();
       verify(() => security.setThemeMode('dark')).called(1);
 
-      // Collapsed accent grid shows eight choices in two rows.
+      // Collapsed accent grid shows twelve choices in two rows of six.
       expect(find.byKey(const ValueKey('accent-system')), findsOneWidget);
-      expect(find.byKey(const ValueKey('accent-purple')), findsOneWidget);
-      expect(find.byKey(const ValueKey('accent-magenta')), findsNothing);
+      expect(find.byKey(const ValueKey('accent-rose')), findsOneWidget);
+      expect(find.byKey(const ValueKey('accent-crimson')), findsNothing);
       expect(find.text('Show more'), findsOneWidget);
 
       await tester.tap(find.text('Show more'));
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('accent-magenta')), findsOneWidget);
+      expect(find.byKey(const ValueKey('accent-crimson')), findsOneWidget);
       expect(find.byKey(const ValueKey('accent-slate')), findsOneWidget);
       expect(find.text('Show less'), findsOneWidget);
 
       await tester.tap(find.text('Show less'));
       await tester.pumpAndSettle();
-      expect(find.byKey(const ValueKey('accent-magenta')), findsNothing);
+      expect(find.byKey(const ValueKey('accent-crimson')), findsNothing);
       expect(find.text('Show more'), findsOneWidget);
 
       await tester.tap(find.byKey(const ValueKey('accent-mint')));
@@ -132,6 +129,6 @@ void main() {
     await _pumpAppearance(tester, security);
 
     expect(find.byKey(const ValueKey('accent-slate')), findsOneWidget);
-    expect(find.byKey(const ValueKey('accent-magenta')), findsNothing);
+    expect(find.byKey(const ValueKey('accent-crimson')), findsNothing);
   });
 }

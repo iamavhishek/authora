@@ -10,7 +10,6 @@ import 'package:authora/ui/core/design/app_dialog.dart';
 import 'package:authora/ui/core/design/app_group.dart';
 import 'package:authora/ui/core/design/app_tile.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -55,7 +54,6 @@ class _TagsScreenState extends State<TagsScreen> {
     var name = tag ?? '';
     final formKey = GlobalKey<FormState>();
     final result = await showDialog<String>(
-      useRootNavigator: false,
       context: context,
       builder: (context) => AlertDialog(
         title: Text(
@@ -75,20 +73,20 @@ class _TagsScreenState extends State<TagsScreen> {
                 : null,
             onFieldSubmitted: (_) {
               if (formKey.currentState!.validate()) {
-                context.pop(name.trim());
+                Navigator.of(context).pop(name.trim());
               }
             },
           ),
         ),
         actions: [
           TextButton(
-            onPressed: () => context.pop(),
+            onPressed: () => Navigator.of(context).pop(),
             child: Text(context.l10n.cancel),
           ),
           FilledButton(
             onPressed: () {
               if (formKey.currentState!.validate()) {
-                context.pop(name.trim());
+                Navigator.of(context).pop(name.trim());
               }
             },
             child: Text(context.l10n.save),
@@ -114,6 +112,7 @@ class _TagsScreenState extends State<TagsScreen> {
       message: l10n.deleteTagBody,
       confirmLabel: l10n.remove,
       cancelLabel: l10n.cancel,
+      destructive: true,
     );
     if (!mounted || !confirmed) return;
     await _mutate((repository) => repository.deleteTag(tag));
@@ -181,7 +180,10 @@ class _TagsScreenState extends State<TagsScreen> {
                         IconButton(
                           tooltip: context.l10n.remove,
                           onPressed: _busy ? null : () => _delete(tag),
-                          icon: const Icon(LucideIcons.trash2),
+                          icon: Icon(
+                            LucideIcons.trash2,
+                            color: Theme.of(context).colorScheme.error,
+                          ),
                         ),
                       ],
                     ),

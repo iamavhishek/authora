@@ -21,8 +21,9 @@ import 'package:authora/presentation/tags/bloc/query/tag_query_bloc.dart';
 import 'package:authora/presentation/tags/bloc/query/tag_query_event.dart';
 import 'package:authora/presentation/tags/bloc/query/tag_query_state.dart';
 import 'package:authora/ui/core/adaptive_card_collection.dart';
-import 'package:authora/ui/core/authora_logo.dart';
 import 'package:authora/ui/core/bridged_reactive_form.dart';
+import 'package:authora/ui/core/account_service_icon.dart';
+import 'package:authora/ui/core/adaptive_popup.dart';
 import 'package:authora/ui/core/design/app_action_sheet.dart';
 import 'package:authora/ui/core/tag_pill.dart';
 import 'package:authora/ui/features/add_account/views/add_account_menu.dart';
@@ -194,19 +195,7 @@ class _HomeScreenState extends State<HomeScreen> {
             final l10n = context.l10n;
             return Scaffold(
               appBar: AppBar(
-                title: Row(
-                  children: [
-                    const AuthoraLogo(),
-                    const SizedBox(width: 10),
-                    Flexible(
-                      child: Text(
-                        l10n.appTitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
+                title: Text(l10n.navCodes),
                 actions: [
                   if (MediaQuery.sizeOf(context).width >= 600)
                     IconButton(
@@ -225,11 +214,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     tooltip: l10n.sortAccounts,
                     onPressed: () => _showSort(context),
                     icon: const Icon(LucideIcons.listFilter),
-                  ),
-                  IconButton(
-                    tooltip: l10n.settingsTooltip,
-                    onPressed: () => context.pushNamed(RouteNames.settings),
-                    icon: const Icon(LucideIcons.settings),
                   ),
                   const SizedBox(width: 8),
                 ],
@@ -367,10 +351,8 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _showAddMenu(BuildContext context) async {
     if (_addMenuOpen) return;
     setState(() => _addMenuOpen = true);
-    final action = await showDialog<AddAccountMethod>(
-      useRootNavigator: false,
+    final action = await showAdaptivePopup<AddAccountMethod>(
       context: context,
-      barrierColor: Colors.black.withValues(alpha: .7),
       builder: (_) => const AddAccountMenu(),
     );
     if (!mounted) return;
@@ -490,6 +472,10 @@ class _CardActions {
       context: context,
       title: item.issuer,
       subtitle: showLabel ? item.label : null,
+      leading: ConfiguredAccountServiceIcon(
+        issuer: item.issuer,
+        iconSlug: item.iconSlug,
+      ),
       sections: [
         AppActionSheetSection(
           header: l10n.accountMenuManageSection,
@@ -556,7 +542,6 @@ class _CardActions {
 
   void _showResyncDialog(BuildContext context) {
     showDialog<void>(
-      useRootNavigator: false,
       context: context,
       builder: (dialogContext) => BlocProvider.value(
         value: context.read<AuthenticatorMutationBloc>(),
@@ -613,7 +598,7 @@ class _CounterResyncDialogState extends State<_CounterResyncDialog> {
   ) => BlocListener<AuthenticatorMutationBloc, AuthenticatorMutationState>(
     listener: (context, state) {
       if (state.status == AuthenticatorMutationStatus.success) {
-        context.pop();
+        Navigator.of(context).pop();
         context.read<AuthenticatorQueryBloc>().add(
           const AuthenticatorQueryEvent.refresh(),
         );
@@ -662,7 +647,7 @@ class _CounterResyncDialogState extends State<_CounterResyncDialog> {
       ),
       actions: [
         TextButton(
-          onPressed: () => context.pop(),
+          onPressed: () => Navigator.of(context).pop(),
           child: Text(context.l10n.cancel),
         ),
         BridgedReactiveForm(

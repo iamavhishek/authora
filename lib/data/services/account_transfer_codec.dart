@@ -240,7 +240,15 @@ class AccountTransferCodec {
 
   Map<String, dynamic> _decodeSql(String content) {
     // This parser recognizes only our data statements. No SQL is executed.
-    var source = content.replaceAll('\r\n', '\n');
+    // Normalize line endings only for files whose statements were re-saved with
+    // CRLF (e.g. by a Windows editor). A raw CR+LF inside a quoted value of an
+    // untouched export must survive, or the record would no longer match its
+    // own JSON copy.
+    var source =
+        content.startsWith('-- Authora backup v1\r\n') ||
+            content.startsWith('-- Tokn backup v1\r\n')
+        ? content.replaceAll('\r\n', '\n')
+        : content;
     // Preserve imports from the previous app name without changing records.
     if (source.startsWith('-- Tokn backup v1\n')) {
       source =

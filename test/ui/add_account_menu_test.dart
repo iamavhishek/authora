@@ -1,5 +1,6 @@
 import 'package:authora/l10n/localizations.dart';
 import 'package:authora/ui/core/app_theme.dart';
+import 'package:authora/ui/core/adaptive_popup.dart';
 import 'package:authora/ui/features/add_account/views/add_account_menu.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,7 +29,7 @@ void main() {
                   builder: (context) => Scaffold(
                     body: TextButton(
                       onPressed: () async {
-                        selected = await showDialog<AddAccountMethod>(
+                        selected = await showAdaptivePopup<AddAccountMethod>(
                           context: context,
                           builder: (_) => const AddAccountMenu(),
                         );
@@ -48,7 +49,7 @@ void main() {
       expect(find.byIcon(LucideIcons.images), findsOneWidget);
       expect(find.byIcon(LucideIcons.keyboard), findsOneWidget);
       expect(find.byIcon(LucideIcons.scanQrCode), findsOneWidget);
-      expect(find.byIcon(LucideIcons.x), findsOneWidget);
+      expect(find.byIcon(LucideIcons.x), findsNothing);
       expect(tester.takeException(), isNull);
       await tester.tap(find.byIcon(LucideIcons.scanQrCode));
       await tester.pumpAndSettle();
