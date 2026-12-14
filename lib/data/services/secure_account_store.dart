@@ -676,9 +676,13 @@ class SecureAccountStore {
       );
       _requireSession(epoch);
       _accessGuard.requireUnlocked();
-      if (_sqlVault != null &&
-          raw.startsWith(AccountVaultCipher.prefix) &&
-          _vaultCipher!.envelope(raw)['passwordProtected'] == true) {
+      // SQLCipher is the sole at-rest encryption layer for native installs.
+      // Older vaults encrypted each payload before storing it in Drift; after
+      // a successful authenticated read, move every such vault into the
+      // SQLCipher database regardless of whether it has a vault password.
+      // The small bootstrap record left outside the database contains no
+      // account data: it only selects and protects the database key.
+      if (_sqlVault != null && raw.startsWith(AccountVaultCipher.prefix)) {
         await _migrateSql(accounts, _lastEncoded ?? raw, epoch);
       } else if (_rows != null &&
           raw.startsWith(AccountVaultCipher.prefix) &&

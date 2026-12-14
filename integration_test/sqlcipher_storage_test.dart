@@ -144,4 +144,51 @@ void main() {
       }
     },
   );
+
+  testWidgets(
+    'native SQLCipher migration preserves an existing device-key vault',
+    (tester) async {
+      final folder = await getTemporaryDirectory();
+      final file = File(
+        path.join(
+          folder.path,
+          'sqlcipher-device-key-${DateTime.now().microsecondsSinceEpoch}.db',
+        ),
+      );
+      final vault = SqlCipherAccountVault(
+        open: (key) async =>
+            SqlCipherAccountDatabase(createSqlCipherExecutor(file.path, key)),
+      );
+      final app = TestAppHarness();
+      try {
+        await app.initialize(sqlCipherVault: vault);
+        final expected = await app.store.read();
+
+        // This is the format created by an older release for a vault that
+        // used the device key but did not have a user vault password.
+        await app.store.setAuthenticationRequired(false);
+        expect(await app.store.usesSqlCipher(), isFalse);
+
+        expect(await app.store.read(), expected);
+        expect(await app.store.usesSqlCipher(), isTrue);
+        expect(app.accountData['authly.accounts.v1'], isNull);
+
+        app.guard.lock();
+        app.guard.unlock();
+        await app.store.prepareUnlock();
+        expect(await app.store.read(), expected);
+
+        await vault.close();
+        final data = String.fromCharCodes(await file.readAsBytes());
+        expect(data, isNot(contains(expected.single.secret)));
+      } finally {
+        app.dispose();
+        await vault.close();
+        for (final suffix in ['', '-wal', '-shm', '-journal']) {
+          final artifact = File('${file.path}$suffix');
+          if (await artifact.exists()) await artifact.delete();
+        }
+      }
+    },
+  );
 }
