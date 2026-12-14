@@ -216,6 +216,24 @@ void main() {
   });
 
   test(
+    'an existing device-key vault migrates to SQLCipher without a password',
+    () async {
+      // Simulate a pre-SQLCipher vault secured by the device key, but without a
+      // user-configured vault password.
+      await app.store.setAuthenticationRequired(false);
+      expect(await app.store.usesSqlCipher(), isFalse);
+      expect(
+        app.accountData['authly.accounts.v1'],
+        startsWith(AccountVaultCipher.prefix),
+      );
+
+      expect((await app.store.read()).single.issuer, 'Integration service');
+      expect(await app.store.usesSqlCipher(), isTrue);
+      expect(app.accountData['authly.accounts.v1'], isNull);
+    },
+  );
+
+  test(
     'vault password verification accepts only the configured password',
     () async {
       await app.security.setupVaultPassword(() async => 'Vault123!');
