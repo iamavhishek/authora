@@ -1,5 +1,6 @@
 import 'package:authora/core/l10n/l10n_helpers.dart';
 import 'package:authora/core/router/app_router.dart';
+import 'package:authora/core/router/route_paths.dart';
 import 'package:authora/core/security/native_interaction_tracker.dart';
 import 'package:authora/data/repositories/authenticator_repository.dart';
 import 'package:authora/data/repositories/security_repository.dart';
@@ -27,10 +28,8 @@ import 'package:authora/presentation/tags/bloc/query/tag_query_bloc.dart';
 import 'package:authora/presentation/tags/bloc/query/tag_query_event.dart';
 import 'package:authora/ui/core/app_theme.dart';
 import 'package:authora/ui/core/legacy_material_bridge.dart';
-import 'package:authora/ui/features/onboarding/views/onboarding_gate.dart';
-import 'package:authora/ui/features/security/views/security_gate.dart';
-import 'package:authora/ui/features/transfer/views/opened_transfer_gate.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -182,34 +181,23 @@ class AuthoraApp extends StatelessWidget {
           child: BlocBuilder<SecurityQueryBloc, SecurityQueryState>(
             buildWhen: (previous, current) =>
                 previous.themeMode != current.themeMode ||
-                previous.accentColor != current.accentColor ||
-                previous.deviceAccent != current.deviceAccent ||
                 previous.localeCode != current.localeCode,
             builder: (context, state) {
-              final deviceAccent =
-                  state.accentColor == 'system' && state.deviceAccent != null
-                  ? Color(state.deviceAccent!)
-                  : null;
               return MaterialApp.router(
                 title: 'Authora',
                 debugShowCheckedModeBanner: false,
                 locale: resolveAppLocale(state.localeCode),
                 localizationsDelegates: appLocalizationsDelegates,
                 supportedLocales: AppLocalizations.supportedLocales,
-                theme: AppTheme.light(
-                  state.accentColor,
-                  deviceAccent: deviceAccent,
-                ),
-                darkTheme: AppTheme.dark(
-                  state.accentColor,
-                  deviceAccent: deviceAccent,
-                ),
+                theme: AppTheme.light(),
+                darkTheme: AppTheme.dark(),
                 themeMode: switch (state.themeMode) {
                   'light' => ThemeMode.light,
                   'dark' => ThemeMode.dark,
                   _ => ThemeMode.system,
                 },
                 routerConfig: appRouter,
+                onNavigationNotification: _reportBackHandling,
                 builder: (context, child) => LegacyMaterialBridge(
                   child: TooltipVisibility(
                     // Flutter #192030: offstage tooltip overlays assert on resize.
@@ -218,13 +206,7 @@ class AuthoraApp extends StatelessWidget {
                         !(kDebugMode &&
                             !kIsWeb &&
                             defaultTargetPlatform == TargetPlatform.macOS),
-                    child: SecurityGate(
-                      child: OnboardingGate(
-                        child: OpenedTransferGate(
-                          child: child ?? const SizedBox.shrink(),
-                        ),
-                      ),
-                    ),
+                    child: child ?? const SizedBox.shrink(),
                   ),
                 ),
               );
@@ -234,4 +216,23 @@ class AuthoraApp extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// Tells Android whether Back belongs to the app or should leave it.
+///
+/// With predictive back (Android 16 and later) Android never asks: it uses the
+/// last answer. Each navigator reports only on itself, so a password prompt
+/// closing above the router's pages says "nothing to pop" while a page is still
+/// open. The router knows better: only Codes, with nothing open, is the exit.
+bool _reportBackHandling(NavigationNotification notification) {
+  final lifecycle = WidgetsBinding.instance.lifecycleState;
+  if (lifecycle != null && lifecycle != AppLifecycleState.detached) {
+    final location = appRouter.routerDelegate.currentConfiguration.uri.path;
+    SystemNavigator.setFrameworkHandlesBack(
+      notification.canHandlePop ||
+          appRouter.canPop() ||
+          location != RoutePaths.home,
+    );
+  }
+  return true;
 }

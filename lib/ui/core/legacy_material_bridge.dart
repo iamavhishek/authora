@@ -16,7 +16,6 @@ class LegacyMaterialBridge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final dark = Theme.of(context).brightness == Brightness.dark;
     legacy.OutlineInputBorder border(Color color, [double width = 1]) =>
         legacy.OutlineInputBorder(
           borderRadius: BorderRadius.circular(Radii.sm),
@@ -30,11 +29,14 @@ class LegacyMaterialBridge extends StatelessWidget {
           data: legacy.Theme.of(context).copyWith(
             inputDecorationTheme: legacy.InputDecorationTheme(
               filled: true,
-              fillColor: dark ? scheme.surfaceContainerHigh : Colors.white,
+              fillColor: scheme.surfaceContainerLow,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: Space.s2,
                 vertical: 12,
               ),
+              hintStyle: AppType.body.copyWith(color: scheme.onSurfaceVariant),
+              errorStyle: AppType.caption.copyWith(color: scheme.error),
+              errorMaxLines: 3,
               prefixIconColor: scheme.onSurfaceVariant,
               suffixIconColor: scheme.onSurfaceVariant,
               border: border(scheme.outline),

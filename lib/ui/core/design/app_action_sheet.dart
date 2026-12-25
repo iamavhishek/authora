@@ -1,8 +1,9 @@
 import 'package:authora/design_system/tokens.dart';
 import 'package:authora/ui/core/adaptive_popup.dart';
-import 'package:authora/ui/core/design/app_group.dart';
-import 'package:authora/ui/core/design/app_section_header.dart';
+import 'package:authora/ui/core/design/app_section.dart';
+import 'package:authora/ui/core/design/app_sheet.dart';
 import 'package:authora/ui/core/design/app_tile.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One selectable row inside an [AppActionSheetSection].
@@ -40,7 +41,7 @@ class AppActionSheetItem<T> {
   final Widget? trailing;
 }
 
-/// A titled group of rows: optional [AppSectionHeader] + [AppGroup].
+/// A titled group of rows: shown as one [AppSection].
 class AppActionSheetSection<T> {
   const AppActionSheetSection({this.header, required this.items});
 
@@ -60,83 +61,64 @@ Future<T?> showAppActionSheet<T>({
   required List<AppActionSheetSection<T>> sections,
 }) => showAdaptivePopup<T>(
   context: context,
-  builder: (popupContext) {
-    final theme = Theme.of(popupContext);
-    final scheme = theme.colorScheme;
-    final children = <Widget>[];
-    for (var index = 0; index < sections.length; index++) {
-      final section = sections[index];
-      if (index > 0) children.add(const SizedBox(height: Space.s3));
-      if (section.header case final header?) {
-        children.add(AppSectionHeader(header));
-      }
-      children.add(
-        AppGroup(
-          dividerIndent: section.items.any((item) => item.icon != null)
-              ? null
-              : Space.s2,
-          children: [
-            for (final item in section.items)
-              _AppActionSheetRow<T>(item: item, popupContext: popupContext),
-          ],
-        ),
-      );
-    }
-    return SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (leading != null)
-            Row(
-              spacing: Space.s2,
-              children: [
-                leading,
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Semantics(
-                        header: true,
-                        child: Text(title, style: theme.textTheme.titleMedium),
-                      ),
-                      if (subtitle case final subtitle?)
-                        Text(
-                          subtitle,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: scheme.onSurfaceVariant,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            )
-          else ...[
-            Padding(
-              padding: const EdgeInsets.all(Space.s1),
-              child: Semantics(
-                header: true,
-                child: Text(title, style: theme.textTheme.headlineSmall),
-              ),
-            ),
-            if (subtitle case final subtitle?)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Space.s1),
-                child: Text(
-                  subtitle,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-          ],
-          const SizedBox(height: Space.s2),
-          ...children,
-        ],
-      ),
-    );
-  },
+  builder: (popupContext) => AppSheet(
+    title: title,
+    subtitle: subtitle,
+    leading: leading,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.s2,
+      children: [
+        for (final section in sections)
+          AppSection(
+            title: section.header,
+            dividerIndent: section.items.any((item) => item.icon != null)
+                ? null
+                : Space.s2,
+            children: [
+              for (final item in section.items)
+                _AppActionSheetRow<T>(item: item, popupContext: popupContext),
+            ],
+          ),
+      ],
+    ),
+  ),
+);
+
+/// One option of [showAppChoiceSheet].
+typedef AppChoice<T> = ({T value, String label});
+
+/// Sheet for picking exactly one value. The current one is checked.
+///
+/// Used for settings that change rarely: the row shows the current value and
+/// the options appear only when asked for.
+Future<T?> showAppChoiceSheet<T>({
+  required BuildContext context,
+  required String title,
+  required T selected,
+  required List<AppChoice<T>> choices,
+}) => showAppActionSheet<T>(
+  context: context,
+  title: title,
+  sections: [
+    AppActionSheetSection(
+      items: [
+        for (final choice in choices)
+          AppActionSheetItem(
+            id: choice.value,
+            title: choice.label,
+            selected: choice.value == selected,
+            trailing: choice.value == selected
+                ? Icon(
+                    LucideIcons.check,
+                    size: Sizes.iconMd,
+                    color: context.scheme.primary,
+                  )
+                : null,
+          ),
+      ],
+    ),
+  ],
 );
 
 class _AppActionSheetRow<T> extends StatelessWidget {
@@ -156,7 +138,7 @@ class _AppActionSheetRow<T> extends StatelessWidget {
             title: item.title,
             subtitle: item.subtitle,
             destructive: item.destructive,
-            trailingOverride: item.trailing,
+            trailing: item.trailing,
             onTap: select,
           )
         : AppTile.action(
@@ -165,7 +147,7 @@ class _AppActionSheetRow<T> extends StatelessWidget {
             subtitle: item.subtitle,
             destructive: item.destructive,
             selected: item.selected,
-            trailingOverride: item.trailing,
+            trailing: item.trailing,
             onTap: select,
           );
   }

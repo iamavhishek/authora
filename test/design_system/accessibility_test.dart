@@ -11,7 +11,7 @@ void main() {
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light('emerald'),
+        theme: AppTheme.light(),
         home: Scaffold(
           body: AppTile.navigation(
             icon: LucideIcons.settings,

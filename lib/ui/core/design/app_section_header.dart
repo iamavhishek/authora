@@ -10,7 +10,7 @@ class AppSectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(
-      left: Space.s1,
+      left: Space.s2,
       bottom: Space.s1,
     ),
     child: Semantics(

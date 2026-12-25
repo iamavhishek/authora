@@ -22,20 +22,21 @@ class TagPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final foreground = selected ? colors.onPrimary : colors.onSurfaceVariant;
+    // Slate, not green: a filter is a state of the list, not an action.
+    final foreground = selected ? colors.onSecondary : colors.onSurface;
     return Semantics(
       button: true,
       selected: selected,
       child: Material(
-        color: selected ? colors.primary : colors.surfaceContainerLow,
+        color: selected ? colors.secondary : colors.surfaceContainerLow,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Radii.full),
+          borderRadius: BorderRadius.circular(Radii.sm),
           side: BorderSide(
-            color: selected ? colors.primary : colors.outline,
+            color: selected ? colors.secondary : colors.outlineVariant,
           ),
         ),
         child: InkWell(
-          borderRadius: BorderRadius.circular(Radii.full),
+          borderRadius: BorderRadius.circular(Radii.sm),
           onTap: onTap,
           child: ConstrainedBox(
             constraints: BoxConstraints(
@@ -43,7 +44,7 @@ class TagPill extends StatelessWidget {
             ),
             child: Padding(
               padding: EdgeInsets.symmetric(
-                horizontal: compact ? Space.s2 : Space.s3,
+                horizontal: compact ? 12 : Space.s2,
                 vertical: Space.s1,
               ),
               child: Row(

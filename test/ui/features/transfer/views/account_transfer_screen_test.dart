@@ -83,7 +83,7 @@ void main() {
           // MaterialApp.router so dialog dismissal uses go_router,
           // as in production.
           child: MaterialApp.router(
-            theme: AppTheme.dark('violet'),
+            theme: AppTheme.dark(),
             routerConfig: GoRouter(
               routes: [
                 GoRoute(
@@ -164,6 +164,25 @@ void main() {
     expect(find.text('Export saved. Keep this file private.'), findsWidgets);
   });
 
+  testWidgets('Back cancels the import review', (tester) async {
+    final h = await pump(tester);
+    when(
+      () => h.repository.preview(
+        isActive: any(named: 'isActive'),
+        requestPassword: any(named: 'requestPassword'),
+      ),
+    ).thenAnswer((_) async => demo);
+    await tester.scrollUntilVisible(find.text('Choose a backup file'), 200);
+    await tester.tap(find.text('Choose a backup file'));
+    await tester.pumpAndSettle();
+    expect(find.text('Review import'), findsOneWidget);
+
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await tester.pumpAndSettle();
+    expect(find.text('Review import'), findsNothing);
+    expect(h.query.state.status, TransferQueryStatus.initial);
+  });
+
   testWidgets('import preview shows safe metadata and can be cancelled', (
     tester,
   ) async {
@@ -239,7 +258,7 @@ void main() {
       await requestPassword?.call();
       return false;
     });
-    await tester.tap(find.text('Encrypted .authora'));
+    await tester.tap(find.text('Export accounts'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     await tester.enterText(

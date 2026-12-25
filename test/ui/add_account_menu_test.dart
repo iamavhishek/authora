@@ -18,7 +18,7 @@ void main() {
       AddAccountMethod? selected;
       await tester.pumpWidget(
         MaterialApp.router(
-          theme: AppTheme.light('emerald'),
+          theme: AppTheme.light(),
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           routerConfig: GoRouter(
@@ -49,7 +49,7 @@ void main() {
       expect(find.byIcon(LucideIcons.images), findsOneWidget);
       expect(find.byIcon(LucideIcons.keyboard), findsOneWidget);
       expect(find.byIcon(LucideIcons.scanQrCode), findsOneWidget);
-      expect(find.byIcon(LucideIcons.x), findsNothing);
+      expect(find.byIcon(LucideIcons.x), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.tap(find.byIcon(LucideIcons.scanQrCode));
       await tester.pumpAndSettle();

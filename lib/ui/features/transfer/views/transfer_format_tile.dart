@@ -30,7 +30,7 @@ class TransferFormatTile extends StatelessWidget {
 
 @Preview(name: 'Export format · light', group: 'Transfer', size: Size(360, 180))
 Widget transferFormatLightPreview() => MaterialApp(
-  theme: AppTheme.light('emerald'),
+  theme: AppTheme.light(),
   home: Scaffold(
     body: Center(
       child: Padding(
@@ -52,7 +52,7 @@ Widget transferFormatLightPreview() => MaterialApp(
 
 @Preview(name: 'Export format · dark', group: 'Transfer', size: Size(360, 180))
 Widget transferFormatDarkPreview() => MaterialApp(
-  theme: AppTheme.dark('violet'),
+  theme: AppTheme.dark(),
   home: Scaffold(
     body: Center(
       child: Padding(

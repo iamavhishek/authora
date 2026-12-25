@@ -21,8 +21,8 @@ abstract final class Space {
 
 abstract final class Radii {
   static const double sm = 8;
-  static const double md = 16;
-  static const double lg = 24;
+  static const double md = 12;
+  static const double lg = 16;
   static const double full = 9999;
 }
 
@@ -32,11 +32,18 @@ abstract final class Sizes {
   static const double controlMd = 40;
   static const double controlLg = 48;
   static const double iconSm = 16;
+
+  /// Icons inside rows, buttons and fields: quieter than the text they label.
+  static const double iconMd = 20;
   static const double icon = 24;
   static const double iconLg = 32;
 
   /// One-line list row minimum. Two- and three-line rows grow with content.
   static const double rowMin = 56;
+  static const double navBar = 64;
+
+  /// Reading width for forms, settings and other single-column pages.
+  static const double pageMax = 640;
 }
 
 abstract final class Breakpoints {
@@ -53,7 +60,7 @@ abstract final class Motion {
 }
 
 // ---------------------------------------------------------------------------
-// Typography: sizes and line heights on the 8-point grid
+// Typography: line heights on a 4-point grid
 // ---------------------------------------------------------------------------
 
 /// The app bundles Clarity City; every style carries it so no platform default
@@ -79,24 +86,30 @@ TextStyle _type(
 }
 
 abstract final class AppType {
-  static final TextStyle displayLg = _type(64, 72, FontWeight.w800, -0.02);
-  static final TextStyle displayWeb = _type(48, 56, FontWeight.w700, -0.02);
-  static final TextStyle display = _type(40, 48, FontWeight.w700, -0.02);
-  static final TextStyle h1 = _type(32, 40, FontWeight.w700, -0.01);
-  static final TextStyle h2 = _type(24, 32, FontWeight.w700, -0.01);
-  static final TextStyle h3 = _type(24, 32, FontWeight.w600, -0.01);
+  static final TextStyle displayLg = _type(56, 64, FontWeight.w700, -0.02);
+  static final TextStyle displayMd = _type(44, 52, FontWeight.w700, -0.02);
+  static final TextStyle display = _type(32, 40, FontWeight.w700, -0.02);
+  static final TextStyle h1 = _type(28, 36, FontWeight.w700, -0.01);
+  static final TextStyle h2 = _type(24, 32, FontWeight.w600, -0.01);
+  static final TextStyle h3 = _type(20, 28, FontWeight.w600, -0.01);
   static final TextStyle h4 = _type(16, 24, FontWeight.w600);
   static final TextStyle body = _type(16, 24, FontWeight.w400);
-  static final TextStyle bodySm = _type(14, 24, FontWeight.w400);
-  static final TextStyle label = _type(14, 16, FontWeight.w500);
+  static final TextStyle bodySm = _type(14, 20, FontWeight.w400);
+  static final TextStyle label = _type(14, 20, FontWeight.w600);
   static final TextStyle caption = _type(12, 16, FontWeight.w400);
   static final TextStyle captionMedium = _type(12, 16, FontWeight.w500);
+
+  /// The verification code: the largest text on Home because it is the reason
+  /// the app is opened. Tabular figures keep every code the same width.
+  static final TextStyle code = _type(28, 36, FontWeight.w600, 0.04).copyWith(
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
 }
 
-/// Every slot is set so no off-grid Material default leaks through.
+/// Every slot is set so no Material default leaks through.
 final TextTheme appTextTheme = TextTheme(
   displayLarge: AppType.displayLg,
-  displayMedium: AppType.displayWeb,
+  displayMedium: AppType.displayMd,
   displaySmall: AppType.display,
   headlineLarge: AppType.h1,
   headlineMedium: AppType.h2,
@@ -116,8 +129,11 @@ final TextTheme appTextTheme = TextTheme(
 // Semantic colors that ColorScheme doesn't cover
 // ---------------------------------------------------------------------------
 
-/// Authora's palette. The values are the product's brand colors, not the
-/// neutral placeholders from the design-system document.
+/// Neutral text and surface roles used directly by components.
+///
+/// There is deliberately no success or warning color: state is carried by an
+/// icon and wording, green means "primary action or on", and red means
+/// "destructive, failed or about to expire".
 @immutable
 class AppColors extends ThemeExtension<AppColors> {
   const AppColors({
@@ -125,33 +141,25 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.textSecondary,
     required this.bgSubtle,
     required this.border,
-    required this.success,
-    required this.warning,
   });
 
   final Color textPrimary;
   final Color textSecondary;
   final Color bgSubtle;
   final Color border;
-  final Color success;
-  final Color warning;
 
   static const AppColors light = AppColors(
-    textPrimary: Color(0xFF171B20),
-    textSecondary: Color(0xFF606A76),
-    bgSubtle: Color(0xFFF4F6F8),
-    border: Color(0xFFE2E6EB),
-    success: Color(0xFF15803D),
-    warning: Color(0xFFB45309),
+    textPrimary: _lightInk,
+    textSecondary: _lightMuted,
+    bgSubtle: _lightSubtle,
+    border: _lightLine,
   );
 
   static const AppColors dark = AppColors(
-    textPrimary: Color(0xFFF2F4F6),
-    textSecondary: Color(0xFFA0A7AF),
-    bgSubtle: Color(0xFF11151B),
-    border: Color(0xFF30363D),
-    success: Color(0xFF4ADE80),
-    warning: Color(0xFFFBBF24),
+    textPrimary: _darkInk,
+    textSecondary: _darkMuted,
+    bgSubtle: _darkSubtle,
+    border: _darkLine,
   );
 
   @override
@@ -160,18 +168,12 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? textSecondary,
     Color? bgSubtle,
     Color? border,
-    Color? success,
-    Color? warning,
-  }) {
-    return AppColors(
-      textPrimary: textPrimary ?? this.textPrimary,
-      textSecondary: textSecondary ?? this.textSecondary,
-      bgSubtle: bgSubtle ?? this.bgSubtle,
-      border: border ?? this.border,
-      success: success ?? this.success,
-      warning: warning ?? this.warning,
-    );
-  }
+  }) => AppColors(
+    textPrimary: textPrimary ?? this.textPrimary,
+    textSecondary: textSecondary ?? this.textSecondary,
+    bgSubtle: bgSubtle ?? this.bgSubtle,
+    border: border ?? this.border,
+  );
 
   @override
   AppColors lerp(AppColors? other, double t) {
@@ -181,8 +183,6 @@ class AppColors extends ThemeExtension<AppColors> {
       textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
       bgSubtle: Color.lerp(bgSubtle, other.bgSubtle, t)!,
       border: Color.lerp(border, other.border, t)!,
-      success: Color.lerp(success, other.success, t)!,
-      warning: Color.lerp(warning, other.warning, t)!,
     );
   }
 }
@@ -191,82 +191,85 @@ class AppColors extends ThemeExtension<AppColors> {
 // Theme
 // ---------------------------------------------------------------------------
 
-/// Authora's default accent. The user can replace it from the accent palette.
-const Color _brand = Color(0xFF0B7F5A);
+/// Primary: the one brand color. Dark mode uses a lighter step of the same
+/// green so it keeps its contrast on dark surfaces.
+const Color _lightPrimary = Color(0xFF0B7F5A);
+const Color _darkPrimary = Color(0xFF4CC79A);
 
-const Color _lightCanvas = Color(0xFFF4F6F8);
-const Color _darkCanvas = Color(0xFF11151B);
+/// Secondary: slate, for selection that is not an action (chips, segments).
+const Color _lightSecondary = Color(0xFF2F363D);
+const Color _darkSecondary = Color(0xFFD5DADF);
+
+const Color _lightCanvas = Color(0xFFF6F7F8);
+const Color _darkCanvas = Color(0xFF0F1113);
 const Color _lightPanel = Color(0xFFFFFFFF);
-const Color _darkPanel = Color(0xFF1A2028);
-const Color _lightInk = Color(0xFF171B20);
-const Color _darkInk = Color(0xFFF2F4F6);
-const Color _lightMuted = Color(0xFF606A76);
-const Color _darkMuted = Color(0xFFA0A7AF);
-const Color _lightLine = Color(0xFFE2E6EB);
-const Color _darkLine = Color(0xFF30363D);
+const Color _darkPanel = Color(0xFF181B1E);
+const Color _lightSubtle = Color(0xFFECEEF1);
+const Color _darkSubtle = Color(0xFF262A2F);
+const Color _lightInk = Color(0xFF14171A);
+const Color _darkInk = Color(0xFFECEEF0);
+const Color _lightMuted = Color(0xFF5C636B);
+const Color _darkMuted = Color(0xFF9BA1A8);
+const Color _lightLine = Color(0xFFE3E6E9);
+const Color _darkLine = Color(0xFF2A2E33);
 
-Color _onAccent(Color seed) =>
-    ThemeData.estimateBrightnessForColor(seed) == Brightness.dark
-    ? Colors.white
-    : const Color(0xFF101214);
+/// Edges of inputs and switches: 3:1 against the panel, as controls need.
+const Color _lightControlLine = Color(0xFF868E97);
+const Color _darkControlLine = Color(0xFF6F767E);
 
 /// Builds the one theme used by both [Brightness] values.
 ///
-/// The color scheme starts from the selected accent seed and then replaces the
-/// neutral roles with Authora's own palette. Components reference the semantic
-/// roles; they never hard-code a color.
-ThemeData buildAppTheme(Brightness brightness, {Color seed = _brand}) {
+/// Components reference the semantic roles; they never hard-code a color.
+ThemeData buildAppTheme(Brightness brightness) {
   final isLight = brightness == Brightness.light;
   final canvas = isLight ? _lightCanvas : _darkCanvas;
   final panel = isLight ? _lightPanel : _darkPanel;
+  final subtle = isLight ? _lightSubtle : _darkSubtle;
   final ink = isLight ? _lightInk : _darkInk;
   final muted = isLight ? _lightMuted : _darkMuted;
   final line = isLight ? _lightLine : _darkLine;
-  final accentInk = _onAccent(seed);
+  final controlLine = isLight ? _lightControlLine : _darkControlLine;
+  final primary = isLight ? _lightPrimary : _darkPrimary;
+  final onPrimary = isLight ? Colors.white : const Color(0xFF06281C);
+  final secondary = isLight ? _lightSecondary : _darkSecondary;
+  final onSecondary = isLight ? Colors.white : _darkCanvas;
 
   final scheme =
-      ColorScheme.fromSeed(
-        seedColor: seed,
-        brightness: brightness,
-      ).copyWith(
-        primary: seed,
-        onPrimary: accentInk,
-        primaryContainer: Color.alphaBlend(seed.withValues(alpha: .12), panel),
-        onPrimaryContainer: ink,
-        secondary: seed,
-        onSecondary: accentInk,
-        secondaryContainer: Color.alphaBlend(
-          seed.withValues(alpha: .08),
+      ColorScheme.fromSeed(seedColor: primary, brightness: brightness).copyWith(
+        primary: primary,
+        onPrimary: onPrimary,
+        primaryContainer: Color.alphaBlend(
+          primary.withValues(alpha: .12),
           panel,
         ),
+        onPrimaryContainer: ink,
+        secondary: secondary,
+        onSecondary: onSecondary,
+        secondaryContainer: subtle,
         onSecondaryContainer: ink,
-        tertiary: seed,
-        onTertiary: accentInk,
+        tertiary: secondary,
+        onTertiary: onSecondary,
+        tertiaryContainer: subtle,
+        onTertiaryContainer: ink,
         error: isLight ? const Color(0xFFBA2636) : const Color(0xFFFF7C85),
-        onError: isLight ? Colors.white : const Color(0xFF101214),
+        onError: isLight ? Colors.white : _darkCanvas,
         errorContainer: isLight
-            ? const Color(0xFFFFECEE)
-            : const Color(0xFF392126),
+            ? const Color(0xFFFCEBED)
+            : const Color(0xFF3A2024),
         onErrorContainer: ink,
         surface: canvas,
         onSurface: ink,
         onSurfaceVariant: muted,
-        surfaceContainerLowest: isLight
-            ? Colors.white
-            : const Color(0xFF0C0E10),
+        surfaceContainerLowest: isLight ? Colors.white : _darkCanvas,
         surfaceContainerLow: panel,
         surfaceContainer: panel,
-        surfaceContainerHigh: isLight
-            ? const Color(0xFFF0F2F5)
-            : const Color(0xFF22262B),
-        surfaceContainerHighest: isLight
-            ? const Color(0xFFE9EDF1)
-            : const Color(0xFF2B3036),
-        outline: muted,
+        surfaceContainerHigh: subtle,
+        surfaceContainerHighest: subtle,
+        outline: controlLine,
         outlineVariant: line,
         inverseSurface: ink,
         onInverseSurface: canvas,
-        inversePrimary: seed,
+        inversePrimary: isLight ? _darkPrimary : _lightPrimary,
         surfaceTint: Colors.transparent,
       );
   final colors = isLight ? AppColors.light : AppColors.dark;
@@ -295,12 +298,13 @@ ThemeData buildAppTheme(Brightness brightness, {Color seed = _brand}) {
     visualDensity: VisualDensity.standard,
     extensions: [colors],
     splashFactory: InkRipple.splashFactory,
-    highlightColor: seed.withValues(alpha: .06),
+    highlightColor: primary.withValues(alpha: .06),
     scaffoldBackgroundColor: scheme.surface,
-    iconTheme: IconThemeData(size: Sizes.icon, color: muted),
+    iconTheme: IconThemeData(size: Sizes.iconMd, color: muted),
     iconButtonTheme: IconButtonThemeData(
       style: IconButton.styleFrom(
         minimumSize: const Size.square(Sizes.touchMin),
+        iconSize: Sizes.iconMd,
       ),
     ),
     appBarTheme: AppBarThemeData(
@@ -319,12 +323,12 @@ ThemeData buildAppTheme(Brightness brightness, {Color seed = _brand}) {
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(Radii.md),
-        side: BorderSide(color: scheme.outlineVariant.withValues(alpha: .55)),
+        side: BorderSide(color: scheme.outlineVariant),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: isLight ? Colors.white : scheme.surfaceContainerHigh,
+      fillColor: panel,
       // 12 + 24 (body line height) + 12 = 48 total height.
       contentPadding: const EdgeInsets.symmetric(
         horizontal: Space.s2,
@@ -390,7 +394,7 @@ ThemeData buildAppTheme(Brightness brightness, {Color seed = _brand}) {
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: seed,
+        foregroundColor: primary,
         minimumSize: const Size(48, Sizes.controlLg),
         padding: const EdgeInsets.symmetric(horizontal: Space.s2),
         shape: controlShape,
@@ -417,17 +421,12 @@ ThemeData buildAppTheme(Brightness brightness, {Color seed = _brand}) {
       ),
     ),
     switchTheme: SwitchThemeData(
-      thumbIcon: WidgetStateProperty.resolveWith(
-        (states) => states.contains(WidgetState.selected)
-            ? Icon(LucideIcons.check, size: Sizes.iconSm, color: seed)
-            : null,
-      ),
       thumbColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.disabled)) {
           return muted.withValues(alpha: .6);
         }
         return states.contains(WidgetState.selected)
-            ? accentInk
+            ? onPrimary
             : scheme.outline;
       }),
       trackColor: WidgetStateProperty.resolveWith((states) {
@@ -435,25 +434,26 @@ ThemeData buildAppTheme(Brightness brightness, {Color seed = _brand}) {
           return line.withValues(alpha: .5);
         }
         return states.contains(WidgetState.selected)
-            ? seed
+            ? primary
             : scheme.surfaceContainerHighest;
       }),
       trackOutlineColor: WidgetStateProperty.resolveWith(
         (states) =>
-            states.contains(WidgetState.selected) ? seed : scheme.outline,
+            states.contains(WidgetState.selected) ? primary : scheme.outline,
       ),
-      trackOutlineWidth: const WidgetStatePropertyAll(2),
+      trackOutlineWidth: const WidgetStatePropertyAll(1.5),
     ),
     checkboxTheme: CheckboxThemeData(
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Radii.sm),
+        borderRadius: BorderRadius.circular(Radii.sm / 2),
       ),
       side: BorderSide(color: muted, width: 1.5),
       fillColor: WidgetStateProperty.resolveWith(
-        (states) =>
-            states.contains(WidgetState.selected) ? seed : Colors.transparent,
+        (states) => states.contains(WidgetState.selected)
+            ? primary
+            : Colors.transparent,
       ),
-      checkColor: WidgetStatePropertyAll(accentInk),
+      checkColor: WidgetStatePropertyAll(onPrimary),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: panel,
@@ -480,17 +480,42 @@ ThemeData buildAppTheme(Brightness brightness, {Color seed = _brand}) {
       minVerticalPadding: Space.s1,
     ),
     progressIndicatorTheme: ProgressIndicatorThemeData(
-      color: seed,
+      color: primary,
       linearTrackColor: line,
     ),
-    floatingActionButtonTheme: FloatingActionButtonThemeData(
-      backgroundColor: seed,
-      foregroundColor: accentInk,
+    navigationBarTheme: NavigationBarThemeData(
+      height: Sizes.navBar,
       elevation: 0,
-      highlightElevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Radii.md),
+      backgroundColor: panel,
+      surfaceTintColor: Colors.transparent,
+      // Color and label weight mark the current tab; a filled pill would be a
+      // second, louder signal for the same thing.
+      indicatorColor: Colors.transparent,
+      iconTheme: WidgetStateProperty.resolveWith(
+        (states) => IconThemeData(
+          size: Sizes.icon,
+          color: states.contains(WidgetState.selected) ? primary : muted,
+        ),
       ),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? AppType.captionMedium.copyWith(
+                color: primary,
+                fontWeight: FontWeight.w600,
+              )
+            : AppType.captionMedium.copyWith(color: muted),
+      ),
+    ),
+    navigationRailTheme: NavigationRailThemeData(
+      backgroundColor: panel,
+      indicatorColor: Colors.transparent,
+      selectedIconTheme: IconThemeData(size: Sizes.icon, color: primary),
+      unselectedIconTheme: IconThemeData(size: Sizes.icon, color: muted),
+      selectedLabelTextStyle: AppType.captionMedium.copyWith(
+        color: primary,
+        fontWeight: FontWeight.w600,
+      ),
+      unselectedLabelTextStyle: AppType.captionMedium.copyWith(color: muted),
     ),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: ink,
@@ -503,14 +528,13 @@ ThemeData buildAppTheme(Brightness brightness, {Color seed = _brand}) {
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: panel,
       surfaceTintColor: Colors.transparent,
-      // Authora's one popup style has its own header and no drag handle.
       showDragHandle: false,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.lg)),
       ),
     ),
     dividerTheme: DividerThemeData(
-      color: scheme.outlineVariant.withValues(alpha: .6),
+      color: scheme.outlineVariant,
       thickness: 1,
       space: 1,
     ),

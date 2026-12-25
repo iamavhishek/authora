@@ -5,7 +5,7 @@ import 'package:authora/presentation/security/bloc/mutation/security_mutation_bl
 import 'package:authora/presentation/security/bloc/query/security_query_bloc.dart';
 import 'package:authora/presentation/security/bloc/query/security_query_event.dart';
 import 'package:authora/ui/core/design/app_tile.dart';
-import 'package:authora/ui/features/settings/views/security_settings_page.dart';
+import 'package:authora/ui/features/settings/views/settings_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -40,7 +40,7 @@ Future<void> _pumpSecurityPage(
           child: MaterialApp(
             localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            home: SecuritySettingsPage(),
+            home: SettingsScreen(),
           ),
         ),
       ),
@@ -52,7 +52,7 @@ Future<void> _pumpSecurityPage(
 void main() {
   test('security copy no longer mentions an app PIN', () {
     final en = AppLocalizationsEn();
-    expect(en.biometricsTitle, 'Screen lock or biometrics');
+    expect(en.requireDeviceAuth, 'App lock');
     expect(en.biometricsSettingHint, isNotEmpty);
   });
 
@@ -87,7 +87,7 @@ void main() {
 
     await _pumpSecurityPage(tester, repository);
 
-    expect(find.text('Security'), findsOneWidget);
+    expect(find.text('App lock'), findsOneWidget);
     final toggle = find.byKey(const ValueKey('biometric-setting'));
     await tester.ensureVisible(toggle);
     expect(toggle, findsOneWidget);

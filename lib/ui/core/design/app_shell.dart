@@ -10,6 +10,9 @@ final ValueNotifier<bool> appNavigationVisible = ValueNotifier(true);
 
 /// Top-level navigation frame: a bottom [NavigationBar] on compact widths and
 /// a [NavigationRail] from the medium breakpoint up.
+///
+/// Three destinations, one per intent: use codes, protect against losing them,
+/// change how the app behaves. Tags are a filter on Codes, not a place.
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.navigationShell});
 
@@ -25,14 +28,20 @@ class AppShell extends StatelessWidget {
     final l10n = context.l10n;
     final destinations = [
       (icon: LucideIcons.keyRound, label: l10n.navCodes),
-      (icon: LucideIcons.tag, label: l10n.navTags),
-      (icon: LucideIcons.arrowDownUp, label: l10n.navBackup),
+      (icon: LucideIcons.databaseBackup, label: l10n.navBackup),
       (icon: LucideIcons.settings, label: l10n.settingsTitle),
     ];
-    return ValueListenableBuilder<bool>(
-      valueListenable: appNavigationVisible,
-      builder: (context, visible, _) =>
-          _frame(context, destinations, showNavigation: visible),
+    // Back from another tab returns to Codes; only Codes leaves the app.
+    return PopScope(
+      canPop: navigationShell.currentIndex == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) navigationShell.goBranch(0);
+      },
+      child: ValueListenableBuilder<bool>(
+        valueListenable: appNavigationVisible,
+        builder: (context, visible, _) =>
+            _frame(context, destinations, showNavigation: visible),
+      ),
     );
   }
 
@@ -69,13 +78,19 @@ class AppShell extends StatelessWidget {
     if (!showNavigation) return Scaffold(body: navigationShell);
     return Scaffold(
       body: navigationShell,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: navigationShell.currentIndex,
-        onDestinationSelected: _select,
-        destinations: [
-          for (final d in destinations)
-            NavigationDestination(icon: Icon(d.icon), label: d.label),
-        ],
+      bottomNavigationBar: DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: context.colors.border)),
+        ),
+        child: NavigationBar(
+          selectedIndex: navigationShell.currentIndex,
+          onDestinationSelected: _select,
+          destinations: [
+            for (final d in destinations)
+              NavigationDestination(icon: Icon(d.icon), label: d.label),
+          ],
+        ),
       ),
     );
   }
