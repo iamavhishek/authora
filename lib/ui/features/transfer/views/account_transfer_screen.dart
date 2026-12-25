@@ -1,5 +1,5 @@
 import 'package:authora/core/l10n/l10n_helpers.dart';
-import 'package:authora/core/router/route_paths.dart';
+import 'package:authora/core/router/route_names.dart';
 import 'package:authora/core/security/native_interaction_tracker.dart';
 import 'package:authora/data/repositories/security_repository.dart';
 import 'package:authora/data/services/opened_transfer_service.dart';
@@ -17,16 +17,19 @@ import 'package:authora/presentation/transfer/bloc/mutation/transfer_mutation_st
 import 'package:authora/presentation/transfer/bloc/query/transfer_query_bloc.dart';
 import 'package:authora/presentation/transfer/bloc/query/transfer_query_event.dart';
 import 'package:authora/presentation/transfer/bloc/query/transfer_query_state.dart';
+import 'package:authora/ui/core/adaptive_popup.dart';
 import 'package:authora/ui/core/design/app_dialog.dart';
 import 'package:authora/ui/core/design/app_banner.dart';
 import 'package:authora/ui/core/design/app_shell.dart';
 import 'package:authora/ui/core/design/app_group.dart';
-import 'package:authora/ui/core/design/app_section_header.dart';
+import 'package:authora/ui/core/design/app_page.dart';
+import 'package:authora/ui/core/design/app_section.dart';
+import 'package:authora/ui/core/design/app_empty_state.dart';
 import 'package:authora/ui/core/design/app_tile.dart';
 import 'package:authora/design_system/tokens.dart';
-import 'package:authora/ui/core/design/design_tokens.dart';
 import 'package:authora/ui/features/transfer/views/transfer_format_tile.dart';
 import 'package:authora/ui/features/transfer/views/transfer_password_dialog.dart';
+import 'package:authora/ui/core/design/app_message.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -122,7 +125,7 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
     bool vault = false,
   }) async {
     if (!context.mounted) return null;
-    return showDialog<String>(
+    return showAdaptivePopup<String>(
       context: context,
       builder: (_) => TransferPasswordDialog(
         creating: creating,
@@ -161,9 +164,7 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
           listener: (context, state) {
             _openPending();
             if (state.message != null) {
-              ScaffoldMessenger.of(context)
-                ..hideCurrentSnackBar()
-                ..showSnackBar(SnackBar(content: Text(_message(l10n, state))));
+              ScaffoldMessenger.of(context).showMessage(_message(l10n, state));
             }
             if (state.didImport) {
               context.read<AuthenticatorQueryBloc>().add(
@@ -178,317 +179,210 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
               context.read<TransferMutationBloc>().add(
                 const TransferMutationEvent.reset(),
               );
-              context.go(RoutePaths.home);
+              context.goNamed(RouteNames.home);
             }
           },
         ),
       ],
-      child: Scaffold(
-        appBar: AppBar(title: Text(l10n.transferTitle)),
-        body: SafeArea(
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 680),
-              child: BlocBuilder<TransferQueryBloc, TransferQueryState>(
-                builder: (context, queryState) {
-                  return BlocBuilder<
-                    TransferMutationBloc,
-                    TransferMutationState
-                  >(
-                    builder: (context, mutationState) {
-                      final busy =
-                          queryState.status == TransferQueryStatus.loading ||
-                          mutationState.status ==
-                              TransferMutationStatus.inProgress;
-                      if (queryState.status == TransferQueryStatus.loaded) {
-                        return Column(
-                          children: [
-                            Expanded(
-                              child: CustomScrollView(
-                                slivers: [
-                                  SliverPadding(
-                                    padding: const EdgeInsets.fromLTRB(
-                                      16,
-                                      16,
-                                      16,
-                                      8,
-                                    ),
-                                    sliver: SliverToBoxAdapter(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            l10n.transferReview,
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .headlineSmall,
-                                          ),
-                                          const SizedBox(height: 12),
-                                          Text(l10n.transferReviewHint),
-                                          if (queryState.preview.isEmpty) ...[
-                                            const SizedBox(height: 16),
-                                            Text(l10n.transferEmpty),
-                                          ],
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                  SliverPadding(
-                                    padding: const EdgeInsets.fromLTRB(
-                                      16,
-                                      0,
-                                      16,
-                                      24,
-                                    ),
-                                    sliver: SliverToBoxAdapter(
-                                      child: AppGroup(
-                                        children: [
-                                          for (final account
-                                              in queryState.preview)
-                                            AppTile.value(
-                                              title: account.issuer,
-                                              subtitle: account.label,
-                                              trailingValue: account.kind
-                                                  .toUpperCase(),
-                                            ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Container(
-                              width: double.infinity,
-                              decoration: BoxDecoration(
-                                color: Theme.of(context)
-                                    .scaffoldBackgroundColor,
-                                border: Border(
-                                  top: BorderSide(
-                                    color: Theme.of(context).dividerColor,
-                                  ),
-                                ),
-                              ),
-                              padding: const EdgeInsets.all(24),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  if (busy) ...[
-                                    const LinearProgressIndicator(),
-                                    const SizedBox(height: 16),
-                                  ],
-                                  Row(
-                                    children: [
-                                      TextButton(
-                                        onPressed: busy
-                                            ? null
-                                            : () => _cancel(context),
-                                        child: Text(l10n.transferCancel),
-                                      ),
-                                      const SizedBox(width: 16),
-                                      Expanded(
-                                        child: FilledButton.icon(
-                                          onPressed:
-                                              busy || queryState.preview.isEmpty
-                                              ? null
-                                              : () => context
-                                                    .read<
-                                                      TransferMutationBloc
-                                                    >()
-                                                    .add(
-                                                      const TransferMutationEvent.confirmImport(),
-                                                    ),
-                                          icon: const Icon(
-                                            LucideIcons.check,
-                                          ),
-                                          label: Text(l10n.transferConfirm),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        );
-                      }
-                      final message =
-                          mutationState.message ?? queryState.errorMessage;
-                      return ListView(
-                        padding: const EdgeInsets.all(20),
-                        children: [
-                          if (busy) ...[
-                            const LinearProgressIndicator(),
-                            const SizedBox(height: 12),
-                            Text(l10n.transferBusy),
-                            const SizedBox(height: 20),
-                          ],
-                          if (message != null) ...[
-                            Semantics(
-                              liveRegion: true,
-                              child: Card(
-                                child: Padding(
-                                  padding: const EdgeInsets.all(16),
-                                  child: Text(
-                                    _message(
-                                      l10n,
-                                      mutationState,
-                                      fallback: message,
-                                    ),
-                                    style: TextStyle(
-                                      color:
-                                          mutationState.status ==
-                                                  TransferMutationStatus
-                                                      .failure ||
-                                              queryState.status ==
-                                                  TransferQueryStatus.error
-                                          ? Theme.of(
-                                              context,
-                                            ).colorScheme.error
-                                          : null,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 20),
-                          ],
-                          Text(
-                            l10n.transferSubtitle,
-                            style: TextStyle(
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurfaceVariant,
-                            ),
+      child: BlocBuilder<TransferQueryBloc, TransferQueryState>(
+        builder: (context, query) =>
+            BlocBuilder<TransferMutationBloc, TransferMutationState>(
+              builder: (context, mutation) {
+                final busy =
+                    query.status == TransferQueryStatus.loading ||
+                    mutation.status == TransferMutationStatus.inProgress;
+                return query.status == TransferQueryStatus.loaded
+                    ? _review(context, query, busy: busy)
+                    : _overview(context, query, mutation, busy: busy);
+              },
+            ),
+      ),
+    );
+  }
+
+  /// The file's accounts, checked by the person before anything is saved.
+  Widget _review(
+    BuildContext context,
+    TransferQueryState query, {
+    required bool busy,
+  }) {
+    final l10n = context.l10n;
+    // Back cancels the review, like the Cancel button.
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && !busy) _cancel(context);
+      },
+      child: AppPage(
+        title: l10n.transferReview,
+        bottomAction: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (busy) ...[
+              const LinearProgressIndicator(),
+              const SizedBox(height: Space.s2),
+            ],
+            Row(
+              spacing: Space.s2,
+              children: [
+                TextButton(
+                  onPressed: busy ? null : () => _cancel(context),
+                  child: Text(l10n.transferCancel),
+                ),
+                Expanded(
+                  child: FilledButton(
+                    onPressed: busy || query.preview.isEmpty
+                        ? null
+                        : () => context.read<TransferMutationBloc>().add(
+                            const TransferMutationEvent.confirmImport(),
                           ),
-                          const SizedBox(height: AppSpace.xl),
-                          AppSectionHeader(l10n.transferExportSection),
-                          _RecommendedExportCard(
-                            title: l10n.encryptedTransferTitle,
-                            hint: l10n.encryptedTransferHint,
-                            badge: l10n.recommendedBackup,
-                            action: l10n.transferExport,
-                            onExport: busy
-                                ? null
-                                : () => _export(
-                                    context,
-                                    TransferFormat.authora,
-                                  ),
-                          ),
-                          const SizedBox(height: AppSpace.xl),
-                          AppSectionHeader(l10n.otherExportFormats),
-                          AppGroup(
-                            children: [
-                              TransferFormatTile(
-                                icon: LucideIcons.braces,
-                                title: l10n.transferJson,
-                                subtitle: l10n.transferJsonHint,
-                                onTap: busy
-                                    ? null
-                                    : () =>
-                                          _export(context, TransferFormat.json),
-                              ),
-                              TransferFormatTile(
-                                icon: LucideIcons.database,
-                                title: l10n.transferSql,
-                                subtitle: l10n.transferSqlHint,
-                                onTap: busy
-                                    ? null
-                                    : () =>
-                                          _export(context, TransferFormat.sql),
-                              ),
-                              TransferFormatTile(
-                                icon: LucideIcons.fileText,
-                                title: l10n.transferText,
-                                subtitle: l10n.transferTextHint,
-                                onTap: busy
-                                    ? null
-                                    : () =>
-                                          _export(context, TransferFormat.txt),
-                              ),
-                              TransferFormatTile(
-                                icon: LucideIcons.qrCode,
-                                title: l10n.transferHtml,
-                                subtitle: l10n.transferHtmlHint,
-                                onTap: busy
-                                    ? null
-                                    : () =>
-                                          _export(context, TransferFormat.html),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: Space.s2),
-                          AppBanner(message: l10n.readableExportHint),
-                          const SizedBox(height: AppSpace.xl),
-                          AppSectionHeader(l10n.transferImportSection),
-                          AppGroup(
-                            children: [
-                              AppTile.navigation(
-                                icon: LucideIcons.folderOpen,
-                                title: l10n.transferChooseFile,
-                                subtitle: l10n.transferImportHint,
-                                onTap: busy
-                                    ? null
-                                    : () =>
-                                          context.read<TransferQueryBloc>().add(
-                                            TransferQueryEvent.preview(
-                                              requestPassword: () =>
-                                                  _password(context, false),
-                                            ),
-                                          ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: AppSpace.xl),
-                          AppSectionHeader(l10n.transferDemo),
-                          const SizedBox(height: AppSpace.sm),
-                          Text(l10n.transferDemoHint),
-                          const SizedBox(height: AppSpace.md),
-                          Wrap(
-                            spacing: 12,
-                            runSpacing: 12,
-                            children: [
-                              OutlinedButton.icon(
-                                onPressed: busy
-                                    ? null
-                                    : () => context
-                                          .read<TransferMutationBloc>()
-                                          .add(
-                                            const TransferMutationEvent.export(
-                                              TransferFormat.json,
-                                              demo: true,
-                                            ),
-                                          ),
-                                icon: const Icon(LucideIcons.download),
-                                label: Text(l10n.transferDemoJson),
-                              ),
-                              OutlinedButton.icon(
-                                onPressed: busy
-                                    ? null
-                                    : () => context
-                                          .read<TransferMutationBloc>()
-                                          .add(
-                                            const TransferMutationEvent.export(
-                                              TransferFormat.sql,
-                                              demo: true,
-                                            ),
-                                          ),
-                                icon: const Icon(LucideIcons.download),
-                                label: Text(l10n.transferDemoSql),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 24),
-                        ],
-                      );
-                    },
-                  );
-                },
+                    child: Text(l10n.transferConfirm),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        child: query.preview.isEmpty
+            ? AppEmptyState(
+                icon: LucideIcons.fileSearch,
+                title: l10n.transferReview,
+                message: l10n.transferEmpty,
+              )
+            : AppPageList(
+                children: [
+                  Text(
+                    l10n.transferReviewHint,
+                    style: context.text.bodyMedium?.copyWith(
+                      color: context.colors.textSecondary,
+                    ),
+                  ),
+                  AppGroup(
+                    children: [
+                      for (final account in query.preview)
+                        AppTile.value(
+                          title: account.issuer,
+                          subtitle: account.label,
+                          trailingValue: account.kind.toUpperCase(),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+      ),
+    );
+  }
+
+  /// Ordered by how good the choice is: the safe backup first, then restoring
+  /// one, then formats anyone can read, then sample files.
+  Widget _overview(
+    BuildContext context,
+    TransferQueryState query,
+    TransferMutationState mutation, {
+    required bool busy,
+  }) {
+    final l10n = context.l10n;
+    final message = mutation.message ?? query.errorMessage;
+    final failed =
+        mutation.status == TransferMutationStatus.failure ||
+        query.status == TransferQueryStatus.error;
+    VoidCallback? export(TransferFormat format) =>
+        busy ? null : () => _export(context, format);
+    VoidCallback? sample(TransferFormat format) => busy
+        ? null
+        : () => context.read<TransferMutationBloc>().add(
+            TransferMutationEvent.export(format, demo: true),
+          );
+    return AppPage(
+      title: l10n.navBackup,
+      child: AppPageList(
+        children: [
+          if (busy)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.s1,
+              children: [
+                const LinearProgressIndicator(),
+                Text(l10n.transferBusy),
+              ],
+            ),
+          if (message != null)
+            Semantics(
+              liveRegion: true,
+              child: AppBanner(
+                tone: failed ? AppBannerTone.danger : AppBannerTone.info,
+                message: _message(l10n, mutation, fallback: message),
               ),
             ),
+          _EncryptedBackupCard(onExport: export(TransferFormat.authora)),
+          AppSection(
+            title: l10n.transferImportSection,
+            children: [
+              AppTile.navigation(
+                icon: LucideIcons.folderOpen,
+                title: l10n.transferChooseFile,
+                subtitle: l10n.transferImportHint,
+                enabled: !busy,
+                onTap: () => context.read<TransferQueryBloc>().add(
+                  TransferQueryEvent.preview(
+                    requestPassword: () => _password(context, false),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ),
+          AppSection(
+            title: l10n.otherExportFormats,
+            notice: Padding(
+              padding: const EdgeInsets.only(bottom: Space.s1),
+              child: AppBanner(message: l10n.readableExportHint),
+            ),
+            children: [
+              TransferFormatTile(
+                icon: LucideIcons.braces,
+                title: l10n.transferJson,
+                subtitle: l10n.transferJsonHint,
+                onTap: export(TransferFormat.json),
+              ),
+              TransferFormatTile(
+                icon: LucideIcons.database,
+                title: l10n.transferSql,
+                subtitle: l10n.transferSqlHint,
+                onTap: export(TransferFormat.sql),
+              ),
+              TransferFormatTile(
+                icon: LucideIcons.fileText,
+                title: l10n.transferText,
+                subtitle: l10n.transferTextHint,
+                onTap: export(TransferFormat.txt),
+              ),
+              TransferFormatTile(
+                icon: LucideIcons.qrCode,
+                title: l10n.transferHtml,
+                subtitle: l10n.transferHtmlHint,
+                onTap: export(TransferFormat.html),
+              ),
+            ],
+          ),
+          AppSection(
+            title: l10n.transferDemo,
+            footer: l10n.transferDemoHint,
+            children: [
+              AppTile.action(
+                icon: LucideIcons.download,
+                title: l10n.transferDemoJson,
+                enabled: !busy,
+                onTap: sample(TransferFormat.json),
+              ),
+              AppTile.action(
+                icon: LucideIcons.download,
+                title: l10n.transferDemoSql,
+                enabled: !busy,
+                onTap: sample(TransferFormat.sql),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -536,80 +430,37 @@ class _AccountTransferScreenState extends State<AccountTransferScreen> {
   }
 }
 
-/// Promoted backup option: brand-outlined card with its own export action.
-class _RecommendedExportCard extends StatelessWidget {
-  const _RecommendedExportCard({
-    required this.title,
-    required this.hint,
-    required this.badge,
-    required this.action,
-    required this.onExport,
-  });
+/// The one backup most people should make. It carries the page's only filled
+/// button, so it reads as the default without a "recommended" sticker.
+class _EncryptedBackupCard extends StatelessWidget {
+  const _EncryptedBackupCard({required this.onExport});
 
-  final String title;
-  final String hint;
-  final String badge;
-  final String action;
   final VoidCallback? onExport;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = context.scheme;
-    return Material(
-      color: scheme.surfaceContainerLow,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Radii.md),
-        side: BorderSide(color: scheme.primary, width: 2),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onExport,
-        child: Padding(
-          padding: const EdgeInsets.all(Space.s2),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: Space.s1,
-            children: [
-              Row(
-                spacing: Space.s2,
-                children: [
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: scheme.primary,
-                      borderRadius: BorderRadius.circular(Radii.sm),
-                    ),
-                    child: SizedBox.square(
-                      dimension: Sizes.controlMd,
-                      child: Icon(
-                        LucideIcons.lockKeyhole,
-                        color: scheme.onPrimary,
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    child: Text(title, style: context.text.titleMedium),
-                  ),
-                ],
+    final l10n = context.l10n;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(Space.s2),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l10n.encryptedTransferTitle, style: context.text.titleMedium),
+            const SizedBox(height: Space.s1 / 2),
+            Text(
+              l10n.encryptedTransferHint,
+              style: context.text.bodyMedium?.copyWith(
+                color: context.colors.textSecondary,
               ),
-              Text(
-                badge,
-                style: context.text.labelMedium?.copyWith(
-                  color: context.colors.success,
-                ),
-              ),
-              Text(
-                hint,
-                style: context.text.bodyMedium?.copyWith(
-                  color: context.colors.textSecondary,
-                ),
-              ),
-              FilledButton.icon(
-                onPressed: onExport,
-                icon: const Icon(LucideIcons.download),
-                label: Text(action),
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(height: Space.s2),
+            FilledButton.icon(
+              onPressed: onExport,
+              icon: const Icon(LucideIcons.lockKeyhole),
+              label: Text(l10n.transferExport),
+            ),
+          ],
         ),
       ),
     );

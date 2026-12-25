@@ -12,12 +12,6 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get transferTitle => 'Export & import';
-
-  @override
-  String get transferSubtitle => 'Back up accounts or bring them into Authora';
-
-  @override
   String get transferWarning =>
       'JSON, SQL, text and HTML exports are not encrypted. Choose .authora for password-encrypted backups. Anyone with a readable export can generate your codes. Keep it private. Stored PINs and accounts in Trash are not exported.';
 
@@ -56,7 +50,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transferChooseFile => 'Choose a backup file';
 
   @override
-  String get transferDemo => 'Import demos';
+  String get transferDemo => 'Sample files';
 
   @override
   String get transferDemoHint =>
@@ -159,31 +153,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTitle => 'Settings';
 
   @override
-  String get settingsSecuritySubtitle => 'App lock and biometrics';
-
-  @override
-  String get settingsPrivacySubtitle => 'Screen privacy and online icons';
-
-  @override
-  String get settingsCodesDisplaySubtitle => 'Hide, preview and copy codes';
-
-  @override
-  String get settingsAppearanceSubtitle => 'Theme, accent color and layout';
-
-  @override
-  String get settingsDataSubtitle => 'Tags, export & import and trash';
-
-  @override
-  String get settingsAboutSubtitle => 'Version, storage and credits';
-
-  @override
-  String get appearanceSection => 'Appearance';
-
-  @override
   String get appTheme => 'App theme';
-
-  @override
-  String get appThemeSubtitle => 'Choose how Authora looks';
 
   @override
   String get themeSystem => 'System';
@@ -198,52 +168,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accentColor => 'Accent color';
 
   @override
-  String get showMoreColors => 'Show more';
-
-  @override
-  String get showLessColors => 'Show less';
-
-  @override
-  String get accentDevice => 'Device';
-
-  @override
-  String get accentEmerald => 'Emerald';
-
-  @override
-  String get accentMint => 'Mint';
-
-  @override
-  String get accentCyan => 'Cyan';
-
-  @override
-  String get accentOcean => 'Ocean';
-
-  @override
-  String get accentIndigo => 'Indigo';
-
-  @override
-  String get accentViolet => 'Violet';
-
-  @override
-  String get accentPurple => 'Purple';
-
-  @override
-  String get accentMagenta => 'Magenta';
-
-  @override
-  String get accentSunset => 'Sunset';
-
-  @override
-  String get accentAmber => 'Amber';
-
-  @override
-  String get accentRose => 'Rose';
-
-  @override
-  String get accentCrimson => 'Crimson';
-
-  @override
-  String get securityPrivacySection => 'SECURITY & PRIVACY';
+  String get securityPrivacySection => 'Security & privacy';
 
   @override
   String get requireDeviceAuth => 'App lock';
@@ -270,7 +195,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hideCodes => 'Hide verification codes';
 
   @override
-  String get hideCodesSubtitle => 'Display codes as ### ###';
+  String get hideCodesSubtitle => 'Show dots instead of digits';
 
   @override
   String get showNextCode => 'Show next code';
@@ -278,9 +203,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get showNextCodeSubtitle =>
       'Preview the code coming after the current one';
-
-  @override
-  String get dataSection => 'Data';
 
   @override
   String get trashSubtitle => 'Restore or permanently delete accounts';
@@ -300,13 +222,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get languageSection => 'Language';
-
-  @override
   String get appLanguage => 'App language';
-
-  @override
-  String get appLanguageSubtitle => 'Choose your preferred language';
 
   @override
   String get languageSystem => 'System';
@@ -330,8 +246,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tapToCopy => 'Tap a code to copy it';
 
   @override
-  String get tapToCopySubtitle =>
-      'Tap the next code to copy it, or elsewhere for the current code. Enabling requires authentication.';
+  String get tapToCopySubtitle => 'Tap anywhere on an account to copy its code';
 
   @override
   String get msgAuthTapToCopy => 'Authenticate to enable tap to copy.';
@@ -343,8 +258,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get showAccountName => 'Show account name';
 
   @override
-  String get showAccountNameSubtitle =>
-      'Display the username or email below each code. Enabling requires authentication.';
+  String get showAccountNameSubtitle => 'Username or email next to each code';
 
   @override
   String get msgAuthShowAccountNames => 'Authenticate to show account names.';
@@ -363,36 +277,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sortOldest => 'Added date · oldest first';
-
-  @override
-  String get accentForest => 'Forest';
-
-  @override
-  String get accentOlive => 'Olive';
-
-  @override
-  String get accentLime => 'Lime';
-
-  @override
-  String get accentTurquoise => 'Turquoise';
-
-  @override
-  String get accentSky => 'Sky';
-
-  @override
-  String get accentNavy => 'Navy';
-
-  @override
-  String get accentLavender => 'Lavender';
-
-  @override
-  String get accentCoral => 'Coral';
-
-  @override
-  String get accentCopper => 'Copper';
-
-  @override
-  String get accentSlate => 'Slate';
 
   @override
   String get searchAccounts => 'Search accounts';
@@ -549,10 +433,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingSampleCode => 'Demo code · not for signing in';
 
   @override
-  String get onboardingSettingsHint =>
-      'You can change these anytime in Settings.';
-
-  @override
   String get welcomeDesc => 'Secure verification codes for all your accounts.';
 
   @override
@@ -573,10 +453,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privateByDesign => 'Private by design';
 
   @override
-  String get privateByDesignDesc =>
-      'Your account keys stay encrypted on this device. No account or cloud required.';
-
-  @override
   String get worksOffline => 'Works offline';
 
   @override
@@ -591,11 +467,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Use screen privacy and device authentication.';
 
   @override
-  String get makeItYours => 'Make it yours';
+  String get makeItYours => 'Language and theme';
 
   @override
-  String get makeItYoursDesc =>
-      'A few preferences to make Authora feel like yours.';
+  String get makeItYoursDesc => 'You can change both later in Settings.';
 
   @override
   String get setProtection => 'Protect your accounts';
@@ -690,9 +565,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your secret stays encrypted on this device';
 
   @override
-  String get closeAction => 'Close';
-
-  @override
   String get scanQr => 'Scan QR';
 
   @override
@@ -708,13 +580,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get qrCodeAction => 'Show QR code';
 
   @override
-  String get addTagAction => 'Add tag';
+  String get addTagAction => 'Edit tags';
 
   @override
   String get tagsLabel => 'Tags';
 
   @override
-  String get addNewTag => 'Add new';
+  String get addNewTag => 'New tag';
 
   @override
   String get tagName => 'Tag name';
@@ -727,9 +599,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get allTags => 'All';
-
-  @override
-  String get accountLayout => 'Account layout';
 
   @override
   String get showGridView => 'Grid view';
@@ -1040,9 +909,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountIcon => 'Account icon';
 
   @override
-  String get changeIcon => 'Change icon';
-
-  @override
   String get searchIcons => 'Search icons';
 
   @override
@@ -1145,7 +1011,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter the password used to encrypt this export.';
 
   @override
-  String get encryptedTransferTitle => 'Encrypted .authora';
+  String get encryptedTransferTitle => 'Encrypted backup (.authora)';
 
   @override
   String get encryptedTransferHint =>
@@ -1272,26 +1138,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get manualKeyHint => 'Type or paste a setup key.';
 
   @override
-  String get securitySection => 'Security';
-
-  @override
-  String get biometricsTitle => 'Screen lock or biometrics';
-
-  @override
   String get biometricsSettingHint =>
       'Use your screen lock, fingerprint, or face to unlock Authora.';
 
   @override
-  String get privacySection => 'Privacy';
-
-  @override
-  String get codesDisplaySection => 'Codes & display';
-
-  @override
-  String get recommendedBackup => 'Recommended for backups';
-
-  @override
-  String get otherExportFormats => 'Other export formats';
+  String get otherExportFormats => 'Unencrypted exports';
 
   @override
   String get readableExportHint =>
@@ -1326,56 +1177,67 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vaultResetConfirmAction => 'Reset and set up again';
 
   @override
-  String get accountMenuManageSection => 'Manage';
-
-  @override
-  String get accountMenuShareSection => 'Share';
-
-  @override
-  String get accountMenuDangerSection => 'Danger';
-
-  @override
-  String get transferExportSection => 'Export';
-
-  @override
   String get transferImportSection => 'Import';
 
   @override
   String get navCodes => 'Codes';
 
   @override
-  String get navTags => 'Tags';
-
-  @override
   String get navBackup => 'Backup';
-
-  @override
-  String get appLockOn => 'App lock on';
-
-  @override
-  String get appLockOff => 'App lock off';
-
-  @override
-  String get settingsGroupProtection => 'Protection';
-
-  @override
-  String get settingsGroupPersonalize => 'Personalize';
-
-  @override
-  String get settingsGroupDataInfo => 'Data and info';
-
-  @override
-  String copyCodeTooltip(String issuer) {
-    return 'Copy $issuer code';
-  }
 
   @override
   String get skipAction => 'Skip';
 
   @override
-  String get advancedOptions => 'Advanced options';
-
-  @override
   String get transferWrongFilePassword =>
       'Incorrect password or damaged .authora file.';
+
+  @override
+  String get settingsGroupAccounts => 'Accounts';
+
+  @override
+  String get settingsGroupGeneral => 'General';
+
+  @override
+  String accountOptions(String issuer) {
+    return 'Options for $issuer';
+  }
+
+  @override
+  String get tagNameRequired => 'Enter a tag name';
+
+  @override
+  String get automaticIconHint => 'Matched to the service name';
+
+  @override
+  String get noIconsFoundHint => 'Try a shorter name.';
+
+  @override
+  String get codeSettings => 'Code settings';
+
+  @override
+  String get codeSettingsHint =>
+      'Only change these if the service tells you to';
+
+  @override
+  String get codeSettingsLockedHint =>
+      'Set by the service. To change them, add the account again.';
+
+  @override
+  String get kindTime => 'Time-based';
+
+  @override
+  String get kindCounter => 'Counter';
+
+  @override
+  String get kindTimeHint =>
+      'A new code every few seconds. Most services use this.';
+
+  @override
+  String get kindCounterHint => 'A new code each time you ask for one.';
+
+  @override
+  String optionalField(String label) {
+    return '$label (optional)';
+  }
 }

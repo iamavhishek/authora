@@ -1,10 +1,12 @@
+import 'package:authora/ui/core/adaptive_popup.dart';
 import 'package:authora/design_system/tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Shared title / message / actions layout for confirmations.
 ///
-/// Cancel is a text button on the left, the primary action a filled button on
-/// the right. Destructive confirmations use the error color.
+/// Centered, unlike sheets: it interrupts, so it should not appear under the
+/// thumb that is already tapping. Buttons are stacked at full width so long
+/// labels always fit, and the button names the action instead of saying "OK".
 class AppDialogScaffold extends StatelessWidget {
   const AppDialogScaffold({
     super.key,
@@ -39,67 +41,70 @@ class AppDialogScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return AlertDialog(
-      scrollable: true,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Radii.lg),
-      ),
-      icon: icon == null ? null : Icon(icon, size: Sizes.iconLg),
-      iconColor: destructive ? scheme.error : scheme.primary,
-      title: Text(title),
-      titlePadding: const EdgeInsets.fromLTRB(
-        Space.s3,
-        Space.s3,
-        Space.s3,
-        0,
-      ),
-      contentPadding: const EdgeInsets.fromLTRB(
-        Space.s3,
-        Space.s2,
-        Space.s3,
-        0,
-      ),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(message),
-          if (note case final note?) ...[
-            const SizedBox(height: Space.s2),
-            Text(
-              note,
-              style: context.text.bodyMedium?.copyWith(
-                color: context.colors.textSecondary,
+    return Dialog(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 400),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(Space.s3),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (icon case final icon?) ...[
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Icon(
+                    icon,
+                    size: Sizes.icon,
+                    color: destructive
+                        ? scheme.error
+                        : context.colors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: Space.s2),
+              ],
+              Semantics(
+                header: true,
+                child: Text(title, style: context.text.titleLarge),
               ),
-            ),
-          ],
-        ],
-      ),
-      actionsPadding: const EdgeInsets.fromLTRB(
-        Space.s3,
-        Space.s1,
-        Space.s3,
-        Space.s3,
-      ),
-      actionsAlignment: MainAxisAlignment.end,
-      actions: [
-        TextButton(
-          key: cancelKey,
-          onPressed: onCancel,
-          child: Text(cancelLabel),
+              const SizedBox(height: Space.s1),
+              Text(
+                message,
+                style: context.text.bodyLarge?.copyWith(
+                  color: context.colors.textSecondary,
+                ),
+              ),
+              if (note case final note?) ...[
+                const SizedBox(height: Space.s2),
+                Text(
+                  note,
+                  style: context.text.bodyMedium?.copyWith(
+                    color: context.colors.textSecondary,
+                  ),
+                ),
+              ],
+              const SizedBox(height: Space.s3),
+              FilledButton(
+                key: confirmKey,
+                style: destructive
+                    ? FilledButton.styleFrom(
+                        backgroundColor: scheme.error,
+                        foregroundColor: scheme.onError,
+                      )
+                    : null,
+                onPressed: onConfirm,
+                child: Text(confirmLabel),
+              ),
+              const SizedBox(height: Space.s1),
+              TextButton(
+                key: cancelKey,
+                onPressed: onCancel,
+                child: Text(cancelLabel),
+              ),
+            ],
+          ),
         ),
-        FilledButton(
-          key: confirmKey,
-          style: destructive
-              ? FilledButton.styleFrom(
-                  backgroundColor: scheme.error,
-                  foregroundColor: scheme.onError,
-                )
-              : null,
-          onPressed: onConfirm,
-          child: Text(confirmLabel),
-        ),
-      ],
+      ),
     );
   }
 }
@@ -118,11 +123,10 @@ Future<bool> showAppConfirmDialog(
   IconData? icon,
   Key? confirmKey,
   Key? cancelKey,
-  bool useRootNavigator = true,
 }) async {
   final confirmed = await showDialog<bool>(
-    context: context,
-    useRootNavigator: useRootNavigator,
+    context: popupNavigatorOf(context).context,
+    useRootNavigator: false,
     builder: (dialogContext) => AppDialogScaffold(
       icon: icon,
       title: title,

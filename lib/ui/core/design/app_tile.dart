@@ -7,12 +7,13 @@ enum _AppTileKind { toggle, navigation, value, action, info }
 /// The single row used across the app.
 ///
 /// Variants are selected through the named constructors. Every row shares the
-/// same typography, icon badge, height and disabled treatment.
+/// same typography, height and disabled treatment. Icons are plain and muted:
+/// they help the eye find a row, they are not decoration.
 class AppTile extends StatelessWidget {
   const AppTile.toggle({
     super.key,
     this.icon,
-    this.color,
+    this.leading,
     required this.title,
     this.subtitle,
     required this.value,
@@ -22,21 +23,21 @@ class AppTile extends StatelessWidget {
   }) : _kind = _AppTileKind.toggle,
        onTap = null,
        trailingValue = null,
-       trailingOverride = null,
+       trailing = null,
        destructive = false,
        selected = false;
 
   const AppTile.navigation({
     super.key,
     this.icon,
-    this.color,
+    this.leading,
     required this.title,
     this.subtitle,
     this.trailingValue,
     this.onTap,
     this.enabled = true,
     this.destructive = false,
-    this.trailingOverride,
+    this.trailing,
   }) : _kind = _AppTileKind.navigation,
        value = false,
        onChanged = null,
@@ -46,7 +47,7 @@ class AppTile extends StatelessWidget {
   const AppTile.value({
     super.key,
     this.icon,
-    this.color,
+    this.leading,
     required this.title,
     this.subtitle,
     required this.trailingValue,
@@ -57,20 +58,20 @@ class AppTile extends StatelessWidget {
        value = false,
        onChanged = null,
        onOpen = null,
-       trailingOverride = null,
+       trailing = null,
        selected = false;
 
   const AppTile.action({
     super.key,
     this.icon,
-    this.color,
+    this.leading,
     required this.title,
     this.subtitle,
     this.onTap,
     this.enabled = true,
     this.destructive = false,
     this.selected = false,
-    this.trailingOverride,
+    this.trailing,
   }) : _kind = _AppTileKind.action,
        value = false,
        onChanged = null,
@@ -80,7 +81,7 @@ class AppTile extends StatelessWidget {
   const AppTile.info({
     super.key,
     this.icon,
-    this.color,
+    this.leading,
     required this.title,
     this.subtitle,
   }) : _kind = _AppTileKind.info,
@@ -89,14 +90,17 @@ class AppTile extends StatelessWidget {
        onOpen = null,
        onTap = null,
        trailingValue = null,
-       trailingOverride = null,
+       trailing = null,
        destructive = false,
        selected = false,
        enabled = true;
 
   final _AppTileKind _kind;
   final IconData? icon;
-  final Color? color;
+
+  /// Replaces [icon] when the row stands for something with its own picture,
+  /// such as an account.
+  final Widget? leading;
   final String title;
   final String? subtitle;
   final bool value;
@@ -104,7 +108,7 @@ class AppTile extends StatelessWidget {
   final VoidCallback? onOpen;
   final VoidCallback? onTap;
   final String? trailingValue;
-  final Widget? trailingOverride;
+  final Widget? trailing;
   final bool destructive;
   final bool selected;
   final bool enabled;
@@ -114,94 +118,76 @@ class AppTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final accent = destructive ? scheme.error : (color ?? scheme.primary);
-    final titleStyle = context.text.titleMedium?.copyWith(
-      color: destructive
-          ? scheme.error
-          : selected
-          ? scheme.primary
-          : context.colors.textPrimary,
-    );
-    final subtitleStyle = context.text.bodyMedium?.copyWith(
-      color: context.colors.textSecondary,
-    );
-    final trailing = _kind == _AppTileKind.toggle
-        ? Semantics(
-            label: title,
-            child: Switch(
-              value: value,
-              onChanged: _disabled ? null : onChanged,
-            ),
-          )
-        : _buildTrailing(context);
+    final colors = context.colors;
+    final error = context.scheme.error;
+    final subtitle = this.subtitle;
+    final trailing = _buildTrailing(context);
+    final leading =
+        this.leading ??
+        (icon == null
+            ? null
+            : SizedBox(
+                width: Sizes.icon,
+                child: Icon(
+                  icon,
+                  size: Sizes.iconMd,
+                  color: destructive ? error : colors.textSecondary,
+                ),
+              ));
+    // A short title next to a long value (an email, a service name) shares the
+    // width evenly instead of overflowing.
+    final sharesWidth = _kind == _AppTileKind.value && subtitle == null;
 
-    final titleWidget = Text(title, style: titleStyle);
-    // Never truncate: some subtitles carry security guidance.
-    final subtitleText = subtitle;
-    final subtitleWidget = subtitleText == null
+    final onRowTap = _disabled
         ? null
-        : Text(subtitleText, style: subtitleStyle);
-
-    // With a subtitle, the title gets the full width and the trailing control
-    // sits on the subtitle line. Without one, the control shares the title line.
-    final Widget body;
-    if (subtitleWidget == null) {
-      body = Row(
-        children: [
-          Expanded(child: titleWidget),
-          if (trailing != null) ...[
-            const SizedBox(width: Space.s2),
-            trailing,
-          ],
-        ],
-      );
-    } else {
-      body = Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          titleWidget,
-          // 4 px optical: title and subtitle read as one text block.
-          const SizedBox(height: 4),
-          Row(
-            children: [
-              Expanded(child: subtitleWidget),
-              if (trailing != null) ...[
-                const SizedBox(width: Space.s2),
-                trailing,
-              ],
-            ],
-          ),
-        ],
-      );
-    }
-
-    final onRowTap = _kind == _AppTileKind.toggle
-        ? (_disabled ? null : (onOpen ?? () => onChanged?.call(!value)))
-        : (_disabled ? null : onTap);
+        : _kind == _AppTileKind.toggle
+        ? (onOpen ?? () => onChanged?.call(!value))
+        : onTap;
 
     return Opacity(
       opacity: _disabled ? .38 : 1,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: Sizes.rowMin),
-        child: InkWell(
-          onTap: onRowTap,
+      child: InkWell(
+        onTap: onRowTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: Sizes.rowMin),
           child: Padding(
-            padding: const EdgeInsets.all(Space.s2),
+            padding: const EdgeInsets.symmetric(
+              horizontal: Space.s2,
+              vertical: 12,
+            ),
             child: Row(
-              // Title-only rows have no text block to top-align with, so the
-              // icon, title and trailing control share one center line.
-              crossAxisAlignment: subtitleWidget == null
-                  ? CrossAxisAlignment.center
-                  : CrossAxisAlignment.start,
+              spacing: Space.s2,
               children: [
-                if (icon != null) ...[
-                  AppIconBadge(icon: icon!, color: accent),
-                  const SizedBox(width: Space.s2),
-                ],
-                Expanded(child: body),
+                ?leading,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        title,
+                        style: context.text.bodyLarge?.copyWith(
+                          fontWeight: FontWeight.w500,
+                          color: destructive
+                              ? error
+                              : selected
+                              ? context.scheme.primary
+                              : colors.textPrimary,
+                        ),
+                      ),
+                      // Never truncated: some subtitles carry security guidance.
+                      if (subtitle != null)
+                        Text(
+                          subtitle,
+                          style: context.text.bodyMedium?.copyWith(
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                if (trailing != null)
+                  sharesWidth ? Expanded(child: trailing) : trailing,
               ],
             ),
           ),
@@ -215,48 +201,32 @@ class AppTile extends StatelessWidget {
       color: context.colors.textSecondary,
     );
     return switch (_kind) {
-      _AppTileKind.toggle => null,
+      _AppTileKind.toggle => Semantics(
+        label: title,
+        child: Switch(value: value, onChanged: _disabled ? null : onChanged),
+      ),
       _AppTileKind.navigation =>
-        trailingOverride ??
+        trailing ??
             Row(
               mainAxisSize: MainAxisSize.min,
+              spacing: Space.s1 / 2,
               children: [
-                if (trailingValue case final value?) ...[
+                if (trailingValue case final value?)
                   Text(value, style: valueStyle),
-                  const SizedBox(width: Space.s1),
-                ],
                 Icon(
                   LucideIcons.chevronRight,
-                  size: Sizes.icon,
+                  size: Sizes.iconMd,
                   color: context.colors.textSecondary,
                 ),
               ],
             ),
-      _AppTileKind.value => Text(trailingValue!, style: valueStyle),
-      _AppTileKind.action => trailingOverride,
+      _AppTileKind.value => Text(
+        trailingValue!,
+        textAlign: TextAlign.end,
+        style: valueStyle,
+      ),
+      _AppTileKind.action => trailing,
       _AppTileKind.info => null,
     };
-  }
-}
-
-/// 40×40 rounded icon badge tinted with the accent at 12 %.
-class AppIconBadge extends StatelessWidget {
-  const AppIconBadge({super.key, required this.icon, this.color});
-
-  final IconData icon;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) {
-    final accent = color ?? Theme.of(context).colorScheme.primary;
-    return Container(
-      width: Sizes.controlMd,
-      height: Sizes.controlMd,
-      decoration: BoxDecoration(
-        color: accent.withValues(alpha: .12),
-        borderRadius: BorderRadius.circular(Radii.sm),
-      ),
-      child: Icon(icon, color: accent, size: Sizes.icon),
-    );
   }
 }

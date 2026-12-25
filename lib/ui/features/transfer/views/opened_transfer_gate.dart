@@ -1,10 +1,11 @@
-import 'package:authora/core/router/app_router.dart';
+import 'package:authora/core/router/route_names.dart';
 import 'package:authora/core/router/route_paths.dart';
 import 'package:authora/data/services/opened_transfer_service.dart';
 import 'package:authora/presentation/auth/bloc/auth_bloc.dart';
 import 'package:authora/presentation/auth/bloc/auth_state.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 class OpenedTransferGate extends StatefulWidget {
   const OpenedTransferGate({required this.child, super.key});
@@ -30,9 +31,9 @@ class _OpenedTransferGateState extends State<OpenedTransferGate> {
           security.onboardingComplete &&
           security.secretsAccessible &&
           !security.isLocked &&
-          appRouter.routeInformationProvider.value.uri.path !=
+          GoRouter.of(context).routeInformationProvider.value.uri.path !=
               RoutePaths.transfer) {
-        appRouter.go(RoutePaths.transfer);
+        context.goNamed(RouteNames.transfer);
       }
     });
     WidgetsBinding.instance.ensureVisualUpdate();

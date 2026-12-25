@@ -42,7 +42,7 @@ Future<void> _pumpTrigger(WidgetTester tester, {double width = 800}) async {
   addTearDown(tester.view.resetDevicePixelRatio);
   await tester.pumpWidget(
     MaterialApp(
-      theme: AppTheme.light('emerald'),
+      theme: AppTheme.light(),
       home: Builder(
         builder: (context) => Scaffold(
           body: TextButton(
@@ -81,7 +81,7 @@ void main() {
     String? result;
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.light('emerald'),
+        theme: AppTheme.light(),
         home: Builder(
           builder: (context) => Scaffold(
             body: TextButton(

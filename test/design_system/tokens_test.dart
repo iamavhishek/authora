@@ -38,8 +38,8 @@ void main() {
     }
   });
 
-  test('type scale uses grid sizes and grid line heights', () {
-    const allowedSizes = <double>[12, 14, 16, 24, 32, 40, 48, 64];
+  test('type scale uses few sizes and 4-pt line heights', () {
+    const allowedSizes = <double>[12, 14, 16, 20, 24, 28, 32, 44, 56];
     final slots = <String, TextStyle?>{
       'displayLarge': appTextTheme.displayLarge,
       'displayMedium': appTextTheme.displayMedium,
@@ -74,7 +74,7 @@ void main() {
         reason: '${entry.key} line height',
       );
       expect(
-        lineHeight.round() % 8,
+        lineHeight.round() % 4,
         0,
         reason: '${entry.key} line height',
       );
@@ -105,27 +105,43 @@ void main() {
       expect(theme.extension<AppColors>(), isNotNull);
       expect(theme.textTheme.bodyLarge?.fontSize, 16);
       expect(theme.textTheme.bodyLarge?.height, closeTo(1.5, .001));
-      expect(theme.iconTheme.size, Sizes.icon);
+      expect(theme.iconTheme.size, Sizes.iconMd);
       expect(theme.materialTapTargetSize, MaterialTapTargetSize.padded);
     }
   });
 
-  test('the accent seed drives the primary role', () {
-    const seed = Color(0xFF7557D3);
-    final theme = buildAppTheme(Brightness.light, seed: seed);
-    expect(theme.colorScheme.primary, seed);
-  });
+  test('one brand colour, readable on every surface it is used on', () {
+    double contrast(Color a, Color b) {
+      final x = a.computeLuminance() + .05;
+      final y = b.computeLuminance() + .05;
+      return x > y ? x / y : y / x;
+    }
 
-  test('AppTheme keeps the selectable accent palette', () {
-    expect(AppTheme.accentColors, contains('emerald'));
-    expect(
-      AppTheme.light('violet').colorScheme.primary,
-      AppTheme.accent('violet'),
-    );
-    expect(
-      AppTheme.dark('violet').colorScheme.primary,
-      AppTheme.accent('violet'),
-    );
+    for (final theme in [AppTheme.light(), AppTheme.dark()]) {
+      final scheme = theme.colorScheme;
+      final colors = theme.extension<AppColors>()!;
+      for (final surface in [
+        theme.scaffoldBackgroundColor,
+        scheme.surfaceContainerLow,
+      ]) {
+        for (final color in [
+          scheme.primary,
+          scheme.error,
+          colors.textPrimary,
+          colors.textSecondary,
+        ]) {
+          expect(contrast(color, surface), greaterThanOrEqualTo(4.5));
+        }
+      }
+      expect(
+        contrast(scheme.onPrimary, scheme.primary),
+        greaterThanOrEqualTo(4.5),
+      );
+      expect(
+        contrast(scheme.onSecondary, scheme.secondary),
+        greaterThanOrEqualTo(4.5),
+      );
+    }
   });
 
   test('buttons meet the 48 minimum height', () {

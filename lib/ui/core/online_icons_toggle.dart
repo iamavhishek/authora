@@ -21,7 +21,6 @@ class OnlineIconsToggle extends StatelessWidget {
   Widget build(BuildContext context) => AppTile.toggle(
     key: const ValueKey('online-service-icons-toggle'),
     icon: LucideIcons.globe,
-    color: Theme.of(context).colorScheme.primary,
     title: title,
     subtitle: description,
     value: enabled,
