@@ -296,7 +296,10 @@ class SecurityService {
     return SecurityDeferredSettings(
       hideCodes: values[_hideCodesKey] == 'true',
       showNextCode: values[_showNextCodeKey] == 'true',
-      tapToCopyEnabled: values[_tapToCopyKey] == 'true',
+      tapToCopyEnabled: _tapToCopy(
+        values[_tapToCopyKey],
+        codesHidden: values[_hideCodesKey] == 'true',
+      ),
       onlineIconsEnabled: values[_onlineIconsKey] == 'true',
       showAccountName: values[_showAccountNameKey] != 'false',
       accountSort: values[_accountSortKey] ?? 'oldest',
@@ -734,8 +737,17 @@ class SecurityService {
   Future<bool> isNextCodeShown() async =>
       await _storage.read(key: _showNextCodeKey) == 'true';
 
-  Future<bool> isTapToCopyEnabled() async =>
-      await _storage.read(key: _tapToCopyKey) == 'true';
+  Future<bool> isTapToCopyEnabled() async => _tapToCopy(
+    await _storage.read(key: _tapToCopyKey),
+    codesHidden: await areCodesHidden(),
+  );
+
+  /// On unless the person chose otherwise: tapping is the only way to copy.
+  ///
+  /// Copying a hidden code must stay an explicit, authenticated choice, so the
+  /// default never applies while codes are hidden.
+  static bool _tapToCopy(String? saved, {required bool codesHidden}) =>
+      saved == null ? !codesHidden : saved == 'true';
 
   Future<bool> isAccountNameShown() async =>
       await _storage.read(key: _showAccountNameKey) != 'false';

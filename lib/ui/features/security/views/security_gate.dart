@@ -9,7 +9,10 @@ import 'package:authora/presentation/auth/bloc/auth_event.dart';
 import 'package:authora/presentation/auth/bloc/auth_state.dart';
 import 'package:authora/ui/core/auth_error_text.dart';
 import 'package:authora/ui/core/authora_logo.dart';
+import 'package:authora/ui/core/adaptive_popup.dart';
+import 'package:authora/ui/core/design/app_banner.dart';
 import 'package:authora/ui/core/design/app_dialog.dart';
+import 'package:authora/ui/core/design/app_status_view.dart';
 import 'package:authora/ui/features/security/views/device_lock_removed_notice.dart';
 import 'package:authora/ui/features/security/views/vault_decrypting_screen.dart';
 import 'package:authora/ui/features/splash/views/splash_screen.dart';
@@ -29,7 +32,10 @@ class _SecurityGateState extends State<SecurityGate>
     with WidgetsBindingObserver {
   bool _splashComplete = false;
   bool _appMounted = false;
-  final _gateNavigator = GlobalKey<NavigatorState>();
+
+  /// The router's root navigator. The gate's prompts open on it, above the
+  /// lock screen; the app's own pages and sheets live in the shell below.
+  NavigatorState? _rootNavigator;
   final List<Route<dynamic>> _gateRoutes = [];
   SecurityRepository? _promptRepository;
   NativeInteractionTracker? _tracker;
@@ -39,6 +45,7 @@ class _SecurityGateState extends State<SecurityGate>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _rootNavigator = Navigator.of(context, rootNavigator: true);
     final repository = context.read<SecurityRepository>();
     if (!identical(repository, _promptRepository)) {
       _promptRepository?.setPasswordConfirmation(null);
@@ -67,12 +74,11 @@ class _SecurityGateState extends State<SecurityGate>
   }
 
   Future<String?> _requestVaultPassword() async {
-    final overlay = _gateNavigator.currentState?.overlay;
-    if (!mounted || overlay == null) return null;
-    // This navigator survives lock-screen/decryption transitions.
+    if (!mounted) return null;
+    // The root navigator survives lock-screen/decryption transitions.
     return _pushGateRoute<String>(
-      DialogRoute<String>(
-        context: overlay.context,
+      adaptivePopupRoute<String>(
+        context: context,
         builder: (_) =>
             const TransferPasswordDialog(creating: false, vault: true),
       ),
@@ -87,13 +93,11 @@ class _SecurityGateState extends State<SecurityGate>
       await Future<void>.delayed(const Duration(milliseconds: 100));
     }
     if (!mounted) return false;
-    final overlay = _gateNavigator.currentState?.overlay;
-    if (overlay == null) return false;
     final repository = context.read<SecurityRepository>();
     final result = await _pushGateRoute<String>(
-      DialogRoute<String>(
-        context: overlay.context,
-        barrierDismissible: false,
+      adaptivePopupRoute<String>(
+        context: context,
+        isDismissible: false,
         builder: (_) => TransferPasswordDialog(
           creating: false,
           vault: true,
@@ -107,7 +111,7 @@ class _SecurityGateState extends State<SecurityGate>
   /// Pushes a gate-owned dialog route while remembering it so a background lock
   /// can remove every open dialog instead of popping an arbitrary route.
   Future<T?> _pushGateRoute<T>(Route<T> route) async {
-    final navigator = _gateNavigator.currentState;
+    final navigator = _rootNavigator;
     if (navigator == null) return null;
     _gateRoutes.add(route);
     try {
@@ -121,7 +125,7 @@ class _SecurityGateState extends State<SecurityGate>
   /// the route's `popped` future (with its `currentResult`, i.e. null here), so
   /// the awaiting request resolves as a cancellation.
   void _dismissGateDialogs() {
-    final navigator = _gateNavigator.currentState;
+    final navigator = _rootNavigator;
     final routes = List<Route<dynamic>>.of(_gateRoutes);
     _gateRoutes.clear();
     if (navigator == null) return;
@@ -144,20 +148,18 @@ class _SecurityGateState extends State<SecurityGate>
     _tracker?.removeListener(_nativeInteractionFinished);
     _promptRepository?.setPasswordConfirmation(null);
     _promptRepository?.setPasswordRequester(null);
-    _dismissGateDialogs();
+    _gateRoutes.clear();
     _nativeCompletionCheck?.cancel();
     super.dispose();
   }
 
-  @override
-  Future<bool> didPopRoute() async {
-    if (_gateRoutes.isNotEmpty) {
-      final navigator = _gateNavigator.currentState;
-      if (navigator != null) {
-        // A busy gate dialog denies the pop through its PopScope; the back press
-        // is still consumed here so the app does not exit.
-        await navigator.maybePop();
-      }
+  /// Asked before the router, which would pop a page hidden by the gate.
+  Future<bool> _onBack() async {
+    final navigator = _rootNavigator;
+    if (navigator != null && navigator.canPop()) {
+      // A busy gate dialog denies the pop through its PopScope; the back press
+      // is still consumed here so the app does not exit.
+      await navigator.maybePop();
       return true;
     }
     // Never let a hidden router pop its stack while the gate covers it.
@@ -204,216 +206,58 @@ class _SecurityGateState extends State<SecurityGate>
   }
 
   @override
-  Widget build(
-    BuildContext context,
-  ) => Navigator(
-    key: _gateNavigator,
-    pages: [
-      MaterialPage<void>(
-        child: BlocBuilder<AuthBloc, AuthState>(
-          builder: (context, state) {
-            final page = state.page;
-            if (page == AuthPage.app || page == AuthPage.onboarding) {
-              _appMounted = true;
-            }
-            if (!_splashComplete || page == AuthPage.splash) {
-              return _withAppLayer(
-                overlay: SplashScreen(
-                  onComplete: () {
-                    if (mounted) setState(() => _splashComplete = true);
-                  },
+  Widget build(BuildContext context) => BackButtonListener(
+    onBackButtonPressed: _onBack,
+    child: BlocBuilder<AuthBloc, AuthState>(
+      builder: (context, state) {
+        final page = state.page;
+        if (page == AuthPage.app || page == AuthPage.onboarding) {
+          _appMounted = true;
+        }
+        if (!_splashComplete || page == AuthPage.splash) {
+          return _withAppLayer(
+            overlay: SplashScreen(
+              onComplete: () {
+                if (mounted) setState(() => _splashComplete = true);
+              },
+            ),
+            visible: false,
+          );
+        } else if (state.activity == AuthActivity.decrypting) {
+          return _withAppLayer(
+            overlay: const VaultDecryptingScreen(),
+            visible: false,
+          );
+        } else if (page == AuthPage.onboarding || page == AuthPage.app) {
+          final covered = state.nativeSuspended || state.covered;
+          return _withAppLayer(
+            overlay: covered
+                ? const Scaffold(
+                    key: ValueKey('vault-cover'),
+                    body: SizedBox.expand(),
+                  )
+                : null,
+            visible: !covered,
+          );
+        }
+        return _withAppLayer(
+          // Takes focus away from any field on the page being covered.
+          overlay: FocusScope(
+            autofocus: true,
+            child: Scaffold(
+              body: SafeArea(
+                child: _LockView(
+                  state: state,
+                  onReset: () => _confirmVaultReset(context),
+                  onRequestPassword: _requestVaultPassword,
                 ),
-                visible: false,
-              );
-            } else if (state.activity == AuthActivity.decrypting) {
-              return _withAppLayer(
-                overlay: const VaultDecryptingScreen(),
-                visible: false,
-              );
-            } else if (page == AuthPage.onboarding || page == AuthPage.app) {
-              final covered = state.nativeSuspended || state.covered;
-              return _withAppLayer(
-                overlay: covered
-                    ? const Scaffold(
-                        key: ValueKey('vault-cover'),
-                        body: SizedBox.expand(),
-                      )
-                    : null,
-                visible: !covered,
-              );
-            }
-            final l10n = context.l10n;
-            final missing = state.vaultMissing;
-            final vaultOnly =
-                !state.appLockEnabled && state.vaultPasswordEnabled;
-            final unlockIcon = vaultOnly
-                ? LucideIcons.keyRound
-                : LucideIcons.fingerprint;
-            return _withAppLayer(
-              overlay: Navigator(
-                pages: [
-                  MaterialPage<void>(
-                    child: Builder(
-                      builder: (context) => Scaffold(
-                        body: SafeArea(
-                          child: Center(
-                            child: SingleChildScrollView(
-                              child: ConstrainedBox(
-                                constraints: const BoxConstraints(
-                                  maxWidth: 400,
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                    vertical: 32,
-                                  ),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      CircleAvatar(
-                                        radius: 44,
-                                        backgroundColor: Theme.of(context)
-                                            .colorScheme
-                                            .primaryContainer,
-                                        child: const AuthoraLogo(size: 56),
-                                      ),
-                                      const SizedBox(height: 24),
-                                      Text(
-                                        missing
-                                            ? l10n.vaultMissingTitle
-                                            : l10n.authoraLocked,
-                                        style: context.text.headlineMedium,
-                                        textAlign: TextAlign.center,
-                                      ),
-                                      const SizedBox(height: 8),
-                                      Text(
-                                        missing
-                                            ? l10n.vaultMissingExplanation
-                                            : vaultOnly
-                                            ? l10n.vaultPasswordUnlockSubtitle
-                                            : l10n.verifyIdentity,
-                                        textAlign: TextAlign.center,
-                                      ),
-                                      DeviceLockRemovedNotice(
-                                        show:
-                                            !missing &&
-                                            state.appLockEnabled &&
-                                            !state.biometricUnlockEnabled &&
-                                            state.vaultPasswordEnabled,
-                                      ),
-                                      if (state.error != null &&
-                                          !(missing &&
-                                              state.error ==
-                                                  AuthError.vaultMissing)) ...[
-                                        const SizedBox(height: 16),
-                                        Text(
-                                          authErrorText(l10n, state.error!),
-                                          textAlign: TextAlign.center,
-                                          style: TextStyle(
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .error,
-                                          ),
-                                        ),
-                                      ],
-                                      const SizedBox(height: 24),
-                                      if (missing) ...[
-                                        FilledButton.icon(
-                                          key: const ValueKey('vault-reset'),
-                                          style: FilledButton.styleFrom(
-                                            backgroundColor: Theme.of(
-                                              context,
-                                            ).colorScheme.error,
-                                            foregroundColor: Theme.of(
-                                              context,
-                                            ).colorScheme.onError,
-                                          ),
-                                          onPressed:
-                                              state.activity ==
-                                                  AuthActivity.authenticating
-                                              ? null
-                                              : () =>
-                                                    _confirmVaultReset(context),
-                                          icon: const Icon(
-                                            LucideIcons.refreshCw,
-                                          ),
-                                          label: Text(l10n.vaultResetAction),
-                                        ),
-                                      ] else ...[
-                                        FilledButton.icon(
-                                          key: const ValueKey('vault-unlock'),
-                                          onPressed:
-                                              state.activity ==
-                                                  AuthActivity.authenticating
-                                              ? null
-                                              : () => context.read<AuthBloc>().add(
-                                                  state.lifecycle ==
-                                                          AuthLifecycle.failed
-                                                      ? const AuthEvent.load()
-                                                      : AuthEvent.unlock(
-                                                          requestPassword:
-                                                              state
-                                                                  .vaultPasswordEnabled
-                                                              ? _requestVaultPassword
-                                                              : null,
-                                                        ),
-                                                ),
-                                          icon: Icon(unlockIcon),
-                                          label: Text(
-                                            state.activity ==
-                                                    AuthActivity.authenticating
-                                                ? l10n.authenticating
-                                                : state.lifecycle ==
-                                                      AuthLifecycle.failed
-                                                ? l10n.retry
-                                                : l10n.unlock,
-                                          ),
-                                        ),
-                                        if (state.appLockEnabled &&
-                                            state.vaultPasswordEnabled)
-                                          TextButton(
-                                            key: const ValueKey(
-                                              'vault-use-password',
-                                            ),
-                                            onPressed:
-                                                state.activity ==
-                                                    AuthActivity.authenticating
-                                                ? null
-                                                : () => context
-                                                      .read<AuthBloc>()
-                                                      .add(
-                                                        AuthEvent.unlock(
-                                                          useVaultPassword:
-                                                              true,
-                                                          requestPassword:
-                                                              _requestVaultPassword,
-                                                        ),
-                                                      ),
-                                            child: Text(
-                                              l10n.useVaultPassword,
-                                            ),
-                                          ),
-                                      ],
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-                onDidRemovePage: (_) {},
               ),
-              visible: false,
-            );
-          },
-        ),
-      ),
-    ],
-    onDidRemovePage: (_) {},
+            ),
+          ),
+          visible: false,
+        );
+      },
+    ),
   );
 
   /// Keeps the app (and its router stack) mounted under the lock/decrypt/splash
@@ -429,6 +273,111 @@ class _SecurityGateState extends State<SecurityGate>
           child: TickerMode(enabled: visible, child: widget.child),
         ),
         ?overlay,
+      ],
+    );
+  }
+}
+
+/// One question, one main button. The password is the quieter second way in.
+class _LockView extends StatelessWidget {
+  const _LockView({
+    required this.state,
+    required this.onReset,
+    required this.onRequestPassword,
+  });
+
+  final AuthState state;
+  final VoidCallback onReset;
+  final Future<String?> Function() onRequestPassword;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final missing = state.vaultMissing;
+    final vaultOnly = !state.appLockEnabled && state.vaultPasswordEnabled;
+    final busy = state.activity == AuthActivity.authenticating;
+    final failed = state.lifecycle == AuthLifecycle.failed;
+    final error = missing && state.error == AuthError.vaultMissing
+        ? null
+        : state.error;
+    void send(AuthEvent event) => context.read<AuthBloc>().add(event);
+    return AppStatusView(
+      leading: const AuthoraLogo(size: 64),
+      title: missing ? l10n.vaultMissingTitle : l10n.authoraLocked,
+      message: missing
+          ? l10n.vaultMissingExplanation
+          : vaultOnly
+          ? l10n.vaultPasswordUnlockSubtitle
+          : l10n.verifyIdentity,
+      children: [
+        DeviceLockRemovedNotice(
+          show:
+              !missing &&
+              state.appLockEnabled &&
+              !state.biometricUnlockEnabled &&
+              state.vaultPasswordEnabled,
+        ),
+        if (error != null) ...[
+          Semantics(
+            liveRegion: true,
+            child: AppBanner(
+              tone: AppBannerTone.danger,
+              message: authErrorText(l10n, error),
+            ),
+          ),
+          const SizedBox(height: Space.s2),
+        ],
+        if (missing)
+          FilledButton(
+            key: const ValueKey('vault-reset'),
+            style: FilledButton.styleFrom(
+              backgroundColor: context.scheme.error,
+              foregroundColor: context.scheme.onError,
+            ),
+            onPressed: busy ? null : onReset,
+            child: Text(l10n.vaultResetAction),
+          )
+        else ...[
+          FilledButton.icon(
+            key: const ValueKey('vault-unlock'),
+            onPressed: busy
+                ? null
+                : () => send(
+                    failed
+                        ? const AuthEvent.load()
+                        : AuthEvent.unlock(
+                            requestPassword: state.vaultPasswordEnabled
+                                ? onRequestPassword
+                                : null,
+                          ),
+                  ),
+            icon: Icon(
+              vaultOnly ? LucideIcons.keyRound : LucideIcons.fingerprint,
+            ),
+            label: Text(
+              busy
+                  ? l10n.authenticating
+                  : failed
+                  ? l10n.retry
+                  : l10n.unlock,
+            ),
+          ),
+          if (state.appLockEnabled && state.vaultPasswordEnabled) ...[
+            const SizedBox(height: Space.s1),
+            TextButton(
+              key: const ValueKey('vault-use-password'),
+              onPressed: busy
+                  ? null
+                  : () => send(
+                      AuthEvent.unlock(
+                        useVaultPassword: true,
+                        requestPassword: onRequestPassword,
+                      ),
+                    ),
+              child: Text(l10n.useVaultPassword),
+            ),
+          ],
+        ],
       ],
     );
   }

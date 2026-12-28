@@ -52,12 +52,13 @@ rely on the phone's clock being correct.
 - Add accounts by scanning a QR code, selecting an image, or entering details
   manually; review the detected details before importing.
 - Optional device authentication and screen privacy.
-- Light/dark/system appearance, selectable colors, and supported device accents.
+- Light, dark and system appearance.
 - Hide verification codes and optionally show the next TOTP code (off by default).
-- Optional copying while codes are hidden, with authentication required to enable it.
+- Tap an account to copy its code (on by default; can be turned off). Copying while
+  codes are hidden is off until enabled with authentication.
 - Sort accounts by name or added date, newest or oldest first.
 - Trash with restoration and explicit permanent deletion.
-- Multi-step onboarding with required vault password setup, appearance, and security preferences.
+- Multi-step onboarding with required vault password setup, language, theme, and security preferences.
 - Password-encrypted `.authora` backups with import previews.
 
 ## Supported account types

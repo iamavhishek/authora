@@ -6,6 +6,8 @@ import 'package:authora/presentation/tags/bloc/mutation/tag_mutation_state.dart'
 import 'package:authora/presentation/tags/bloc/query/tag_query_bloc.dart';
 import 'package:authora/presentation/tags/bloc/query/tag_query_event.dart';
 import 'package:authora/presentation/tags/bloc/query/tag_query_state.dart';
+import 'package:authora/design_system/tokens.dart';
+import 'package:authora/ui/core/design/app_prompt_sheet.dart';
 import 'package:authora/ui/core/tag_pill.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -28,73 +30,33 @@ class AccountTagPicker extends StatelessWidget {
 
   Future<void> _create(BuildContext context) async {
     final l10n = context.l10n;
-    var name = '';
-    var submitted = false;
-    final form = GlobalKey<FormState>();
-    final result = await showDialog<String>(
+    String? created;
+    final result = await showAppPromptSheet(
       context: context,
-      builder: (context) => BlocConsumer<TagMutationBloc, TagMutationState>(
-        bloc: mutationBloc,
-        listener: (context, state) {
-          if (submitted &&
-              state.status == TagMutationStatus.success &&
-              state.createdTag != null) {
-            Navigator.of(context).pop(state.createdTag);
-          }
-        },
-        builder: (context, state) {
-          final busy = state.status == TagMutationStatus.inProgress;
-          void submit() {
-            if (busy || !form.currentState!.validate()) return;
-            submitted = true;
-            mutationBloc.add(TagMutationEvent.create(name.trim()));
-          }
-
-          return AlertDialog(
-            title: Text(l10n.addNewTag),
-            content: Form(
-              key: form,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextFormField(
-                    autofocus: true,
-                    enabled: !busy,
-                    maxLength: 64,
-                    decoration: InputDecoration(labelText: l10n.tagName),
-                    onChanged: (value) => name = value,
-                    validator: (value) => value == null || value.trim().isEmpty
-                        ? l10n.tagName
-                        : null,
-                    onFieldSubmitted: (_) => submit(),
-                  ),
-                  if (submitted && state.status == TagMutationStatus.failure)
-                    Text(
-                      l10n.tagSaveFailed,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: busy ? null : () => Navigator.of(context).pop(),
-                child: Text(l10n.cancel),
-              ),
-              FilledButton(
-                onPressed: busy ? null : submit,
-                child: Text(l10n.addNewTag),
-              ),
-            ],
-          );
-        },
-      ),
+      title: l10n.addNewTag,
+      label: l10n.tagName,
+      requiredMessage: l10n.tagNameRequired,
+      submitLabel: l10n.addNewTag,
+      maxLength: 64,
+      onSubmit: (name) async {
+        final settled = mutationBloc.stream.firstWhere(
+          (state) =>
+              state.status == TagMutationStatus.failure ||
+              (state.status == TagMutationStatus.success &&
+                  state.createdTag != null),
+        );
+        mutationBloc.add(TagMutationEvent.create(name));
+        try {
+          created = (await settled).createdTag;
+        } on StateError {
+          // The bloc closed with the screen.
+        }
+        return created == null ? l10n.tagSaveFailed : null;
+      },
     );
     if (!context.mounted || result == null) return;
     queryBloc.add(const TagQueryEvent.refresh());
-    onChanged(TagNames.normalize([...value, result]));
+    onChanged(TagNames.normalize([...value, created ?? result]));
   }
 
   @override
@@ -106,14 +68,11 @@ class AccountTagPicker extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                context.l10n.tagsLabel,
-                style: Theme.of(context).textTheme.titleSmall,
-              ),
-              const SizedBox(height: 12),
+              Text(context.l10n.tagsLabel, style: context.text.labelLarge),
+              const SizedBox(height: Space.s1),
               Wrap(
-                spacing: 12,
-                runSpacing: 12,
+                spacing: Space.s1,
+                runSpacing: Space.s1,
                 children: [
                   for (final tag in tags)
                     TagPill(

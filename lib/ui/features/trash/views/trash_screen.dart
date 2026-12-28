@@ -15,7 +15,10 @@ import 'package:authora/presentation/tags/bloc/query/tag_query_bloc.dart';
 import 'package:authora/presentation/tags/bloc/query/tag_query_event.dart';
 import 'package:authora/ui/core/design/app_dialog.dart';
 import 'package:authora/ui/core/design/app_group.dart';
+import 'package:authora/ui/core/account_service_icon.dart';
+import 'package:authora/ui/core/design/app_page.dart';
 import 'package:authora/ui/core/design/app_tile.dart';
+import 'package:authora/ui/core/design/app_message.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -48,46 +51,44 @@ class TrashScreen extends StatelessWidget {
             // Deleting or restoring the last account of a tag can change the
             // tag list; Home no longer reacts while this screen is on top.
             context.read<TagQueryBloc>().add(const TagQueryEvent.refresh());
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(localizeMessage(l10n, state.message)),
-              ),
-            );
+            ScaffoldMessenger.of(context)
+                .showMessage(localizeMessage(l10n, state.message));
           } else if (state.status == AuthenticatorMutationStatus.failure) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  state.message == null
-                      ? l10n.couldNotUpdateTrash
-                      : localizeMessage(l10n, state.message),
-                ),
-              ),
+            ScaffoldMessenger.of(context).showMessage(
+              state.message == null
+                  ? l10n.couldNotUpdateTrash
+                  : localizeMessage(l10n, state.message),
             );
           }
         },
       ),
     ],
-    child: Scaffold(
-      appBar: AppBar(title: Text(context.l10n.trashTitle)),
-      body: BlocBuilder<TrashQueryBloc, TrashQueryState>(
+    child: AppPage(
+      title: context.l10n.trashTitle,
+      child: BlocBuilder<TrashQueryBloc, TrashQueryState>(
         builder: (context, state) {
           final l10n = context.l10n;
           if (state.status == TrashQueryStatus.loading ||
               state.status == TrashQueryStatus.initial) {
             return const Center(child: CircularProgressIndicator());
           } else if (state.status == TrashQueryStatus.error) {
-            return Center(
-              child: Text(
-                state.errorMessage == null
-                    ? l10n.couldNotLoadTrash
-                    : localizeMessage(l10n, state.errorMessage),
+            return AppEmptyState(
+              icon: LucideIcons.circleAlert,
+              title: l10n.trashTitle,
+              message: state.errorMessage == null
+                  ? l10n.couldNotLoadTrash
+                  : localizeMessage(l10n, state.errorMessage),
+              action: OutlinedButton(
+                onPressed: () => context.read<TrashQueryBloc>().add(
+                  const TrashQueryEvent.load(),
+                ),
+                child: Text(l10n.retry),
               ),
             );
           } else if (state.accounts.isEmpty) {
             return const _EmptyTrash();
           }
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+          return AppPageList(
             children: [
               AppGroup(
                 children: [
@@ -110,26 +111,24 @@ class _TrashRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
     return AppTile.navigation(
-      icon: LucideIcons.trash2,
-      color: scheme.onSurfaceVariant,
+      // The account's own icon: people look for what they deleted.
+      leading: ConfiguredAccountServiceIcon(issuer: account.issuer),
       title: account.issuer,
       subtitle: account.label,
-      trailingOverride: Row(
+      trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          IconButton(
-            tooltip: l10n.restoreAction,
+          TextButton(
             onPressed: () => context.read<AuthenticatorMutationBloc>().add(
               AuthenticatorMutationEvent.restore(account.id),
             ),
-            icon: Icon(LucideIcons.history, color: scheme.primary),
+            child: Text(l10n.restoreAction),
           ),
           IconButton(
             tooltip: l10n.deletePermanently,
             onPressed: () => _confirmDelete(context),
-            icon: Icon(LucideIcons.trash2, color: scheme.error),
+            icon: const Icon(LucideIcons.trash2),
           ),
         ],
       ),

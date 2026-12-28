@@ -14,14 +14,22 @@ const _sep = '\x1e'; // record separator between commits
 const _fld = '\x1f'; // field separator inside a commit
 
 class Commit {
-  Commit(this.sha, this.shortSha, this.date, this.author, this.subject, this.body);
+  Commit(
+    this.sha,
+    this.shortSha,
+    this.date,
+    this.author,
+    this.subject,
+    this.body,
+  );
   final String sha, shortSha, date, author, subject, body;
   final files = <Map<String, Object?>>[];
   int get added => files.fold(0, (a, f) => a + (f['added'] as int));
   int get removed => files.fold(0, (a, f) => a + (f['removed'] as int));
 
   static final _type = RegExp(r'^(\w+)(\([^)]*\))?(!)?:\s*(.*)$');
-  String get type => _type.firstMatch(subject)?.group(1)?.toLowerCase() ?? 'other';
+  String get type =>
+      _type.firstMatch(subject)?.group(1)?.toLowerCase() ?? 'other';
   String get scope {
     final s = _type.firstMatch(subject)?.group(2);
     return s == null ? '' : s.substring(1, s.length - 1);
@@ -33,19 +41,19 @@ class Commit {
   String get title => _type.firstMatch(subject)?.group(4) ?? subject;
 
   Map<String, Object?> toJson() => {
-        'sha': sha,
-        'short_sha': shortSha,
-        'date': date,
-        'author': author,
-        'type': type,
-        if (scope.isNotEmpty) 'scope': scope,
-        'breaking': breaking,
-        'subject': subject,
-        if (body.trim().isNotEmpty) 'body': body.trim(),
-        'insertions': added,
-        'deletions': removed,
-        'files': files,
-      };
+    'sha': sha,
+    'short_sha': shortSha,
+    'date': date,
+    'author': author,
+    'type': type,
+    if (scope.isNotEmpty) 'scope': scope,
+    'breaking': breaking,
+    'subject': subject,
+    if (body.trim().isNotEmpty) 'body': body.trim(),
+    'insertions': added,
+    'deletions': removed,
+    'files': files,
+  };
 }
 
 String _git(List<String> args) {
@@ -58,22 +66,33 @@ String _git(List<String> args) {
 }
 
 String? _latestTag() {
-  final r = Process.runSync(
-      'git', ['describe', '--tags', '--abbrev=0', '--match', 'v*', 'HEAD']);
+  final r = Process.runSync('git', [
+    'describe',
+    '--tags',
+    '--abbrev=0',
+    '--match',
+    'v*',
+    'HEAD',
+  ]);
   return r.exitCode == 0 ? (r.stdout as String).trim() : null;
 }
 
 String _pubspecVersion(String ref) {
   final r = Process.runSync('git', ['show', '$ref:pubspec.yaml']);
   if (r.exitCode != 0) return '?';
-  final m = RegExp(r'^version:\s*(\S+)', multiLine: true)
-      .firstMatch(r.stdout as String);
+  final m = RegExp(
+    r'^version:\s*(\S+)',
+    multiLine: true,
+  ).firstMatch(r.stdout as String);
   return m?.group(1) ?? '?';
 }
 
 List<Commit> _commits(String range) {
   final out = _git([
-    'log', range, '--no-merges', '--numstat',
+    'log',
+    range,
+    '--no-merges',
+    '--numstat',
     '--format=$_sep%H$_fld%h$_fld%as$_fld%an$_fld%s$_fld%b$_fld',
   ]);
   final commits = <Commit>[];
@@ -112,24 +131,33 @@ String _markdown(String base, String head, List<Commit> commits) {
     ..writeln('# Changes since $base')
     ..writeln()
     ..writeln('- Range: `$base..$head` (${commits.length} commits)')
-    ..writeln('- pubspec version: `${_pubspecVersion(base)}` -> '
-        '`${_pubspecVersion('HEAD')}`')
+    ..writeln(
+      '- pubspec version: `${_pubspecVersion(base)}` -> '
+      '`${_pubspecVersion('HEAD')}`',
+    )
     ..writeln('- Uncommitted changes are NOT included; commit first.')
     ..writeln();
   final known = _order.map((e) => e[0]).toSet();
   final groups = <String, List<Commit>>{};
   for (final c in commits) {
-    groups.putIfAbsent(known.contains(c.type) ? c.type : 'other', () => []).add(c);
+    groups
+        .putIfAbsent(known.contains(c.type) ? c.type : 'other', () => [])
+        .add(c);
   }
-  for (final e in [..._order, ['other', 'Other (unprefixed)']]) {
+  for (final e in [
+    ..._order,
+    ['other', 'Other (unprefixed)'],
+  ]) {
     final list = groups[e[0]];
     if (list == null) continue;
     b.writeln('## ${e[1]}');
     for (final c in list) {
       final scope = c.scope.isEmpty ? '' : '**${c.scope}:** ';
       final brk = c.breaking ? ' **BREAKING**' : '';
-      b.writeln('- `${c.shortSha}` $scope${c.title}$brk '
-          '(+${c.added}/-${c.removed}, ${c.files.length} files, ${c.date})');
+      b.writeln(
+        '- `${c.shortSha}` $scope${c.title}$brk '
+        '(+${c.added}/-${c.removed}, ${c.files.length} files, ${c.date})',
+      );
       final body = c.body.trim();
       if (body.isNotEmpty) {
         for (final l in body.split('\n')) {
@@ -154,8 +182,10 @@ String _markdown(String base, String head, List<Commit> commits) {
   }
   b
     ..writeln()
-    ..writeln('Inspect a commit: `git show <sha>`; '
-        'whole range: `git diff $base..$head --stat`.');
+    ..writeln(
+      'Inspect a commit: `git show <sha>`; '
+      'whole range: `git diff $base..$head --stat`.',
+    );
   return b.toString();
 }
 
@@ -171,16 +201,20 @@ void main(List<String> argv) {
       case '--out':
         out = argv[++i];
       default:
-        stderr.writeln('usage: release_changes.dart [--since REF] '
-            '[--format md|json] [--out FILE]');
+        stderr.writeln(
+          'usage: release_changes.dart [--since REF] '
+          '[--format md|json] [--out FILE]',
+        );
         exit(64);
     }
   }
   since ??= _latestTag();
   if (since == null) {
-    stderr.writeln('No v* tag found. Tag the release baseline first, e.g.\n'
-        '  git tag -a v1.0.1 -m "Authora 1.0.1" <sha>\n'
-        'or pass --since <ref>.');
+    stderr.writeln(
+      'No v* tag found. Tag the release baseline first, e.g.\n'
+      '  git tag -a v1.0.1 -m "Authora 1.0.1" <sha>\n'
+      'or pass --since <ref>.',
+    );
     exit(1);
   }
   final head = _git(['rev-parse', '--short', 'HEAD']);

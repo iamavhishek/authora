@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 Widget splash(VoidCallback onComplete, {bool reduceMotion = false}) =>
     MaterialApp(
-      theme: AppTheme.light('coral'),
+      theme: AppTheme.light(),
       localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: MediaQuery(

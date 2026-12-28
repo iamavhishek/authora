@@ -26,6 +26,7 @@ import 'package:authora/presentation/tags/bloc/query/tag_query_bloc.dart';
 import 'package:authora/presentation/tags/bloc/query/tag_query_event.dart';
 import 'package:authora/ui/core/account_tag_picker.dart';
 import 'package:authora/ui/features/add_account/views/edit_account_page.dart';
+import 'package:authora/ui/features/home/views/account_code_card.dart';
 import 'package:authora/ui/features/home/views/home_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -243,7 +244,7 @@ Future<_MockSecurityRepository> _pumpHome(
 }
 
 void main() {
-  testWidgets('card orders service, account, tokens and tags with current left', (
+  testWidgets('card orders service, account, tags and codes with current left', (
     tester,
   ) async {
     final repository = await _seedRepository({});
@@ -272,17 +273,15 @@ void main() {
     );
     expect(tester.getTopLeft(current).dx, lessThan(tester.getTopLeft(next).dx));
     expect(
-      tester.getBottomLeft(current).dy,
-      lessThan(
-        tester
-            .getTopLeft(
-              find.descendant(
-                of: find.byType(Card).first,
-                matching: find.text('Work'),
-              ),
-            )
-            .dy,
-      ),
+      tester
+          .getBottomLeft(
+            find.descendant(
+              of: find.byType(Card).first,
+              matching: find.text('Work'),
+            ),
+          )
+          .dy,
+      lessThan(tester.getTopLeft(current).dy),
     );
     expect(
       tester.widget<Text>(current).style!.fontSize,
@@ -429,7 +428,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('tag-filter-Unused')));
       await tester.pump();
       expect(find.text('No matching accounts'), findsOneWidget);
-      expect(find.text('Add account'), findsOneWidget);
+      expect(find.byTooltip('Add account'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -492,6 +491,18 @@ void main() {
       findsNothing,
     );
   });
+  testWidgets('a visible button opens the same actions as a long press', (
+    tester,
+  ) async {
+    final repository = await _seedRepository({});
+    await _pumpHome(tester, repository);
+    await tester.tap(find.byTooltip('Options for GitHub'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Edit account'), findsOneWidget);
+    expect(find.text('Move to trash'), findsOneWidget);
+  });
+
   testWidgets('long press replaces menu and adds persistent tags', (
     tester,
   ) async {
@@ -504,20 +515,20 @@ void main() {
     for (final label in [
       'Edit account',
       'Show QR code',
-      'Add tag',
+      'Edit tags',
       'Move to trash',
     ]) {
       expect(find.text(label), findsOneWidget);
     }
     verifyNever(() => security.copySensitiveCode(any()));
-    await tester.tap(find.text('Add tag'));
+    await tester.tap(find.text('Edit tags'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     for (final tag in ['Work', 'Personal']) {
-      await tester.tap(find.text('Add new'));
+      await tester.tap(find.text('New tag'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField), tag);
-      await tester.tap(find.widgetWithText(FilledButton, 'Add new'));
+      await tester.tap(find.widgetWithText(FilledButton, 'New tag'));
       await tester.pumpAndSettle();
     }
     final workPill = find.descendant(
@@ -578,13 +589,13 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
-  testWidgets('filter icon opens sort sheet and saves the selected order', (
+  testWidgets('sort icon opens sort sheet and saves the selected order', (
     tester,
   ) async {
     final repository = await _seedRepository({});
     final security = await _pumpHome(tester, repository);
     when(() => security.setAccountSort('nameAsc')).thenAnswer((_) async {});
-    await tester.tap(find.byIcon(LucideIcons.listFilter));
+    await tester.tap(find.byIcon(LucideIcons.arrowUpDown));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Name · A–Z'), findsOneWidget);
@@ -683,8 +694,8 @@ void main() {
       repository,
       hideCodes: true,
     );
-    expect(find.text('### ###'), findsOneWidget);
-    await tester.tap(find.text('### ###'));
+    expect(find.text('••• •••'), findsOneWidget);
+    await tester.tap(find.text('••• •••'));
     await tester.pump();
     verify(() => security.copySensitiveCode(any())).called(1);
     expect(
@@ -775,7 +786,7 @@ void main() {
     final repository = await _seedRepository({});
     await _pumpHome(tester, repository, hideCodes: true);
 
-    expect(find.textContaining('#'), findsWidgets);
+    expect(find.textContaining('•'), findsWidgets);
     expect(
       find.byWidgetPredicate(
         (widget) =>
@@ -848,7 +859,7 @@ void main() {
     // masking the code and the account label here.
     expect(find.text('GitHub'), findsOneWidget);
     expect(find.text('dev@example.com'), findsNothing);
-    expect(find.textContaining('###'), findsWidgets);
+    expect(find.textContaining('•••'), findsWidgets);
     expect(
       find.byWidgetPredicate(
         (widget) =>
@@ -958,13 +969,23 @@ void main() {
     when(
       () => security.copySensitiveCode(any()),
     ).thenAnswer((_) => copied.future);
+    final tick = find.descendant(
+      of: find.byType(AccountCodeCard),
+      matching: find.byIcon(LucideIcons.check),
+    );
     await tester.tap(find.text('GitHub'));
     await tester.pump();
-    expect(find.text('GitHub code copied'), findsNothing);
+    expect(tick, findsNothing);
     copied.complete();
     await tester.pump();
     await tester.pump();
-    expect(find.text('GitHub code copied'), findsOneWidget);
+    // The copied card shows a tick for four seconds, and no snackbar.
+    expect(tick, findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
+    await tester.pump(const Duration(milliseconds: 3900));
+    expect(tick, findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(tick, findsNothing);
   });
 
   testWidgets('copy failure shows a failure snackbar', (tester) async {

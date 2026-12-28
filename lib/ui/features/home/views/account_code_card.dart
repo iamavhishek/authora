@@ -1,16 +1,25 @@
+import 'dart:async';
+
 import 'package:authora/core/l10n/l10n_helpers.dart';
 import 'package:authora/data/repositories/security_repository.dart';
 import 'package:authora/domain/models/generated_code.dart';
 import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_bloc.dart';
 import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_event.dart';
 import 'package:authora/presentation/authenticator/bloc/mutation/authenticator_mutation_state.dart';
+import 'package:authora/design_system/tokens.dart';
 import 'package:authora/ui/core/account_service_icon.dart';
-import 'package:authora/ui/features/home/views/account_token_pair.dart';
+import 'package:authora/ui/core/design/app_countdown.dart';
+import 'package:authora/ui/core/design/app_spinner.dart';
+import 'package:authora/ui/features/home/views/account_code.dart';
+import 'package:authora/ui/core/design/app_message.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-class AccountCodeCard extends StatelessWidget {
+/// Which of a card's codes was just copied.
+enum _Copied { current, next }
+
+class AccountCodeCard extends StatefulWidget {
   const AccountCodeCard({
     super.key,
     required this.item,
@@ -18,44 +27,69 @@ class AccountCodeCard extends StatelessWidget {
     required this.showNextCode,
     required this.tapToCopyEnabled,
     required this.showAccountName,
-    this.onLongPress,
+    this.onMore,
   });
   final GeneratedCode item;
   final bool hideCode;
   final bool showNextCode;
   final bool tapToCopyEnabled;
   final bool showAccountName;
-  final VoidCallback? onLongPress;
 
+  /// Opens the account's actions, from the visible button or a long press.
+  final VoidCallback? onMore;
+
+  @override
+  State<AccountCodeCard> createState() => _AccountCodeCardState();
+}
+
+class _AccountCodeCardState extends State<AccountCodeCard> {
+  static const _copiedFor = Duration(seconds: 4);
+
+  _Copied? _copied;
+  Timer? _copiedTimer;
+
+  GeneratedCode get item => widget.item;
   bool get _isHotp => item.kind == 'hotp';
   bool get _isSteam => item.kind == 'steam';
-  bool get _isTimed => !_isHotp;
+
+  @override
+  void dispose() {
+    _copiedTimer?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final l10n = context.l10n;
+    final AccountCodeCard(
+      :onMore,
+      :tapToCopyEnabled,
+      :showAccountName,
+      :showNextCode,
+      :hideCode,
+    ) = widget;
+    final generated = !_isHotp || item.code.isNotEmpty;
+    final nextCode = showNextCode && !_isHotp && !_isSteam
+        ? item.nextCode
+        : null;
     return Card(
-      margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: scheme.outlineVariant.withValues(alpha: .7)),
-      ),
-      elevation: 0,
-      child: Stack(
-        fit: StackFit.passthrough,
-        children: [
-          InkWell(
-            onTap: tapToCopyEnabled ? () => _copyCode(context) : null,
-            onLongPress: onLongPress,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: InkWell(
+        onTap: tapToCopyEnabled ? _copyCode : null,
+        onLongPress: onMore,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              // The icon buttons carry their own inset, so the right side needs
+              // less to line up optically with the left.
+              padding: const EdgeInsets.fromLTRB(Space.s2, 12, Space.s1 / 2, 4),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       ConfiguredAccountServiceIcon(
                         issuer: item.issuer,
@@ -63,221 +97,185 @@ class AccountCodeCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    item.issuer,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleMedium
-                                        ?.copyWith(fontWeight: FontWeight.w700),
-                                  ),
-                                ),
-                                _TypeBadge(kind: item.kind),
-                              ],
-                            ),
-                            if (showAccountName) ...[
-                              const SizedBox(height: 4),
-                              Text(
-                                item.label,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.bodyMedium
-                                    ?.copyWith(color: scheme.onSurfaceVariant),
-                              ),
-                            ],
-                            if (_isHotp && item.counter != null) ...[
-                              const SizedBox(height: 4),
-                              Text(
-                                context.l10n.counterLabel(item.counter!),
-                                style: Theme.of(context).textTheme.labelSmall
-                                    ?.copyWith(color: scheme.onSurfaceVariant),
-                              ),
-                            ],
-                          ],
+                        child: _Identity(
+                          item: item,
+                          showAccountName: showAccountName,
                         ),
                       ),
-                      if (_isTimed && item.secondsRemaining != null) ...[
-                        const SizedBox(width: 16),
-                        _CodeRing(
-                          seconds: item.secondsRemaining!,
-                          progress: item.progress ?? 1,
-                        ),
-                      ],
+                      if (onMore != null)
+                        IconButton(
+                          tooltip: l10n.accountOptions(item.issuer),
+                          onPressed: onMore,
+                          icon: const Icon(LucideIcons.ellipsisVertical),
+                        )
+                      else
+                        const SizedBox(width: 12),
                     ],
                   ),
-                  const SizedBox(height: 8),
-                  if (_isHotp && item.code.isEmpty)
-                    Text(context.l10n.generateToReveal)
+                  if (generated)
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minHeight: Sizes.touchMin,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: AccountCode(
+                              code: item.code,
+                              kind: item.kind,
+                              hidden: hideCode,
+                              copiedLabel: _copied == _Copied.current
+                                  ? l10n.codeCopied(item.issuer)
+                                  : null,
+                            ),
+                          ),
+                          if (item.secondsRemaining case final seconds?
+                              when !_isHotp) ...[
+                            const SizedBox(width: Space.s1),
+                            AppCountdown(
+                              seconds: seconds,
+                              progress: item.progress ?? 1,
+                            ),
+                          ],
+                          const SizedBox(width: 12),
+                        ],
+                      ),
+                    )
                   else
-                    Row(
-                      children: [
-                        Expanded(
-                          child: AccountTokenPair(
-                            code: item.code,
-                            nextCode: item.nextCode,
-                            kind: item.kind,
-                            hideCode: hideCode,
-                            showNextCode: showNextCode && !_isHotp && !_isSteam,
-                            nextLabel: context.l10n.nextLabel,
-                            onNextTap: tapToCopyEnabled && item.nextCode != null
-                                ? () => _copyCode(context, code: item.nextCode)
-                                : null,
-                          ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: Space.s1),
+                      child: Text(
+                        l10n.generateToReveal,
+                        style: context.text.bodyMedium?.copyWith(
+                          color: context.colors.textSecondary,
                         ),
-                        IconButton(
-                          tooltip: context.l10n.copyCodeTooltip(item.issuer),
-                          onPressed: item.code.isEmpty
-                              ? null
-                              : () => _copyCode(context),
-                          icon: const Icon(LucideIcons.copy),
-                        ),
-                      ],
+                      ),
                     ),
-                  if (_isHotp) ...[
-                    const SizedBox(height: 8),
-                    _HotpGenerateButton(item: item),
-                  ],
-                  if (item.tags.isNotEmpty) ...[
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final tag in item.tags)
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: scheme.surfaceContainerHigh,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              tag,
-                              style: Theme.of(context).textTheme.labelSmall
-                                  ?.copyWith(color: scheme.onSurfaceVariant),
-                            ),
-                          ),
-                      ],
+                  if (_isHotp)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        0,
+                        Space.s1,
+                        12,
+                        Space.s1,
+                      ),
+                      child: _HotpGenerateButton(item: item),
                     ),
-                  ],
                 ],
               ),
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _copyCode(BuildContext context, {String? code}) async {
-    final l10n = context.l10n;
-    final value = code ?? item.code;
-    if (value.isEmpty) return;
-    // Copy never advances an HOTP counter: only the visible code is copied.
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      await context.read<SecurityRepository>().copySensitiveCode(value);
-      if (!context.mounted) return;
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(l10n.codeCopied(item.issuer))));
-    } catch (_) {
-      if (!context.mounted) return;
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(l10n.codeCopyFailed)));
-    }
-  }
-}
-
-/// Countdown ring: remaining seconds in the centre; the ring and number turn
-/// to the error color at five seconds or less (the number keeps the state
-/// readable without color).
-class _CodeRing extends StatelessWidget {
-  const _CodeRing({required this.seconds, required this.progress});
-  final int seconds;
-  final double progress;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final low = seconds <= 5;
-    final color = low ? scheme.error : scheme.primary;
-    return Semantics(
-      label: context.l10n.codeExpiresIn(seconds),
-      excludeSemantics: true,
-      child: SizedBox.square(
-        dimension: 40,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            TweenAnimationBuilder<double>(
-              tween: Tween(end: progress.clamp(0, 1)),
-              duration: MediaQuery.disableAnimationsOf(context)
-                  ? Duration.zero
-                  : const Duration(seconds: 1),
-              builder: (context, value, _) => SizedBox.expand(
-                child: CircularProgressIndicator(
-                  value: value,
-                  strokeWidth: 4,
-                  strokeCap: StrokeCap.round,
-                  color: color,
-                  backgroundColor: scheme.surfaceContainerHigh,
-                ),
+            if (nextCode != null)
+              NextCodeRow(
+                label: l10n.nextLabel,
+                code: nextCode,
+                kind: item.kind,
+                hidden: hideCode,
+                copiedLabel: _copied == _Copied.next
+                    ? l10n.codeCopied(item.issuer)
+                    : null,
+                onTap: tapToCopyEnabled ? () => _copyCode(_Copied.next) : null,
               ),
-            ),
-            Text(
-              context.l10n.secondsShort(seconds),
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                fontFeatures: const [FontFeature.tabularFigures()],
-                color: low ? scheme.error : scheme.onSurface,
-              ),
-            ),
           ],
         ),
       ),
     );
   }
+
+  Future<void> _copyCode([_Copied target = _Copied.current]) async {
+    final value = switch (target) {
+      _Copied.current => item.code,
+      _Copied.next => item.nextCode ?? '',
+    };
+    if (value.isEmpty) return;
+    // Copy never advances an HOTP counter: only the visible code is copied.
+    try {
+      await context.read<SecurityRepository>().copySensitiveCode(value);
+      if (!mounted) return;
+      _copiedTimer?.cancel();
+      _copiedTimer = Timer(_copiedFor, () => setState(() => _copied = null));
+      setState(() => _copied = target);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showMessage(context.l10n.codeCopyFailed);
+    }
+  }
 }
 
-class _TypeBadge extends StatelessWidget {
-  const _TypeBadge({required this.kind});
-  final String kind;
+/// Service, account and tags: everything needed to find the right card.
+class _Identity extends StatelessWidget {
+  const _Identity({required this.item, required this.showAccountName});
+
+  final GeneratedCode item;
+  final bool showAccountName;
 
   @override
   Widget build(BuildContext context) {
-    final label = switch (kind) {
+    final secondary = context.text.bodyMedium?.copyWith(
+      color: context.colors.textSecondary,
+    );
+    final kind = switch (item.kind) {
       'hotp' => 'HOTP',
       'steam' => 'Steam',
       _ => null,
     };
-    if (label == null) return const SizedBox.shrink();
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      margin: const EdgeInsets.only(left: 6),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: scheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: scheme.onSecondaryContainer,
-          fontWeight: FontWeight.w700,
+    final details = <Widget>[
+      if (showAccountName)
+        Text(
+          item.label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: secondary,
         ),
-      ),
+      if (item.counter case final counter? when item.kind == 'hotp')
+        Text(context.l10n.counterLabel(counter), style: secondary),
+      // Time-based is the norm; only the exceptions are worth a label.
+      if (kind != null) _Label(kind),
+      for (final tag in item.tags) _Label(tag),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          item.issuer,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: context.text.titleMedium,
+        ),
+        if (details.isNotEmpty)
+          Wrap(
+            spacing: Space.s1,
+            runSpacing: Space.s1 / 2,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: details,
+          ),
+      ],
     );
   }
+}
+
+class _Label extends StatelessWidget {
+  const _Label(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: context.colors.bgSubtle,
+      borderRadius: BorderRadius.circular(Radii.sm / 2),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      child: Text(
+        text,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: context.text.labelSmall?.copyWith(
+          color: context.colors.textSecondary,
+        ),
+      ),
+    ),
+  );
 }
 
 class _HotpGenerateButton extends StatelessWidget {
@@ -295,13 +293,7 @@ class _HotpGenerateButton extends StatelessWidget {
                 : () => context.read<AuthenticatorMutationBloc>().add(
                     AuthenticatorMutationEvent.advanceHotp(item.accountId),
                   ),
-            icon: busy
-                ? const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(LucideIcons.refreshCw, size: 18),
+            icon: busy ? const AppSpinner() : const Icon(LucideIcons.refreshCw),
             label: Text(context.l10n.generateNextCode),
           );
         },

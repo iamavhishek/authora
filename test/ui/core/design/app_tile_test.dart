@@ -106,7 +106,7 @@ void main() {
     );
   });
 
-  testWidgets('AppTile.toggle puts the switch on the subtitle line', (
+  testWidgets('AppTile.toggle centres the switch on the row', (
     tester,
   ) async {
     await _pumpTile(
@@ -121,8 +121,9 @@ void main() {
       ),
     );
 
-    final titleRect = tester.getRect(find.text('Screen lock or biometrics'));
-    final switchRect = tester.getRect(find.byType(Switch));
-    expect(switchRect.top, greaterThan(titleRect.bottom));
+    expect(
+      tester.getCenter(find.byType(Switch)).dy,
+      closeTo(tester.getCenter(find.byType(AppTile)).dy, 1),
+    );
   });
 }

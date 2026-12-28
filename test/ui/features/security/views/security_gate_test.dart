@@ -74,6 +74,23 @@ void _stubPasswordPrompt(_Repository repository) {
   );
 }
 
+/// The gate where the app has it: the shell around every page of the router.
+GoRouter _gateShell(List<RouteBase> routes) {
+  final router = GoRouter(
+    routes: [
+      ShellRoute(
+        builder: (_, _, child) => SecurityGate(child: child),
+        routes: routes,
+      ),
+    ],
+  );
+  addTearDown(router.dispose);
+  return router;
+}
+
+GoRouter _gateRouter(Widget page) =>
+    _gateShell([GoRoute(path: '/', builder: (_, _) => page)]);
+
 const _gateUnlocked = SecuritySettings(
   appLockEnabled: false,
   screenPrivacyEnabled: false,
@@ -129,10 +146,10 @@ _pumpGate(
       ],
       child: BlocProvider.value(
         value: auth,
-        child: MaterialApp(
+        child: MaterialApp.router(
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: SecurityGate(child: child),
+          routerConfig: _gateRouter(child),
         ),
       ),
     ),
@@ -189,8 +206,8 @@ void main() {
         ],
         child: BlocProvider.value(
           value: bloc,
-          child: const MaterialApp(
-            home: SecurityGate(child: Scaffold(body: TextField())),
+          child: MaterialApp.router(
+            routerConfig: _gateRouter(const Scaffold(body: TextField())),
           ),
         ),
       ),
@@ -364,37 +381,34 @@ void main() {
     });
     final tracker = NativeInteractionTracker();
     addTearDown(tracker.dispose);
-    final router = GoRouter(
-      routes: [
-        GoRoute(
-          path: '/',
-          builder: (context, _) => Scaffold(
-            body: Column(
-              children: [
-                const Text('Unlocked home'),
-                TextButton(
-                  onPressed: () => showDialog<void>(
-                    context: context,
-                    useRootNavigator: false,
-                    builder: (dialogContext) => AlertDialog(
-                      title: const Text('Account dialog'),
-                      actions: [
-                        TextButton(
-                          onPressed: () => dialogContext.pop(),
-                          child: const Text('Close account dialog'),
-                        ),
-                      ],
-                    ),
+    final router = _gateShell([
+      GoRoute(
+        path: '/',
+        builder: (context, _) => Scaffold(
+          body: Column(
+            children: [
+              const Text('Unlocked home'),
+              TextButton(
+                onPressed: () => showDialog<void>(
+                  context: context,
+                  useRootNavigator: false,
+                  builder: (dialogContext) => AlertDialog(
+                    title: const Text('Account dialog'),
+                    actions: [
+                      TextButton(
+                        onPressed: () => dialogContext.pop(),
+                        child: const Text('Close account dialog'),
+                      ),
+                    ],
                   ),
-                  child: const Text('Open account dialog'),
                 ),
-              ],
-            ),
+                child: const Text('Open account dialog'),
+              ),
+            ],
           ),
         ),
-      ],
-    );
-    addTearDown(router.dispose);
+      ),
+    ]);
     await tester.pumpWidget(
       MultiRepositoryProvider(
         providers: [
@@ -407,7 +421,6 @@ void main() {
             routerConfig: router,
             localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            builder: (_, child) => SecurityGate(child: child!),
           ),
         ),
       ),
@@ -418,7 +431,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 250));
     await tester.pump(const Duration(milliseconds: 60));
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.byType(TransferPasswordDialog), findsOneWidget);
     expect(find.byType(VaultDecryptingScreen), findsOneWidget);
     await tester.enterText(
       find.byKey(const ValueKey('vault-password-input')),
@@ -426,7 +439,7 @@ void main() {
     );
     await tester.tap(
       find.descendant(
-        of: find.byType(AlertDialog),
+        of: find.byType(TransferPasswordDialog),
         matching: find.byType(FilledButton),
       ),
     );
@@ -484,10 +497,10 @@ void main() {
           ],
           child: BlocProvider.value(
             value: bloc,
-            child: const MaterialApp(
+            child: MaterialApp.router(
               localizationsDelegates: appLocalizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
-              home: SecurityGate(child: Text('Unlocked home')),
+              routerConfig: _gateRouter(const Text('Unlocked home')),
             ),
           ),
         ),
@@ -643,7 +656,7 @@ void main() {
       );
       await tester.tap(
         find.descendant(
-          of: find.byType(AlertDialog),
+          of: find.byType(TransferPasswordDialog),
           matching: find.byType(FilledButton),
         ),
       );
@@ -969,26 +982,23 @@ void main() {
     final auth = AuthBloc(repository)..add(const AuthEvent.load());
     addTearDown(tracker.dispose);
     addTearDown(auth.close);
-    final router = GoRouter(
-      routes: [
-        GoRoute(
-          path: '/',
-          builder: (context, state) => Scaffold(
-            body: Center(
-              child: TextButton(
-                onPressed: () => context.push('/settings'),
-                child: const Text('Home'),
-              ),
+    final router = _gateShell([
+      GoRoute(
+        path: '/',
+        builder: (context, state) => Scaffold(
+          body: Center(
+            child: TextButton(
+              onPressed: () => context.push('/settings'),
+              child: const Text('Home'),
             ),
           ),
         ),
-        GoRoute(
-          path: '/settings',
-          builder: (_, _) => const Scaffold(body: Text('Settings')),
-        ),
-      ],
-    );
-    addTearDown(router.dispose);
+      ),
+      GoRoute(
+        path: '/settings',
+        builder: (_, _) => const Scaffold(body: Text('Settings')),
+      ),
+    ]);
     await tester.pumpWidget(
       MultiRepositoryProvider(
         providers: [
@@ -1001,7 +1011,6 @@ void main() {
             localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             routerConfig: router,
-            builder: (context, child) => SecurityGate(child: child!),
           ),
         ),
       ),

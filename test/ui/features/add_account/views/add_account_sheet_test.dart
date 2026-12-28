@@ -124,10 +124,9 @@ Future<void> _openAdvanced(WidgetTester tester) async {
 
 Future<void> _selectKind(WidgetTester tester, String label) async {
   await _openAdvanced(tester);
-  await tester.tap(find.text('Time-based (TOTP)'));
+  await tester.ensureVisible(find.text(label));
   await tester.pump();
-  await tester.pump(const Duration(milliseconds: 200));
-  await tester.tap(find.text(label).last);
+  await tester.tap(find.text(label));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 200));
 }
@@ -281,6 +280,14 @@ void main() {
     }
     expect(form.control('secret').value, isNot(account.secret));
     expect(find.text('Edit account'), findsOneWidget);
+    // Locked settings are shown as facts, not as disabled inputs.
+    expect(find.text('Setup key'), findsNothing);
+    await tester.scrollUntilVisible(
+      find.text('SHA-256'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('60s'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
   setUpAll(() {
@@ -357,9 +364,25 @@ void main() {
     expect(form.control('period').value, '30');
   });
 
+  testWidgets('fields announce the label shown above them', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _pumpSheet(tester);
+    for (final (index, label) in [
+      'Service',
+      'Account name',
+      'Setup key',
+    ].indexed) {
+      expect(
+        tester.getSemantics(find.byType(EditableText).at(index)).label,
+        contains(label),
+      );
+    }
+    semantics.dispose();
+  });
+
   testWidgets('HOTP form reveals the counter field', (tester) async {
     await _pumpSheet(tester);
-    await _selectKind(tester, 'Counter-based (HOTP)');
+    await _selectKind(tester, 'Counter');
     expect(find.text('Initial counter'), findsOneWidget);
   });
 
@@ -367,7 +390,7 @@ void main() {
     tester,
   ) async {
     await _pumpSheet(tester);
-    await _selectKind(tester, 'Counter-based (HOTP)');
+    await _selectKind(tester, 'Counter');
     final field = tester.widget<ReactiveTextField<String>>(
       find.byKey(const ValueKey('manual-counter-field')),
     );
@@ -383,7 +406,7 @@ void main() {
 
   testWidgets('Steam form shows the offline-only notice', (tester) async {
     await _pumpSheet(tester);
-    await _selectKind(tester, 'Steam Guard');
+    await _selectKind(tester, 'Steam');
     expect(find.text('Shared secret'), findsOneWidget);
     expect(
       find.textContaining('Trade and market confirmations'),
@@ -491,6 +514,41 @@ void main() {
     await tester.runAsync(bloc.close);
   });
 
+  testWidgets('Back from the review returns to the form', (tester) async {
+    final repository = _repo();
+    const preview = EnrollmentPreview(
+      issuer: 'Example',
+      label: 'user@example.com',
+      kind: 'totp',
+      requiresWeakConfirmation: false,
+    );
+    const draft = EnrollmentDraft(
+      account: AuthenticatorAccount(
+        id: 'draft-1',
+        issuer: 'Example',
+        label: 'user@example.com',
+        secret: 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP',
+        config: TotpConfig(
+          algorithm: HashAlgorithm.sha1,
+          digits: 6,
+          periodSeconds: 30,
+        ),
+      ),
+    );
+    when(() => repository.preview(any())).thenReturn((preview, draft));
+    final bloc = await _pumpSheetModal(tester, repository);
+    bloc.add(const AuthenticatorMutationEvent.previewEnrollment('uri'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('review')), findsOneWidget);
+
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('review')), findsNothing);
+    expect(find.byKey(const ValueKey('manual')), findsOneWidget);
+    expect(bloc.state.preview, isNull);
+    await tester.runAsync(bloc.close);
+  });
+
   testWidgets('weak review requires the weak-key confirmation', (
     tester,
   ) async {
@@ -580,7 +638,6 @@ void main() {
 
   testWidgets('notes field enforces the backup limit', (tester) async {
     await _pumpSheet(tester);
-    await _openAdvanced(tester);
     final notesField = find.byWidgetPredicate(
       (widget) =>
           widget is ReactiveTextField<String> &&

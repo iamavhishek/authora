@@ -40,7 +40,7 @@ class OnboardingTokenCard extends StatelessWidget {
   size: Size(390, 300),
 )
 Widget onboardingTokenLightPreview() => MaterialApp(
-  theme: AppTheme.light('emerald'),
+  theme: AppTheme.light(),
   home: const Scaffold(
     body: Center(
       child: Padding(
@@ -56,7 +56,7 @@ Widget onboardingTokenLightPreview() => MaterialApp(
 
 @Preview(name: 'Sample token · dark', group: 'Onboarding', size: Size(390, 300))
 Widget onboardingTokenDarkPreview() => MaterialApp(
-  theme: AppTheme.dark('violet'),
+  theme: AppTheme.dark(),
   home: const Scaffold(
     body: Center(
       child: Padding(

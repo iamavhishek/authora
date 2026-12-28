@@ -614,6 +614,9 @@ BlocListener<UserMutationBloc, UserMutationState>(
 4. **Auth/permission checks happen in `redirect`**, driven by reading Bloc state (e.g. an `AuthQueryBloc`) — never by conditionally building widgets inside a page.
 5. **Navigation triggered by a Mutation result happens in a `BlocListener`**, never inside the Bloc itself (Blocs must stay UI-framework-agnostic and must never import `go_router`).
 6. **Deep-linkable screens must use path parameters** (`:id`) rather than only passing objects via `extra`, so links work after app restarts/cold starts.
+7. **The router owns every navigator.** The security gate is the outer `ShellRoute`, so the lock screen covers every page, sheet and dialog. Never add a `Navigator` widget above or beside the router: Android's predictive Back uses the last navigator that reported, and an extra one makes Back close the app.
+8. **Sheets and dialogs open through `showAdaptivePopup` / `showAppConfirmDialog`**, which place them inside the gate. A popup closes itself with `Navigator.of(context).pop(result)`; `context.pop()` closes whatever is on top, which may be a password prompt.
+9. **System Back does what the on-screen Back does.** A screen with steps of its own (setup, account review, import review) wraps them in `PopScope`. Only Codes, with nothing open, leaves the app.
 
 ---
 
