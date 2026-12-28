@@ -3,6 +3,7 @@ import 'package:authora/presentation/security/bloc/mutation/security_mutation_ev
 import 'package:authora/presentation/security/bloc/mutation/security_mutation_state.dart';
 import 'package:authora/ui/features/security/views/security_protection_confirmation.dart';
 import 'package:bloc_test/bloc_test.dart';
+import 'package:authora/ui/core/design/app_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -78,7 +79,7 @@ void main() {
       tester,
     ) async {
       final bloc = await mount(tester, protection, enabled: enabled);
-      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.byType(AppDialogScaffold), findsOneWidget);
       expect(
         find.text('You will need to verify your identity to continue.'),
         findsOneWidget,
@@ -87,7 +88,7 @@ void main() {
       await tester.tap(find.text('Keep protection'));
       await tester.pumpAndSettle();
       verifyNever(() => bloc.add(any()));
-      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(AppDialogScaffold), findsNothing);
     });
 
     testWidgets(
@@ -120,7 +121,7 @@ void main() {
       SecurityProtection.deviceAuthentication,
       enabled: true,
     );
-    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(AppDialogScaffold), findsNothing);
     verify(() => bloc.add(const SecurityMutationEvent.setAppLock(true)))
         .called(1);
   });

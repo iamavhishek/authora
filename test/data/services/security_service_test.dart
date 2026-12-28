@@ -377,12 +377,30 @@ void main() {
   });
 
   test(
-    'tap to copy is off by default and reads an explicit saved choice',
+    'tap to copy is on by default, except for hidden codes, and an explicit '
+    'saved choice always wins',
     () async {
-      expect(await service.isTapToCopyEnabled(), isFalse);
+      Future<void> expectEnabled(Matcher matcher) async {
+        expect(await service.isTapToCopyEnabled(), matcher);
+        final deferred = await service.loadDeferredSettings();
+        expect(deferred.tapToCopyEnabled, matcher);
+      }
+
+      void save(String key, String value) => when(
+        () => settings.read(key: key),
+      ).thenAnswer((_) async => value);
+
+      await expectEnabled(isTrue);
+      save('authly.tap_to_copy.enabled', 'false');
+      await expectEnabled(isFalse);
+
+      // Copying hidden codes needs an authenticated choice, never a default.
       when(() => settings.read(key: 'authly.tap_to_copy.enabled'))
-          .thenAnswer((_) async => 'true');
-      expect(await service.isTapToCopyEnabled(), isTrue);
+          .thenAnswer((_) async => null);
+      save('authly.hide_codes.enabled', 'true');
+      await expectEnabled(isFalse);
+      save('authly.tap_to_copy.enabled', 'true');
+      await expectEnabled(isTrue);
       await service.setTapToCopyEnabled(false);
       verify(
         () => settings.write(key: 'authly.tap_to_copy.enabled', value: 'false'),

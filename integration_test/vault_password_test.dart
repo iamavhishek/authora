@@ -14,6 +14,7 @@ import 'package:authora/presentation/auth/bloc/auth_bloc.dart';
 import 'package:authora/presentation/auth/bloc/auth_event.dart';
 import 'package:authora/presentation/security/bloc/query/security_query_bloc.dart';
 import 'package:authora/ui/features/home/views/home_screen.dart';
+import 'package:authora/ui/core/design/app_tile.dart';
 import 'package:authora/ui/features/onboarding/views/onboarding_screen.dart';
 import 'package:authora/ui/features/transfer/views/account_transfer_screen.dart';
 import 'package:authora/ui/features/transfer/views/transfer_password_dialog.dart';
@@ -42,10 +43,10 @@ Future<void> _waitFor(WidgetTester tester, Finder finder) =>
 Future<void> _type(WidgetTester tester, String key, String value) async {
   final input = find.descendant(
     of: find.byKey(ValueKey(key)),
-    matching: find.byType(TextField),
+    matching: find.byType(EditableText),
   );
   await tester.ensureVisible(input);
-  await _waitUntil(tester, () => !tester.widget<TextField>(input).readOnly);
+  await _waitUntil(tester, () => !tester.widget<EditableText>(input).readOnly);
   FocusManager.instance.primaryFocus?.unfocus();
   await tester.pump();
   await tester.enterText(input, value);
@@ -121,24 +122,17 @@ void main() {
       expect(find.text(en.welcomeTitle), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('onboarding-next')));
       await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text(en.privateByDesign), findsOneWidget);
-      expect(find.text(en.worksOffline), findsOneWidget);
-      debugPrint('INTEGRATION: privacy step and back navigation');
+      expect(find.text(en.makeItYours), findsOneWidget);
+      debugPrint('INTEGRATION: preferences step and back navigation');
       await tester.tap(find.text(en.back));
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.text(en.welcomeTitle), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('onboarding-next')));
       await tester.pump(const Duration(milliseconds: 400));
-      await tester.tap(find.byKey(const ValueKey('onboarding-next')));
-      await tester.pump(const Duration(milliseconds: 400));
       expect(find.text(en.makeItYours), findsOneWidget);
-      debugPrint('INTEGRATION: appearance, theme, accent, and language');
+      debugPrint('INTEGRATION: theme and language');
       await tester.tap(find.text(en.themeDark));
       await _waitUntil(tester, () => query.state.themeMode == 'dark');
-      final accent = find.byKey(const ValueKey('onboarding-accent-mint'));
-      await tester.ensureVisible(accent);
-      await tester.tap(accent);
-      await _waitUntil(tester, () => query.state.accentColor == 'mint');
       final nepali = find.text(en.languageNepali);
       await tester.ensureVisible(nepali);
       await tester.tap(nepali);
@@ -147,7 +141,6 @@ void main() {
       await tester.tap(find.text(ne.languageEnglish));
       await _waitUntil(tester, () => query.state.localeCode == 'en');
       expect(harness.settingsData['authly.theme_mode'], 'dark');
-      expect(harness.settingsData['authly.accent_color'], 'mint');
       await tester.tap(find.byKey(const ValueKey('onboarding-next')));
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.text(en.setProtection), findsOneWidget);
@@ -155,12 +148,12 @@ void main() {
         'INTEGRATION: device protection, confirmation cancellation, and disable',
       );
       await tester.tap(
-        find.widgetWithText(SwitchListTile, en.requireDeviceAuth),
+        find.widgetWithText(AppTile, en.requireDeviceAuth),
       );
       await _waitUntil(tester, () => query.state.appLockEnabled);
       expect(await harness.store.requiresAuthentication(), isFalse);
       await tester.tap(
-        find.widgetWithText(SwitchListTile, en.requireDeviceAuth),
+        find.widgetWithText(AppTile, en.requireDeviceAuth),
       );
       await _waitFor(tester, find.text(en.disableDeviceAuthTitle));
       await tester.pump(const Duration(milliseconds: 300));
@@ -168,7 +161,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(query.state.appLockEnabled, isTrue);
       await tester.tap(
-        find.widgetWithText(SwitchListTile, en.requireDeviceAuth),
+        find.widgetWithText(AppTile, en.requireDeviceAuth),
       );
       await _waitFor(tester, find.text(en.disableDeviceAuthTitle));
       await tester.pump(const Duration(milliseconds: 300));

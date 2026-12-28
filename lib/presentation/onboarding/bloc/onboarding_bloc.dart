@@ -38,7 +38,7 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
       );
     });
   }
-  static const pageCount = 4;
+  static const pageCount = 3;
 
   static bool _isFinishing(SecurityMutationState mutation) =>
       mutation.operation == SecurityMutationOperation.vaultSetup &&

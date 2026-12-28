@@ -1,5 +1,6 @@
 import 'package:authora/l10n/localizations.dart';
 import 'package:authora/ui/features/transfer/views/transfer_password_dialog.dart';
+import 'package:authora/ui/core/adaptive_popup.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:reactive_forms/reactive_forms.dart';
@@ -24,7 +25,7 @@ void main() {
             builder: (context) => Scaffold(
               body: TextButton(
                 onPressed: () async {
-                  result = await showDialog<String>(
+                  result = await showAdaptivePopup<String>(
                     context: context,
                     builder: (_) => const TransferPasswordDialog(
                       creating: true,
@@ -76,13 +77,13 @@ void main() {
       expect(checked(tester, 'length'), isFalse);
       expect(checked(tester, 'match'), isFalse);
       final submit = find.descendant(
-        of: find.byType(AlertDialog),
+        of: find.byType(TransferPasswordDialog),
         matching: find.byType(FilledButton),
       );
       await tester.tap(submit);
       await tester.pump();
       expect(result, isNull);
-      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.byType(TransferPasswordDialog), findsOneWidget);
       await tester.enterText(password, 'Aa1!aaaa');
       await tester.pump();
       expect(checked(tester, 'match'), isTrue);
@@ -105,7 +106,7 @@ void main() {
               body: TextButton(
                 child: const Text('Enable'),
                 onPressed: () async {
-                  result = await showDialog<String>(
+                  result = await showAdaptivePopup<String>(
                     context: context,
                     builder: (_) => TransferPasswordDialog(
                       creating: false,
@@ -127,6 +128,15 @@ void main() {
       );
       await tester.tap(find.text('Enable'));
       await tester.pumpAndSettle();
+      // The only field is ready to type in.
+      expect(
+        tester
+            .state<EditableTextState>(find.byType(EditableText))
+            .widget
+            .focusNode
+            .hasFocus,
+        isTrue,
+      );
       // Confirming an existing password is not an unlock.
       expect(find.text('Confirm vault password'), findsOneWidget);
       expect(find.text('Confirm'), findsOneWidget);
@@ -163,7 +173,7 @@ void main() {
           builder: (context) => Scaffold(
             body: TextButton(
               child: const Text('Unlock vault'),
-              onPressed: () => showDialog<String>(
+              onPressed: () => showAdaptivePopup<String>(
                 context: context,
                 builder: (_) =>
                     const TransferPasswordDialog(creating: false, vault: true),

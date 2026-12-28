@@ -24,8 +24,7 @@ class BiometricSetting extends StatelessWidget {
           return AppTile.toggle(
             key: const ValueKey('biometric-setting'),
             icon: LucideIcons.fingerprint,
-            color: Theme.of(context).colorScheme.primary,
-            title: context.l10n.biometricsTitle,
+            title: context.l10n.requireDeviceAuth,
             subtitle: context.l10n.biometricsSettingHint,
             value: state.biometricUnlockEnabled,
             onChanged: busy

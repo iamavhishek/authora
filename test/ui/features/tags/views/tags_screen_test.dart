@@ -53,7 +53,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('No tags yet'), findsOneWidget);
-      await tester.tap(find.text('Add new'));
+      await tester.tap(find.text('New tag'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField), 'Work');
       await tester.tap(find.text('Save'));

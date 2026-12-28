@@ -35,7 +35,7 @@ class AccountServiceIcon extends StatelessWidget {
           ? '?'
           : issuer.trim().characters.first.toUpperCase(),
       style: theme.textTheme.titleMedium?.copyWith(
-        color: scheme.onPrimaryContainer,
+        color: scheme.onSurface,
       ),
     );
     return Container(
@@ -43,7 +43,9 @@ class AccountServiceIcon extends StatelessWidget {
       height: Sizes.controlMd,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: imageUrl == null ? scheme.primaryContainer : Colors.transparent,
+        color: imageUrl == null
+            ? scheme.surfaceContainerHigh
+            : Colors.transparent,
         borderRadius: BorderRadius.circular(Radii.sm),
       ),
       child: imageUrl == null

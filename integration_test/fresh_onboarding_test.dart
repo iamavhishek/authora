@@ -44,19 +44,19 @@ void main() {
     // real secure storage, initially locked guard and SQLCipher as main().
     app.main();
     await waitFor(tester, find.byType(OnboardingScreen));
-    for (var step = 0; step < 4; step++) {
+    for (var step = 0; step < 3; step++) {
       await tester.tap(find.byKey(const ValueKey('onboarding-next')));
       await tester.pump(const Duration(milliseconds: 500));
     }
     final password = find.descendant(
       of: find.byKey(const ValueKey('vault-password-input')),
-      matching: find.byType(TextField),
+      matching: find.byType(EditableText),
     );
     await waitFor(tester, password);
     await tester.enterText(password, 'Integration123!');
     final confirmation = find.descendant(
       of: find.byKey(const ValueKey('vault-password-confirmation')),
-      matching: find.byType(TextField),
+      matching: find.byType(EditableText),
     );
     await tester.ensureVisible(confirmation);
     await tester.enterText(confirmation, 'Integration123!');

@@ -1,8 +1,23 @@
 import 'package:authora/core/l10n/l10n_helpers.dart';
 import 'package:authora/ui/core/account_service_icon.dart';
+import 'package:authora/design_system/tokens.dart';
+import 'package:authora/ui/core/adaptive_popup.dart';
+import 'package:authora/ui/core/design/app_empty_state.dart';
+import 'package:authora/ui/core/design/app_group.dart';
+import 'package:authora/ui/core/design/app_search_field.dart';
+import 'package:authora/ui/core/design/app_sheet.dart';
+import 'package:authora/ui/core/design/app_tile.dart';
 import 'package:authora/ui/core/the_svg_icon_catalog.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+/// Resolves to an icon name, '' for automatic, or null when closed.
+Future<String?> showAccountIconPicker(BuildContext context) =>
+    showAdaptivePopup<String>(
+      context: context,
+      maxWidth: 560,
+      builder: (_) => const AccountIconPicker(),
+    );
 
 class AccountIconPicker extends StatefulWidget {
   const AccountIconPicker({super.key});
@@ -22,89 +37,71 @@ class _AccountIconPickerState extends State<AccountIconPicker> {
     final names = _names
         .where((name) => TheSvgIconCatalog.matches(name, query))
         .toList();
-    return Dialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: 560,
-          maxHeight: MediaQuery.sizeOf(context).height * .75,
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.accountIcon,
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    tooltip: l10n.closeAction,
-                    icon: const Icon(LucideIcons.x),
-                  ),
-                ],
-              ),
-              TextField(
-                onChanged: (value) => setState(() => _query = value),
-                decoration: InputDecoration(
-                  hintText: l10n.searchIcons,
-                  prefixIcon: const Icon(LucideIcons.search),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TextButton(
-                  onPressed: () => Navigator.of(context).pop(''),
-                  child: Text(l10n.automaticIcon),
-                ),
-              ),
-              Flexible(
-                child: names.isEmpty
-                    ? Center(child: Text(l10n.noIconsFound))
-                    : GridView.builder(
-                        gridDelegate:
-                            const SliverGridDelegateWithMaxCrossAxisExtent(
-                              maxCrossAxisExtent: 100,
-                              mainAxisExtent: 88,
-                              crossAxisSpacing: 8,
-                              mainAxisSpacing: 8,
-                            ),
-                        itemCount: names.length,
-                        itemBuilder: (context, index) {
-                          final name = names[index];
-                          return InkWell(
-                            key: ValueKey('icon-choice-$name'),
-                            onTap: () => Navigator.of(context).pop(name),
-                            borderRadius: BorderRadius.circular(12),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                ConfiguredAccountServiceIcon(
-                                  issuer: name,
-                                  iconSlug: name,
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  TheSvgIconCatalog.label(name),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: Theme.of(context).textTheme.labelSmall,
-                                ),
-                              ],
-                            ),
-                          );
-                        },
-                      ),
-              ),
-            ],
+    return AppSheet(
+      title: l10n.accountIcon,
+      scrollable: false,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.s2,
+        children: [
+          AppSearchField(
+            hint: l10n.searchIcons,
+            onChanged: (value) => setState(() => _query = value),
           ),
-        ),
+          if (query.isEmpty)
+            AppGroup(
+              children: [
+                AppTile.action(
+                  icon: LucideIcons.wandSparkles,
+                  title: l10n.automaticIcon,
+                  subtitle: l10n.automaticIconHint,
+                  onTap: () => Navigator.of(context).pop(''),
+                ),
+              ],
+            ),
+          Expanded(
+            child: names.isEmpty
+                ? AppEmptyState(
+                    icon: LucideIcons.searchX,
+                    title: l10n.noIconsFound,
+                    message: l10n.noIconsFoundHint,
+                  )
+                : GridView.builder(
+                    gridDelegate:
+                        const SliverGridDelegateWithMaxCrossAxisExtent(
+                          maxCrossAxisExtent: 100,
+                          mainAxisExtent: 88,
+                          crossAxisSpacing: Space.s1,
+                          mainAxisSpacing: Space.s1,
+                        ),
+                    itemCount: names.length,
+                    itemBuilder: (context, index) {
+                      final name = names[index];
+                      return InkWell(
+                        key: ValueKey('icon-choice-$name'),
+                        onTap: () => Navigator.of(context).pop(name),
+                        borderRadius: BorderRadius.circular(Radii.sm),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            ConfiguredAccountServiceIcon(
+                              issuer: name,
+                              iconSlug: name,
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              TheSvgIconCatalog.label(name),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.labelSmall,
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+          ),
+        ],
       ),
     );
   }

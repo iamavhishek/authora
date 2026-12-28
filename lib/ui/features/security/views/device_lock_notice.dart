@@ -33,9 +33,9 @@ class _DeviceLockNoticeState extends State<DeviceLockNotice> {
         return Padding(
           key: const ValueKey('device-lock-notice'),
           padding: const EdgeInsets.fromLTRB(
+            Space.s2,
             Space.s1,
-            Space.s1,
-            Space.s1,
+            Space.s2,
             0,
           ),
           child: Text(

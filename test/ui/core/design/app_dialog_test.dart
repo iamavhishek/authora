@@ -10,7 +10,7 @@ Future<void> _pumpTrigger(
 }) async {
   await tester.pumpWidget(
     MaterialApp(
-      theme: AppTheme.light('emerald'),
+      theme: AppTheme.light(),
       home: Builder(
         builder: (context) => Scaffold(
           body: TextButton(

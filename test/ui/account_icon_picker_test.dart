@@ -43,7 +43,7 @@ void main() {
           create: (_) => SecurityQueryBloc(_SecurityRepository()),
           child: child!,
         ),
-        theme: AppTheme.dark('emerald'),
+        theme: AppTheme.dark(),
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: GoRouter(
@@ -54,10 +54,7 @@ void main() {
                 builder: (context) => Scaffold(
                   body: TextButton(
                     onPressed: () async {
-                      selection = await showDialog<String>(
-                        context: context,
-                        builder: (_) => const AccountIconPicker(),
-                      );
+                      selection = await showAccountIconPicker(context);
                     },
                     child: const Text('Choose'),
                   ),

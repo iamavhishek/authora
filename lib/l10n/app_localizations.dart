@@ -96,18 +96,6 @@ abstract class AppLocalizations {
     Locale('ne'),
   ];
 
-  /// No description provided for @transferTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Export & import'**
-  String get transferTitle;
-
-  /// No description provided for @transferSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Back up accounts or bring them into Authora'**
-  String get transferSubtitle;
-
   /// No description provided for @transferWarning.
   ///
   /// In en, this message translates to:
@@ -177,7 +165,7 @@ abstract class AppLocalizations {
   /// No description provided for @transferDemo.
   ///
   /// In en, this message translates to:
-  /// **'Import demos'**
+  /// **'Sample files'**
   String get transferDemo;
 
   /// No description provided for @transferDemoHint.
@@ -330,59 +318,11 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get settingsTitle;
 
-  /// No description provided for @settingsSecuritySubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'App lock and biometrics'**
-  String get settingsSecuritySubtitle;
-
-  /// No description provided for @settingsPrivacySubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Screen privacy and online icons'**
-  String get settingsPrivacySubtitle;
-
-  /// No description provided for @settingsCodesDisplaySubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Hide, preview and copy codes'**
-  String get settingsCodesDisplaySubtitle;
-
-  /// No description provided for @settingsAppearanceSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Theme, accent color and layout'**
-  String get settingsAppearanceSubtitle;
-
-  /// No description provided for @settingsDataSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Tags, export & import and trash'**
-  String get settingsDataSubtitle;
-
-  /// No description provided for @settingsAboutSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Version, storage and credits'**
-  String get settingsAboutSubtitle;
-
-  /// No description provided for @appearanceSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Appearance'**
-  String get appearanceSection;
-
   /// No description provided for @appTheme.
   ///
   /// In en, this message translates to:
   /// **'App theme'**
   String get appTheme;
-
-  /// No description provided for @appThemeSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose how Authora looks'**
-  String get appThemeSubtitle;
 
   /// No description provided for @themeSystem.
   ///
@@ -408,100 +348,10 @@ abstract class AppLocalizations {
   /// **'Accent color'**
   String get accentColor;
 
-  /// No description provided for @showMoreColors.
-  ///
-  /// In en, this message translates to:
-  /// **'Show more'**
-  String get showMoreColors;
-
-  /// No description provided for @showLessColors.
-  ///
-  /// In en, this message translates to:
-  /// **'Show less'**
-  String get showLessColors;
-
-  /// No description provided for @accentDevice.
-  ///
-  /// In en, this message translates to:
-  /// **'Device'**
-  String get accentDevice;
-
-  /// No description provided for @accentEmerald.
-  ///
-  /// In en, this message translates to:
-  /// **'Emerald'**
-  String get accentEmerald;
-
-  /// No description provided for @accentMint.
-  ///
-  /// In en, this message translates to:
-  /// **'Mint'**
-  String get accentMint;
-
-  /// No description provided for @accentCyan.
-  ///
-  /// In en, this message translates to:
-  /// **'Cyan'**
-  String get accentCyan;
-
-  /// No description provided for @accentOcean.
-  ///
-  /// In en, this message translates to:
-  /// **'Ocean'**
-  String get accentOcean;
-
-  /// No description provided for @accentIndigo.
-  ///
-  /// In en, this message translates to:
-  /// **'Indigo'**
-  String get accentIndigo;
-
-  /// No description provided for @accentViolet.
-  ///
-  /// In en, this message translates to:
-  /// **'Violet'**
-  String get accentViolet;
-
-  /// No description provided for @accentPurple.
-  ///
-  /// In en, this message translates to:
-  /// **'Purple'**
-  String get accentPurple;
-
-  /// No description provided for @accentMagenta.
-  ///
-  /// In en, this message translates to:
-  /// **'Magenta'**
-  String get accentMagenta;
-
-  /// No description provided for @accentSunset.
-  ///
-  /// In en, this message translates to:
-  /// **'Sunset'**
-  String get accentSunset;
-
-  /// No description provided for @accentAmber.
-  ///
-  /// In en, this message translates to:
-  /// **'Amber'**
-  String get accentAmber;
-
-  /// No description provided for @accentRose.
-  ///
-  /// In en, this message translates to:
-  /// **'Rose'**
-  String get accentRose;
-
-  /// No description provided for @accentCrimson.
-  ///
-  /// In en, this message translates to:
-  /// **'Crimson'**
-  String get accentCrimson;
-
   /// No description provided for @securityPrivacySection.
   ///
   /// In en, this message translates to:
-  /// **'SECURITY & PRIVACY'**
+  /// **'Security & privacy'**
   String get securityPrivacySection;
 
   /// No description provided for @requireDeviceAuth.
@@ -549,7 +399,7 @@ abstract class AppLocalizations {
   /// No description provided for @hideCodesSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Display codes as ### ###'**
+  /// **'Show dots instead of digits'**
   String get hideCodesSubtitle;
 
   /// No description provided for @showNextCode.
@@ -563,12 +413,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Preview the code coming after the current one'**
   String get showNextCodeSubtitle;
-
-  /// No description provided for @dataSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Data'**
-  String get dataSection;
 
   /// No description provided for @trashSubtitle.
   ///
@@ -600,23 +444,11 @@ abstract class AppLocalizations {
   /// **'Version {version}'**
   String versionNumber(String version);
 
-  /// No description provided for @languageSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Language'**
-  String get languageSection;
-
   /// No description provided for @appLanguage.
   ///
   /// In en, this message translates to:
   /// **'App language'**
   String get appLanguage;
-
-  /// No description provided for @appLanguageSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose your preferred language'**
-  String get appLanguageSubtitle;
 
   /// No description provided for @languageSystem.
   ///
@@ -663,7 +495,7 @@ abstract class AppLocalizations {
   /// No description provided for @tapToCopySubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Tap the next code to copy it, or elsewhere for the current code. Enabling requires authentication.'**
+  /// **'Tap anywhere on an account to copy its code'**
   String get tapToCopySubtitle;
 
   /// No description provided for @msgAuthTapToCopy.
@@ -687,7 +519,7 @@ abstract class AppLocalizations {
   /// No description provided for @showAccountNameSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Display the username or email below each code. Enabling requires authentication.'**
+  /// **'Username or email next to each code'**
   String get showAccountNameSubtitle;
 
   /// No description provided for @msgAuthShowAccountNames.
@@ -726,66 +558,6 @@ abstract class AppLocalizations {
   /// **'Added date · oldest first'**
   String get sortOldest;
 
-  /// No description provided for @accentForest.
-  ///
-  /// In en, this message translates to:
-  /// **'Forest'**
-  String get accentForest;
-
-  /// No description provided for @accentOlive.
-  ///
-  /// In en, this message translates to:
-  /// **'Olive'**
-  String get accentOlive;
-
-  /// No description provided for @accentLime.
-  ///
-  /// In en, this message translates to:
-  /// **'Lime'**
-  String get accentLime;
-
-  /// No description provided for @accentTurquoise.
-  ///
-  /// In en, this message translates to:
-  /// **'Turquoise'**
-  String get accentTurquoise;
-
-  /// No description provided for @accentSky.
-  ///
-  /// In en, this message translates to:
-  /// **'Sky'**
-  String get accentSky;
-
-  /// No description provided for @accentNavy.
-  ///
-  /// In en, this message translates to:
-  /// **'Navy'**
-  String get accentNavy;
-
-  /// No description provided for @accentLavender.
-  ///
-  /// In en, this message translates to:
-  /// **'Lavender'**
-  String get accentLavender;
-
-  /// No description provided for @accentCoral.
-  ///
-  /// In en, this message translates to:
-  /// **'Coral'**
-  String get accentCoral;
-
-  /// No description provided for @accentCopper.
-  ///
-  /// In en, this message translates to:
-  /// **'Copper'**
-  String get accentCopper;
-
-  /// No description provided for @accentSlate.
-  ///
-  /// In en, this message translates to:
-  /// **'Slate'**
-  String get accentSlate;
-
   /// No description provided for @searchAccounts.
   ///
   /// In en, this message translates to:
@@ -810,7 +582,7 @@ abstract class AppLocalizations {
   /// **'Could not update account.'**
   String get couldNotUpdateAccount;
 
-  /// Snackbar confirming a code was copied
+  /// Read by screen readers when a code was copied
   ///
   /// In en, this message translates to:
   /// **'{issuer} code copied'**
@@ -1068,12 +840,6 @@ abstract class AppLocalizations {
   /// **'Demo code · not for signing in'**
   String get onboardingSampleCode;
 
-  /// No description provided for @onboardingSettingsHint.
-  ///
-  /// In en, this message translates to:
-  /// **'You can change these anytime in Settings.'**
-  String get onboardingSettingsHint;
-
   /// No description provided for @welcomeDesc.
   ///
   /// In en, this message translates to:
@@ -1110,12 +876,6 @@ abstract class AppLocalizations {
   /// **'Private by design'**
   String get privateByDesign;
 
-  /// No description provided for @privateByDesignDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Your account keys stay encrypted on this device. No account or cloud required.'**
-  String get privateByDesignDesc;
-
   /// No description provided for @worksOffline.
   ///
   /// In en, this message translates to:
@@ -1143,13 +903,13 @@ abstract class AppLocalizations {
   /// No description provided for @makeItYours.
   ///
   /// In en, this message translates to:
-  /// **'Make it yours'**
+  /// **'Language and theme'**
   String get makeItYours;
 
   /// No description provided for @makeItYoursDesc.
   ///
   /// In en, this message translates to:
-  /// **'A few preferences to make Authora feel like yours.'**
+  /// **'You can change both later in Settings.'**
   String get makeItYoursDesc;
 
   /// No description provided for @setProtection.
@@ -1320,12 +1080,6 @@ abstract class AppLocalizations {
   /// **'Your secret stays encrypted on this device'**
   String get secretStaysEncrypted;
 
-  /// No description provided for @closeAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Close'**
-  String get closeAction;
-
   /// No description provided for @scanQr.
   ///
   /// In en, this message translates to:
@@ -1359,7 +1113,7 @@ abstract class AppLocalizations {
   /// No description provided for @addTagAction.
   ///
   /// In en, this message translates to:
-  /// **'Add tag'**
+  /// **'Edit tags'**
   String get addTagAction;
 
   /// No description provided for @tagsLabel.
@@ -1371,7 +1125,7 @@ abstract class AppLocalizations {
   /// No description provided for @addNewTag.
   ///
   /// In en, this message translates to:
-  /// **'Add new'**
+  /// **'New tag'**
   String get addNewTag;
 
   /// No description provided for @tagName.
@@ -1397,12 +1151,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All'**
   String get allTags;
-
-  /// No description provided for @accountLayout.
-  ///
-  /// In en, this message translates to:
-  /// **'Account layout'**
-  String get accountLayout;
 
   /// No description provided for @showGridView.
   ///
@@ -1992,12 +1740,6 @@ abstract class AppLocalizations {
   /// **'Account icon'**
   String get accountIcon;
 
-  /// No description provided for @changeIcon.
-  ///
-  /// In en, this message translates to:
-  /// **'Change icon'**
-  String get changeIcon;
-
   /// No description provided for @searchIcons.
   ///
   /// In en, this message translates to:
@@ -2181,7 +1923,7 @@ abstract class AppLocalizations {
   /// No description provided for @encryptedTransferTitle.
   ///
   /// In en, this message translates to:
-  /// **'Encrypted .authora'**
+  /// **'Encrypted backup (.authora)'**
   String get encryptedTransferTitle;
 
   /// No description provided for @encryptedTransferHint.
@@ -2400,46 +2142,16 @@ abstract class AppLocalizations {
   /// **'Type or paste a setup key.'**
   String get manualKeyHint;
 
-  /// No description provided for @securitySection.
-  ///
-  /// In en, this message translates to:
-  /// **'Security'**
-  String get securitySection;
-
-  /// No description provided for @biometricsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Screen lock or biometrics'**
-  String get biometricsTitle;
-
   /// No description provided for @biometricsSettingHint.
   ///
   /// In en, this message translates to:
   /// **'Use your screen lock, fingerprint, or face to unlock Authora.'**
   String get biometricsSettingHint;
 
-  /// No description provided for @privacySection.
-  ///
-  /// In en, this message translates to:
-  /// **'Privacy'**
-  String get privacySection;
-
-  /// No description provided for @codesDisplaySection.
-  ///
-  /// In en, this message translates to:
-  /// **'Codes & display'**
-  String get codesDisplaySection;
-
-  /// No description provided for @recommendedBackup.
-  ///
-  /// In en, this message translates to:
-  /// **'Recommended for backups'**
-  String get recommendedBackup;
-
   /// No description provided for @otherExportFormats.
   ///
   /// In en, this message translates to:
-  /// **'Other export formats'**
+  /// **'Unencrypted exports'**
   String get otherExportFormats;
 
   /// No description provided for @readableExportHint.
@@ -2496,30 +2208,6 @@ abstract class AppLocalizations {
   /// **'Reset and set up again'**
   String get vaultResetConfirmAction;
 
-  /// No description provided for @accountMenuManageSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Manage'**
-  String get accountMenuManageSection;
-
-  /// No description provided for @accountMenuShareSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Share'**
-  String get accountMenuShareSection;
-
-  /// No description provided for @accountMenuDangerSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Danger'**
-  String get accountMenuDangerSection;
-
-  /// No description provided for @transferExportSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Export'**
-  String get transferExportSection;
-
   /// No description provided for @transferImportSection.
   ///
   /// In en, this message translates to:
@@ -2532,53 +2220,11 @@ abstract class AppLocalizations {
   /// **'Codes'**
   String get navCodes;
 
-  /// No description provided for @navTags.
-  ///
-  /// In en, this message translates to:
-  /// **'Tags'**
-  String get navTags;
-
   /// No description provided for @navBackup.
   ///
   /// In en, this message translates to:
   /// **'Backup'**
   String get navBackup;
-
-  /// No description provided for @appLockOn.
-  ///
-  /// In en, this message translates to:
-  /// **'App lock on'**
-  String get appLockOn;
-
-  /// No description provided for @appLockOff.
-  ///
-  /// In en, this message translates to:
-  /// **'App lock off'**
-  String get appLockOff;
-
-  /// No description provided for @settingsGroupProtection.
-  ///
-  /// In en, this message translates to:
-  /// **'Protection'**
-  String get settingsGroupProtection;
-
-  /// No description provided for @settingsGroupPersonalize.
-  ///
-  /// In en, this message translates to:
-  /// **'Personalize'**
-  String get settingsGroupPersonalize;
-
-  /// No description provided for @settingsGroupDataInfo.
-  ///
-  /// In en, this message translates to:
-  /// **'Data and info'**
-  String get settingsGroupDataInfo;
-
-  /// No description provided for @copyCodeTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Copy {issuer} code'**
-  String copyCodeTooltip(String issuer);
 
   /// No description provided for @skipAction.
   ///
@@ -2586,17 +2232,95 @@ abstract class AppLocalizations {
   /// **'Skip'**
   String get skipAction;
 
-  /// No description provided for @advancedOptions.
-  ///
-  /// In en, this message translates to:
-  /// **'Advanced options'**
-  String get advancedOptions;
-
   /// No description provided for @transferWrongFilePassword.
   ///
   /// In en, this message translates to:
   /// **'Incorrect password or damaged .authora file.'**
   String get transferWrongFilePassword;
+
+  /// No description provided for @settingsGroupAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts'**
+  String get settingsGroupAccounts;
+
+  /// No description provided for @settingsGroupGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get settingsGroupGeneral;
+
+  /// No description provided for @accountOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Options for {issuer}'**
+  String accountOptions(String issuer);
+
+  /// No description provided for @tagNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a tag name'**
+  String get tagNameRequired;
+
+  /// No description provided for @automaticIconHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Matched to the service name'**
+  String get automaticIconHint;
+
+  /// No description provided for @noIconsFoundHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a shorter name.'**
+  String get noIconsFoundHint;
+
+  /// No description provided for @codeSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Code settings'**
+  String get codeSettings;
+
+  /// No description provided for @codeSettingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only change these if the service tells you to'**
+  String get codeSettingsHint;
+
+  /// No description provided for @codeSettingsLockedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Set by the service. To change them, add the account again.'**
+  String get codeSettingsLockedHint;
+
+  /// No description provided for @kindTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time-based'**
+  String get kindTime;
+
+  /// No description provided for @kindCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'Counter'**
+  String get kindCounter;
+
+  /// No description provided for @kindTimeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A new code every few seconds. Most services use this.'**
+  String get kindTimeHint;
+
+  /// No description provided for @kindCounterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A new code each time you ask for one.'**
+  String get kindCounterHint;
+
+  /// No description provided for @optionalField.
+  ///
+  /// In en, this message translates to:
+  /// **'{label} (optional)'**
+  String optionalField(String label);
 }
 
 class _AppLocalizationsDelegate

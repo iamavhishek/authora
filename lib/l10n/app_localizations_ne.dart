@@ -12,12 +12,6 @@ class AppLocalizationsNe extends AppLocalizations {
   AppLocalizationsNe([String locale = 'ne']) : super(locale);
 
   @override
-  String get transferTitle => 'निर्यात र आयात';
-
-  @override
-  String get transferSubtitle => 'खाताहरूको ब्याकअप वा Authora मा आयात';
-
-  @override
   String get transferWarning =>
       'JSON, SQL, पाठ र HTML निर्यात इन्क्रिप्ट हुँदैनन्। पासवर्डले सुरक्षित ब्याकअपको लागि .authora छान्नुहोस्। पढ्न मिल्ने निर्यात पाउनेले तपाईंको कोड बनाउन सक्छ। निजी राख्नुहोस्। सुरक्षित PIN र रद्दीटोकरीका खाताहरू निर्यात हुँदैनन्।';
 
@@ -55,7 +49,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get transferChooseFile => 'ब्याकअप फाइल छान्नुहोस्';
 
   @override
-  String get transferDemo => 'आयात नमुना';
+  String get transferDemo => 'नमुना फाइलहरू';
 
   @override
   String get transferDemoHint =>
@@ -147,32 +141,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get settingsTitle => 'सेटिङ';
 
   @override
-  String get settingsSecuritySubtitle => 'एप लक र बायोमेट्रिक्स';
-
-  @override
-  String get settingsPrivacySubtitle => 'स्क्रिन गोपनीयता र अनलाइन आइकन';
-
-  @override
-  String get settingsCodesDisplaySubtitle =>
-      'कोड लुकाउने, पूर्वावलोकन र प्रतिलिपि';
-
-  @override
-  String get settingsAppearanceSubtitle => 'थिम, मुख्य रङ र लेआउट';
-
-  @override
-  String get settingsDataSubtitle => 'ट्याग, ब्याकअप र ट्र्यास';
-
-  @override
-  String get settingsAboutSubtitle => 'संस्करण, भण्डारण र श्रेय';
-
-  @override
-  String get appearanceSection => 'रूप र रङ';
-
-  @override
   String get appTheme => 'थिम';
-
-  @override
-  String get appThemeSubtitle => 'एप कस्तो देखियोस् छान्नुहोस्';
 
   @override
   String get themeSystem => 'फोन अनुसार';
@@ -185,51 +154,6 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get accentColor => 'मुख्य रङ';
-
-  @override
-  String get showMoreColors => 'थप देखाउने';
-
-  @override
-  String get showLessColors => 'कम देखाउने';
-
-  @override
-  String get accentDevice => 'फोनको रङ';
-
-  @override
-  String get accentEmerald => 'पन्ना हरियो';
-
-  @override
-  String get accentMint => 'पुदिना हरियो';
-
-  @override
-  String get accentCyan => 'आकाशी';
-
-  @override
-  String get accentOcean => 'समुद्री निलो';
-
-  @override
-  String get accentIndigo => 'गाढा निलो';
-
-  @override
-  String get accentViolet => 'बैजनी';
-
-  @override
-  String get accentPurple => 'जामुनी';
-
-  @override
-  String get accentMagenta => 'गाढा गुलाबी';
-
-  @override
-  String get accentSunset => 'सुन्तला';
-
-  @override
-  String get accentAmber => 'पहेँलो';
-
-  @override
-  String get accentRose => 'गुलाबी';
-
-  @override
-  String get accentCrimson => 'गाढा रातो';
 
   @override
   String get securityPrivacySection => 'सुरक्षा र गोपनीयता';
@@ -259,7 +183,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get hideCodes => 'कोड लुकाउने';
 
   @override
-  String get hideCodesSubtitle => 'कोड ### ### देखाइन्छ';
+  String get hideCodesSubtitle => 'अङ्कको सट्टा थोप्लाहरू देखाइन्छ';
 
   @override
   String get showNextCode => 'अर्को कोड देखाउने';
@@ -267,9 +191,6 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get showNextCodeSubtitle =>
       'अहिलेको कोडपछि आउने कोड पहिल्यै हेर्नुहोस्';
-
-  @override
-  String get dataSection => 'डाटा';
 
   @override
   String get trashSubtitle =>
@@ -291,13 +212,7 @@ class AppLocalizationsNe extends AppLocalizations {
   }
 
   @override
-  String get languageSection => 'भाषा';
-
-  @override
   String get appLanguage => 'एपको भाषा';
-
-  @override
-  String get appLanguageSubtitle => 'आफूलाई मन पर्ने भाषा छान्नुहोस्';
 
   @override
   String get languageSystem => 'फोनको भाषा';
@@ -321,8 +236,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get tapToCopy => 'कपी गर्न कोडमा छुनुहोस्';
 
   @override
-  String get tapToCopySubtitle =>
-      'अर्को कोड कपी गर्न त्यसमा छुनुहोस्, हालको कोडका लागि अन्य ठाउँमा छुनुहोस्। सक्षम गर्न प्रमाणीकरण आवश्यक छ।';
+  String get tapToCopySubtitle => 'कोड कपी गर्न खातामा जहाँसुकै छुनुहोस्';
 
   @override
   String get msgAuthTapToCopy =>
@@ -336,7 +250,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get showAccountNameSubtitle =>
-      'प्रत्येक कोडमुनि प्रयोगकर्ता नाम वा इमेल देखाउनुहोस्। सक्षम गर्न प्रमाणीकरण आवश्यक छ।';
+      'प्रत्येक कोडसँगै प्रयोगकर्ता नाम वा इमेल';
 
   @override
   String get msgAuthShowAccountNames =>
@@ -356,36 +270,6 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get sortOldest => 'थपिएको मिति · पुरानो पहिले';
-
-  @override
-  String get accentForest => 'वन हरियो';
-
-  @override
-  String get accentOlive => 'जैतुन';
-
-  @override
-  String get accentLime => 'कागती हरियो';
-
-  @override
-  String get accentTurquoise => 'फिरोजा';
-
-  @override
-  String get accentSky => 'आकाशे';
-
-  @override
-  String get accentNavy => 'गाढा नीलो';
-
-  @override
-  String get accentLavender => 'ल्याभेन्डर';
-
-  @override
-  String get accentCoral => 'कोरल';
-
-  @override
-  String get accentCopper => 'तामा';
-
-  @override
-  String get accentSlate => 'स्लेट';
 
   @override
   String get searchAccounts => 'खाता खोज्नुहोस्';
@@ -541,10 +425,6 @@ class AppLocalizationsNe extends AppLocalizations {
   String get onboardingSampleCode => 'नमुना कोड · साइन इनका लागि होइन';
 
   @override
-  String get onboardingSettingsHint =>
-      'यी विकल्पहरू सेटिङमा कुनै पनि बेला बदल्न सक्नुहुन्छ।';
-
-  @override
   String get welcomeDesc => 'तपाईंका सबै खाताका लागि सुरक्षित भेरिफिकेसन कोड।';
 
   @override
@@ -564,10 +444,6 @@ class AppLocalizationsNe extends AppLocalizations {
   String get privateByDesign => 'सुरुदेखि नै गोप्य';
 
   @override
-  String get privateByDesignDesc =>
-      'तपाईंका गोप्य कुञ्जी यही उपकरणमा इन्क्रिप्ट भएर रहन्छन्। खाता वा क्लाउड चाहिँदैन।';
-
-  @override
   String get worksOffline => 'इन्टरनेट बिना पनि चल्छ';
 
   @override
@@ -581,10 +457,10 @@ class AppLocalizationsNe extends AppLocalizations {
       'स्क्रिन गोप्य राख्ने र फोनको लक प्रयोग गर्नुहोस्।';
 
   @override
-  String get makeItYours => 'आफ्नो मनपर्ने बनाउनुहोस्';
+  String get makeItYours => 'भाषा र थिम';
 
   @override
-  String get makeItYoursDesc => 'Authora लाई आफ्नो रुचिअनुसार मिलाउनुहोस्।';
+  String get makeItYoursDesc => 'दुवै पछि सेटिङबाट बदल्न सकिन्छ।';
 
   @override
   String get setProtection => 'आफ्ना खाताहरू सुरक्षित राख्नुहोस्';
@@ -679,9 +555,6 @@ class AppLocalizationsNe extends AppLocalizations {
       'तपाईंको गोप्य कुञ्जी यही फोनमा इन्क्रिप्ट भएर रहन्छ';
 
   @override
-  String get closeAction => 'बन्द गर्नुहोस्';
-
-  @override
   String get scanQr => 'QR स्क्यान';
 
   @override
@@ -697,13 +570,13 @@ class AppLocalizationsNe extends AppLocalizations {
   String get qrCodeAction => 'QR कोड';
 
   @override
-  String get addTagAction => 'ट्याग थप्ने';
+  String get addTagAction => 'ट्याग मिलाउने';
 
   @override
   String get tagsLabel => 'ट्यागहरू';
 
   @override
-  String get addNewTag => 'नयाँ थप्नुहोस्';
+  String get addNewTag => 'नयाँ ट्याग';
 
   @override
   String get tagName => 'ट्यागको नाम';
@@ -718,9 +591,6 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get allTags => 'सबै';
-
-  @override
-  String get accountLayout => 'खाताको दृश्य';
 
   @override
   String get showGridView => 'ग्रिड दृश्य';
@@ -1033,9 +903,6 @@ class AppLocalizationsNe extends AppLocalizations {
   String get accountIcon => 'खाताको आइकन';
 
   @override
-  String get changeIcon => 'आइकन बदल्नुहोस्';
-
-  @override
   String get searchIcons => 'आइकन खोज्नुहोस्';
 
   @override
@@ -1138,7 +1005,7 @@ class AppLocalizationsNe extends AppLocalizations {
       'यो निर्यात इन्क्रिप्ट गर्दा प्रयोग गरेको पासवर्ड हाल्नुहोस्।';
 
   @override
-  String get encryptedTransferTitle => 'इन्क्रिप्ट गरिएको .authora';
+  String get encryptedTransferTitle => 'इन्क्रिप्ट गरिएको ब्याकअप (.authora)';
 
   @override
   String get encryptedTransferHint =>
@@ -1266,26 +1133,11 @@ class AppLocalizationsNe extends AppLocalizations {
   String get manualKeyHint => 'सेटअप कुञ्जी लेख्नुहोस् वा टाँस्नुहोस्।';
 
   @override
-  String get securitySection => 'सुरक्षा';
-
-  @override
-  String get biometricsTitle => 'स्क्रिन लक वा बायोमेट्रिक्स';
-
-  @override
   String get biometricsSettingHint =>
       'Authora खोल्न स्क्रिन लक, औँठाछाप वा अनुहार प्रयोग गर्नुहोस्।';
 
   @override
-  String get privacySection => 'गोपनीयता';
-
-  @override
-  String get codesDisplaySection => 'कोड र प्रदर्शन';
-
-  @override
-  String get recommendedBackup => 'ब्याकअपको लागि सिफारिस';
-
-  @override
-  String get otherExportFormats => 'अन्य निर्यात ढाँचा';
+  String get otherExportFormats => 'इन्क्रिप्ट नगरिएका निर्यात';
 
   @override
   String get readableExportHint =>
@@ -1320,56 +1172,66 @@ class AppLocalizationsNe extends AppLocalizations {
   String get vaultResetConfirmAction => 'रिसेट गरेर फेरि सेटअप गर्नुहोस्';
 
   @override
-  String get accountMenuManageSection => 'व्यवस्थापन';
-
-  @override
-  String get accountMenuShareSection => 'साझा';
-
-  @override
-  String get accountMenuDangerSection => 'खतरा';
-
-  @override
-  String get transferExportSection => 'निर्यात';
-
-  @override
   String get transferImportSection => 'आयात';
 
   @override
   String get navCodes => 'कोडहरू';
 
   @override
-  String get navTags => 'ट्यागहरू';
-
-  @override
   String get navBackup => 'ब्याकअप';
-
-  @override
-  String get appLockOn => 'एप लक सक्रिय';
-
-  @override
-  String get appLockOff => 'एप लक निष्क्रिय';
-
-  @override
-  String get settingsGroupProtection => 'सुरक्षा';
-
-  @override
-  String get settingsGroupPersonalize => 'अनुकूलन';
-
-  @override
-  String get settingsGroupDataInfo => 'डेटा र जानकारी';
-
-  @override
-  String copyCodeTooltip(String issuer) {
-    return '$issuer को कोड कपी गर्नुहोस्';
-  }
 
   @override
   String get skipAction => 'छोड्नुहोस्';
 
   @override
-  String get advancedOptions => 'उन्नत विकल्पहरू';
-
-  @override
   String get transferWrongFilePassword =>
       'गलत पासवर्ड वा बिग्रेको .authora फाइल।';
+
+  @override
+  String get settingsGroupAccounts => 'खाताहरू';
+
+  @override
+  String get settingsGroupGeneral => 'सामान्य';
+
+  @override
+  String accountOptions(String issuer) {
+    return '$issuer का विकल्पहरू';
+  }
+
+  @override
+  String get tagNameRequired => 'ट्यागको नाम लेख्नुहोस्';
+
+  @override
+  String get automaticIconHint => 'सेवाको नामअनुसार मिलाइन्छ';
+
+  @override
+  String get noIconsFoundHint => 'छोटो नामले खोज्नुहोस्।';
+
+  @override
+  String get codeSettings => 'कोडका सेटिङ';
+
+  @override
+  String get codeSettingsHint => 'सेवाले भनेमा मात्र बदल्नुहोस्';
+
+  @override
+  String get codeSettingsLockedHint =>
+      'सेवाले तोकेको। बदल्न खाता फेरि थप्नुहोस्।';
+
+  @override
+  String get kindTime => 'समय';
+
+  @override
+  String get kindCounter => 'काउन्टर';
+
+  @override
+  String get kindTimeHint =>
+      'केही सेकेन्डमा नयाँ कोड आउँछ। धेरैजसो सेवाले यही प्रयोग गर्छन्।';
+
+  @override
+  String get kindCounterHint => 'तपाईंले मागेपिच्छे नयाँ कोड आउँछ।';
+
+  @override
+  String optionalField(String label) {
+    return '$label (ऐच्छिक)';
+  }
 }

@@ -8,9 +8,13 @@ import 'package:authora/presentation/tags/bloc/query/tag_query_event.dart';
 import 'package:authora/presentation/tags/bloc/query/tag_query_state.dart';
 import 'package:authora/ui/core/design/app_dialog.dart';
 import 'package:authora/ui/core/design/app_group.dart';
+import 'package:authora/ui/core/design/app_page.dart';
+import 'package:authora/ui/core/design/app_prompt_sheet.dart';
+import 'package:authora/ui/core/design/app_spinner.dart';
 import 'package:authora/ui/core/design/app_tile.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:authora/ui/core/design/app_message.dart';
 import 'package:material_ui/material_ui.dart';
 
 class TagsScreen extends StatefulWidget {
@@ -41,9 +45,7 @@ class _TagsScreenState extends State<TagsScreen> {
         ..add(const AuthenticatorQueryEvent.refresh());
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.tagSaveFailed)),
-        );
+        ScaffoldMessenger.of(context).showMessage(context.l10n.tagSaveFailed);
       }
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -51,48 +53,14 @@ class _TagsScreenState extends State<TagsScreen> {
   }
 
   Future<void> _edit([String? tag]) async {
-    var name = tag ?? '';
-    final formKey = GlobalKey<FormState>();
-    final result = await showDialog<String>(
+    final l10n = context.l10n;
+    final result = await showAppPromptSheet(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(
-          tag == null ? context.l10n.addNewTag : context.l10n.renameTag,
-        ),
-        content: Form(
-          key: formKey,
-          child: TextFormField(
-            initialValue: name,
-            autofocus: true,
-            maxLength: 64,
-            textCapitalization: TextCapitalization.words,
-            decoration: InputDecoration(labelText: context.l10n.tagName),
-            onChanged: (value) => name = value,
-            validator: (value) => value == null || value.trim().isEmpty
-                ? context.l10n.tagName
-                : null,
-            onFieldSubmitted: (_) {
-              if (formKey.currentState!.validate()) {
-                Navigator.of(context).pop(name.trim());
-              }
-            },
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(context.l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () {
-              if (formKey.currentState!.validate()) {
-                Navigator.of(context).pop(name.trim());
-              }
-            },
-            child: Text(context.l10n.save),
-          ),
-        ],
-      ),
+      title: tag == null ? l10n.addNewTag : l10n.renameTag,
+      label: l10n.tagName,
+      requiredMessage: l10n.tagNameRequired,
+      initialValue: tag ?? '',
+      maxLength: 64,
     );
     if (!mounted || result == null) return;
     await _mutate((repository) async {
@@ -119,80 +87,66 @@ class _TagsScreenState extends State<TagsScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(context.l10n.manageTags)),
-    bottomNavigationBar: SafeArea(
-      top: false,
-      minimum: const EdgeInsets.all(16),
-      child: FilledButton.icon(
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AppPage(
+      title: l10n.manageTags,
+      bottomAction: FilledButton.icon(
         onPressed: _busy ? null : () => _edit(),
-        icon: _busy
-            ? const SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              )
-            : const Icon(LucideIcons.plus),
-        label: Text(context.l10n.addNewTag),
+        icon: _busy ? const AppSpinner() : const Icon(LucideIcons.plus),
+        label: Text(l10n.addNewTag),
       ),
-    ),
-    body: BlocBuilder<TagQueryBloc, TagQueryState>(
-      builder: (context, state) {
-        if (state.status == TagQueryStatus.initial ||
-            state.status == TagQueryStatus.loading) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        if (state.status == TagQueryStatus.error) {
-          return Center(
-            child: TextButton.icon(
+      child: BlocBuilder<TagQueryBloc, TagQueryState>(
+        builder: (context, state) => switch (state.status) {
+          TagQueryStatus.initial || TagQueryStatus.loading => const Center(
+            child: CircularProgressIndicator(),
+          ),
+          TagQueryStatus.error => AppEmptyState(
+            icon: LucideIcons.circleAlert,
+            title: l10n.manageTags,
+            message: l10n.tagsLoadFailed,
+            action: OutlinedButton(
               onPressed: () => context.read<TagQueryBloc>().add(
                 const TagQueryEvent.refresh(),
               ),
-              icon: const Icon(LucideIcons.refreshCw),
-              label: Text(context.l10n.tagsLoadFailed),
+              child: Text(l10n.retry),
             ),
-          );
-        }
-        if (state.tags.isEmpty) {
-          return AppEmptyState(
+          ),
+          _ when state.tags.isEmpty => AppEmptyState(
             icon: LucideIcons.tag,
-            title: context.l10n.noTagsYet,
-            message: context.l10n.noTagsBody,
-          );
-        }
-        return ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            AppGroup(
-              children: [
-                for (final tag in state.tags)
-                  AppTile.navigation(
-                    icon: LucideIcons.tag,
-                    title: tag,
-                    trailingOverride: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          tooltip: context.l10n.renameTag,
-                          onPressed: _busy ? null : () => _edit(tag),
-                          icon: const Icon(LucideIcons.pencil),
-                        ),
-                        IconButton(
-                          tooltip: context.l10n.remove,
-                          onPressed: _busy ? null : () => _delete(tag),
-                          icon: Icon(
-                            LucideIcons.trash2,
-                            color: Theme.of(context).colorScheme.error,
+            title: l10n.noTagsYet,
+            message: l10n.noTagsBody,
+          ),
+          _ => AppPageList(
+            children: [
+              AppGroup(
+                children: [
+                  for (final tag in state.tags)
+                    AppTile.navigation(
+                      icon: LucideIcons.tag,
+                      title: tag,
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            tooltip: l10n.renameTag,
+                            onPressed: _busy ? null : () => _edit(tag),
+                            icon: const Icon(LucideIcons.pencil),
                           ),
-                        ),
-                      ],
+                          IconButton(
+                            tooltip: l10n.remove,
+                            onPressed: _busy ? null : () => _delete(tag),
+                            icon: const Icon(LucideIcons.trash2),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-              ],
-            ),
-          ],
-        );
-      },
-    ),
-  );
+                ],
+              ),
+            ],
+          ),
+        },
+      ),
+    );
+  }
 }

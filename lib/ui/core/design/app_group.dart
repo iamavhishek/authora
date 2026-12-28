@@ -16,10 +16,10 @@ class AppGroup extends StatelessWidget {
   final Key? footerKey;
 
   /// Left inset of the hairlines; defaults to aligning with text that follows
-  /// a 40 px icon badge. Pass [Space.s2] for rows without icons.
+  /// the row icon. Pass [Space.s2] for rows without icons.
   final double? dividerIndent;
 
-  static const double _dividerIndent = Space.s2 + Sizes.controlMd + Space.s2;
+  static const double _dividerIndent = Space.s2 + Sizes.icon + Space.s2;
 
   @override
   Widget build(BuildContext context) {
@@ -44,15 +44,21 @@ class AppGroup extends StatelessWidget {
           ),
           child: ClipRRect(
             borderRadius: radius,
-            child: Column(children: rows),
+            child: Material(
+              type: MaterialType.transparency,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: rows,
+              ),
+            ),
           ),
         ),
         if (footer case final footer?)
           Padding(
             padding: const EdgeInsets.fromLTRB(
+              Space.s2,
               Space.s1,
-              Space.s1,
-              Space.s1,
+              Space.s2,
               0,
             ),
             child: Text(

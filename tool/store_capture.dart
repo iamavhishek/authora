@@ -14,7 +14,7 @@ Future<void> main() async {
       if (command == 'light' || command == 'dark') {
         await harness.security.setThemeMode(command!);
         final context = appRouter.routerDelegate.navigatorKey.currentContext!;
-      if (!context.mounted) return 'not mounted';
+        if (!context.mounted) return 'not mounted';
         context.read<SecurityQueryBloc>().add(const SecurityQueryEvent.load());
       } else if (command != null && command.startsWith('/')) {
         appRouter.go('/');
