@@ -84,7 +84,7 @@
     <a class="legal-back" href="index.html">← Back to Authora</a>
     <h1>Privacy policy</h1>
     <p>A clear look at what stays on your device, what you control, and what happens when you use optional features.</p>
-    <div class="legal-date">Effective and last updated <time datetime="2026-10-12">12 October 2026</time></div>
+    <div class="legal-date">Effective and last updated <time datetime="2026-12-31">31 December 2026</time></div>
   </div>
   <div class="legal-layout">
     <aside class="legal-sidebar">
@@ -120,24 +120,24 @@
       </section>
       <section id="local-data" class="legal-section">
         <h2>Information kept on your device</h2>
-        <p>Authora processes the information needed to manage your enrolled accounts: authentication secrets, provider and account names, code settings, account order, notes, tags, and accounts in Trash. Legacy account PINs may be stored if you explicitly choose that option. Appearance, language, security settings, and unlock preferences are also saved locally.</p>
-        <p>Your vault password protects access to the encrypted account key. Routine unlock may use a locally saved database-key credential according to your selected unlock method. An app PIN and related verification state are held in secure storage. These credentials are not part of exported account backups.</p>
-        <p>On Android, iOS, and macOS, Authora encrypts the account database. Biometric protection and secure-storage capabilities vary by platform. The app PIN is an app-access check; it does not cryptographically bind the database key to the PIN. Enabling biometric and PIN unlock together also enables a separate secure-storage credential for the PIN fallback.</p>
+        <p>Authora processes the information needed to manage your enrolled accounts: authentication secrets, provider and account names, code settings, account order, notes, tags, and accounts in Trash. Account PINs saved in an earlier version may remain in the vault. Appearance, language, security settings, and unlock preferences are also saved locally.</p>
+        <p>Your vault password protects access to the encrypted account key. If you turn on app lock, a locally saved database-key credential lets you unlock Authora with your device’s screen lock or biometrics where the platform supports it. If app lock is off, no reusable unlock credential is kept and Authora asks for your vault password. Unlock credentials are not part of exported account backups.</p>
+        <p>On Android, iOS, and macOS, Authora encrypts the account database. Biometric protection and secure-storage capabilities vary by platform. Authora has no separate app PIN. Earlier versions offered one; updating removes it and turns app lock off until you enable it again in Settings.</p>
       </section>
       <section id="permissions" class="legal-section">
         <h2>Camera, files, biometrics, and clipboard</h2>
         <ul>
           <li><strong>Camera:</strong> used when you scan an enrollment QR code. QR processing takes place on your device; Authora does not upload camera frames.</li>
           <li><strong>Selected images and files:</strong> processed when you choose an image, open a backup, import accounts, or save an export. Authora reads the selected content locally.</li>
-          <li><strong>Biometrics:</strong> your operating system handles fingerprint or face authentication. Authora receives an authentication result or access to a protected credential; it does not receive your biometric template.</li>
+          <li><strong>Screen lock and biometrics:</strong> your operating system handles screen-lock, fingerprint, or face authentication. Authora receives an authentication result or access to a protected credential; it does not receive your biometric template or your device PIN, pattern, or password.</li>
           <li><strong>Clipboard:</strong> when you choose to copy a code, it is placed on your system clipboard. Other apps, keyboards, clipboard histories, or device features may access clipboard content according to your operating system’s rules.</li>
         </ul>
         <p>You can manage permissions in device settings. Disabling a permission may prevent the related feature from working.</p>
       </section>
       <section id="online-icons" class="legal-section">
         <h2>Optional online service icons</h2>
-        <p>Online icons are disabled by default and can be changed during onboarding or in Settings → Privacy. If enabled, Authora downloads provider logos from <a href="https://thesvg.org/" rel="noreferrer">The SVG</a>. The request identifies the requested service or icon, and the provider receives your IP address and ordinary HTTP connection information.</p>
-        <p>Authora does not send your account email, notes, tags, enrollment secret, vault password, app PIN, or generated verification code with an icon request. The provider may keep its own request logs. Disabling online icons stops new logo requests; local initials are used instead. It cannot remove logs already held by that provider.</p>
+        <p>Online icons are disabled by default and can be changed during onboarding or in Settings → Security &amp; privacy. If enabled, Authora downloads provider logos from <a href="https://thesvg.org/" rel="noreferrer">The SVG</a>. The request identifies the requested service or icon, and the provider receives your IP address and ordinary HTTP connection information.</p>
+        <p>Authora does not send your account email, notes, tags, enrollment secret, vault password, or generated verification code with an icon request. The provider may keep its own request logs. Disabling online icons stops new logo requests; local initials are used instead. It cannot remove logs already held by that provider.</p>
       </section>
       <section id="backups" class="legal-section">
         <h2>Backups, exports, and sharing</h2>
@@ -156,7 +156,7 @@
       </section>
       <section id="support" class="legal-section">
         <h2>Contacting us</h2>
-        <p>If you contact the developer, you choose what information to share. A support or email provider may process your message. Use fictional or redacted account details when reporting a problem. Never send enrollment secrets, live verification codes, vault passwords, app PINs, or unencrypted account backups.</p>
+        <p>If you contact the developer, you choose what information to share. A support or email provider may process your message. Use fictional or redacted account details when reporting a problem. Never send enrollment secrets, live verification codes, vault passwords, device PINs, or unencrypted account backups.</p>
         <p class="support-contact">Email <a href="mailto:ping@abhishekd.com.np">ping@abhishekd.com.np</a> for privacy or support questions.</p>
       </section>
       <section id="children" class="legal-section">
