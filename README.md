@@ -320,8 +320,8 @@ For GitHub Pages, use a GitHub Actions deployment that uploads the `site` folder
 as the Pages artifact. Branch-based publishing only supports the repository root
 or a folder named `docs`.
 
-Before public release, add verified download URLs, the developer name, and a
-public support email and donation URL to the `release` object in `site/assets/site.js`. For legal
+The Google Play link is in `site/index.html`. Set the developer name, support
+email, and donation URL in the `release` object in `site/assets/site.js`. For legal
 pages to include contact details even with JavaScript disabled, replace the
 `support-contact` paragraphs in `site/privacy.html` and `site/terms.html` too.
 Canonical URLs, Open Graph metadata, and structured data use
