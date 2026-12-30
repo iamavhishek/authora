@@ -324,8 +324,10 @@ Before public release, add verified download URLs, the developer name, and a
 public support email and donation URL to the `release` object in `site/assets/site.js`. For legal
 pages to include contact details even with JavaScript disabled, replace the
 `support-contact` paragraphs in `site/privacy.html` and `site/terms.html` too.
-Once the public website URL is confirmed, add absolute canonical and Open Graph
-URLs, make social image URLs absolute, and generate the sitemap for that domain.
+Canonical URLs, Open Graph metadata, and structured data use
+`https://authora.abhishekd.com.np`. When adding, removing, or substantially
+changing a page, update `site/sitemap.xml` and its `lastmod`. If the domain
+changes, update the HTML heads, `site/robots.txt`, and `site/sitemap.xml`.
 Page titles, descriptions, crawler directives, and social-card metadata are
 already included in each HTML page.
 
