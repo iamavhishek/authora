@@ -1,12 +1,9 @@
 "use strict";
 
-// Public release information. Add verified links/contact details before publishing.
+// Public contact and donation details. Download links are in index.html.
 const release = Object.freeze({
   supportEmail: "ping@abhishekd.com.np",
   developerName: "",
-  androidUrl: "",
-  iosUrl: "",
-  macosUrl: "",
   donationUrl: "",
 });
 
@@ -44,7 +41,7 @@ document.addEventListener("keydown", (event) => {
 document.addEventListener("click", (event) => {
   if (navigation?.classList.contains("is-open") && !event.target.closest(".site-header")) closeMenu();
 });
-window.matchMedia("(min-width: 851px)").addEventListener("change", closeMenu);
+window.matchMedia("(min-width: 850px)").addEventListener("change", closeMenu);
 
 // Keep real app captures in step with the website's resolved appearance.
 function updateAppearance() {
@@ -63,10 +60,6 @@ function updateAppearance() {
   document.querySelectorAll('[data-zoom-src]').forEach((button) => {
     button.dataset.zoomSrc = button.dataset.zoomSrc.replace(/-(light|dark)\.png$/, `-${resolved}.png`);
   });
-  const hero = document.querySelector('#hero-app-screen');
-  if (hero) hero.alt = `Authora on iOS in ${resolved} mode, with fictitious demonstration accounts`;
-  const caption = document.querySelector('[data-preview-appearance]');
-  if (caption) caption.textContent = mode === 'system' ? `System appearance · ${resolved} mode` : `${resolved === 'light' ? 'Light' : 'Dark'} appearance`;
 }
 document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
   button.addEventListener('click', () => {
@@ -147,21 +140,6 @@ if (donateButton && release.donationUrl.startsWith('https://')) {
   donateButton.replaceWith(link);
   document.querySelector('[data-donate-status]').textContent = 'Thank you for supporting independent development.';
 }
-const storeLinks = document.querySelector("[data-store-links]");
-if (storeLinks) {
-  const links = [["Android", release.androidUrl]];
-  links.forEach(([platform, url]) => {
-    if (!url || !url.startsWith("https://")) return;
-    const link = document.createElement("a");
-    link.className = "button button-store";
-    link.href = url;
-    link.rel = "noopener noreferrer";
-    link.textContent = `Get Authora for ${platform}`;
-    storeLinks.append(link);
-  });
-  if (storeLinks.childElementCount) document.querySelector("[data-release-copy]").textContent = "Download Authora from an official distribution link.";
-}
-
 // Native dialog supplies modal focus handling and Escape-to-close behavior.
 const screenshotDialog = document.querySelector('.screenshot-dialog');
 let screenshotTrigger = null;
