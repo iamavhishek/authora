@@ -335,12 +335,13 @@ The website has no analytics or third-party runtime assets. Hosting-provider
 request logs are disclosed in the privacy policy. Keep those disclosures aligned
 with the hosting service you choose.
 
-The product images are unedited native screenshots captured from the iPhone 18 Pro
-iOS simulator. They show fictitious accounts backed by public demonstration keys.
+The product images are native screenshots captured from the iPhone 18 Pro
+iOS simulator and converted to WebP. They show fictitious accounts backed by public demonstration keys.
 The website offers Light, Dark, and System appearance, remembers the choice locally,
 and matches the home, security, and backup screenshots to the resolved theme.
 Capture details are in `site/assets/screenshots.json`; no screenshot fixture is
 compiled into the production app.
+`site/404.html` is marked noindex, stays out of the sitemap, and must use root-absolute URLs because it is served at any URL depth.
 
 ## License
 

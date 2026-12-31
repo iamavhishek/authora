@@ -5,12 +5,12 @@
   "source": "Actual Authora Flutter UI, isolated demonstration data",
   "account_data": "Fictitious example.com labels and public deterministic demonstration enrollment keys; not real accounts",
   "files": [
-    "app-home-light.png",
-    "app-home-dark.png",
-    "app-security-dark.png",
-    "app-backups-light.png",
-    "app-security-light.png",
-    "app-backups-dark.png"
+    "app-home-light.webp",
+    "app-home-dark.webp",
+    "app-security-dark.webp",
+    "app-backups-light.webp",
+    "app-security-light.webp",
+    "app-backups-dark.webp"
   ],
-  "image_processing": "Native simctl PNG captures, scaled to 840 pixels wide. No other changes."
+  "image_processing": "Native simctl PNG captures, scaled to 840 pixels wide and converted to WebP. No other changes."
 }
