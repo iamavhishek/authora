@@ -309,13 +309,15 @@ The static product website and legal pages live in [site/index.html](site/index.
 Preview locally:
 
 ```sh
-python3 -m http.server 8765 --directory site
+npx serve -l 8765 site
 ```
 
-Open `http://localhost:8765`. No package installation or build step is needed.
-For Vercel, use the repository root as the project Root Directory. The
-[Vercel configuration](vercel.json) serves `site` and skips builds when that
-folder has no changes in the latest commit.
+Open `http://localhost:8765`. There is no build step. Page addresses have no
+`.html`, so preview with a server that supports clean URLs, as `serve` does.
+For Vercel, use `site` as the project Root Directory. Vercel reads redirects,
+cache headers, and the build-skip rule from [site/vercel.json](site/vercel.json).
+The [vercel.json](vercel.json) in the repository root applies only if the Root
+Directory is the repository root.
 For GitHub Pages, use a GitHub Actions deployment that uploads the `site` folder
 as the Pages artifact. Branch-based publishing only supports the repository root
 or a folder named `docs`.
