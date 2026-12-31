@@ -54,7 +54,11 @@ function updateAppearance() {
     button.title = label;
     button.querySelector('use').setAttribute('href', `assets/icons.svg#${mode === 'system' ? 'monitor' : mode === 'light' ? 'sun' : 'moon'}`);
   });
-  document.querySelectorAll('img[src*="assets/app-"]').forEach((image) => {
+  // The browser picks the system theme itself; override it only for a saved choice.
+  document.querySelectorAll('.screenshot-frame source').forEach((source) => {
+    source.media = mode === 'system' ? '(prefers-color-scheme: dark)' : resolved === 'dark' ? 'all' : 'not all';
+  });
+  document.querySelectorAll('.screenshot-dialog img').forEach((image) => {
     image.src = image.getAttribute('src').replace(/-(light|dark)\.webp$/, `-${resolved}.webp`);
   });
   document.querySelectorAll('[data-zoom-src]').forEach((button) => {
